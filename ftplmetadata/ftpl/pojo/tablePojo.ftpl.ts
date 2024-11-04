@@ -1,14 +1,13 @@
 import {ejs, fs, util} from '@flydiy/sandbox';
 import {MainHandler} from "../../handler.interface";
 import {FN} from "../../function/util/fn.util";
-import {Field_6_0} from "../../hook/entity/6.0/model-6.0";
+import {Model_Field_8_0} from "../../hook/entity/8.0/model-8.0";
 
 export function register() {
     return new TablePojoFtpl();
 }
 
 export class TablePojoFtpl extends MainHandler {
-
 
     in: {
         projectInfo: any,
@@ -33,8 +32,8 @@ export class TablePojoFtpl extends MainHandler {
         }
 
         this.fn = {
-            getPrimaryKey: (className: any) => FN.getPrimaryKey(this.in.tables, className),
-            getColumn: (field: Field_6_0) => FN.getColumn(MD.projectInfo, field),
+            getPrimaryKey: (code: any) => FN.getPrimaryKey_V8(this.in.tables, code),
+            getColumn: (field: Model_Field_8_0) => FN.getColumn(MD.projectInfo, field),
         }
 
     }
@@ -57,10 +56,13 @@ export class TablePojoFtpl extends MainHandler {
         const autoApiSourceBasePath = `${this.in.projectCode}-auto-api/src/main/java/${this.in.basePackage}/auto`;
 
         for (let entityMetadata of tables) {
-            let className = entityMetadata.table.className;
-            // 获取主键类型
+            // 获取表名
+            let className = entityMetadata.code;
+            // 获取主键
             let field = this.fn.getPrimaryKey(className);
-            let idType = field.propertyType;
+            // 获取主键类型
+            let idType = field.codeFieldType;
+            // pojo需要导入的包
             let pojoImports: string[] = [];
             pojoImports.push(`import ${projectInfo.basePackage}.auto.enums.*;`);
             pojoImports.push(`import ${projectInfo.basePackage}.auto.pojo.common.AttachmentFieldInfo;`);
@@ -83,9 +85,9 @@ export class TablePojoFtpl extends MainHandler {
                     }));
 
             // Enum
-            for (const field of entityMetadata.fields) {
-                if (field.propertyType == "Enum") {
-                    let enumClassName = className + util.capFirst(field.propertyName) + 'Enum';
+            for (const field of entityMetadata.modelFields) {
+                if (field.fieldType == "ENUM_SINGLE_CHOICE" || field.fieldType == "ENUM_MULTIPLE_CHOICE") {
+                    let enumClassName = className + util.capFirst(field.fieldName) + 'Enum';
                     await fs.writeFile(`${autoApiSourceBasePath}/enums/${enumClassName}.java`,
                         await ejs.render(
                             await fs.getFtplEjs(`/${autoApiEjsBasePath}/enums/Table_FieldEnum.ftpl.ejs`),

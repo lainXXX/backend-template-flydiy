@@ -7,6 +7,7 @@ import {
 } from "../../hook/entity/6.0/model-6.0";
 import {util} from "@flydiy/sandbox";
 import {ApiDefinition_6_0, InputParam_6_0, OutParam_6_0} from "../../hook/entity/6.0/logic-6.0";
+import {Model_8_0, Model_Field_8_0, ModelFieldConfig} from "../../hook/entity/8.0/model-8.0";
 
 /**
  * 公共函数
@@ -21,6 +22,19 @@ export class FN {
     static checkTableExistsEnum = function (table: any) {
         for (let fd of table.fields) {
             if (fd.propertyType == 'Enum') {
+                return true;
+            }
+        }
+        return false;
+    };
+
+    /**
+     * 检查模型是否存在枚举字段
+     * @param table
+     */
+    static checkTableExistsEnum_V8 = function (table: any) {
+        for (let fd of table.modelFields) {
+            if (fd.fieldType == 'ENUM_SINGLE_CHOICE' || fd.fieldType == 'ENUM_MULTIPLE_CHOICE') {
                 return true;
             }
         }
@@ -389,43 +403,43 @@ export class FN {
      * 获取Column注解
      * @param field
      */
-    static getColumn = (projectInfo, field: Field_6_0) => {
+    static getColumn = (projectInfo, field: Model_Field_8_0) => {
 
         let columnDefinition = '@Column(name = ' + '"' + field.columnName + '"';
 
         // 页面没配置则默认为true
-        if (field.notNull != undefined && field.notNull != null) {
-            columnDefinition = columnDefinition + ', nullable = ' + !field.notNull;
+        if (field.nullable != undefined && field.nullable != null) {
+            columnDefinition = columnDefinition + ', nullable = ' + field.nullable;
         } else {
             columnDefinition = columnDefinition + ', nullable = true';
         }
 
-        if (field.dataMaxLength != undefined && field.dataMaxLength != null) {
-            if (field.propertyType === 'Integer' || field.propertyType === 'Long' || field.propertyType === 'BigDecimal') {
-                columnDefinition = columnDefinition + ', precision = ' + field.dataMaxLength;
+        if (field.length != undefined && field.length != null) {
+            if (field.codeFieldType === 'Integer' || field.codeFieldType === 'Long' || field.codeFieldType === 'BigDecimal') {
+                columnDefinition = columnDefinition + ', precision = ' + field.length;
             } else {
-                columnDefinition = columnDefinition + ', length = ' + field.dataMaxLength;
+                columnDefinition = columnDefinition + ', length = ' + field.length;
             }
         }
 
-        if (field.dataPrecision != undefined && field.dataPrecision != null) {
-            columnDefinition = columnDefinition + ', scale = ' + field.dataPrecision;
+        if (field.precision != undefined && field.precision != null) {
+            columnDefinition = columnDefinition + ', scale = ' + field.precision;
         }
 
-        if (field.columnType == 'DATETIME' && (projectInfo.databaseType == 'MYSQL' || projectInfo.databaseType == 'TI')) {
+        if (field.fieldType == 'DATETIME' && (projectInfo.databaseType == 'MYSQL' || projectInfo.databaseType == 'TI')) {
             columnDefinition = columnDefinition + ', columnDefinition = "datetime"';
         }
 
-        if (field.columnType == 'JSON') {
+        if (field.fieldType == 'OBJECT') {
             columnDefinition = columnDefinition + ', columnDefinition = "json"';
         }
 
-        if (field.columnType == 'DECIMAL' && (projectInfo.databaseType == 'MYSQL' || projectInfo.databaseType == 'TI')) {
-            if (field.dataMaxLength == undefined || field.dataMaxLength == null || field.dataPrecision == undefined || field.dataPrecision == null) {
+        if (field.dataType == 'DECIMAL' && (projectInfo.databaseType == 'MYSQL' || projectInfo.databaseType == 'TI')) {
+            if (field.length == undefined || field.length == null || field.precision == undefined || field.precision == null) {
                 //防止有脏数据
                 columnDefinition = columnDefinition + ', columnDefinition = "decimal(24,6)"';
             } else {
-                columnDefinition = columnDefinition + ', columnDefinition = "decimal(' + field.dataMaxLength + ',' + field.dataPrecision + ')"';
+                columnDefinition = columnDefinition + ', columnDefinition = "decimal(' + field.length + ',' + field.precision + ')"';
             }
         }
 
@@ -456,6 +470,19 @@ export class FN {
                 return field;
             }
         }
+    };
+
+    /**
+     * 获取树结构字段
+     * @param field
+     */
+    static getTreeField_V_8 = (fieldList: Model_Field_8_0[]) => {
+        for (let field of fieldList) {
+            if (field.fieldType == 'TREE') {
+                return field;
+            }
+        }
+        return null;
     };
 
     /**
@@ -565,6 +592,20 @@ export class FN {
     };
 
     /**
+     * 根据类名和属性名获取字段信息（V8）
+     * @param tables
+     * @param className
+     */
+    static getFieldList_V8 = (tables: any[], className: string) => {
+        for (const table of tables) {
+            if (table.code === className) {
+                return table.modelFields;
+            }
+        }
+        return null;
+    };
+
+    /**
      * 根据类名获取表信息
      * @param tables
      * @param className
@@ -572,6 +613,20 @@ export class FN {
     static getTable = (tables: any[], className: any) => {
         for (const table of tables) {
             if (table.table.className === className) {
+                return table;
+            }
+        }
+        return null;
+    };
+
+    /**
+     * 根据类名获取表信息（V8）
+     * @param tables
+     * @param className
+     */
+    static getTable_V8 = (tables: Model_8_0[], className: any) => {
+        for (const table of tables) {
+            if (table.code === className) {
                 return table;
             }
         }
@@ -588,6 +643,44 @@ export class FN {
         for (const table of tables) {
             if (table.table.id === tableId) {
                 for (const field of table.fields) {
+                    if (field.id === fieldId) {
+                        return field;
+                    }
+                }
+            }
+        }
+        return null;
+    };
+
+    /**
+     * 根据模型编码和属性名获取字段信息
+     * @param tables
+     * @param tableCode
+     * @param fieldName
+     */
+    static getFieldByTableCodeFieldName = (tables: any[], tableCode: any, fieldName: any) => {
+        for (const table of tables) {
+            if (table.code === tableCode) {
+                for (const field of table.modelFields) {
+                    if (field.fieldName === fieldName) {
+                        return field;
+                    }
+                }
+            }
+        }
+        return null;
+    };
+
+    /**
+     * 根据类名和属性名获取字段信息（V8）
+     * @param tables
+     * @param tableId
+     * @param fieldId
+     */
+    static getFieldById_V8 = (tables: Model_8_0[], tableId: any, fieldId: any) => {
+        for (const table of tables) {
+            if (table.id === tableId) {
+                for (const field of table.modelFields) {
                     if (field.id === fieldId) {
                         return field;
                     }
@@ -701,6 +794,52 @@ export class FN {
     };
 
     /**
+     * 校验翻译字段（V8）
+     *
+     * @param outParams VO字段数组
+     * @param className 当前PO类名
+     */
+    static checkTranslateField_V8 = (tables: Model_8_0[], columnConfig: ModelFieldConfig) => {
+
+        // 查询PO中所有的翻译字段
+        if (columnConfig
+            && columnConfig.translate
+            && columnConfig.translate.modelColumn
+            && columnConfig.translate.refModel
+            && columnConfig.translate.refColumn
+            && columnConfig.translate.refColumnShow) {
+            // 过滤掉关联模型中已经被删除的字段
+            const translateConfig: ColumnConfigTranslate_6_0 = columnConfig.translate;
+
+            // 检查关联模型 字段 && 显示字段是否存在
+            let field = FN.getFieldById(tables, translateConfig.refModel, translateConfig.refColumn);
+            let showField = FN.getFieldById(tables, translateConfig.refModel, translateConfig.refColumnShow);
+            if (field && showField) {
+                return true;
+            }
+        }
+        return false
+    };
+
+    /**
+     * 获取主键（V8）
+     * @param modelList
+     * @param modelCode
+     */
+    static getPrimaryKey_V8 = (modelList: Model_8_0[], modelCode: string) => {
+        for (const model of modelList) {
+            if (model.code === modelCode) {
+                for (let modelField of model.modelFields) {
+                    if (modelField.isPrimaryKey) {
+                        return modelField;
+                    }
+                }
+            }
+        }
+        return null;
+    };
+
+    /**
      * 根据类名获取主键Key
      * @param tables
      * @param className
@@ -737,6 +876,24 @@ export class FN {
     };
 
     /**
+     * 根据类名获取主键策略
+     * @param tables
+     * @param className
+     */
+    static getPrimaryKeyGenerationType_V8 = (tables: Model_8_0[], className: any) => {
+        for (const item of tables) {
+            if (item.code === className) {
+                for (const field of item.modelFields) {
+                    if (field.isPrimaryKey) {
+                        return field.primaryKeyPolicy;
+                    }
+                }
+            }
+        }
+        return null;
+    };
+
+    /**
      * 根据类名和属性名获取字段信息
      * @param tables
      * @param className
@@ -756,6 +913,25 @@ export class FN {
     };
 
     /**
+     * 根据类名和属性名获取字段信息（V8）
+     * @param tables
+     * @param className
+     * @param propertyName
+     */
+    static getField_V8 = (tables: Model_8_0[], className: any, propertyName: any) => {
+        for (const table of tables) {
+            if (table.code === className) {
+                for (const field of table.modelFields) {
+                    if (field.fieldName === propertyName) {
+                        return field;
+                    }
+                }
+            }
+        }
+        return null;
+    };
+
+    /**
      * 根据模型Id获取表信息
      * @param tables
      * @param id
@@ -763,6 +939,35 @@ export class FN {
     static getTableById = (tables: any[], id: any) => {
         for (const table of tables) {
             if (table.table.id === id) {
+                return table;
+            }
+        }
+        return null;
+    };
+
+    /**
+     * 根据模型编码获取表信息
+     * @param tables
+     * @param id
+     */
+    static getTableByCode = (tables: any[], code: any) => {
+        for (const table of tables) {
+            if (table.code === code) {
+                return table;
+            }
+        }
+        return null;
+    };
+
+
+    /**
+     * 根据模型Id获取表信息（V8）
+     * @param tables
+     * @param id
+     */
+    static getTableById_V8 = (tables: Model_8_0[], id: any) => {
+        for (const table of tables) {
+            if (table.id === id) {
                 return table;
             }
         }

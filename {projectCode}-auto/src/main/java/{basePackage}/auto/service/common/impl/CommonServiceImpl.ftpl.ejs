@@ -1,0 +1,191 @@
+<%# 定义页面模版变量 -%>
+<%_ const basePackage = projectInfo.basePackage -%>
+package <%- basePackage %>.auto.service.common.impl;
+
+import cn.flydiy.cloud.base.data.enums.IEnum;
+import cn.flydiy.cloud.base.data.service.impl.BaseServiceImpl;
+import cn.flydiy.cloud.base.enums.StatusCodeEnum;
+import cn.flydiy.cloud.base.response.ResponseInfo;
+import cn.flydiy.cloud.runtime.mda.bean.ModelRule;
+import cn.flydiy.cloud.runtime.mda.bean.Model;
+import cn.flydiy.cloud.runtime.mda.bean.ModelVisualAngle;
+import cn.flydiy.cloud.runtime.mda.share.MdaStore;
+import cn.hutool.core.bean.BeanUtil;
+import cn.hutool.core.collection.CollUtil;
+import cn.hutool.core.util.ArrayUtil;
+import cn.hutool.core.util.EnumUtil;
+import cn.hutool.core.util.ReflectUtil;
+<%_ runtimeExcelHandlerImports.forEach(runtimeExcelHandlerImport => { -%>
+<%- runtimeExcelHandlerImport %>
+<%_ }) -%>
+<%_ commonServiceImplImports.forEach(commonServiceImplImports => { -%>
+<%- commonServiceImplImports %>
+<%_ }) -%>
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.context.annotation.Lazy;
+import org.springframework.stereotype.Service;
+
+import java.lang.reflect.Method;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.stream.Collectors;
+
+/**
+ * Service层接口定义
+ *
+ * @author 飞速低代码平台
+ */
+@Slf4j
+@Service
+public class CommonServiceImpl extends BaseServiceImpl implements CommonService {
+
+    /**
+     * 缓存的枚举元数据
+     */
+    private final static Map<String, CommonDataVO.Enum> ENUM_MAP = new HashMap<>();
+
+    @Lazy
+    @Autowired
+    private RuntimeDictApi runtimeDictApi;
+
+    @Value("${lowcode.work.name:}")
+    private String appCode;
+
+    @Autowired
+    private MdaStore mdaStore;
+
+    @Override
+    public CommonDataVO query(CommonDataQuery query) {
+
+        // 返回结果
+        CommonDataVO result = new CommonDataVO();
+
+        // 枚举查询
+        List<String> enumCodes = query.getEnumQuery().getEnumCodes();
+        List<CommonDataVO.Enum> enums = new ArrayList<>();
+        if (CollUtil.isNotEmpty(enumCodes)) {
+            for (String enumCode : enumCodes) {
+                CommonDataVO.Enum enumVO = ENUM_MAP.get(enumCode);
+                if (enumVO != null) {
+                    enums.add(enumVO);
+                } else {
+                    enumVO = getEnumMeta(enumCode);
+                    if (enumVO != null) {
+                        ENUM_MAP.put(enumCode, enumVO);
+                        enums.add(enumVO);
+                    }
+                }
+            }
+        }
+        result.setEnums(enums);
+
+        // 字典查询
+        List<String> dictCodes = query.getDictQuery().getDictCodes();
+        List<CommonDataVO.Dict> dicts = new ArrayList<>();
+        if (CollUtil.isNotEmpty(dictCodes)) {
+
+            // 构建查询条件
+            DictsQuery dictsQuery = new DictsQuery();
+            dictsQuery.setAppCode(appCode);
+            dictsQuery.setDictTypeCodes(dictCodes);
+
+            // 查询字典列表
+            ResponseInfo<List<DictVO>> dictsResponseInfo = runtimeDictApi.queryDicts(dictsQuery);
+            if (dictsResponseInfo != null && StatusCodeEnum.SUCCESS.getCode().equals(dictsResponseInfo.getStatusCode())) {
+                dicts = BeanUtil.copyToList(dictsResponseInfo.getData(), CommonDataVO.Dict.class);
+            }
+        }
+        result.setDicts(dicts);
+
+        // 模型查询
+        List<String> modelCodes = query.getModelQuery().getModelCodes();
+        List<ModelVisualAngle> modelVisualAngles = new ArrayList<>();
+        if (CollUtil.isNotEmpty(modelCodes)) {
+
+            for (String modelCode : modelCodes) {
+
+                // 从注册模型存储实例中获取模型元数据
+                Model model = mdaStore.getModel(modelCode);
+
+                // 获取关联的三层关系
+                Set<String> relationModelCodes = mdaStore.getRelationModelCodes(model.getModelCode(), 4);
+                List<Model> relationModels = relationModelCodes.stream().map(relationModelCode -> mdaStore.getModel(relationModelCode)).collect(Collectors.toList());
+
+                // 获取模型关联的规则
+                Set<String> allModelCodes = CollUtil.newHashSet(relationModelCodes);
+                allModelCodes.add(modelCode);
+                Map<String, ModelRule> modelRuleMap = mdaStore.getModelRuleMap(allModelCodes);
+
+                // 构建该模型的视角
+                ModelVisualAngle modelVisualAngle = ModelVisualAngle.builder()
+                        .masterModel(model)
+                        .relationModels(relationModels)
+                        .modelRuleMap(modelRuleMap)
+                        .build();
+
+                modelVisualAngles.add(modelVisualAngle);
+            }
+
+        }
+        result.setModelVisualAngles(BeanUtil.copyToList(modelVisualAngles, CommonDataVO.ModelVisualAngle.class));
+
+        // 返回结果
+        return result;
+    }
+
+
+    /**
+     * 通过枚举编码获取到枚举元信息
+     *
+     * @param enumCode 枚举编码
+     * @return 枚举元信息
+     */
+    private CommonDataVO.Enum getEnumMeta(String enumCode) {
+        try {
+            // 扫描指定包下的枚举类
+            Class<?> aClass = Class.forName(String.format("<%-projectInfo.basePackage %>.auto.enums.%sEnum", enumCode));
+
+            // 判断是否为枚举
+            if (EnumUtil.isEnum(aClass)) {
+
+                CommonDataVO.Enum enumVO = new CommonDataVO.Enum();
+                enumVO.setEnumCode(enumCode);
+
+                List<CommonDataVO.Enum.EnumOption> options = new ArrayList<>();
+
+                Enum<?>[] enumConstants = (Enum<?>[]) aClass.getEnumConstants();
+
+                if (ArrayUtil.isNotEmpty(enumConstants)) {
+
+                    for (Enum<?> enumConstant : enumConstants) {
+
+                        // 根据实例获取到枚举的具体名称
+                        if (enumVO.getEnumName() == null && enumConstant instanceof IEnum) {
+                            Method method = IEnum.class.getMethod("enumName");
+                            enumVO.setEnumName(String.valueOf(method.invoke(enumConstant)));
+                        }
+
+                        CommonDataVO.Enum.EnumOption meta = new CommonDataVO.Enum.EnumOption();
+                        meta.setValue(enumConstant.name());
+                        meta.setCode(String.valueOf(ReflectUtil.getFieldValue(enumConstant, "code")));
+                        meta.setDesc(String.valueOf(ReflectUtil.getFieldValue(enumConstant, "desc")));
+                        options.add(meta);
+                    }
+                }
+
+                enumVO.setOptions(options);
+
+                return enumVO;
+            }
+        } catch (Exception ex) {
+            log.error("没有找到[{}]对应的枚举值", enumCode);
+        }
+        return null;
+    }
+
+}

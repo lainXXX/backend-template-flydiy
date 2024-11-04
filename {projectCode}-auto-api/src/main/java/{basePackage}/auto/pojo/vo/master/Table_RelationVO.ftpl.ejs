@@ -46,7 +46,7 @@ public class <%- util.capFirst(className) + SUFFIX_CLASS_NAME %> extends VO impl
 <%# 添加VO对象属性 -%>
 <%_ masterTableInfo.fields.forEach(field => {
     let masterFieldType = field.propertyType == 'Enum' ? (masterTableInfo.table.className + util.capFirst(field.propertyName) + 'Enum') : field.propertyType;
-     masterFieldType = field.dataDomainId === 'ATTACHMENT' ? 'List<AttachmentFieldInfo>' : masterFieldType; -%>
+     masterFieldType = field.dataDomainId === 'FILE_ATTACHMENT' ? 'List<AttachmentFieldInfo>' : masterFieldType; -%>
     /**
      * <%- field.columnDisplayName %>
      */
@@ -70,7 +70,7 @@ public class <%- util.capFirst(className) + SUFFIX_CLASS_NAME %> extends VO impl
         <%_ } -%>
     <%_ } -%>
     @ApiModelProperty("<%- field.columnDisplayName %>")
-    <%_ if (masterFieldType === 'STAFF_MULTIPLE' && field.array) { -%>
+    <%_ if (masterFieldType === 'USER_MULTIPLE_CHOICE' && field.array) { -%>
     private List<String> <%- field.propertyName %>;
     <%_ } else { -%>
     private <%- masterFieldType %> <%- field.propertyName %>;
@@ -109,7 +109,7 @@ public class <%- util.capFirst(className) + SUFFIX_CLASS_NAME %> extends VO impl
 
     <%_ slaveTableInfo.fields.forEach(field => {
         let slaveFieldType = field.propertyType == 'Enum' ? (slaveTableInfo.table.className + util.capFirst(field.propertyName) + 'Enum') : field.propertyType;
-         slaveFieldType = field.dataDomainId === 'ATTACHMENT' ? 'List<AttachmentFieldInfo>' : slaveFieldType;-%>
+         slaveFieldType = field.dataDomainId === 'FILE_ATTACHMENT' ? 'List<AttachmentFieldInfo>' : slaveFieldType;-%>
         /**
          * <%- field.columnDisplayName %>
          */
@@ -133,7 +133,7 @@ public class <%- util.capFirst(className) + SUFFIX_CLASS_NAME %> extends VO impl
             <%_ } -%>
         <%_ } -%>
         @ApiModelProperty("<%- field.columnDisplayName %>")
-        <%_ if (slaveFieldType === 'STAFF_MULTIPLE' && field.array) { -%>
+        <%_ if (slaveFieldType === 'USER_MULTIPLE_CHOICE' && field.array) { -%>
         private List<String> <%- field.propertyName %>;
         <%_ } else { -%>
         private <%- slaveFieldType %> <%- field.propertyName %>;

@@ -29,102 +29,82 @@ import java.util.List;
  * @author 飞速低代码平台
  */
 public interface <%- className %>ServiceRule extends CrudService<<%- pojoPOClassName %>, <%- idType %>, <%- className %>Mapper> {
-<%_ let isDelete = false -%>
-<%_ table.apiDefinitions.forEach(apiDefinition => { -%>
-    <%_ const base = apiDefinition.base -%>
-    <%_ if (base.status == 'UNFINISH') { return true }-%>
-    <%_ const methodName = util.uncapFirst(base.methodName) -%>
-    <%_ const methodDisplayName = util.uncapFirst(base.methodDisplayName) -%>
-    <%_ const apiType = base.apiType -%>
-    <%_ if (apiType == 'SEARCH') { -%>
 
     /**
-     * <%- methodDisplayName %>
+     * 分页列表查询
      *
      * @param queryRuleList 查询条件
      * @param pageQuery     分页条件
      * @return 数据实体集合
      */
-    PageData<<%- classVOName %>> <%- methodName %>(List<<%- queryRuleClassName %>> queryRuleList, PageQuery pageQuery);
+    PageData<<%- classVOName %>> pageList(List<<%- queryRuleClassName %>> queryRuleList, PageQuery pageQuery);
 
     /**
-     * <%- methodDisplayName %>
+     * 分页列表查询
      *
      * @param queryRuleList 查询条件
      * @param pageQuery     分页参数
      * @param maxOutput     单页最大数量
      * @return 数据实体集合
      */
-    PageData<<%- classVOName %>> <%- methodName %>(List<<%- queryRuleClassName %>> queryRuleList, PageQuery pageQuery, Long maxOutput);
-    <%_ } -%>
-    <%_ if (apiType == 'COUNT_SEARCH') { -%>
+    PageData<<%- classVOName %>> pageList(List<<%- queryRuleClassName %>> queryRuleList, PageQuery pageQuery, Long maxOutput);
 
     /**
-     * <%- methodDisplayName %>
+     * 根据条件查询数量
      *
      * @param queryRuleList 查询条件
      * @return 数量
      */
-    Long <%- methodName %>(List<<%- queryRuleClassName %>> queryRuleList);
-    <%_ } -%>
-    <%_ if (apiType == 'DELETE_BY_PARAM') { -%>
+    Long listCount(List<<%- queryRuleClassName %>> queryRuleList);
 
     /**
-     * <%- methodDisplayName %>
+     * 根据条件删除
      *
      * @param queryRuleList 删除条件
      * @return 删除的条数
      */
-    Long <%- methodName %>(List<<%- queryRuleClassName %>> queryRuleList);
+    Long deleteByParam(List<<%- queryRuleClassName %>> queryRuleList);
 
     /**
-     * <%- methodDisplayName %>
+     * 根据条件删除
      *
      * @param queryRuleList 删除条件
      * @param maxOutput     最大删除数
      * @return 删除的条数
      */
-    Long <%- methodName %>(List<<%- queryRuleClassName %>> queryRuleList, Long maxOutput);
-    <%_ } -%>
-    <%_ if (apiType == 'FINDONE_BY_PARAM') { -%>
+    Long deleteByParam(List<<%- queryRuleClassName %>> queryRuleList, Long maxOutput);
 
     /**
-     * <%- methodDisplayName %>
+     * 单条记录查询
      *
      * @param queryRuleList 查询条件
      * @return 数据实体
      */
-    <%- className %>VO <%- methodName %>(List<<%- queryRuleClassName %>> queryRuleList);
-    <%_ } -%>
-    <%_ if (apiType == 'FINDALL') { -%>
+    <%- className %>VO listOne(List<<%- queryRuleClassName %>> queryRuleList);
 
     /**
-     * <%- methodDisplayName %>
+     * 不分页列表查询
      *
      * @param queryRuleList 查询条件
      * @return 数据实体集合
      */
-    List<<%- classVOName %>> <%- methodName %>(List<<%- queryRuleClassName %>> queryRuleList);
-    <%_ } -%>
-    <%_ if (apiType == 'EXPORT') { -%>
+    List<<%- classVOName %>> list(List<<%- queryRuleClassName %>> queryRuleList);
 
     /**
-     * <%- methodDisplayName %>
+     * 导出
      *
      * @param queryRuleList 查询条件
      * @param titleList     导出表头
      * @param response      响应对象
      */
-    void <%- methodName %>(List<<%- queryRuleClassName %>> queryRuleList, List<<%- 'ColHeader' %>> titleList, HttpServletResponse response);
+    void export(List<<%- queryRuleClassName %>> queryRuleList, List<<%- 'ColHeader' %>> titleList, HttpServletResponse response);
 
     /**
-     * <%- methodDisplayName %>
+     * 导出
      *
      * @param queryRuleList 查询条件
      * @param pageQuery     分页参数
      */
     PageData<<%- exportVOClassName %>> newExport(List<<%- queryRuleClassName %>> queryRuleList, PageQuery pageQuery);
-    <%_ } -%>
-<%_ }) -%>
 
 }

@@ -1,0 +1,94 @@
+package <%- basePackage %>;
+
+import cn.flydiy.cloud.base.data.pojo.vo.VO;
+import com.fasterxml.jackson.annotation.JsonAutoDetect;
+import io.swagger.annotations.ApiModel;
+import io.swagger.annotations.ApiModelProperty;
+import lombok.AllArgsConstructor;
+import lombok.Data;
+import lombok.EqualsAndHashCode;
+import lombok.NoArgsConstructor;
+
+import java.io.Serializable;
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * <%- table.displayName %>VO对象
+ *
+ * @author 飞速低代码平台
+ */
+@ApiModel
+@Data
+@NoArgsConstructor
+@EqualsAndHashCode(callSuper = true)
+@JsonAutoDetect(fieldVisibility = JsonAutoDetect.Visibility.ANY, getterVisibility = JsonAutoDetect.Visibility.NONE)
+public class <%- util.capFirst(apiClassName) %> extends VO {
+    private static final long serialVersionUID = 1L;
+
+    <%_ if (apiType == "Save") { -%>
+    /**
+     * 保存记录
+     */
+    @ApiModelProperty("保存记录")
+    private List<Record> records = new ArrayList<>();
+
+    /**
+     * 记录详情
+     */
+    @Data
+    @NoArgsConstructor
+    @AllArgsConstructor
+    public static class Record implements Serializable {
+        private static final long serialVersionUID = 1L;
+
+        /**
+         * 主键
+         */
+        @ApiModelProperty("主键")
+        private Long id;
+
+        /**
+         * 错误信息
+         */
+        @ApiModelProperty("错误信息")
+        private String error;
+
+    }
+    <%_ } else if (apiType == "Update") { -%>
+    /**
+     * 更新记录
+     */
+    @ApiModelProperty("更新记录")
+    private List<Record> records = new ArrayList<>();
+
+    /**
+     * 记录详情
+     */
+    @Data
+    @NoArgsConstructor
+    @AllArgsConstructor
+    public static class Record implements Serializable {
+    private static final long serialVersionUID = 1L;
+
+        /**
+         * 主键
+         */
+        @ApiModelProperty("主键")
+        private Long id;
+
+        /**
+         * 是否更新成功
+         */
+        @ApiModelProperty("是否更新成功")
+        private Boolean flag;
+
+        /**
+         * 错误信息
+         */
+        @ApiModelProperty("错误信息")
+        private String error;
+
+    }
+    <%_ } -%>
+}

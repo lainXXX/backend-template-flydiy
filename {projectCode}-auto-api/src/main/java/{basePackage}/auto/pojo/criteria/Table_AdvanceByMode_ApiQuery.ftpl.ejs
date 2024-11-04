@@ -1,0 +1,85 @@
+<%_
+const fields = table.modelFields;
+const firstChildren = table.children;
+-%>
+package <%- basePackage %>;
+
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.annotation.JsonAutoDetect;
+import io.swagger.annotations.ApiModel;
+import io.swagger.annotations.ApiModelProperty;
+import org.hibernate.validator.constraints.Length;
+import cn.flydiy.cloud.base.data.pojo.criteria.BaseCriteria;
+import cn.flydiy.cloud.base.data.pojo.criteria.filter.*;
+import lombok.Data;
+import lombok.EqualsAndHashCode;
+import lombok.AllArgsConstructor;
+import lombok.NoArgsConstructor;
+import org.hibernate.validator.constraints.Range;
+import javax.validation.Valid;
+import javax.validation.constraints.*;
+import java.io.Serializable;
+import java.util.*;
+import <%- basePackage + "." + util.capFirst(extendClassName) %>;
+
+/**
+ * <%- table.displayName %>根据模式查询Criteria对象
+ *
+ * @author 飞速低代码平台
+ */
+@ApiModel
+@Data
+@NoArgsConstructor
+@EqualsAndHashCode(callSuper = true)
+@JsonAutoDetect(fieldVisibility = JsonAutoDetect.Visibility.ANY, getterVisibility = JsonAutoDetect.Visibility.NONE)
+public class <%- util.capFirst(apiClassName) %> extends <%- util.capFirst(extendClassName) %> {
+    private static final long serialVersionUID = 1L;
+
+    <%_ if (apiType == "List") { -%>
+    /**
+     * 查询配置项
+     */
+    @ApiModelProperty(value = "查询配置项", hidden = true)
+    private <%- util.capFirst(apiClassName) %>Option __option__ = new <%- util.capFirst(apiClassName) %>Option();
+
+    /**
+     * 查询配置项
+     */
+    @Data
+    @NoArgsConstructor
+    @AllArgsConstructor
+    public static class <%- util.capFirst(apiClassName) %>Option implements Serializable {
+        private static final long serialVersionUID = 1L;
+
+        /**
+         * 返回结果类型
+         */
+        @ApiModelProperty(value = "返回结果类型", hidden = true)
+        private ResultType resultType = ResultType.RECORDS;
+
+        /**
+         * 返回结果类型
+         */
+        public enum ResultType {
+
+            /**
+             * 返回记录数
+             */
+            COUNT,
+
+            /**
+             * 返回记录
+             */
+            RECORDS,
+            ;
+        }
+    }
+    <%_ } else if (apiType == "PageList") { -%>
+    /**
+     * 查询配置项
+     */
+    @ApiModelProperty(value = "查询配置项", hidden = true)
+    private JsonNode __option__;
+    <%_ } -%>
+
+}
