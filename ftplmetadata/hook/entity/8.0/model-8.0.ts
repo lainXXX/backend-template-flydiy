@@ -779,7 +779,7 @@ export class Model_Field_8_0 {
     dictCode: string
 
     /**
-     * 枚举配置
+     * 模型字段配置
      */
     modelFieldConfig: ModelFieldConfig;
 
@@ -865,6 +865,8 @@ export class ExtendJsonEncryptionConf_8_0 {
 export class ModelFieldConfig {
     translate: ColumnConfigTranslate; // 自定义注解
     enumConfig: ColumnConfigEnum; // 枚举字段
+    fileConfig: ColumnConfigFile; // 附件字段
+    imageConfig: ColumnConfigImage; // 图片字段
 }
 
 export class ColumnConfigTranslate {
@@ -886,6 +888,19 @@ export class ColumnConfigEnumValue {
     value: string; // 枚举值
     desc: string; // 枚举值描述
 }
+
+export class ColumnConfigFile {
+    fileCount: string; // 数量
+    fileSize: string;  // 大小
+    fileExt: string[]; // 格式类型
+}
+
+export class ColumnConfigImage {
+    imageCount: string; // 数量
+    imageSize: string;  // 大小
+    imageExt: string[]; // 格式类型
+}
+
 
 export class Model_Config_Extend_Json {
 
