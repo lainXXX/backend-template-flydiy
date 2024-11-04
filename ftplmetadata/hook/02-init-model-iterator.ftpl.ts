@@ -8,7 +8,7 @@ import {
     Model_Field_Type_Mapping_V2,
     Model_Field_V2,
     Model_V2,
-    ModelIndex_V2, Required_Rule_V2
+    ModelIndex_V2, Required_Rule_V2, ColumnConfigFile, ColumnConfigImage
 } from "./entity/8.0/model-8.0";
 import {util} from "@flydiy/sandbox";
 
@@ -138,13 +138,14 @@ export class InitModelIterator extends MainIteratorHandler<Model_V2, any, ModelO
         fieldMetadata.refProjectId = modelField.refProjectId;
         fieldMetadata.refModelCode = modelField.refModelCode;
         fieldMetadata.refModelFieldName = modelField.refModelFieldName;
+        fieldMetadata.refModelDisplayFieldNames = modelField.refModelDisplayFieldNames;
         fieldMetadata.refCount = modelField.refCount;
         fieldMetadata.dynamicConfig = modelField.dynamicConfig;
         fieldMetadata.extendJson = modelField.extendJson;
         fieldMetadata.sort = modelField.sort;
 
         // 字段翻译
-        const enumConfigMetadata: ModelFieldConfig = new ModelFieldConfig();
+        const modelFieldConfigMetadata: ModelFieldConfig = new ModelFieldConfig();
         const columnConfigTranslate: ColumnConfigTranslate = new ColumnConfigTranslate();
         const columnConfig = modelField.modelFieldConfig;
         if (columnConfig && columnConfig.translate && columnConfig.translate) {
@@ -154,7 +155,7 @@ export class InitModelIterator extends MainIteratorHandler<Model_V2, any, ModelO
                 columnConfigTranslate.refModel = translateConfig.refModel;
                 columnConfigTranslate.refColumn = translateConfig.refColumn;
                 columnConfigTranslate.refColumnShow = translateConfig.refColumnShow;
-                enumConfigMetadata.translate = columnConfigTranslate;
+                modelFieldConfigMetadata.translate = columnConfigTranslate;
             }
         }
 
@@ -174,12 +175,35 @@ export class InitModelIterator extends MainIteratorHandler<Model_V2, any, ModelO
                 enumValues.push(columnConfigEnumValue);
             }
             columnConfigEnum.values = enumValues;
-            enumConfigMetadata.enumConfig = columnConfigEnum;
+            modelFieldConfigMetadata.enumConfig = columnConfigEnum;
 
             // 设置该枚举字段对应的数据类型
             fieldMetadata.enumType = columnConfigEnum.type
         }
-        fieldMetadata.modelFieldConfig = enumConfigMetadata;
+
+        // 附件
+        if (columnConfig && columnConfig.fileConfig && columnConfig.fileConfig.fileExt.length > 0) {
+            const columnConfigFile: ColumnConfigFile = new ColumnConfigFile();
+            const fileConfig = columnConfig.fileConfig;
+            columnConfigFile.fileCount = fileConfig.fileCount;
+            columnConfigFile.fileSize = fileConfig.fileSize;
+            columnConfigFile.fileExt = fileConfig.fileExt;
+
+            modelFieldConfigMetadata.fileConfig = columnConfigFile;
+        }
+
+        // 图片
+        if (columnConfig && columnConfig.imageConfig && columnConfig.imageConfig.imageExt.length > 0) {
+            const columnConfigImage: ColumnConfigImage = new ColumnConfigImage();
+            const imageConfig = columnConfig.imageConfig;
+            columnConfigImage.imageCount = imageConfig.imageCount;
+            columnConfigImage.imageSize = imageConfig.imageSize;
+            columnConfigImage.imageExt = imageConfig.imageExt;
+            //
+            modelFieldConfigMetadata.imageConfig = columnConfigImage;
+        }
+
+        fieldMetadata.modelFieldConfig = modelFieldConfigMetadata;
 
         const codeFieldType = this.convertCodeFieldType(modelField, model, modelList, modelFieldList);
         fieldMetadata.codeFieldType = codeFieldType;

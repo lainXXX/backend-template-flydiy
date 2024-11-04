@@ -1,5 +1,7 @@
 ///////////////////////////// 8.0 模型驱动 /////////////////////////////
 
+import {ModelFieldConfig} from "./model-8.0";
+
 /**
  * 模型
  */
@@ -107,6 +109,11 @@ export class ModelField {
     defaultValue: string;
 
     /**
+     * 模型字段配置
+     */
+    modelFieldConfig: ModelFieldConfig;
+
+    /**
      * 关联模型
      */
     refModelCode: string;
@@ -115,6 +122,11 @@ export class ModelField {
      * 关联模型字段名
      */
     refModelFieldName: string;
+
+    /**
+     * 关联模型字段属性名称
+     */
+    refModelDisplayFieldNames: string[];
 
     /**
      * 关联数量

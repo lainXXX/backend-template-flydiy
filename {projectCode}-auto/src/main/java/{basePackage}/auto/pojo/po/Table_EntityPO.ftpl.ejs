@@ -235,6 +235,8 @@ fields.forEach(field =>{
         <%_ } else if (field.bizType === 'AUDIT_ORG_BY') { -%>
     @OrganizationBy
     @TableField(value = "<%- field.columnName %>", fill = FieldFill.INSERT)
+    <%_ } else if (field.fieldType == "DATETIME" && field.bizType === 'COMMON') { -%>
+    @CreationTimestamp
         <%_ } else if (field.bizType === 'DELETED') { -%>
     <%_ if (field.codeFieldType === "Long" && field.fieldType === 'TIMESTAMP') { -%>
                         <%_ if (databaseType === 'POSTGRESQL') { -%>
@@ -295,7 +297,7 @@ fields.forEach(field =>{
     @Type(type = "org.hibernate.type.TextType")
             <%_ } -%>
         <%_ } -%>
-        <%_ if (field.defaultValue != undefined && field.defaultValue != '' && field.dataType != 'LONGTEXT') { -%>
+        <%_ if (field.defaultValue != undefined && field.defaultValue != '' && field.dataType != 'LONGTEXT' && field.fieldType != "DATETIME") { -%>
             <%_ if (field.dataType == 'VARCHAR') { -%>
     @ColumnDefault("'<%- field.defaultValue %>'")
             <%_ } else { -%>

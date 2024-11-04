@@ -1,7 +1,14 @@
 import {util} from '@flydiy/sandbox';
 import {Model, ModelField, ModelFieldPath, ModelRule} from "./entity/8.0/mda-8.0";
 import {MainHandler} from "../handler.interface";
-import {Compute_Rule_V2, Model_8_0, Required_Rule_V2, Sequence_Rule_V2, Submit_Rule_V2} from "./entity/8.0/model-8.0";
+import {
+    Compute_Rule_V2,
+    Model_8_0,
+    ModelFieldConfig,
+    Required_Rule_V2,
+    Sequence_Rule_V2,
+    Submit_Rule_V2
+} from "./entity/8.0/model-8.0";
 
 export function register() {
     return new InitMdaComponent();
@@ -94,8 +101,10 @@ export class InitMdaComponent extends MainHandler {
                         modelField.nullable = field.nullable;
                         modelField.precision = field.precision;
                         modelField.defaultValue = field.defaultValue;
+                        modelField.modelFieldConfig = field.modelFieldConfig;
                         modelField.refModelCode = field.refModelCode;
                         modelField.refModelFieldName = field.refModelFieldName;
+                        modelField.refModelDisplayFieldNames = field.refModelDisplayFieldNames;
                         modelField.codeFieldType = field.codeFieldType;
                         modelField.refCount = field.refCount;
                         modelField.dynamicConfig = field.dynamicConfig;
