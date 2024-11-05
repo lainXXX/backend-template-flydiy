@@ -827,7 +827,7 @@ export class InitLogicIteratorItem extends MainIteratorItemHandler<string, Logic
                 result.enumType = columnConfig.enum.type
             }
             const table = this.fn.getTableById(modelColumn.modelId);
-            result.propertyType = util.capFirst(table.table.className) + util.capFirst(paramV7.name) + 'Enum';
+            result.propertyType = util.capFirst(table.code) + util.capFirst(paramV7.name) + 'Enum';
             result.enumField = true
         } else if (paramV7.dataDomainId == 'DICT' || paramV7.dataDomainId == 'DICT_NUM') {
             // const modelColumn = modelColumns.find(m => m.id === paramV7.entityAttrId);
