@@ -186,13 +186,13 @@ export class InitMdaComponent extends MainHandler {
                 if (modelField.fieldType != undefined && modelField.fieldType != null) {
                     // 主关系或单引用关系，在字段前缀后添加"*."
                     if (modelField.fieldType == "RELATION_MS_MASTER" || modelField.fieldType == "RELATION_SINGLE_REF") {
-                        prefix = prefix + "*."
+                        // prefix = prefix + "*."
                     } else if (modelField.fieldType == "RELATION_MS_SLAVE") {
                         // 从关系，根据引用数量设置字段前缀
                         if (modelField.refCount != undefined && modelField.refCount != null) {
                             // 单一引用，在字段前缀后添加"*."
                             if (modelField.refCount == "REF_ONE") {
-                                prefix = prefix + "*."
+                                // prefix = prefix + "*."
                             } else if (modelField.refCount == "REF_MANY") {
                                 // 多引用，在字段前缀后添加"*[*]."
                                 prefix = prefix + "*[*]."
@@ -230,13 +230,13 @@ export class InitMdaComponent extends MainHandler {
                 if (modelField.fieldType != undefined && modelField.fieldType != null) {
                     // 主关系或单引用关系，在字段前缀后添加"*."
                     if (modelField.fieldType == "RELATION_MS_MASTER" || modelField.fieldType == "RELATION_SINGLE_REF") {
-                        prefix = prefix + "*."
+                        // prefix = prefix + "*."
                     } else if (modelField.fieldType == "RELATION_MS_SLAVE") {
                         // 从关系，根据引用数量设置字段前缀
                         if (modelField.refCount != undefined && modelField.refCount != null) {
                             // 单一引用，在字段前缀后添加"*."
                             if (modelField.refCount == "REF_ONE") {
-                                prefix = prefix + "*."
+                                // prefix = prefix + "*."
                             } else if (modelField.refCount == "REF_MANY") {
                                 // 多引用，在字段前缀后添加"*[*]."
                                 prefix = prefix + "*[*]."
@@ -272,13 +272,13 @@ export class InitMdaComponent extends MainHandler {
                 if (modelField.fieldType != undefined && modelField.fieldType != null) {
                     // 主关系或单引用关系，在字段前缀后添加"*."
                     if (modelField.fieldType == "RELATION_MS_MASTER" || modelField.fieldType == "RELATION_SINGLE_REF") {
-                        prefix = prefix + "*."
+                        // prefix = prefix + "*."
                     } else if (modelField.fieldType == "RELATION_MS_SLAVE") {
                         // 从关系，根据引用数量设置字段前缀
                         if (modelField.refCount != undefined && modelField.refCount != null) {
                             // 单一引用，在字段前缀后添加"*."
                             if (modelField.refCount == "REF_ONE") {
-                                prefix = prefix + "*."
+                                // prefix = prefix + "*."
                             } else if (modelField.refCount == "REF_MANY") {
                                 // 多引用，在字段前缀后添加"*[*]."
                                 prefix = prefix + "*[*]."
