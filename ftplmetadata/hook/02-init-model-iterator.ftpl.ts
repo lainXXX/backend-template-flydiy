@@ -8,7 +8,7 @@ import {
     Model_Field_Type_Mapping_V2,
     Model_Field_V2,
     Model_V2,
-    ModelIndex_V2, Required_Rule_V2, ColumnConfigFile, ColumnConfigImage
+    ModelIndex_V2, Required_Rule_V2, ColumnConfigFile, ColumnConfigImage, ColumnConfigDatetime
 } from "./entity/8.0/model-8.0";
 import {util} from "@flydiy/sandbox";
 
@@ -202,6 +202,17 @@ export class InitModelIterator extends MainIteratorHandler<Model_V2, any, ModelO
             columnConfigImage.imageExt = imageConfig.imageExt;
 
             modelFieldConfigMetadata.imageConfig = columnConfigImage;
+        }
+
+        // 日期
+        if (modelField.fieldType === 'DATETIME' && modelField.bizType === 'COMMON'
+            && columnConfig && columnConfig.datetimeConfig.dateFormat) {
+            const columnConfigDatetime: ColumnConfigDatetime = new ColumnConfigDatetime();
+            const datetimeConfig = columnConfig.datetimeConfig;
+            columnConfigDatetime.dateFormat = datetimeConfig.dateFormat;
+            columnConfigDatetime.isTimeStamp = datetimeConfig.isTimeStamp;
+
+            modelFieldConfigMetadata.datetimeConfig = columnConfigDatetime;
         }
 
         fieldMetadata.modelFieldConfig = modelFieldConfigMetadata;

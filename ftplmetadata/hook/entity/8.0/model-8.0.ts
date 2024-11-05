@@ -867,6 +867,7 @@ export class ModelFieldConfig {
     enumConfig: ColumnConfigEnum; // 枚举字段
     fileConfig: ColumnConfigFile; // 附件字段
     imageConfig: ColumnConfigImage; // 图片字段
+    datetimeConfig: ColumnConfigDatetime; // 日期字段
 }
 
 export class ColumnConfigTranslate {
@@ -901,6 +902,10 @@ export class ColumnConfigImage {
     imageExt: string[]; // 格式类型
 }
 
+export class ColumnConfigDatetime {
+    dateFormat: string; // 日期格式
+    isTimeStamp: boolean;  // 是否时间戳
+}
 
 export class Model_Config_Extend_Json {
 
