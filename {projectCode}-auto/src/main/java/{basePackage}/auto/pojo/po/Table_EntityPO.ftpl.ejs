@@ -24,6 +24,7 @@ import cn.flydiy.cloud.data.mybatis.annotation.OrganizationBy;
 import cn.flydiy.cloud.data.hibernate.type.json.JsonType;
 import cn.flydiy.cloud.data.hibernate.converter.StringListConverter;
 import cn.flydiy.cloud.data.mybatis.typehandler.base.StringListTypeHandler;
+import cn.flydiy.cloud.data.mybatis.typehandler.base.ModelEngineEnumListTypeHandler;
 import org.hibernate.annotations.*;
 import org.hibernate.annotations.Type;
 import org.hibernate.annotations.Table;
@@ -318,7 +319,7 @@ fields.forEach(field =>{
     @TableField(exist = false)
     private <%- field.codeFieldType %> <%- field.fieldName %>;
     <%_ } else if (field.fieldType === 'ENUM_MULTIPLE_CHOICE') {-%>
-    @TableField(value = "<%- field.columnName %>", typeHandler = StringListTypeHandler.class)
+    @TableField(value = "<%- field.columnName %>", typeHandler = ModelEngineEnumListTypeHandler.class)
     @Convert(converter = StringListConverter.class)
     <%- fn.getColumn(field) %>
     private <%- field.codeFieldType %> <%- field.fieldName %>;
