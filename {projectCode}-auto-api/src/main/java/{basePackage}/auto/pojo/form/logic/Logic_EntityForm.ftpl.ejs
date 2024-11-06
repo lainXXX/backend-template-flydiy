@@ -91,7 +91,7 @@ public class <%- util.capFirst(className) %> extends FORM implements Serializabl
                     <%_ } -%>
     <%_ } else if (inputParam.dictCode != null && inputParam.dictCode != '') { -%>
     @Excel(name = "<%- inputParam.propertyDisplayName.replace(/_/g, '-') %>", dict = "<%- inputParam.dictCode %>")
-    <%_ } else if (inputParam.dataDomainId === 'USER_MULTIPLE_CHOICE' || inputParam.dataDomainId === 'DEPT_MULTIPLE_CHOICE' || inputParam.dataDomainId === 'FILE_ATTACHMENT') { -%>
+    <%_ } else if (inputParam.dataDomainId === 'STAFF_MULTIPLE' || inputParam.dataDomainId === 'DEPT_MULTIPLE' || inputParam.dataDomainId === 'ATTACHMENT') { -%>
     <%_ } else if (inputParam.enumField || inputParam.propertyType == 'Enum') { -%>
     @Excel(name = "<%- inputParam.propertyDisplayName.replace(/_/g, '-') %>", enumImportMethod = "getCodeByDesc")
     <%_ } else { -%>
@@ -109,9 +109,9 @@ public class <%- util.capFirst(className) %> extends FORM implements Serializabl
         <%_ } -%>
     <%_ } -%>
     @JsonProperty(value = "<%- inputParam.propertyName %>")
-<%_ if (inputParam.dataDomainId === 'USER_MULTIPLE_CHOICE' || inputParam.dataDomainId === 'DEPT_MULTIPLE_CHOICE') { -%>
+<%_ if (inputParam.dataDomainId === 'STAFF_MULTIPLE' || inputParam.dataDomainId === 'DEPT_MULTIPLE') { -%>
     private <%- importPropType %> <%- inputParam.propertyName %> = new ArrayList<>();
-<% } else if (inputParam.dataDomainId === 'FILE_ATTACHMENT') { -%>
+<% } else if (inputParam.dataDomainId === 'ATTACHMENT') { -%>
     private List<AttachmentFieldInfo> <%- inputParam.propertyName %>;
 <% } else { -%>
     private <%- importPropType %> <%- inputParam.propertyName %>;
@@ -136,7 +136,7 @@ public class <%- util.capFirst(className) %> extends FORM implements Serializabl
     @Excel(name = "<%- inputParam.propertyDisplayName %>", importFormat = "yyyy-MM-dd HH:mm:ss", exportFormat = "yyyy-MM-dd HH:mm:ss")
 <%_ } else if (inputParam.dictCode != null && inputParam.dictCode != '') { -%>
     @Excel(name = "<%- inputParam.propertyDisplayName.replace(/_/g, '-') %>", dict = "<%- inputParam.dictCode %>")
-<%_ } else if (inputParam.dataDomainId === 'USER_MULTIPLE_CHOICE' || inputParam.dataDomainId === 'DEPT_MULTIPLE_CHOICE' || inputParam.dataDomainId === 'FILE_ATTACHMENT') { -%>
+<%_ } else if (inputParam.dataDomainId === 'STAFF_MULTIPLE' || inputParam.dataDomainId === 'DEPT_MULTIPLE' || inputParam.dataDomainId === 'ATTACHMENT') { -%>
 <%_ } else if (inputParam.enumField || inputParam.propertyType == 'Enum') { -%>
     @Excel(name = "<%- inputParam.propertyDisplayName.replace(/_/g, '-') %>", enumImportMethod = "getCodeByDesc")
 <%_ } else { -%>
@@ -186,7 +186,7 @@ public class <%- util.capFirst(className) %> extends FORM implements Serializabl
     @Valid
     <%_
             // 添加入参的子对象属性
-            if (inputParam.array && inputParam.dataDomainId !== 'USER_MULTIPLE_CHOICE' && inputParam.dataDomainId !== 'DEPT_MULTIPLE_CHOICE' && inputParam.dataDomainId !== 'FILE_ATTACHMENT') {
+            if (inputParam.array && inputParam.dataDomainId !== 'STAFF_MULTIPLE' && inputParam.dataDomainId !== 'DEPT_MULTIPLE' && inputParam.dataDomainId !== 'ATTACHMENT') {
                 let listType = `List<${logicClassNamePrefix + inputParam.realTypeName + SUFFIX_CLASS_NAME}>`;
     -%>
     <%_ if (inputParam.children == null || inputParam.children.length === 0) {-%>
@@ -213,7 +213,7 @@ public class <%- util.capFirst(className) %> extends FORM implements Serializabl
             }
         } else {
             let paramType = inputParam.propertyType == 'Enum' ? (entityName + util.capFirst(inputParam.propertyName) + 'Enum') : inputParam.propertyType  -%>
-        <%_ if (inputParam.array && inputParam.dataDomainId !== 'USER_MULTIPLE_CHOICE' && inputParam.dataDomainId !== 'DEPT_MULTIPLE_CHOICE' && inputParam.dataDomainId !== 'FILE_ATTACHMENT') {  -%>
+        <%_ if (inputParam.array && inputParam.dataDomainId !== 'STAFF_MULTIPLE' && inputParam.dataDomainId !== 'DEPT_MULTIPLE' && inputParam.dataDomainId !== 'ATTACHMENT') {  -%>
     <%_ if ( inputParam.relatedPropertyName != undefined && inputParam.relatedPropertyName != null ) { -%>
     @Meta(rawModel = "<%- inputParam.refModelCode %>", rawField = "<%- inputParam.relatedPropertyName %>")
     <%_ } -%>
@@ -224,9 +224,9 @@ public class <%- util.capFirst(className) %> extends FORM implements Serializabl
     @Meta(rawModel = "<%- inputParam.refModelCode %>",rawField = "<%- inputParam.relatedPropertyName %>")
     <%_ } -%>
     @JsonProperty(value = "<%- inputParam.propertyName %>")
-    <%_ if (inputParam.dataDomainId === 'USER_MULTIPLE_CHOICE' || inputParam.dataDomainId === 'DEPT_MULTIPLE_CHOICE') { -%>
+    <%_ if (inputParam.dataDomainId === 'STAFF_MULTIPLE' || inputParam.dataDomainId === 'DEPT_MULTIPLE') { -%>
     private <%- paramType %> <%- inputParam.propertyName %> = new ArrayList<>();
-    <% } else if (inputParam.dataDomainId === 'FILE_ATTACHMENT') { -%>
+    <% } else if (inputParam.dataDomainId === 'ATTACHMENT') { -%>
     private List<AttachmentFieldInfo> <%- inputParam.propertyName %>;
     <% } else { -%>
     private <%- paramType %> <%- inputParam.propertyName %>;
@@ -307,7 +307,7 @@ inputParams.forEach(inputParam => {
         @Valid
         <%_
         // 添加入参的子对象属性
-            if (children.array && children.dataDomainId !== 'USER_MULTIPLE_CHOICE' && children.dataDomainId !== 'DEPT_MULTIPLE_CHOICE' && children.dataDomainId !== 'FILE_ATTACHMENT') {
+            if (children.array && children.dataDomainId !== 'STAFF_MULTIPLE' && children.dataDomainId !== 'DEPT_MULTIPLE' && children.dataDomainId !== 'ATTACHMENT') {
             let listType = `List<${logicClassNamePrefix  + children.realTypeName + SUFFIX_CLASS_NAME}>`;
         -%>
         <%_ if (children.children == null || children.children.length === 0) {-%>
@@ -355,12 +355,12 @@ inputParams.forEach(inputParam => {
         @Meta(rawModel = "<%- children.refModelCode %>",rawField = "<%- children.relatedPropertyName %>")
         <%_ } -%>
         @JsonProperty(value = "<%- children.propertyName %>")
-        <%_ if (children.array && children.dataDomainId !== 'USER_MULTIPLE_CHOICE' && children.dataDomainId !== 'DEPT_MULTIPLE_CHOICE' && children.dataDomainId !== 'FILE_ATTACHMENT') {-%>
+        <%_ if (children.array && children.dataDomainId !== 'STAFF_MULTIPLE' && children.dataDomainId !== 'DEPT_MULTIPLE' && children.dataDomainId !== 'ATTACHMENT') {-%>
         private List<<%- children.propertyType %>> <%- children.propertyName %> = new ArrayList<>();
-        <% } else if (children.dataDomainId === 'FILE_ATTACHMENT') { -%>
+        <% } else if (children.dataDomainId === 'ATTACHMENT') { -%>
         private List<AttachmentFieldInfo> <%- children.propertyName %>;
         <%_ } else { -%>
-        <%_ if (children.dataDomainId === 'USER_MULTIPLE_CHOICE' || children.dataDomainId === 'DEPT_MULTIPLE_CHOICE') { -%>
+        <%_ if (children.dataDomainId === 'STAFF_MULTIPLE' || children.dataDomainId === 'DEPT_MULTIPLE') { -%>
         private <%- children.propertyType %> <%- children.propertyName %> = new ArrayList<>();
         <% } else { -%>
         private <%- children.propertyType %> <%- children.propertyName %>;
@@ -430,18 +430,18 @@ inputParams.forEach(inputParam => {
             <%_ } -%>
                 @JsonProperty(value = "<%- sonChildren.propertyName %>")
                 <%_ if (sonChildren.dataDomainId === 'Object') { -%>
-            <%_  if (sonChildren.array && sonChildren.dataDomainId !== 'USER_MULTIPLE_CHOICE' && sonChildren.dataDomainId !== 'DEPT_MULTIPLE_CHOICE' && sonChildren.dataDomainId !== 'FILE_ATTACHMENT') { -%>
+            <%_  if (sonChildren.array && sonChildren.dataDomainId !== 'STAFF_MULTIPLE' && sonChildren.dataDomainId !== 'DEPT_MULTIPLE' && sonChildren.dataDomainId !== 'ATTACHMENT') { -%>
                 private List<Object> <%- sonChildren.propertyName %> = new ArrayList<>();
              <%_ } else { -%>
                 private Object <%- sonChildren.propertyName %>;
             <%_ } _%>
             <%_ } else { -%>
-            <%_ if (sonChildren.array && sonChildren.dataDomainId !== 'USER_MULTIPLE_CHOICE' && sonChildren.dataDomainId !== 'DEPT_MULTIPLE_CHOICE' && sonChildren.dataDomainId !== 'FILE_ATTACHMENT') {-%>
+            <%_ if (sonChildren.array && sonChildren.dataDomainId !== 'STAFF_MULTIPLE' && sonChildren.dataDomainId !== 'DEPT_MULTIPLE' && sonChildren.dataDomainId !== 'ATTACHMENT') {-%>
                 private List<<%- sonChildren.propertyType %>> <%- sonChildren.propertyName %> = new ArrayList<>();
-            <% } else if (sonChildren.dataDomainId === 'FILE_ATTACHMENT') { -%>
+            <% } else if (sonChildren.dataDomainId === 'ATTACHMENT') { -%>
                 private List<AttachmentFieldInfo> <%- sonChildren.propertyName %>;
             <%_ }  else { -%>
-            <%_ if (sonChildren.dataDomainId === 'USER_MULTIPLE_CHOICE' || sonChildren.dataDomainId === 'DEPT_MULTIPLE_CHOICE') { -%>
+            <%_ if (sonChildren.dataDomainId === 'STAFF_MULTIPLE' || sonChildren.dataDomainId === 'DEPT_MULTIPLE') { -%>
                 private <%- sonChildren.propertyType %> <%- sonChildren.propertyName %> = new ArrayList<>();
             <% } else { -%>
                 private <%- sonChildren.propertyType %> <%- sonChildren.propertyName %>;
