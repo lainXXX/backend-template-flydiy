@@ -809,6 +809,7 @@ export class InitLogicIteratorItem extends MainIteratorItemHandler<string, Logic
 
     // 将V7版本的入参转换为V6
     private inParamConvertV7ToV6(paramV7: LogicInputParam_7_0, modelMap: ModelMap, modelColumnMap: ModelColumnMap): InputParam_6_0 {
+        debugger
         const result = new InputParam_6_0();
         result.id = paramV7.id;
         result.logicId = paramV7.logicId;
@@ -822,13 +823,16 @@ export class InitLogicIteratorItem extends MainIteratorItemHandler<string, Logic
             result.enumType = 'String';
             // const modelColumn = modelColumns.find(m => m.id === paramV7.entityAttrId);
             const modelColumn = modelColumnMap[paramV7.entityAttrId];
-            const columnConfig = modelColumn.columnConfig;
-            if (columnConfig && columnConfig.enum && columnConfig.enum.code && columnConfig.enum.type) {
-                result.enumType = columnConfig.enum.type
+
+            if (modelColumn != null && modelColumn != undefined) {
+                const columnConfig = modelColumn.columnConfig;
+                if (columnConfig && columnConfig.enum && columnConfig.enum.code && columnConfig.enum.type) {
+                    result.enumType = columnConfig.enum.type
+                }
+                const table = this.fn.getTableById(modelColumn.modelId);
+                result.propertyType = util.capFirst(table.code) + util.capFirst(paramV7.name) + 'Enum';
+                result.enumField = true
             }
-            const table = this.fn.getTableById(modelColumn.modelId);
-            result.propertyType = util.capFirst(table.code) + util.capFirst(paramV7.name) + 'Enum';
-            result.enumField = true
         } else if (paramV7.dataDomainId == 'DICT' || paramV7.dataDomainId == 'DICT_NUM') {
             // const modelColumn = modelColumns.find(m => m.id === paramV7.entityAttrId);
             const modelColumn = modelColumnMap[paramV7.entityAttrId];
@@ -886,27 +890,29 @@ export class InitLogicIteratorItem extends MainIteratorItemHandler<string, Logic
             const enumConfig: ApiParamConfigEnum = new ApiParamConfigEnum();
             const values: ApiParamEnumValue[] = [];
             const modelColumn = modelColumnMap[paramV7.entityAttrId];
-            const columnConfig = modelColumn.columnConfig;
-            if (columnConfig && columnConfig.enum && columnConfig.enum.code && columnConfig.enum.type) {
-                result.enumType = columnConfig.enum.type
-                enumConfig.code = columnConfig.enum.code;
-                enumConfig.name = columnConfig.enum.name;
-                enumConfig.desc = columnConfig.enum.desc;
-                enumConfig.type = columnConfig.enum.type;
-                if (columnConfig.enum.values) {
-                    columnConfig.enum.values.forEach(columnEnumValue => {
-                        const paramEnumValue: ApiParamEnumValue = new ApiParamEnumValue();
-                        paramEnumValue.value = columnEnumValue.value;
-                        paramEnumValue.desc = columnEnumValue.desc;
-                        values.push(paramEnumValue);
-                    })
+            if (modelColumn != null && modelColumn != undefined) {
+                const columnConfig = modelColumn.columnConfig;
+                if (columnConfig && columnConfig.enum && columnConfig.enum.code && columnConfig.enum.type) {
+                    result.enumType = columnConfig.enum.type
+                    enumConfig.code = columnConfig.enum.code;
+                    enumConfig.name = columnConfig.enum.name;
+                    enumConfig.desc = columnConfig.enum.desc;
+                    enumConfig.type = columnConfig.enum.type;
+                    if (columnConfig.enum.values) {
+                        columnConfig.enum.values.forEach(columnEnumValue => {
+                            const paramEnumValue: ApiParamEnumValue = new ApiParamEnumValue();
+                            paramEnumValue.value = columnEnumValue.value;
+                            paramEnumValue.desc = columnEnumValue.desc;
+                            values.push(paramEnumValue);
+                        })
+                    }
+                    enumConfig.values = values;
                 }
-                enumConfig.values = values;
+                result.enumConfig = enumConfig;
+                const table = this.fn.getTableById(modelColumn.modelId);
+                result.propertyType = util.capFirst(table.code) + util.capFirst(paramV7.name) + 'Enum';
+                result.enumField = true
             }
-            result.enumConfig = enumConfig;
-            const table = this.fn.getTableById(modelColumn.modelId);
-            result.propertyType = util.capFirst(table.code) + util.capFirst(paramV7.name) + 'Enum';
-            result.enumField = true
         } else if (paramV7.dataDomainId == 'DICT' || paramV7.dataDomainId == 'DICT_NUM') {
             // const modelColumn = modelColumns.find(m => m.id === paramV7.entityAttrId);
             const modelColumn = modelColumnMap[paramV7.entityAttrId];
