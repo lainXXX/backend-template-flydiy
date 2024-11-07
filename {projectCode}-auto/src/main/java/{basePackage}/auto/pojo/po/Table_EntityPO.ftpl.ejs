@@ -1,6 +1,6 @@
 <%_
 const fields = entityMetadata.modelFields;
-const index = entityMetadata.modelIndex;
+const index = entityMetadata.modelOrdinaryIndex;
 const modelConfig = entityMetadata.modelConfig;
 const databaseType = projectInfo.databaseType;
 const primaryKeyField = fn.getPrimaryKey(entityMetadata.code) ;
@@ -96,7 +96,7 @@ if (entityMetadata.extendJson && entityMetadata.extendJson.annotation && entityM
 @javax.persistence.Table(indexes = {
     <%_ index.forEach ((item, size) => {
         const columnList = item.columns && item.columns.length > 0
-                ? item.columns.map(column => column.fieldName).join(",")
+                ? item.columns.map(column => column.columnName).join(",")
                 : ""; -%>
         <%_ if (size == index.length - 1) { -%>
             @Index(name = "<%- item.name %>", columnList = "<%- columnList %>", unique = <%- item.isUnique %>)

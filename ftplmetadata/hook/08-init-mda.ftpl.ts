@@ -1,10 +1,9 @@
 import {util} from '@flydiy/sandbox';
-import {Model, ModelField, ModelFieldPath, ModelRule} from "./entity/8.0/mda-8.0";
+import {Model, Model_Index, Model_Index_Column, ModelField, ModelFieldPath, ModelRule} from "./entity/8.0/mda-8.0";
 import {MainHandler} from "../handler.interface";
 import {
     Compute_Rule_V2,
     Model_8_0,
-    ModelFieldConfig,
     Required_Rule_V2,
     Sequence_Rule_V2,
     Submit_Rule_V2
@@ -113,6 +112,40 @@ export class InitMdaComponent extends MainHandler {
 
                 }
                 model.modelFields = modelFields;
+
+                if (table.modelUniqueIndex) {
+
+                    let modelUniqueIndex: Model_Index[] = [];
+
+                   table.modelUniqueIndex.forEach(uniqIndex => {
+
+                       let modelIndex: Model_Index = new Model_Index();
+                       modelIndex.name = uniqIndex.name;
+                       modelIndex.isUnique = uniqIndex.isUnique;
+                       if (!uniqIndex.columns) {
+                           return
+                       }
+                       let modelIndexColumns: Model_Index_Column[] = [];
+
+                       uniqIndex.columns.forEach(column => {
+
+                           let modelIndexColumn: Model_Index_Column = new Model_Index_Column();
+                           modelIndexColumn.fieldName = column.fieldName;
+                           modelIndexColumn.columnName = column.columnName;
+                           modelIndexColumn.direction = column.direction;
+
+                           modelIndexColumns.push(modelIndexColumn)
+
+                       })
+                       modelIndex.columns = modelIndexColumns
+
+                       modelUniqueIndex.push(modelIndex)
+
+                   })
+
+                    model.modelIndexList = modelUniqueIndex;
+
+                }
 
                 models.push(model);
             }

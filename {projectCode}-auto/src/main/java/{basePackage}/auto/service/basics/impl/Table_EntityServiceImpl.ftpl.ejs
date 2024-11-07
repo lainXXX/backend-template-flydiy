@@ -187,13 +187,13 @@ if (modelConfig && modelConfig.enableTreeStructure) {
 
 <%# 验证字段组合唯一性是否重复 -%>
 <%_ table = fn.getCurrentTable();
-if (table.modelIndex && table.modelIndex.isUnique) { -%>
+if (table.modelUniqueIndex) { -%>
 
 // 验证字段组合唯一性是否重复
-<%_ table.modelIndex.forEach((complexIndex, cidx) => {
+<%_ table.modelUniqueIndex.forEach((complexIndex, cidx) => {
     let pairStr = "";
     complexIndex.columns.forEach((col, idx) => {
-        const uniqueName = util.capFirst(col.name);
+        const uniqueName = util.capFirst(col.fieldName);
         const uniqueValue = 'record.get' + uniqueName + '()'
         if(pairStr) {
             pairStr = pairStr + ',';
@@ -277,12 +277,12 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
 <%_ existSavedField = true; -%>
 <%# 验证字段组合唯一性是否重复 -%>
 <%_ table = fn.getCurrentTable();
-if (table.modelIndex && table.modelIndex.isUnique) { -%>
+if (table.modelUniqueIndex) { -%>
 // 验证字段组合唯一性是否重复
-<%_ table.modelIndex.forEach((complexIndex, cidx) => {
+<%_ table.modelUniqueIndex.forEach((complexIndex, cidx) => {
     let pairStr = "";
     complexIndex.columns.forEach((col, idx) => {
-        const uniqueName = util.capFirst(col.name);
+        const uniqueName = util.capFirst(col.fieldName);
         const uniqueValue = 'record.get' + uniqueName + '()'
         if(pairStr) {
             pairStr = pairStr + ',';
@@ -604,16 +604,16 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
     }
 
 <%_ table = fn.getCurrentTable()
-    if (table.modelIndex && table.modelIndex.isUnique) { -%>
+    if (table.modelUniqueIndex) { -%>
     @Override
     public Long listCountByUnique(<%- className %>Query query) {
 
         // 验证字段组合唯一性是否重复
         LambdaQueryWrapper<<%- pojoPOClassName %>> queryWrapper = Wrappers.<<%- pojoPOClassName %>>lambdaQuery();
 
-    <%_ table.modelIndex.forEach((complexIndex, cidx) => {
+    <%_ table.modelUniqueIndex.forEach((complexIndex, cidx) => {
         complexIndex.columns.forEach((col, idx) => {
-            const uniqueName = util.capFirst(col.name)
+            const uniqueName = util.capFirst(col.fieldName)
             const uniqueGet = 'get' + uniqueName
             const uniqueValue = 'query.get' + uniqueName + '()' -%>
         queryWrapper.eq(ObjectUtil.isNotEmpty(<%- uniqueValue %>), <%- pojoPOClassName %>::<%- uniqueGet %>, <%- uniqueValue %>);
@@ -652,12 +652,12 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
         <%_ existSavedField = true; -%>
 <%# 验证字段组合唯一性是否重复 -%>
 <%_ table = fn.getCurrentTable()
-if (table.modelIndex && table.modelIndex.isUnique) { -%>
+if (table.modelUniqueIndex) { -%>
     // 验证字段组合唯一性是否重复
-    <%_ table.modelIndex.forEach((complexIndex, cidx) => {
+    <%_ table.modelUniqueIndex.forEach((complexIndex, cidx) => {
     let pairStr = "";
     complexIndex.columns.forEach((col, idx) => {
-        const uniqueName = util.capFirst(col.name)
+        const uniqueName = util.capFirst(col.fieldName)
         const uniqueValue = 'record.get' + uniqueName + '()'
         if(pairStr) {
             pairStr = pairStr + ',';
@@ -976,10 +976,10 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
             <%_ }) -%>
         <%_ } -%>
         <%_ table = fn.getCurrentTable()
-        if (table.modelIndex && table.modelIndex.isUnique) {
+        if (table.modelUniqueIndex) {
         let indexColumnSize = 0; -%>
         // 验证字段组合唯一性是否重复
-        <%_ table.modelIndex.forEach((complexIndex, cidx) => {
+        <%_ table.modelUniqueIndex.forEach((complexIndex, cidx) => {
         let pairStr = "";
         let uniqueName = "";
         let uniqueNameLower = "";
@@ -988,9 +988,9 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
         let errorMessage = "";
         indexColumnSize = complexIndex.columns.length;
         complexIndex.columns.forEach((col, idx) => {
-            columnDisplayName = col.name.replace(/_/g, '-')
-            uniqueName = util.capFirst(col.name)
-            uniqueNameLower = util.uncapFirst(col.name)
+            columnDisplayName = col.fieldName.replace(/_/g, '-')
+            uniqueName = util.capFirst(col.fieldName)
+            uniqueNameLower = util.uncapFirst(col.fieldName)
             uniqueValue = 'importExcelForm.get' + uniqueName + '()'
             if(pairStr) {
                 pairStr = pairStr + ', ';

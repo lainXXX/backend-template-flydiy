@@ -555,9 +555,14 @@ export class Model_8_0 {
     extendJson: ExtendJson_8_0;
 
     /**
-     * 模型索引
+     * 模型普通索引
      */
-    modelIndex: Model_Index_8_0[];
+    modelOrdinaryIndex: Model_Index_8_0[];
+
+    /**
+     * 模型唯一索引
+     */
+    modelUniqueIndex: Model_Index_8_0[];
 
     /**
      * 模型配置
@@ -957,6 +962,11 @@ export class Model_Index_Column {
      * 字段名称
      */
     fieldName: string;
+
+    /**
+     * 数据库字段名称
+     */
+    columnName: string;
 
     /**
      * 排序方向
