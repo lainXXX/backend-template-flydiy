@@ -304,8 +304,9 @@ export class QueryModelFtpl extends DatabaseMetadataHandler {
             "\tmodel_id as modelId, \n" +
             "\tfield_name as fieldName, \n" +
             "\tcolumn_name as name, \n" +
-            "\tdisplay_name as description, \n" +
-            "\tbiz_type as bizType, \n" +
+            "\tdisplay_name as displayName, \n" +
+            "\tfield_type as dataDomainId, \n" +
+            "\tCASE biz_type WHEN 'AUDIT_ORG_BY' THEN 'ORG_BY' WHEN 'AUDIT_OWNED_BY' THEN 'OWNED_BY' ELSE biz_type END as bizType, \n" +
             "\tis_primary_key as isPrimaryKey, \n" +
             "\tis_sys as isSysColumn, \n" +
             "\tsort \n" +
@@ -313,6 +314,7 @@ export class QueryModelFtpl extends DatabaseMetadataHandler {
             "WHERE work_id = ?  \n" +
             "\tAND project_id = ? \n" +
             "\tAND is_deleted = '0' \n" +
+            "\tAND model_id is not null \n" +
             "ORDER BY sort;",
             [
                 workId,
