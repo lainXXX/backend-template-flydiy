@@ -31,7 +31,8 @@ export class InitModelIteratorItem extends MainIteratorItemHandler<Model_V2, any
         const sysModelFieldList: Model_Field_V2[] = options.sysModelFieldList;
         const modelFieldRecord: Record<string, Model_Field_8_0[]> = options.modelFieldRecord;
         const modelMetadata: Model_8_0 = new Model_8_0();
-        const modelIndexMetadataList: Model_Index_8_0[] = [];
+        const modelOrdinaryIndexMetadataList: Model_Index_8_0[] = [];
+        const modelUniqueIndexMetadataList: Model_Index_8_0[] = [];
         const modelConfigMetadata: Model_Config_8_0 = new Model_Config_8_0();
 
         // 模型信息
@@ -90,15 +91,21 @@ export class InitModelIteratorItem extends MainIteratorItemHandler<Model_V2, any
                         }
                         const modelIndexColumnMetadata: Model_Index_Column = new Model_Index_Column();
                         modelIndexColumnMetadata.fieldId = indexFieldList[0].id;
-                        modelIndexColumnMetadata.fieldName = indexFieldList[0].columnName;
+                        modelIndexColumnMetadata.columnName = indexFieldList[0].columnName;
+                        modelIndexColumnMetadata.fieldName = modelIndexColumn.fieldName;
                         modelIndexColumnMetadata.direction = modelIndexColumn.direction;
                         indexColumnMetadata.push(modelIndexColumnMetadata);
                     }
                     indexMetadata.columns = indexColumnMetadata;
-                    modelIndexMetadataList.push(indexMetadata);
+                    if (indexMetadata.isUnique) {
+                        modelUniqueIndexMetadataList.push(indexMetadata);
+                    } else {
+                        modelOrdinaryIndexMetadataList.push(indexMetadata);
+                    }
                 }
             }
-            modelMetadata.modelIndex = modelIndexMetadataList;
+            modelMetadata.modelOrdinaryIndex = modelOrdinaryIndexMetadataList;
+            modelMetadata.modelUniqueIndex = modelUniqueIndexMetadataList;
         }
 
         // 模型关联关系构造

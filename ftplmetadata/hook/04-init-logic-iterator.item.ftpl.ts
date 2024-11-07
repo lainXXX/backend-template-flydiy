@@ -809,7 +809,6 @@ export class InitLogicIteratorItem extends MainIteratorItemHandler<string, Logic
 
     // 将V7版本的入参转换为V6
     private inParamConvertV7ToV6(paramV7: LogicInputParam_7_0, modelMap: ModelMap, modelColumnMap: ModelColumnMap): InputParam_6_0 {
-        debugger
         const result = new InputParam_6_0();
         result.id = paramV7.id;
         result.logicId = paramV7.logicId;
