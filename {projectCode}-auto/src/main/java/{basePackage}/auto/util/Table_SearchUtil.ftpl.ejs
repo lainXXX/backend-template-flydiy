@@ -142,7 +142,7 @@ public class <%- className %>SearchUtil {
                 <%_ } -%>
             <%_ } -%>
         <%_ } -%>
-        lambdaQueryWrapper.groupBy(<%- poClassName + 'PO' %>::getId);
+        lambdaQueryWrapper.distinct();
 
         lambdaQueryWrapper.orderByDesc(<%- poClassName + 'PO' %>::getCreatedDate);
 
@@ -318,7 +318,7 @@ public class <%- className %>SearchUtil {
     <%_ if (haveDept) { -%>
         parseWhereDeptSql(logicQueryList, lambdaQueryWrapper);
     <%_ } -%>
-        lambdaQueryWrapper.groupBy(<%- poClassName + 'PO' %>::getId);
+        lambdaQueryWrapper.distinct();
         return lambdaQueryWrapper;
     }
 
@@ -492,7 +492,7 @@ public class <%- className %>SearchUtil {
         <%_ if (haveDept) { -%>
         parseWhereDeptSql(logicQueryList, lambdaQueryWrapper);
         <%_ } -%>
-        lambdaQueryWrapper.groupBy(<%- poClassName + 'PO' %>::getId);
+        lambdaQueryWrapper.distinct();
         return lambdaQueryWrapper;
     }
 <%_ let sort = 2
