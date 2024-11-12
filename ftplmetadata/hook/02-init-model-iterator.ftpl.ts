@@ -134,6 +134,7 @@ export class InitModelIterator extends MainIteratorHandler<Model_V2, any, ModelO
         fieldMetadata.primaryKeyPolicy = modelField.primaryKeyPolicy;
         fieldMetadata.isSys = modelField.isSys == "1" ? true : false;
         fieldMetadata.dictCode = modelField.dictCode;
+        fieldMetadata.optionsCode = modelField.optionsCode;
         fieldMetadata.refWorkId = modelField.refWorkId;
         fieldMetadata.refProjectId = modelField.refProjectId;
         fieldMetadata.refModelCode = modelField.refModelCode;
@@ -264,32 +265,17 @@ export class InitModelIterator extends MainIteratorHandler<Model_V2, any, ModelO
             codeFieldType = "List<AttachmentFieldInfo>";
         } else if (field.fieldType == "OBJECT") {
             codeFieldType = "JsonNode";
-        } else if (field.fieldType == "ENUM_SINGLE_CHOICE") {
-            const modelFieldConfig = field.modelFieldConfig;
-            if (modelFieldConfig != null) {
-                const columnConfigEnum = modelFieldConfig.enumConfig;
-                if (columnConfigEnum != null && columnConfigEnum.code != null) {
-                    codeFieldType = util.capFirst(model.code) + util.capFirst(field.fieldName) + "Enum";
-                } else {
-                    if (field.dataType == "VARCHAR") {
-                        codeFieldType = "String";
-                    } else if (field.dataType == "INT") {
-                        codeFieldType = "Integer";
-                    }
+        } else if (field.fieldType == "OPTIONS_SINGLE_CHOICE") {
+            if (field.optionsCode != null) {
+                codeFieldType = util.capFirst(field.optionsCode) + "Enum";
+                if (field.dataType == "VARCHAR") {
+                    codeFieldType = "String";
+                } else if (field.dataType == "INT") {
+                    codeFieldType = "Integer";
                 }
             }
         } else if (field.fieldType == "ENUM_MULTIPLE_CHOICE") {
-            const modelFieldConfig = field.modelFieldConfig;
-            if (modelFieldConfig != null) {
-                const columnConfigEnum = modelFieldConfig.enumConfig;
-                if (columnConfigEnum != null && columnConfigEnum.code != null) {
-                    codeFieldType = "List<" + util.capFirst(model.code) + util.capFirst(field.fieldName) + "Enum>";
-                } else {
-                    if (field.dataType == "VARCHAR") {
-                        codeFieldType = "List<String>";
-                    }
-                }
-            }
+            codeFieldType = "List<String>";
         } else if (field.fieldType == "RELATION_MS_SLAVE") {
             // 主从-从为虚拟字段，需要根据refCount去判断是单个对象还是集合
             codeFieldType = util.capFirst(field.refModelCode);

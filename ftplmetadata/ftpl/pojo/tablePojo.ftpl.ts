@@ -15,6 +15,7 @@ export class TablePojoFtpl extends MainHandler {
         tables: any,
         projectCode: any,
         basePackage: any,
+        optionList: any,
     }
 
     fn: {
@@ -29,6 +30,7 @@ export class TablePojoFtpl extends MainHandler {
             tables: MD.tables,
             projectCode: MD.projectCode,
             basePackage: MD.basePackage,
+            optionList: MD.optionList,
         }
 
         this.fn = {
@@ -42,6 +44,8 @@ export class TablePojoFtpl extends MainHandler {
         const projectInfo = this.in.projectInfo;
         const tables = this.in.tables;
         const baseDependence = this.in.baseDependence;
+        const optionList = this.in.optionList;
+
 
         let basePackage = projectInfo.basePackage + ".auto.pojo.po";
 
@@ -83,25 +87,25 @@ export class TablePojoFtpl extends MainHandler {
                         util: util,
                         fn: this.fn
                     }));
+        }
 
+        if (optionList && optionList.length > 0) {
             // Enum
-            for (const field of entityMetadata.modelFields) {
-                if (field.fieldType == "ENUM_SINGLE_CHOICE" || field.fieldType == "ENUM_MULTIPLE_CHOICE") {
-                    let enumClassName = className + util.capFirst(field.fieldName) + 'Enum';
-                    await fs.writeFile(`${autoApiSourceBasePath}/enums/${enumClassName}.java`,
-                        await ejs.render(
-                            await fs.getFtplEjs(`/${autoApiEjsBasePath}/enums/Table_FieldEnum.ftpl.ejs`),
-                            {
-                                entityMetadata: entityMetadata,
-                                basePackage: enumPackage,
-                                baseDependence: baseDependence,
-                                className: enumClassName,
-                                field: field,
-                                util: util,
-                            }));
-                }
+            for (const option of optionList) {
+                let enumClassName = util.capFirst(option.code) + 'Enum';
+                await fs.writeFile(`${autoApiSourceBasePath}/enums/${enumClassName}.java`,
+                    await ejs.render(
+                        await fs.getFtplEjs(`/${autoApiEjsBasePath}/enums/Table_FieldEnum.ftpl.ejs`),
+                        {
+                            option: option,
+                            basePackage: enumPackage,
+                            baseDependence: baseDependence,
+                            className: enumClassName,
+                            util: util,
+                        }));
             }
         }
+
 
         await fs.writeFile(`${autoSourceBasePath}/pojo/po/package-info.java`,
             await ejs.render(

@@ -1,10 +1,10 @@
 package <%- basePackage %>;
 <%_ let enumType = 'String';
     let interfaceType = 'IStringEnum';
-    if (field.modelFieldConfig && field.modelFieldConfig.enumConfig && field.modelFieldConfig.enumConfig.type) {
-        enumType = field.modelFieldConfig.enumConfig.type;
+    if (option.dataType) {
+        enumType = option.dataType;
     }
-    if (enumType === 'Integer') {
+    if (option.dataType === 'number') {
         interfaceType = 'IIntegerEnum';
     }
 -%>
@@ -25,23 +25,21 @@ import com.alibaba.fastjson2.annotation.JSONField;
  */
 @Getter
 @AllArgsConstructor
-public enum <%-className %> implements <%-interfaceType %>, IEnum {
-    <%_ if (field.modelFieldConfig && field.modelFieldConfig.enumConfig) {
-        let enumConfig = field.modelFieldConfig.enumConfig;
-        enumConfig.values.forEach(em => {
-        let enumName = field.fieldName + "_" + em.value -%>
-<%_ if (enumType == 'Integer') { -%>
+public enum <%- className %> implements <%- interfaceType %>, IEnum {
+    <%_ if (option.optionDataList && option.optionDataList.length > 0) {
+        option.optionDataList.forEach(em => { -%>
+<%_ if (enumType == 'number') { -%>
 
     /**
-     * <%-em.desc %>
+     * <%- em.description %>
      */
-    <%-util.toUpperCase(enumName) %>(<%-em.value %>, "<%-em.desc %>"),
+    <%-util.toUpperCase(em.code) %>(<%- em.code %>, "<%- em.name %>"),
 <%_ } else { -%>
 
     /**
-     * <%-em.desc %>
+     * <%- em.description %>
      */
-    <%-util.toUpperCase(enumName) %>("<%-em.value %>", "<%-em.desc %>"),
+    <%-util.toUpperCase(em.code) %>("<%- em.code %>", "<%- em.name %>"),
 <%_ } -%>
         <%_ }) -%>
     <%_ } -%>
@@ -76,7 +74,7 @@ public enum <%-className %> implements <%-interfaceType %>, IEnum {
 
     @Override
     public String enumName() {
-        return "<%- field.modelFieldConfig.enumConfig.name %>";
+        return "<%- option.name %>";
     }
 
 }
