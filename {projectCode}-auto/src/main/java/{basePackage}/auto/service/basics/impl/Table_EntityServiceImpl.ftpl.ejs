@@ -210,7 +210,11 @@ if (table.modelUniqueIndex) { -%>
         record = RuntimeDataSocpeFieldFilterUtil.beforeWrite(record);
         <%_ }  -%>
         <%_ if (modelConfig && modelConfig.enableTreeStructure) { -%>
+            <%_ if (modelConfig && modelConfig.enableLogicDelete) { -%>
+        logicSave(record);
+            <%_ } else { -%>
         save(record);
+            <%_ } -%>
         <%_ } else { -%>
         mapper.insert(record);
         <%_ } -%>
