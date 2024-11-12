@@ -101,6 +101,8 @@ export class QueryOptionFtpl extends DatabaseMetadataHandler {
                     }
                     option.optionDataList = optionDataListByType_8_0;
                 }
+                optionList.push(option)
+
             }
         }
 

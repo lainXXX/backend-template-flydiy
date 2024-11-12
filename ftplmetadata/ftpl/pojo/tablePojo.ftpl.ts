@@ -46,7 +46,6 @@ export class TablePojoFtpl extends MainHandler {
         const baseDependence = this.in.baseDependence;
         const optionList = this.in.optionList;
 
-
         let basePackage = projectInfo.basePackage + ".auto.pojo.po";
 
         // Ejs模版文件基础路径
