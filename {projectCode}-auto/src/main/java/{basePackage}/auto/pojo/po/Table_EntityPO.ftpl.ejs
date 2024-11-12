@@ -9,6 +9,7 @@ const encryptionPackage = projectInfo.basePackage
 package <%- basePackage %>;
 
 <%_ if (modelConfig.enableTreeStructure) {-%>
+import cn.flydiy.cloud.data.mybatis.annotation.TreeName;
 import cn.flydiy.cloud.data.mybatis.pojo.po.SimpleTreePO;
 <%_ } else { -%>
 import cn.flydiy.cloud.data.mybatis.pojo.po.BasePO;
@@ -135,14 +136,31 @@ public class <%- className %>PO extends <%- inheritClass %><%- implementInterfac
 <%_ } -%>
     private static final long serialVersionUID = 1L;
     <%_ if(modelConfig && modelConfig.enableTreeStructure) { -%>
-
+        <%_ if(idType == 'Long') { -%>
     /**
      * 根节点编号
      */
     public static final Long ROOT_ID = 0L;
+        <%_ } else { -%>
+    /**
+     * 根节点编号
+     */
+    public static final String ROOT_ID = "0";
+        <%_ } -%>
+
 
     <%_ } -%>
 <%_ let hasGenerateTable = false;
+let treeName = '';
+if (modelConfig && modelConfig.enableTreeStructure) {
+    fields.forEach(field =>{
+        if (field.fieldType == 'TREE') {
+            let refModelDisplayFieldNames = field.refModelDisplayFieldNames;
+            if (refModelDisplayFieldNames && refModelDisplayFieldNames.length > 0) {
+                treeName = refModelDisplayFieldNames[0];
+            }
+        }
+    })}
 fields.forEach(field =>{
     if (field.fieldType === 'USER_MULTIPLE_CHOICE' || field.fieldType === 'DEPT_MULTIPLE_CHOICE'
         || field.fieldType === 'FILE_ATTACHMENT' || field.fieldType === 'FILE_IMAGE' || field.fieldType === 'OPTIONS_MULTIPLE_CHOICE') {
@@ -323,6 +341,9 @@ fields.forEach(field =>{
     @Transient
     @TableField(exist = false)
     private List<AttachmentFieldInfo> <%- field.fieldName %>;
+    <%_ } else if (field.fieldName == treeName) { -%>
+    @TreeName
+    private <%- field.codeFieldType %> <%- field.fieldName %>;
     <%_ } else { -%>
     private <%- field.codeFieldType %> <%- field.fieldName %>;
     <%_ } -%>
@@ -350,21 +371,21 @@ fields.forEach(field =>{
             }
         })-%>
     @Override
-    public Long getRootId() {
+    public <%- idType %> getRootId() {
         return ROOT_ID;
     }
 
     @Override
-    public void setParentId(Long parentId) {
+    public void setParentId(<%- idType %> parentId) {
     <%_ if (fieldName != null) { -%>
-        this.<%- fieldName %> = parentId;
+        this.<%- fieldName %> = <%- fieldName %>;
     <%_ } -%>
     }
 
     @Override
-    public Long getParentId() {
+    public <%- idType %> getParentId() {
     <%_ if (fieldName != null) { -%>
-        return this.<%- fieldName %> = parentId;
+        return this.<%- fieldName %>;
     <%_ } else { -%>
         return null;
     <%_ } -%>
