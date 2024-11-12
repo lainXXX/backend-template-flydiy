@@ -68,6 +68,7 @@ export class QueryOptionFtpl extends DatabaseMetadataHandler {
             "t1.dict_type_id AS optionTypeId " +
             "FROM t_dict_data t1 " +
             "WHERE t1.work_id = ? " +
+            "AND t1.code != 'root' " +
             "AND t1.is_deleted = '0';",
             [
                 workId

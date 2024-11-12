@@ -1,11 +1,9 @@
 package <%- basePackage %>;
 <%_ let enumType = 'String';
     let interfaceType = 'IStringEnum';
-    if (option.dataType) {
-        enumType = option.dataType;
-    }
     if (option.dataType === 'number') {
         interfaceType = 'IIntegerEnum';
+        enumType = 'Integer';
     }
 -%>
 
@@ -31,13 +29,13 @@ public enum <%- className %> implements <%- interfaceType %>, IEnum {
 <%_ if (enumType == 'number') { -%>
 
     /**
-     * <%- em.description %>
+     * <%- em.name %>
      */
     <%-util.toUpperCase(em.code) %>(<%- em.code %>, "<%- em.name %>"),
 <%_ } else { -%>
 
     /**
-     * <%- em.description %>
+     * <%- em.name %>
      */
     <%-util.toUpperCase(em.code) %>("<%- em.code %>", "<%- em.name %>"),
 <%_ } -%>
