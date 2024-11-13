@@ -267,6 +267,7 @@ export class TableServiceIteratorItemFtpl extends MainIteratorItemHandler<Model_
         let enableStaffMulti = false;
         let enableDeptMulti = false;
         let hasAttachmentField = false;
+        let hasOptionsMulti = false;
         if (projectInfo.modelVersionType == "1") {
             entityServiceImplImprots.push(`import ${projectInfo.basePackage}.auto.pojo.form.basics.${className}SaveByModeForm;`);
             entityServiceImplImprots.push(`import ${projectInfo.basePackage}.auto.pojo.form.basics.${className}UpdateByModeForm;`);
@@ -295,6 +296,11 @@ export class TableServiceIteratorItemFtpl extends MainIteratorItemHandler<Model_
                 const attachmentList = modelFields.filter(modelField => "FILE_IMAGE" === modelField.fieldType || "FILE_ATTACHMENT" === modelField.fieldType);
                 if (attachmentList != null && attachmentList.length > 0) {
                     hasAttachmentField = true;
+                }
+
+                const optionsMultiList = modelFields.filter(modelField => "OPTIONS_MULTIPLE_CHOICE" === modelField.fieldType);
+                if (optionsMultiList != null && optionsMultiList.length > 0) {
+                    hasOptionsMulti = true;
                 }
             }
 
@@ -399,6 +405,18 @@ export class TableServiceIteratorItemFtpl extends MainIteratorItemHandler<Model_
                 attach.attachField = "fileId";
                 attachMeta.push(attach);
                 hasAttachmentField = true;
+            } else if (field.fieldType === 'OPTIONS_MULTIPLE_CHOICE') {
+                let optionMulti = new StaffDeptMulti_6_0();
+                optionMulti.tableName = table.code + 'PO.TABLE_NAME';
+                optionMulti.columnName = table.code + 'PO.' + util.toUpperCase(field.columnName) + '_NAME';
+                optionMulti.propertyName = util.toCamelCase(field.fieldName, false);
+                optionMulti.varName = util.toCamelCase(field.columnName, false) + 'Dept';
+                optionMulti.type = 'OPTIONS_MULTIPLE_CHOICE';
+                optionMulti.multiMapper = 'multiOptionRefMapper';
+                optionMulti.poName = 'MultiOptionRefPO';
+                optionMulti.multiField = "stringValue";
+                multiMeta.push(optionMulti);
+                hasOptionsMulti = true;
             }
         })
         if (enableStaffMulti) {
@@ -409,6 +427,11 @@ export class TableServiceIteratorItemFtpl extends MainIteratorItemHandler<Model_
             entityServiceImplImprots.push(`import ${projectInfo.basePackage}.auto.dao.MultiDeptRefMapper;`);
             entityServiceImplImprots.push(`import ${projectInfo.basePackage}.auto.pojo.po.MultiDeptRefPO;`);
         }
+        if (hasOptionsMulti) {
+            entityServiceImplImprots.push(`import ${projectInfo.basePackage}.auto.dao.MultiOptionRefMapper;`);
+            entityServiceImplImprots.push(`import ${projectInfo.basePackage}.auto.pojo.po.MultiOptionRefPO;`);
+        }
+
         if (hasAttachmentField) {
             entityServiceImplImprots.push(`import ${projectInfo.basePackage}.auto.dao.MultiFileRefMapper;`);
             entityServiceImplImprots.push(`import ${projectInfo.basePackage}.auto.pojo.po.MultiFileRefPO;`);
@@ -429,6 +452,7 @@ export class TableServiceIteratorItemFtpl extends MainIteratorItemHandler<Model_
                 multiMeta: multiMeta,
                 enableStaffMulti: enableStaffMulti,
                 enableDeptMulti: enableDeptMulti,
+                hasOptionsMulti: hasOptionsMulti,
                 attachMeta: attachMeta,
                 hasAttachmentField: hasAttachmentField,
                 table: table,
@@ -680,11 +704,9 @@ export class TableServiceIteratorItemFtpl extends MainIteratorItemHandler<Model_
                     poClassName: poClassName,
                     moduleType: moduleType,
                     table: table,
-                    // tables: tables,
                     baseDependence: baseDependence,
                     inParamType: inParamType,
                     tableFormImports: commonImports,
-                    // hasAttachmentField: hasAttachmentField,
                     util: util,
                 }));
 

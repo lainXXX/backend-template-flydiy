@@ -133,6 +133,11 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- pojoPOClass
     private MultiFileRefMapper multiFileRefMapper;
 
 <%_ } -%>
+<%_ if (hasOptionsMulti) { -%>
+    @Resource
+    private MultiOptionRefMapper multiOptionRefMapper;
+
+<%_ } -%>
     @Resource
     private FlowCenterFeignClient flowCenterFeignClient;
 
@@ -189,7 +194,6 @@ if (modelConfig && modelConfig.enableTreeStructure) {
 <%_ table = fn.getCurrentTable();
 if (table.modelUniqueIndex) { -%>
 
-// 验证字段组合唯一性是否重复
 <%_ table.modelUniqueIndex.forEach((complexIndex, cidx) => {
     let pairStr = "";
     complexIndex.columns.forEach((col, idx) => {
@@ -200,7 +204,8 @@ if (table.modelUniqueIndex) { -%>
         }
         pairStr = pairStr + 'Pair.of(' + pojoPOClassName + '::get' + uniqueName + ', ' + uniqueValue + ')';
     });  -%>
-    DataCheckUtil.checkUniIndex(mapper, <%- modelConfig.enableLogicDelete -%>, DataCheckUtil.of(<%-pairStr %>));
+        // 验证字段组合唯一性是否重复
+        DataCheckUtil.checkUniIndex(mapper, <%- modelConfig.enableLogicDelete -%>, DataCheckUtil.of(<%-pairStr %>));
 <%_ });
 } -%>
 <%# 验证是否除主键外需要保存的字段，没有则不处理数据库操作 -%>
@@ -282,7 +287,6 @@ if (table.modelUniqueIndex) { -%>
 <%# 验证字段组合唯一性是否重复 -%>
 <%_ table = fn.getCurrentTable();
 if (table.modelUniqueIndex) { -%>
-// 验证字段组合唯一性是否重复
 <%_ table.modelUniqueIndex.forEach((complexIndex, cidx) => {
     let pairStr = "";
     complexIndex.columns.forEach((col, idx) => {
@@ -293,7 +297,8 @@ if (table.modelUniqueIndex) { -%>
         }
         pairStr = pairStr + 'Pair.of(' + pojoPOClassName + '::get' + uniqueName + ', ' + uniqueValue + ')';
     });  -%>
-    DataCheckUtil.checkUniIndex(mapper, <%- modelConfig.enableLogicDelete -%>, DataCheckUtil.of(<%-pairStr %>), DataCheckUtil.of(Pair.of(<%- pojoPOClassName %>::getId,record.getId())));
+        // 验证字段组合唯一性是否重复
+        DataCheckUtil.checkUniIndex(mapper, <%- modelConfig.enableLogicDelete -%>, DataCheckUtil.of(<%-pairStr %>), DataCheckUtil.of(Pair.of(<%- pojoPOClassName %>::getId,record.getId())));
 <%_ });
 } -%>
 
