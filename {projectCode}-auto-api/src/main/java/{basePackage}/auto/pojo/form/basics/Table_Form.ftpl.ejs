@@ -69,12 +69,12 @@ public class <%- util.capFirst(className) %> extends FORM implements Serializabl
      * <%- field.displayName %>
      */
     @ApiModelProperty("<%- field.displayName %>")
-        <%_ if (field.fieldType == "ENUM_SINGLE_CHOICE" || field.fieldType == "ENUM_MULTIPLE_CHOICE") { -%>
-            <%_ if (field.fieldType == "ENUM_MULTIPLE_CHOICE" && field.enumType == 'String') { -%>
+        <%_ if (field.fieldType == "OPTIONS_SINGLE_CHOICE" || field.fieldType == "OPTIONS_MULTIPLE_CHOICE") { -%>
+            <%_ if (field.fieldType == "OPTIONS_MULTIPLE_CHOICE" && field.enumType == 'String') { -%>
     @JsonDeserialize(using = StringEnumArrayDeserializer.class)
-            <%_ } else if (field.fieldType == "ENUM_MULTIPLE_CHOICE" && field.enumType == 'Integer') { -%>
+            <%_ } else if (field.fieldType == "OPTIONS_MULTIPLE_CHOICE" && field.enumType == 'Integer') { -%>
     @JsonDeserialize(using = IntegerEnumArrayDeserializer.class)
-            <%_ } else if (field.fieldType == "ENUM_SINGLE_CHOICE" && field.enumType == 'Integer') { -%>
+            <%_ } else if (field.fieldType == "OPTIONS_SINGLE_CHOICE" && field.enumType == 'Integer') { -%>
     @JsonDeserialize(using = IntegerEnumDeserializer.class)
             <%_ } else { -%>
     @JsonDeserialize(using = StringEnumDeserializer.class)
@@ -101,7 +101,7 @@ public class <%- util.capFirst(className) %> extends FORM implements Serializabl
         <%_ } else if (field.fieldType === 'USER_MULTIPLE_CHOICE' || field.fieldType === 'DEPT_MULTIPLE_CHOICE' || field.fieldType === 'FILE_ATTACHMENT' || field.fieldType === 'FILE_IMAGE' || field.fieldType === 'OBJECT') { -%>
         <%_ } else if (field.fieldType == 'DICT_SINGLE_CHOICE' || field.fieldType == 'DICT_MULTIPLE_CHOICE') { -%>
     @Excel(name = "<%- field.displayName.replace(/_/g, '-') %>", dict = "<%- field.dictCode %>")
-        <%_ } else if (field.fieldType == "ENUM_SINGLE_CHOICE" || field.fieldType == "ENUM_MULTIPLE_CHOICE") { -%>
+        <%_ } else if (field.fieldType == "OPTIONS_SINGLE_CHOICE" || field.fieldType == "OPTIONS_MULTIPLE_CHOICE") { -%>
     @Excel(name = "<%- field.displayName.replace(/_/g, '-') %>", enumImportMethod = "getCodeByDesc")
         <%_ } else { -%>
     @Excel(name = "<%- field.displayName.replace(/_/g, '-') %>")

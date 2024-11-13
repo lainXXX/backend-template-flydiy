@@ -675,7 +675,6 @@ export class TableServiceIteratorItemFtpl extends MainIteratorItemHandler<Model_
                 await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/form/basics/Table_Form.ftpl.ejs`),
                 {
                     basePackage: basePackage,
-                    // apiDefinition: basicFormApiDefinition,
                     projectInfo: projectInfo,
                     entityName: entityName,
                     poClassName: poClassName,

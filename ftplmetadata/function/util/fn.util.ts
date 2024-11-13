@@ -34,7 +34,7 @@ export class FN {
      */
     static checkTableExistsEnum_V8 = function (table: any) {
         for (let fd of table.modelFields) {
-            if (fd.fieldType == 'ENUM_SINGLE_CHOICE' || fd.fieldType == 'ENUM_MULTIPLE_CHOICE') {
+            if (fd.fieldType == 'OPTIONS_SINGLE_CHOICE') {
                 return true;
             }
         }

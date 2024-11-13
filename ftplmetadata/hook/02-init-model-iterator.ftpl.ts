@@ -268,13 +268,14 @@ export class InitModelIterator extends MainIteratorHandler<Model_V2, any, ModelO
         } else if (field.fieldType == "OPTIONS_SINGLE_CHOICE") {
             if (field.optionsCode != null) {
                 codeFieldType = util.capFirst(field.optionsCode) + "Enum";
+            } else {
                 if (field.dataType == "VARCHAR") {
                     codeFieldType = "String";
                 } else if (field.dataType == "INT") {
                     codeFieldType = "Integer";
                 }
             }
-        } else if (field.fieldType == "ENUM_MULTIPLE_CHOICE") {
+        } else if (field.fieldType == "OPTIONS_MULTIPLE_CHOICE") {
             codeFieldType = "List<String>";
         } else if (field.fieldType == "RELATION_MS_SLAVE") {
             // 主从-从为虚拟字段，需要根据refCount去判断是单个对象还是集合
