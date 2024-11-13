@@ -110,6 +110,20 @@ export class SystemPojoFtpl extends MainHandler {
                     util: util
                 }));
 
+        // dept multi
+        await fs.writeFile(`${autoSourceBasePath}/pojo/po/MultiOptionRefPO.java`,
+            await ejs.render(
+                await fs.getFtplEjs(`/${autoEjsBasePath}/pojo/po/OptionsMultiplePO.ftpl.ejs`),
+                {
+                    projectInfo: projectInfo,
+                    baseDependence: baseDependence,
+                    basePackage: basePackage,
+                    className: "MultiOptionRefPO",
+                    tableName: "t_multi_option_ref",
+                    tableComment: "选项多选表",
+                    util: util,
+                }));
+
         if (projectInfo.isSyncDict) {
             // dict type
             if (projectInfo.templateCode !== 'server-runtime') {

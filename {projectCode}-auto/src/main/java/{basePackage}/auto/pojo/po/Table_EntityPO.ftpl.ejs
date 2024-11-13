@@ -162,17 +162,18 @@ if (modelConfig && modelConfig.enableTreeStructure) {
         }
     })}
 fields.forEach(field =>{
-    if (field.fieldType === 'USER_MULTIPLE_CHOICE' || field.fieldType === 'DEPT_MULTIPLE_CHOICE' || field.fieldType === 'FILE_ATTACHMENT' || field.fieldType === 'FILE_IMAGE') {
+    if (field.fieldType === 'USER_MULTIPLE_CHOICE' || field.fieldType === 'DEPT_MULTIPLE_CHOICE'
+        || field.fieldType === 'FILE_ATTACHMENT' || field.fieldType === 'FILE_IMAGE' || field.fieldType === 'OPTIONS_MULTIPLE_CHOICE') {
         if (!hasGenerateTable) {
             hasGenerateTable = true; -%>
     /**
-     * 人员部门多选/附件 表名唯一标识：表名
+     * 人员部门选项多选/附件 表名唯一标识：表名
      */
     public static final String TABLE_NAME = "<%- entityMetadata.name %>";
         <%_ }}
-    if (field.fieldType === 'USER_MULTIPLE_CHOICE' || field.fieldType === 'DEPT_MULTIPLE_CHOICE') { -%>
+    if (field.fieldType === 'USER_MULTIPLE_CHOICE' || field.fieldType === 'DEPT_MULTIPLE_CHOICE' || field.fieldType === 'OPTIONS_MULTIPLE_CHOICE') { -%>
     /**
-     * 人员部门多选字段唯一标识：<%- field.displayName %>
+     * 人员部门选项多选字段唯一标识：<%- field.displayName %>
      */
     public static final String <%- util.toUpperCase(field.columnName) + '_NAME' %> = "<%- field.columnName %>";
     <%_ }
@@ -329,22 +330,12 @@ fields.forEach(field =>{
         <%_ } -%>
     <%- fn.getColumn(field) %>
     <%_ } -%>
-    <%_ if (field.fieldType == "ENUM_SINGLE_CHOICE") { -%>
+    <%_ if (field.fieldType == "OPTIONS_SINGLE_CHOICE") { -%>
     @Enumerated(EnumType.STRING)
     private <%- field.codeFieldType %> <%- field.fieldName %>;
-    <%_ } else if (field.fieldType === 'USER_MULTIPLE_CHOICE' || field.fieldType === 'DEPT_MULTIPLE_CHOICE' || field.fieldType === 'TAG') { -%>
+    <%_ } else if (field.fieldType === 'USER_MULTIPLE_CHOICE' || field.fieldType === 'DEPT_MULTIPLE_CHOICE' || field.fieldType === 'TAG' || field.fieldType === 'OPTIONS_MULTIPLE_CHOICE') { -%>
     @Transient
     @TableField(exist = false)
-    private <%- field.codeFieldType %> <%- field.fieldName %>;
-    <%_ } else if (field.fieldType === 'ENUM_MULTIPLE_CHOICE') {-%>
-    @TableField(value = "<%- field.columnName %>", typeHandler = ModelEngineEnumListTypeHandler.class)
-    @Convert(converter = StringListConverter.class)
-    <%- fn.getColumn(field) %>
-    private <%- field.codeFieldType %> <%- field.fieldName %>;
-    <%_ } else if (field.fieldType === 'DICT_MULTIPLE_CHOICE') {-%>
-    @TableField(value = "<%- field.columnName %>", typeHandler = StringListTypeHandler.class)
-    @Convert(converter = StringListConverter.class)
-    <%- fn.getColumn(field) %>
     private <%- field.codeFieldType %> <%- field.fieldName %>;
     <%_ } else if (field.fieldType === 'FILE_ATTACHMENT' || field.fieldType === 'FILE_IMAGE') { -%>
     @Transient

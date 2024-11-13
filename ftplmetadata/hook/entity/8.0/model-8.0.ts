@@ -247,7 +247,12 @@ export class Model_Field_V2 {
     /**
      * 字典编码
      */
-    dictCode: string
+    dictCode: string;
+
+    /**
+     * 选项编码
+     */
+    optionsCode: string;
 
     /**
      * 表字段配置
@@ -782,6 +787,11 @@ export class Model_Field_8_0 {
      * 字典编码
      */
     dictCode: string
+
+    /**
+     * 选项编码
+     */
+    optionsCode: string;
 
     /**
      * 模型字段配置
