@@ -8,6 +8,11 @@ import {Model_Index_8_0, ModelFieldConfig} from "./model-8.0";
 export class Model {
 
     /**
+     * 模型id
+     */
+    modelId: string;
+
+    /**
      * 模型名称
      */
     modelName: string;
@@ -57,6 +62,11 @@ export class Model {
  * 模型字段
  */
 export class ModelField {
+
+    /**
+     * 字段id
+     */
+    fieldId: string;
 
     /**
      * 业务类型
