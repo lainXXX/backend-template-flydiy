@@ -1,315 +1,317 @@
-// import {ejs, fs, util} from '@flydiy/sandbox';
-// import {MainIteratorItemHandler} from "../../handler.interface";
-// import {
-//     ColumnConfig_6_0, DeptRefData_6_0, DictRefData_6_0,
-//     EnumRefData_6_0, Field_6_0, RefRefData_6_0, StaffRefData_6_0,
-//     TableRelation_6_0
-// } from "../../hook/entity/6.0/model-6.0";
-// import {TableRelationExt, TableRelationOption} from "./tableRelations.iterator.ftpl";
-// import {FN} from "../../function/util/fn.util";
-// import {AttachmentField_6_0, StaffDeptMulti_6_0} from "../../hook/entity/6.0/logic-6.0";
-//
-//
-// export function register() {
-//     return new TableRelationIteratorItemFtpl();
-// }
-//
-// export class TableRelationIteratorItemFtpl extends MainIteratorItemHandler<TableRelation_6_0, TableRelationExt, TableRelationOption> {
-//
-//     async action(current: TableRelation_6_0, ext: TableRelationExt, options: TableRelationOption) {
-//         await this.runEach(current, ext, options);
-//         return {};
-//     }
-//
-//     private async runEach(tableRelation: TableRelation_6_0, ext: TableRelationExt, options: TableRelationOption) {
-//         const projectInfo = options.projectInfo;
-//         const tableClassNamePrefix = options.tableClassNamePrefix;
-//         const tableRelationClassNamePrefix = options.tableRelationClassNamePrefix;
-//         const autoSourceBasePath = options.autoSourceBasePath;
-//         const autoEjsBasePath = options.autoEjsBasePath;
-//         const baseDependence = options.baseDependence;
-//         const autoXmlBasePath = options.autoXmlBasePath;
-//         const autoSourceApiBasePath = options.autoSourceApiBasePath;
-//         const autoEjsApiBasePath = options.autoEjsApiBasePath;
-//         const associationModels = ext.associationModels;
-//         const fn = {
-//             getPrimaryKey: (className: any) => FN.getPrimaryKey(associationModels, className),
-//             getTable: (className: any) => FN.getTable(associationModels, className),
-//             getField: (className: any, propertyName: any) => FN.getField(associationModels, className, propertyName),
-//             checkTranslateField: (columnConfig: ColumnConfig_6_0) => FN.checkTranslateField(associationModels, columnConfig),
-//             getFieldById: (tableId: any, fieldId: any) => FN.getFieldById(associationModels, tableId, fieldId),
-//             getTableById: (id: any) => FN.getTableById(associationModels, id),
-//             distinct: FN.distinct,
-//             distinctVO: FN.distinctVO,
-//             distinctForm: FN.distinctForm,
-//             getLogicField: FN.getLogicField,
-//         }
-//         const table = ext.table;
-//
-//         let auditorFields: string[] = [];
-//         // if (table.masterFields != null && fieldSysList.length > 0) {
-//         //     for (const item of fieldSysList) {
-//         //         if (item.dataDomainId === 'USER_ID') {
-//         //             auditorFields.push(item.propertyName)
-//         //         }
-//         //     }
-//         // }
-//
-//
-//         // 获取主键类型
-//         let masterPrimaryKeyField = ext.masterPrimaryKeyField;
-//         let masterPrimaryKeyGenerationType = ext.masterPrimaryKeyGenerationType;
-//         let idType = masterPrimaryKeyField.propertyType;
-//         let tableRelationClassName = tableRelation.base.className;
-//         let className = util.capFirst(tableRelationClassNamePrefix) + tableRelation.base.className;
-//         let masterClassName = tableRelation.base.masterClassName;
-//         const masterTableInfo = fn.getTable(masterClassName)
-//
-//         // 是否生成basic的controller
-//         let skipControllers: string[] = [];
-//         if (masterTableInfo.table.extendJson && masterTableInfo.table.extendJson.skipControllers) {
-//             skipControllers = masterTableInfo.table.extendJson.skipControllers;
-//         }
-//
-//         const LIST_RELATION_TYPE = ['LIST_REF', 'REF_REF'];
-//         // 查询主从表流程字段
-//
-//         // 屏蔽主从表流程
-//         // let workFlow = this.fn.getBizField(masterClassName, "FLOW_STATUS");
-//         let workFlow = false;
-//
-//         let basePackage = projectInfo.basePackage + ".auto.web.master";
-//
-//         // controller
-//         let tableRelationControllerImports: string[] = [];
-//         if (workFlow) {
-//             tableRelationControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.form.master.${className}StartMasterFlowForm;`);
-//         }
-//         if (projectInfo.templateCode === 'server-runtime') {
-//             tableRelationControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.form.master.${className}ProcessStartForm;`);
-//             tableRelationControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.form.master.${className}ProcessTaskHandleForm;`);
-//             tableRelationControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.master.${className}ProcessStartVO;`);
-//             tableRelationControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.master.${className}ProcessTasksVO;`);
-//             tableRelationControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.master.${className}ProcessChartVO;`);
-//             tableRelationControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.master.${className}ProcessStatusVO;`);
-//             tableRelationControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.master.${className}ProcessPermsVO;`);
-//             tableRelationControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.master.${className}ProcessPermsQuery;`);
-//         }
-//         tableRelationControllerImports.push(`import ${projectInfo.basePackage}.auto.service.master.${className}Service;`);
-//         tableRelationControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.form.master.${className}SaveForm;`);
-//         tableRelationControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.form.master.${className}UpdateForm;`);
-//         tableRelationControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.form.master.${className}SaveBatchForm;`);
-//         tableRelationControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.form.master.${className}UpdateBatchForm;`);
-//         tableRelationControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.form.master.${className}SaveOrUpdateForm;`);
-//         tableRelationControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.master.${className}DeleteByParamQuery;`);
-//         tableRelationControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.master.${className}PageListQuery;`);
-//         tableRelationControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.master.${className}ListOneQuery;`);
-//         tableRelationControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.master.${className}ListQuery;`);
-//         tableRelationControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.master.${className}ExportQuery;`);
-//         tableRelationControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.master.${className}ListCountQuery;`);
-//         tableRelationControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.master.${className}FindByIdsVO;`);
-//         tableRelationControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.master.${className}FindByIdVO;`);
-//         tableRelationControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.master.${className}ListVO;`);
-//         tableRelationControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.master.${className}ListOneVO;`);
-//         tableRelationControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.master.${className}PageListVO;`);
-//         tableRelationControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.basics.${util.capFirst(tableRelation.base.masterClassName)}ExportVO;`);
-//         tableRelationControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.form.basics.${util.capFirst(tableRelation.base.masterClassName)}Form;`);
-//         tableRelationControllerImports.push(`import ${projectInfo.basePackage}.auto.service.basics.${util.capFirst(tableRelation.base.masterClassName)}Service;`);
-//
-//         tableRelation.children.forEach(children => {
-//             const isOneToMany = LIST_RELATION_TYPE.includes(children.relationType);
-//             if (isOneToMany) {
-//                 tableRelationControllerImports.push(`import ${projectInfo.basePackage}.auto.service.basics.${util.capFirst(children.slaveClassName)}Service;`);
-//                 tableRelationControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.basics.${util.capFirst(children.slaveClassName)}ExportVO;`);
-//                 tableRelationControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.form.basics.${util.capFirst(children.slaveClassName)}Form;`);
-//             }
-//         });
-//
-//         // 字典refData
-//         let dictRefData: DictRefData_6_0[] = [];
-//         let dictFields = masterTableInfo.fields.filter(t => "DICT" == t.dataDomainId || "DICT_NUM" == t.dataDomainId).map(k => k.propertyName);
-//         dictFields.forEach(field => {
-//             const refData: DictRefData_6_0 = new DictRefData_6_0();
-//             refData.fieldName = field;
-//             refData.classType = "master";
-//             dictRefData.push(refData);
-//         });
-//         tableRelation.children.forEach(child => {
-//             const slaveTableInfo = fn.getTable(child.slaveClassName);
-//             let slaveDictArr = slaveTableInfo.fields.filter(t => "DICT" == t.dataDomainId || "DICT_NUM" == t.dataDomainId).map(k => k.propertyName);
-//             slaveDictArr.forEach(field => {
-//                 const refData: DictRefData_6_0 = new DictRefData_6_0();
-//                 refData.fieldName = field;
-//                 refData.classType = "oneToMany";
-//                 const isOneToMany = ['LIST_REF', 'REF_REF'].includes(child.relationType);
-//                 if (isOneToMany) {
-//                     refData.classType = "manyToOne";
-//                 }
-//                 dictRefData.push(refData);
-//             });
-//         });
-//
-//         // 主表引用refData
-//         let refRefData: RefRefData_6_0[] = [];
-//         let refFields = masterTableInfo.fields.filter(t => "REF" == t.dataDomainId);
-//         refFields.forEach(field => {
-//             const slaveTable = fn.getTableById(field.refModelId);
-//             const slaveField = fn.getFieldById(field.refModelId, field.refModelColumnId);
-//
-//             // 主表多字段引用从表同一个字段
-//             let existsDataArr: RefRefData_6_0[] = refRefData.filter(t => (slaveTable.table.className == t.modelName && slaveField.columnName == t.fieldName));
-//             if (existsDataArr != null && existsDataArr.length > 0) {
-//                 if (!existsDataArr[0].masterField.includes(field.propertyName)) {
-//                     existsDataArr[0].masterField.push(field.propertyName);
-//                 }
-//                 return;
-//             }
-//
-//             const refData: RefRefData_6_0 = new RefRefData_6_0();
-//             refData.masterField = [];
-//             refData.masterField.push(field.propertyName)
-//             refData.modelName = util.capFirst(slaveTable.table.className);
-//             refData.fieldName = slaveField.columnName;
-//             refData.mapperName = util.uncapFirst(projectInfo.tableClassNamePrefix + slaveTable.table.className) + 'Mapper';
-//             refData.logicEnabled = slaveTable.table.logicEnable;
-//             refData.classType = "master";
-//             refRefData.push(refData);
-//         });
-//
-//         // 从表引用refData
-//         tableRelation.children.forEach(child => {
-//             const slaveTableInfo = fn.getTable(child.slaveClassName);
-//             let slaveRefFields = slaveTableInfo.fields.filter(t => "REF" == t.dataDomainId);
-//             slaveRefFields.forEach(field => {
-//                 // 从表引用字段关联的表信息
-//                 const refTable = fn.getTableById(field.refModelId);
-//                 const refField = fn.getFieldById(field.refModelId, field.refModelColumnId);
-//
-//                 // 从表多字段引用同一个字段
-//                 let existsDataArr: RefRefData_6_0[] = refRefData.filter(t => (refTable.table.className == t.modelName && refField.columnName == t.fieldName));
-//                 if (existsDataArr != null && existsDataArr.length > 0) {
-//                     if (!existsDataArr[0].masterField.includes(field.propertyName)) {
-//                         existsDataArr[0].masterField.push(field.propertyName);
-//                     }
-//                     return;
-//                 }
-//
-//                 const refData: RefRefData_6_0 = new RefRefData_6_0();
-//                 refData.masterField = [];
-//                 refData.masterField.push(field.propertyName)
-//                 refData.modelName = util.capFirst(refTable.table.className);
-//                 refData.fieldName = refField.columnName;
-//                 refData.mapperName = util.uncapFirst(projectInfo.tableClassNamePrefix + refTable.table.className) + 'Mapper';
-//                 refData.logicEnabled = refTable.table.logicEnable;
-//                 refData.classType = "oneToMany";
-//                 const isOneToMany = ['LIST_REF', 'REF_REF'].includes(child.relationType);
-//                 if (isOneToMany) {
-//                     refData.classType = "manyToOne";
-//                 }
-//                 refRefData.push(refData);
-//             });
-//         });
-//
-//         // 人员多选refData
-//         let staffRefData: StaffRefData_6_0[] = [];
-//         let staffFields = masterTableInfo.fields.filter(t => "USER_MULTIPLE_CHOICE" == t.dataDomainId || "STAFF_RADIO" == t.dataDomainId);
-//         staffFields.forEach(field => {
-//             const refData: StaffRefData_6_0 = new StaffRefData_6_0();
-//             refData.fieldName = field.propertyName;
-//             refData.classType = "master";
-//             refData.isRadio = "STAFF_RADIO" == field.dataDomainId;
-//             staffRefData.push(refData);
-//         });
-//
-//         // 人员多选从表字段
-//         tableRelation.children.forEach(child => {
-//             const slaveTableInfo = fn.getTable(child.slaveClassName);
-//             let slaveStaffFields = slaveTableInfo.fields.filter(t => "USER_MULTIPLE_CHOICE" == t.dataDomainId || "STAFF_RADIO" == t.dataDomainId);
-//             slaveStaffFields.forEach(field => {
-//                 const refData: StaffRefData_6_0 = new StaffRefData_6_0();
-//                 refData.fieldName = field.propertyName;
-//                 refData.isRadio = "STAFF_RADIO" == field.dataDomainId;
-//                 refData.classType = "oneToMany";
-//                 const isOneToMany = ['LIST_REF', 'REF_REF'].includes(child.relationType);
-//                 if (isOneToMany) {
-//                     refData.classType = "manyToOne";
-//                 }
-//                 staffRefData.push(refData);
-//             });
-//         });
-//
-//         // 部门多选refData
-//         let deptRefData: DeptRefData_6_0[] = [];
-//         let deptFields = masterTableInfo.fields.filter(t => "DEPT_MULTIPLE_CHOICE" == t.dataDomainId || "DEPT_RADIO" == t.dataDomainId || "orgBy" == t.propertyName);
-//         deptFields.forEach(field => {
-//             const refData: DeptRefData_6_0 = new DeptRefData_6_0();
-//             refData.fieldName = field.propertyName;
-//             refData.classType = "master";
-//             refData.isRadio = "DEPT_RADIO" == field.dataDomainId || "orgBy" == field.propertyName;
-//             deptRefData.push(refData);
-//         });
-//
-//         // 部门多选从表字段
-//         tableRelation.children.forEach(child => {
-//             const slaveTableInfo = fn.getTable(child.slaveClassName);
-//             let slaveDeptFields = slaveTableInfo.fields.filter(t => "DEPT_MULTIPLE_CHOICE" == t.dataDomainId || "DEPT_RADIO" == t.dataDomainId || "orgBy" == t.propertyName);
-//             slaveDeptFields.forEach(field => {
-//                 const refData: DeptRefData_6_0 = new DeptRefData_6_0();
-//                 refData.fieldName = field.propertyName;
-//                 refData.classType = "oneToMany";
-//                 refData.isRadio = "DEPT_RADIO" == field.dataDomainId || "orgBy" == field.propertyName;
-//                 const isOneToMany = ['LIST_REF', 'REF_REF'].includes(child.relationType);
-//                 if (isOneToMany) {
-//                     refData.classType = "manyToOne";
-//                 }
-//                 deptRefData.push(refData);
-//             });
-//         });
-//
-//         let enumFields = masterTableInfo.fields.filter(t => "ENUM" == t.dataDomainId).map(k => k.propertyName);
-//         let enumRefData: EnumRefData_6_0[] = [];
-//         const masterEnumRefData: EnumRefData_6_0 = new EnumRefData_6_0();
-//         masterEnumRefData.classType = "master";
-//         masterEnumRefData.className = util.capFirst(masterClassName);
-//         masterEnumRefData.enumFields = enumFields;
-//         enumRefData.push(masterEnumRefData);
-//         tableRelation.children.forEach(children => {
-//             const slaveTableInfo = fn.getTable(children.slaveClassName);
-//             let slaveEnumFields = slaveTableInfo.fields.filter(t => "ENUM" == t.dataDomainId).map(k => k.propertyName);
-//             const slaveEnumRefData: EnumRefData_6_0 = new EnumRefData_6_0();
-//             slaveEnumRefData.classType = "oneToMany";
-//             slaveEnumRefData.className = util.capFirst(children.slaveClassName);
-//             slaveEnumRefData.enumFields = slaveEnumFields;
-//             const isOneToMany = ['LIST_REF', 'REF_REF'].includes(children.relationType);
-//             if (!isOneToMany) {
-//                 slaveEnumRefData.classType = "manyToOne";
-//             }
-//             enumRefData.push(slaveEnumRefData);
-//         });
-//
-//         await fs.writeFile(`${autoSourceBasePath}/web/master/${className}Controller.java`, await ejs.render(
-//             await fs.getFtplEjs(`/${autoEjsBasePath}/web/master/Table_RelationController.ftpl.ejs`),
-//             {
-//                 table: table,
-//                 tableRelation: tableRelation,
-//                 projectInfo: projectInfo,
-//                 className: className,
-//                 idType: idType,
-//                 workFlow: workFlow,
-//                 baseDependence: baseDependence,
-//                 basePackage: basePackage,
-//                 skipControllers: skipControllers,
-//                 tableRelationControllerImports: tableRelationControllerImports,
-//                 util: util,
-//                 enumRefData: enumRefData,
-//                 auditorFields: auditorFields,
-//                 dictRefData: dictRefData,
-//                 refRefData: refRefData,
-//                 staffRefData: staffRefData,
-//                 deptRefData: deptRefData,
-//                 fn: fn
-//             }));
-//
+import {ejs, fs, util} from '@flydiy/sandbox';
+import {MainIteratorItemHandler} from "../../handler.interface";
+import {TableRelationExt, TableRelationOption} from "./tableRelations.iterator.ftpl";
+import {FN} from "../../function/util/fn.util";
+import {AttachmentField_6_0, StaffDeptMulti_6_0} from "../../hook/entity/6.0/logic-6.0";
+import {Model_8_0} from "../../hook/entity/8.0/model-8.0";
+import {
+    DeptRefData_6_0,
+    DictRefData_6_0,
+    EnumRefData_6_0,
+    RefRefData_6_0,
+    StaffRefData_6_0
+} from "../../hook/entity/6.0/model-6.0";
+
+
+export function register() {
+    return new TableRelationIteratorItemFtpl();
+}
+
+export class TableRelationIteratorItemFtpl extends MainIteratorItemHandler<Model_8_0, TableRelationExt, TableRelationOption> {
+
+    async action(current: Model_8_0, ext: TableRelationExt, options: TableRelationOption) {
+        await this.runEach(current, ext, options);
+        return {};
+    }
+
+    private async runEach(table: Model_8_0, ext: TableRelationExt, options: TableRelationOption) {
+        const projectInfo = options.projectInfo;
+        const tableClassNamePrefix = options.tableClassNamePrefix;
+        const tableRelationClassNamePrefix = options.tableRelationClassNamePrefix;
+        const autoSourceBasePath = options.autoSourceBasePath;
+        const autoEjsBasePath = options.autoEjsBasePath;
+        const baseDependence = options.baseDependence;
+        const autoXmlBasePath = options.autoXmlBasePath;
+        const autoSourceApiBasePath = options.autoSourceApiBasePath;
+        const autoEjsApiBasePath = options.autoEjsApiBasePath;
+        const associationModels = ext.associationModels;
+        const fn = {
+            getPrimaryKey: (className: any) => FN.getPrimaryKey_V8(associationModels, className),
+            getTable: (className: any) => FN.getTable_V8(associationModels, className),
+            getField: (className: any, propertyName: any) => FN.getField_V8(associationModels, className, propertyName),
+            getFieldById: (tableId: any, fieldId: any) => FN.getFieldById_V8(associationModels, tableId, fieldId),
+            getTableById: (id: any) => FN.getTableById_V8(associationModels, id),
+            getTableByCode: (code: any) => FN.getTableByCode(associationModels, code),
+            getFieldByTableCodeFieldName: (tableCode: any, fieldName: any) => FN.getFieldByTableCodeFieldName(associationModels, tableCode, fieldName),
+            distinct: FN.distinct,
+            distinctVO: FN.distinctVO,
+            distinctForm: FN.distinctForm,
+            getLogicField: FN.getLogicField,
+        }
+
+        let auditorFields: string[] = [];
+
+        // 获取主键类型
+        let masterPrimaryKeyField = ext.masterPrimaryKeyField;
+        let idType = masterPrimaryKeyField.codeFieldType;
+        let className = util.capFirst(tableRelationClassNamePrefix) + table.code + 'Master';
+        let masterClassName = table.code;
+
+        // 是否生成basic的controller
+        let skipControllers: string[] = [];
+        if (table.extendJson && table.extendJson.skipControllers) {
+            skipControllers = table.extendJson.skipControllers;
+        }
+
+        let workFlow = false;
+
+        let basePackage = projectInfo.basePackage + ".auto.web.master";
+
+        // controller
+        let tableRelationControllerImports: string[] = [];
+        if (workFlow) {
+            tableRelationControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.form.master.${className}StartMasterFlowForm;`);
+        }
+        if (projectInfo.templateCode === 'server-runtime') {
+            tableRelationControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.form.master.${className}ProcessStartForm;`);
+            tableRelationControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.form.master.${className}ProcessTaskHandleForm;`);
+            tableRelationControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.master.${className}ProcessStartVO;`);
+            tableRelationControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.master.${className}ProcessTasksVO;`);
+            tableRelationControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.master.${className}ProcessChartVO;`);
+            tableRelationControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.master.${className}ProcessStatusVO;`);
+            tableRelationControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.master.${className}ProcessPermsVO;`);
+            tableRelationControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.master.${className}ProcessPermsQuery;`);
+        }
+        tableRelationControllerImports.push(`import ${projectInfo.basePackage}.auto.service.master.${className}Service;`);
+        tableRelationControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.form.master.${className}SaveForm;`);
+        tableRelationControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.form.master.${className}UpdateForm;`);
+        tableRelationControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.form.master.${className}SaveBatchForm;`);
+        tableRelationControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.form.master.${className}UpdateBatchForm;`);
+        tableRelationControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.form.master.${className}SaveOrUpdateForm;`);
+        tableRelationControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.master.${className}DeleteByParamQuery;`);
+        tableRelationControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.master.${className}PageListQuery;`);
+        tableRelationControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.master.${className}ListOneQuery;`);
+        tableRelationControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.master.${className}ListQuery;`);
+        tableRelationControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.master.${className}ExportQuery;`);
+        tableRelationControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.master.${className}ListCountQuery;`);
+        tableRelationControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.master.${className}FindByIdsVO;`);
+        tableRelationControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.master.${className}FindByIdVO;`);
+        tableRelationControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.master.${className}ListVO;`);
+        tableRelationControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.master.${className}ListOneVO;`);
+        tableRelationControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.master.${className}PageListVO;`);
+        tableRelationControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.basics.${util.capFirst(table.code)}ExportVO;`);
+        tableRelationControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.form.basics.${util.capFirst(table.code)}Form;`);
+        tableRelationControllerImports.push(`import ${projectInfo.basePackage}.auto.service.basics.${util.capFirst(table.code)}Service;`);
+
+        if (table.children && table.children.length > 0) {
+            table.children.forEach(child => {
+                if (child.relationType === 'RELATION_MS_MASTER' && child.refCount === 'REF_MANY') {
+                    tableRelationControllerImports.push(`import ${projectInfo.basePackage}.auto.service.basics.${util.capFirst(child.code)}Service;`);
+                    tableRelationControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.basics.${util.capFirst(child.code)}ExportVO;`);
+                    tableRelationControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.form.basics.${util.capFirst(child.code)}Form;`);
+                }
+            });
+        }
+
+        let dataScopes: string = null;
+        let userArray: string[] = [];
+        let orgArray: string[] = [];
+        let auditorArray: string[] = [];
+        let dataScopeArray: string[] = [];
+        this.buildDataScope(dataScopeArray, table)
+        if (dataScopeArray != null && dataScopeArray.length > 0) {
+            dataScopes = dataScopeArray.join(", ");
+        }
+        this.buildUserArray(userArray, table);
+        this.buildOrgArray(orgArray, table);
+        this.buildAuditorArray(auditorArray, table)
+
+
+        // 字典refData
+        let dictRefData: DictRefData_6_0[] = [];
+        let dictFields = table.modelFields.filter(t => "OPTIONS_SINGLE_CHOICE" == t.fieldType || "OPTIONS_MULTIPLE_CHOICE" == t.fieldType).map(k => k.fieldName);
+        dictFields.forEach(field => {
+            const refData: DictRefData_6_0 = new DictRefData_6_0();
+            refData.fieldName = field;
+            refData.classType = "master";
+            dictRefData.push(refData);
+        });
+        if (table.children && table.children.length > 0) {
+            table.children.forEach(child => {
+                let slaveDictArr = child.modelFields.filter(t => "OPTIONS_SINGLE_CHOICE" == t.fieldType || "OPTIONS_MULTIPLE_CHOICE" == t.fieldType).map(k => k.fieldName);
+                slaveDictArr.forEach(field => {
+                    const refData: DictRefData_6_0 = new DictRefData_6_0();
+                    refData.fieldName = field;
+                    refData.classType = "oneToMany";
+                    if (child.relationType === 'RELATION_MS_MASTER' && child.refCount === 'REF_MANY') {
+                        refData.classType = "manyToOne";
+                    }
+                    dictRefData.push(refData);
+                });
+            });
+        }
+
+        // 主表引用refData
+        let refRefData: RefRefData_6_0[] = [];
+        let refFields = table.modelFields.filter(t => "RELATION_MS_MASTER" == t.fieldType);
+        refFields.forEach(field => {
+            const slaveTable = fn.getTableByCode(field.refModelCode);
+            const slaveField = fn.getFieldByTableCodeFieldName(field.refModelCode, field.refModelFieldName);
+
+            // 主表多字段引用从表同一个字段
+            let existsDataArr: RefRefData_6_0[] = refRefData.filter(t => (slaveTable.code == t.modelName && slaveField.fieldName == t.fieldName));
+            if (existsDataArr != null && existsDataArr.length > 0) {
+                if (!existsDataArr[0].masterField.includes(field.fieldName)) {
+                    existsDataArr[0].masterField.push(field.fieldName);
+                }
+                return;
+            }
+
+            const refData: RefRefData_6_0 = new RefRefData_6_0();
+            refData.masterField = [];
+            refData.masterField.push(field.fieldName)
+            refData.modelName = util.capFirst(slaveTable.code);
+            refData.fieldName = slaveField.fieldName;
+            refData.mapperName = util.uncapFirst(projectInfo.tableClassNamePrefix + slaveTable.code) + 'Mapper';
+            refData.logicEnabled = slaveTable.modelConfig.enableLogicDelete;
+            refData.classType = "master";
+            refRefData.push(refData);
+        });
+
+        // 从表引用refData
+        if (table.children && table.children.length > 0) {
+            table.children.forEach(child => {
+                let slaveRefFields = child.modelFields.filter(t => "RELATION_MS_SLAVE" == t.fieldType || "RELATION_SINGLE_REF" == t.fieldType);
+                slaveRefFields.forEach(field => {
+                    // 从表引用字段关联的表信息
+                    const refTable = fn.getTableByCode(field.refModelCode);
+                    const refField = fn.getFieldByTableCodeFieldName(field.refModelCode, field.refModelFieldName);
+
+                    // 从表多字段引用同一个字段
+                    let existsDataArr: RefRefData_6_0[] = refRefData.filter(t => (refTable.code == t.modelName && refField.fieldName == t.fieldName));
+                    if (existsDataArr != null && existsDataArr.length > 0) {
+                        if (!existsDataArr[0].masterField.includes(field.fieldName)) {
+                            existsDataArr[0].masterField.push(field.fieldName);
+                        }
+                        return;
+                    }
+
+                    const refData: RefRefData_6_0 = new RefRefData_6_0();
+                    refData.masterField = [];
+                    refData.masterField.push(field.fieldName)
+                    refData.modelName = util.capFirst(refTable.code);
+                    refData.fieldName = refField.fieldName;
+                    refData.mapperName = util.uncapFirst(projectInfo.tableClassNamePrefix + refTable.code) + 'Mapper';
+                    refData.logicEnabled = refTable.modelConfig.enableLogicDelete;
+                    refData.classType = "oneToMany";
+                    if (child.relationType === 'RELATION_MS_MASTER' && child.refCount === 'REF_MANY') {
+                        refData.classType = "manyToOne";
+                    }
+                    refRefData.push(refData);
+                });
+            });
+        }
+
+        // 人员多选refData
+        let staffRefData: StaffRefData_6_0[] = [];
+        let staffFields = table.modelFields.filter(t => "USER_MULTIPLE_CHOICE" == t.fieldType || "USER_SINGLE_CHOICE" == t.fieldType);
+        staffFields.forEach(field => {
+            const refData: StaffRefData_6_0 = new StaffRefData_6_0();
+            refData.fieldName = field.fieldName;
+            refData.classType = "master";
+            refData.isRadio = "USER_SINGLE_CHOICE" == field.fieldType;
+            staffRefData.push(refData);
+        });
+
+        if (table.children && table.children.length > 0) {
+            // 人员多选从表字段
+            table.children.forEach(child => {
+                let slaveStaffFields = child.modelFields.filter(t => "USER_MULTIPLE_CHOICE" == t.fieldType || "USER_SINGLE_CHOICE" == t.fieldType);
+                slaveStaffFields.forEach(field => {
+                    const refData: StaffRefData_6_0 = new StaffRefData_6_0();
+                    refData.fieldName = field.fieldName;
+                    refData.isRadio = "USER_SINGLE_CHOICE" == field.fieldType;
+                    refData.classType = "oneToMany";
+                    if (child.relationType === 'RELATION_MS_MASTER' && child.refCount === 'REF_MANY') {
+                        refData.classType = "manyToOne";
+                    }
+                    staffRefData.push(refData);
+                });
+            });
+        }
+
+        // 部门多选refData
+        let deptRefData: DeptRefData_6_0[] = [];
+        let deptFields = table.modelFields.filter(t => "DEPT_MULTIPLE_CHOICE" == t.fieldType || "DEPT_SINGLE_CHOICE" == t.fieldType || "orgBy" == t.fieldName);
+        deptFields.forEach(field => {
+            const refData: DeptRefData_6_0 = new DeptRefData_6_0();
+            refData.fieldName = field.fieldName;
+            refData.classType = "master";
+            refData.isRadio = "DEPT_SINGLE_CHOICE" == field.fieldType || "orgBy" == field.fieldName;
+            deptRefData.push(refData);
+        });
+
+        if (table.children && table.children.length > 0) {
+            // 部门多选从表字段
+            table.children.forEach(child => {
+                let slaveDeptFields = child.modelFields.filter(t => "DEPT_MULTIPLE_CHOICE" == t.fieldType || "DEPT_SINGLE_CHOICE" == t.fieldType || "orgBy" == t.fieldName);
+                slaveDeptFields.forEach(field => {
+                    const refData: DeptRefData_6_0 = new DeptRefData_6_0();
+                    refData.fieldName = field.fieldName;
+                    refData.classType = "oneToMany";
+                    refData.isRadio = "DEPT_SINGLE_CHOICE" == field.fieldType || "orgBy" == field.fieldName;
+                    if (child.relationType === 'RELATION_MS_MASTER' && child.refCount === 'REF_MANY') {
+                        refData.classType = "manyToOne";
+                    }
+                    deptRefData.push(refData);
+                });
+            });
+        }
+
+        let enumFields = table.modelFields.filter(t => "OPTIONS_SINGLE_CHOICE" == t.fieldType || "OPTIONS_MULTIPLE_CHOICE" == t.fieldType).map(k => k.fieldName);
+        let enumRefData: EnumRefData_6_0[] = [];
+        const masterEnumRefData: EnumRefData_6_0 = new EnumRefData_6_0();
+        masterEnumRefData.classType = "master";
+        masterEnumRefData.className = util.capFirst(masterClassName);
+        masterEnumRefData.enumFields = enumFields;
+        enumRefData.push(masterEnumRefData);
+        if (table.children && table.children.length > 0) {
+            table.children.forEach(child => {
+                let slaveEnumFields = child.modelFields.filter(t => "OPTIONS_SINGLE_CHOICE" == t.fieldType || "OPTIONS_MULTIPLE_CHOICE" == t.fieldType).map(k => k.fieldName);
+                const slaveEnumRefData: EnumRefData_6_0 = new EnumRefData_6_0();
+                slaveEnumRefData.classType = "oneToMany";
+                slaveEnumRefData.className = util.capFirst(child.code);
+                slaveEnumRefData.enumFields = slaveEnumFields;
+                if (child.relationType === 'RELATION_MS_MASTER' && child.refCount === 'REF_MANY') {
+                    slaveEnumRefData.classType = "manyToOne";
+                }
+                enumRefData.push(slaveEnumRefData);
+            });
+        }
+
+        await fs.writeFile(`${autoSourceBasePath}/web/master/${className}Controller.java`, await ejs.render(
+            await fs.getFtplEjs(`/${autoEjsBasePath}/web/master/Table_RelationController.ftpl.ejs`),
+            {
+                table: table,
+                projectInfo: projectInfo,
+                className: className,
+                idType: idType,
+                workFlow: workFlow,
+                baseDependence: baseDependence,
+                basePackage: basePackage,
+                skipControllers: skipControllers,
+                tableRelationControllerImports: tableRelationControllerImports,
+                util: util,
+                enumRefData: enumRefData,
+                auditorFields: auditorFields,
+                dictRefData: dictRefData,
+                refRefData: refRefData,
+                staffRefData: staffRefData,
+                deptRefData: deptRefData,
+                dataScopes: dataScopes,
+                fn: fn
+            }));
+
 //         // service
 //         basePackage = projectInfo.basePackage + ".auto.service.master";
 //
@@ -350,12 +352,12 @@
 //         tableRelationServiceImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.master.${className}ListOneVO;`);
 //         tableRelationServiceImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.master.${className}PageListVO;`);
 //         tableRelationServiceImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.master.${className}ExportQuery;`);
-//         tableRelationServiceImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.basics.${util.capFirst(tableRelation.base.masterClassName)}ExportVO;`);
+//         tableRelationServiceImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.basics.${util.capFirst(table.base.masterClassName)}ExportVO;`);
 //
 //         await fs.writeFile(`${autoSourceBasePath}/service/master/${className}Service.java`, await ejs.render(
 //             await fs.getFtplEjs(`/${autoEjsBasePath}/service/master/Table_RelationService.ftpl.ejs`),
 //             {
-//                 tableRelation: tableRelation,
+//                 tableRelation: table,
 //                 projectInfo: projectInfo,
 //                 className: className,
 //                 workFlow: workFlow,
@@ -375,7 +377,7 @@
 //         await fs.writeFile(`${autoSourceBasePath}/service/master/${className}ServiceRule.java`, await ejs.render(
 //             await fs.getFtplEjs(`/${autoEjsBasePath}/service/master/Table_RelationServiceRule.ftpl.ejs`),
 //             {
-//                 tableRelation: tableRelation,
+//                 tableRelation: table,
 //                 projectInfo: projectInfo,
 //                 className: className,
 //                 idType: idType,
@@ -423,7 +425,7 @@
 //         }
 //
 //         let importName = null;
-//         let childrens = tableRelation.children;
+//         let childrens = table.children;
 //         childrens.forEach(children => {
 //             if (importName === children.slaveClassName) {
 //                 return true;
@@ -547,7 +549,7 @@
 //         await fs.writeFile(`${autoSourceBasePath}/service/master/impl/${className}ServiceImpl.java`, await ejs.render(
 //             await fs.getFtplEjs(`/${autoEjsBasePath}/service/master/impl/Table_RelationServiceImpl.ftpl.ejs`),
 //             {
-//                 tableRelation: tableRelation,
+//                 tableRelation: table,
 //                 projectInfo: projectInfo,
 //                 className: className,
 //                 workFlow: workFlow,
@@ -575,7 +577,7 @@
 //         tableRelationServiceRuleImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.basics.*;`);
 //
 //         importName = null;
-//         childrens = tableRelation.children;
+//         childrens = table.children;
 //         childrens.forEach(children => {
 //             if (importName === children.slaveClassName) {
 //                 return true;
@@ -601,7 +603,7 @@
 //         tableRelationServiceRuleImports.push(`import cn.hutool.core.util.StrUtil;`);
 //         tableRelationServiceRuleImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.basics.rule.${util.capFirst(tableClassNamePrefix + masterClassName)}QueryRule;`);
 //
-//         const child = tableRelation.children;
+//         const child = table.children;
 //         if (child != null && child.length > 0) {
 //             child.forEach(child => {
 //                 tableRelationServiceRuleImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.basics.rule.${util.capFirst(tableClassNamePrefix + child.slaveClassName)}QueryRule;`);
@@ -611,7 +613,7 @@
 //         await fs.writeFile(`${autoSourceBasePath}/service/master/impl/${className}ServiceRuleImpl.java`, await ejs.render(
 //             await fs.getFtplEjs(`/${autoEjsBasePath}/service/master/impl/Table_RelationServiceRuleImpl.ftpl.ejs`),
 //             {
-//                 tableRelation: tableRelation,
+//                 tableRelation: table,
 //                 projectInfo: projectInfo,
 //                 className: className,
 //                 idType: idType,
@@ -654,7 +656,7 @@
 //         tableRelationPluginImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.master.${className}PageListVO;`);
 //         tableRelationPluginImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.master.rule.${className}QueryRule;`);
 //         tableRelationPluginImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.master.${className}ExportQuery;`);
-//         tableRelationPluginImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.basics.${util.capFirst(tableRelation.base.masterClassName)}ExportVO;`);
+//         tableRelationPluginImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.basics.${util.capFirst(table.base.masterClassName)}ExportVO;`);
 //
 //
 //         if (projectInfo.templateCode === 'server-runtime') {
@@ -665,7 +667,7 @@
 //         await fs.writeFile(`${autoSourceBasePath}/plugin/master/${className}Plugin.java`, await ejs.render(
 //             await fs.getFtplEjs(`/${autoEjsBasePath}/plugin/master/Table_RelationPlugin.ftpl.ejs`),
 //             {
-//                 tableRelation: tableRelation,
+//                 tableRelation: table,
 //                 projectInfo: projectInfo,
 //                 className: className,
 //                 idType: idType,
@@ -692,35 +694,35 @@
 //         tableRelationConvertImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.system.FindSequenceQueryRule;`);
 //         tableRelationConvertImports.push(`import ${projectInfo.basePackage}.auto.util.SequenceRuleUtil;`);
 //
-//         tableRelation.children.forEach(children => {
+//         table.children.forEach(children => {
 //             if (children.relationType == 'LIST_REF' || children.relationType == 'REF_REF') {
 //                 tableRelationConvertImports.push(`import ${projectInfo.basePackage}.auto.pojo.form.master.${className}SaveForm.${className}Save${util.capFirst(children.slaveClassName)}Form;`);
 //             }
 //         })
 //
 //         tableRelationConvertImports.push(`import ${projectInfo.basePackage}.auto.pojo.form.master.${className}UpdateForm;`);
-//         tableRelation.children.forEach(children => {
+//         table.children.forEach(children => {
 //             if (children.relationType == 'LIST_REF' || children.relationType == 'REF_REF') {
 //                 tableRelationConvertImports.push(`import ${projectInfo.basePackage}.auto.pojo.form.master.${className}UpdateForm.${className}Update${util.capFirst(children.slaveClassName)}Form;`);
 //             }
 //         })
 //
 //         tableRelationConvertImports.push(`import ${projectInfo.basePackage}.auto.pojo.form.master.${className}SaveBatchForm;`);
-//         tableRelation.children.forEach(children => {
+//         table.children.forEach(children => {
 //             if (children.relationType == 'LIST_REF' || children.relationType == 'REF_REF') {
 //                 tableRelationConvertImports.push(`import ${projectInfo.basePackage}.auto.pojo.form.master.${className}SaveBatchForm.${className}SaveBatch${util.capFirst(children.slaveClassName)}Form;`);
 //             }
 //         })
 //
 //         tableRelationConvertImports.push(`import ${projectInfo.basePackage}.auto.pojo.form.master.${className}UpdateBatchForm;`);
-//         tableRelation.children.forEach(children => {
+//         table.children.forEach(children => {
 //             if (children.relationType == 'LIST_REF' || children.relationType == 'REF_REF') {
 //                 tableRelationConvertImports.push(`import ${projectInfo.basePackage}.auto.pojo.form.master.${className}UpdateBatchForm.${className}UpdateBatch${util.capFirst(children.slaveClassName)}Form;`);
 //             }
 //         })
 //
 //         tableRelationConvertImports.push(`import ${projectInfo.basePackage}.auto.pojo.form.master.${className}SaveOrUpdateForm;`);
-//         tableRelation.children.forEach(children => {
+//         table.children.forEach(children => {
 //             if (children.relationType == 'LIST_REF' || children.relationType == 'REF_REF') {
 //                 tableRelationConvertImports.push(`import ${projectInfo.basePackage}.auto.pojo.form.master.${className}SaveOrUpdateForm.${className}SaveOrUpdate${util.capFirst(children.slaveClassName)}Form;`);
 //             }
@@ -728,7 +730,7 @@
 //
 //         if (workFlow) {
 //             tableRelationConvertImports.push(`import ${projectInfo.basePackage}.auto.pojo.form.master.${className}StartMasterFlowForm;`);
-//             tableRelation.children.forEach(children => {
+//             table.children.forEach(children => {
 //                 if (children.relationType == 'LIST_REF' || children.relationType == 'REF_REF') {
 //                     tableRelationConvertImports.push(`import ${projectInfo.basePackage}.auto.pojo.form.master.${className}StartMasterFlowForm.${className}StartMasterFlow${util.capFirst(children.slaveClassName)}Form;`);
 //                 }
@@ -736,27 +738,27 @@
 //         }
 //
 //         tableRelationConvertImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.master.${className}FindByIdsVO;`);
-//         tableRelation.children.forEach(children => {
+//         table.children.forEach(children => {
 //             tableRelationConvertImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.master.${className}FindByIdsVO.${className}FindByIds${util.capFirst(children.slaveClassName)}VO;`);
 //         })
 //
 //         tableRelationConvertImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.master.${className}FindByIdVO;`);
-//         tableRelation.children.forEach(children => {
+//         table.children.forEach(children => {
 //             tableRelationConvertImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.master.${className}FindByIdVO.${className}FindById${util.capFirst(children.slaveClassName)}VO;`);
 //         })
 //
 //         tableRelationConvertImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.master.${className}ListVO;`);
-//         tableRelation.children.forEach(children => {
+//         table.children.forEach(children => {
 //             tableRelationConvertImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.master.${className}ListVO.${className}List${util.capFirst(children.slaveClassName)}VO;`);
 //         })
 //
 //         tableRelationConvertImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.master.${className}ListOneVO;`);
-//         tableRelation.children.forEach(children => {
+//         table.children.forEach(children => {
 //             tableRelationConvertImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.master.${className}ListOneVO.${className}ListOne${util.capFirst(children.slaveClassName)}VO;`);
 //         })
 //
 //         tableRelationConvertImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.master.${className}PageListVO;`);
-//         tableRelation.children.forEach(children => {
+//         table.children.forEach(children => {
 //             tableRelationConvertImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.master.${className}PageListVO.${className}PageList${util.capFirst(children.slaveClassName)}VO;`);
 //         })
 //
@@ -765,7 +767,7 @@
 //         if (projectInfo.templateCode === 'server-runtime') {
 //             tableRelationConvertImports.push(`import ${projectInfo.basePackage}.auto.pojo.form.master.${className}ProcessStartForm;`);
 //             tableRelationConvertImports.push(`import ${projectInfo.basePackage}.auto.pojo.form.master.${className}ProcessTaskHandleForm;`);
-//             tableRelation.children.forEach(children => {
+//             table.children.forEach(children => {
 //                 if (children.relationType == 'LIST_REF' || children.relationType == 'REF_REF') {
 //                     tableRelationConvertImports.push(`import ${projectInfo.basePackage}.auto.pojo.form.master.${className}ProcessStartForm.${className}ProcessStart${util.capFirst(children.slaveClassName)}Form;`);
 //                     tableRelationConvertImports.push(`import ${projectInfo.basePackage}.auto.pojo.form.master.${className}ProcessTaskHandleForm.${className}ProcessTaskHandle${util.capFirst(children.slaveClassName)}Form;`);
@@ -773,12 +775,12 @@
 //             })
 //         }
 //
-//         tableRelationConvertImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.basics.${util.capFirst(tableRelation.base.masterClassName)}ExportVO;`);
+//         tableRelationConvertImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.basics.${util.capFirst(table.base.masterClassName)}ExportVO;`);
 //
 //         await fs.writeFile(`${autoSourceBasePath}/convert/master/${className}Convert.java`, await ejs.render(
 //             await fs.getFtplEjs(`/${autoEjsBasePath}/convert/master/Table_RelationConvert.ftpl.ejs`),
 //             {
-//                 tableRelation: tableRelation,
+//                 tableRelation: table,
 //                 projectInfo: projectInfo,
 //                 className: className,
 //                 idType: idType,
@@ -804,7 +806,7 @@
 //         tableRelationUtilImports.push(`import ${projectInfo.basePackage}.auto.pojo.po.${util.capFirst(masterClassName)}PO;`);
 //         tableRelationUtilImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.basics.rule.${util.capFirst(tableClassNamePrefix + masterClassName)}QueryRule;`);
 //
-//         const children = tableRelation.children;
+//         const children = table.children;
 //         if (children != null && children.length > 0) {
 //             children.forEach(child => {
 //                 tableRelationUtilImports.push(`import ${projectInfo.basePackage}.auto.pojo.po.${util.capFirst(child.slaveClassName)}PO;`);
@@ -817,7 +819,7 @@
 //         await fs.writeFile(`${autoSourceBasePath}/util/${utilClassName}.java`, await ejs.render(
 //             await fs.getFtplEjs(`/${autoEjsBasePath}/util/Table_RelationSearchUtil.ftpl.ejs`),
 //             {
-//                 tableRelation: tableRelation,
+//                 tableRelation: table,
 //                 projectInfo: projectInfo,
 //                 utilClassName: utilClassName,
 //                 className: className,
@@ -837,7 +839,7 @@
 //                 await ejs.render(
 //                     await fs.getFtplEjs(`/${autoEjsBasePath}/util/Table_RelationProcessStructUtil.ftpl.ejs`),
 //                     {
-//                         tableRelation: tableRelation,
+//                         tableRelation: table,
 //                         projectInfo: projectInfo,
 //                         className: processStructUtilClassName,
 //                         idType: idType,
@@ -862,7 +864,7 @@
 //         // await fs.writeFile(`${autoSourceBasePath}/dao/${className}Mapper.java`, await ejs.render(
 //         //     await fs.getFtplEjs(`/${autoEjsBasePath}/dao/Table_RelationMapper.ftpl.ejs`),
 //         //     {
-//         //         tableRelation: tableRelation,
+//         //         table: table,
 //         //         projectInfo: projectInfo,
 //         //         className: className,
 //         //         idType: idType,
@@ -882,7 +884,7 @@
 //         await fs.writeFile(`/${autoXmlBasePath}/${className}Mapper.xml`, await ejs.render(
 //             await fs.getFtplEjs(`/${autoEjsBasePath}/mapper/Table_RelationMapperXml.ftpl.ejs`),
 //             {
-//                 tableRelation: tableRelation,
+//                 tableRelation: table,
 //                 projectInfo: projectInfo,
 //                 className: className,
 //                 idType: idType,
@@ -909,7 +911,7 @@
 //             await ejs.render(
 //                 await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/form/master/Table_RelationForm.ftpl.ejs`),
 //                 {
-//                     tableRelation: tableRelation,
+//                     tableRelation: table,
 //                     projectInfo: projectInfo,
 //                     className: saveClassName,
 //                     idType: idType,
@@ -930,7 +932,7 @@
 //             await ejs.render(
 //                 await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/form/master/Table_RelationForm.ftpl.ejs`),
 //                 {
-//                     tableRelation: tableRelation,
+//                     tableRelation: table,
 //                     projectInfo: projectInfo,
 //                     className: updateClassName,
 //                     idType: idType,
@@ -951,7 +953,7 @@
 //             await ejs.render(
 //                 await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/form/master/Table_RelationForm.ftpl.ejs`),
 //                 {
-//                     tableRelation: tableRelation,
+//                     tableRelation: table,
 //                     projectInfo: projectInfo,
 //                     className: saveBatchClassName,
 //                     idType: idType,
@@ -972,7 +974,7 @@
 //             await ejs.render(
 //                 await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/form/master/Table_RelationForm.ftpl.ejs`),
 //                 {
-//                     tableRelation: tableRelation,
+//                     tableRelation: table,
 //                     projectInfo: projectInfo,
 //                     className: updateBatchClassName,
 //                     idType: idType,
@@ -993,7 +995,7 @@
 //             await ejs.render(
 //                 await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/form/master/Table_RelationForm.ftpl.ejs`),
 //                 {
-//                     tableRelation: tableRelation,
+//                     tableRelation: table,
 //                     projectInfo: projectInfo,
 //                     className: saveOrUpdateClassName,
 //                     idType: idType,
@@ -1015,7 +1017,7 @@
 //                 await ejs.render(
 //                     await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/form/master/Table_RelationForm.ftpl.ejs`),
 //                     {
-//                         tableRelation: tableRelation,
+//                         tableRelation: table,
 //                         projectInfo: projectInfo,
 //                         className: startFlowClassName,
 //                         idType: idType,
@@ -1039,7 +1041,7 @@
 //                 await ejs.render(
 //                     await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/form/master/Process_Task_Handle_Table_RelationForm.ftpl.ejs`),
 //                     {
-//                         tableRelation: tableRelation,
+//                         tableRelation: table,
 //                         projectInfo: projectInfo,
 //                         className: processTaskHandleClassName,
 //                         idType: idType,
@@ -1060,7 +1062,7 @@
 //                 await ejs.render(
 //                     await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/form/master/Start_Process_Table_RelationForm.ftpl.ejs`),
 //                     {
-//                         tableRelation: tableRelation,
+//                         tableRelation: table,
 //                         projectInfo: projectInfo,
 //                         className: startProcessClassName,
 //                         idType: idType,
@@ -1087,7 +1089,7 @@
 //             await ejs.render(
 //                 await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/query/master/Table_RelationQuery.ftpl.ejs`),
 //                 {
-//                     tableRelation: tableRelation,
+//                     tableRelation: table,
 //                     projectInfo: projectInfo,
 //                     className: masterQueryName,
 //                     idType: idType,
@@ -1109,7 +1111,7 @@
 //             await ejs.render(
 //                 await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/query/master/Table_RelationApiTypeQuery.ftpl.ejs`),
 //                 {
-//                     tableRelation: tableRelation,
+//                     tableRelation: table,
 //                     projectInfo: projectInfo,
 //                     className: deleteByParamClassName,
 //                     masterQueryName: masterQueryName,
@@ -1129,7 +1131,7 @@
 //             await ejs.render(
 //                 await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/query/master/Table_RelationApiTypeQuery.ftpl.ejs`),
 //                 {
-//                     tableRelation: tableRelation,
+//                     tableRelation: table,
 //                     projectInfo: projectInfo,
 //                     className: exportClassName,
 //                     masterQueryName: masterQueryName,
@@ -1149,7 +1151,7 @@
 //             await ejs.render(
 //                 await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/query/master/Table_RelationApiTypeQuery.ftpl.ejs`),
 //                 {
-//                     tableRelation: tableRelation,
+//                     tableRelation: table,
 //                     projectInfo: projectInfo,
 //                     className: pageListClassName,
 //                     masterQueryName: masterQueryName,
@@ -1169,7 +1171,7 @@
 //             await ejs.render(
 //                 await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/query/master/Table_RelationApiTypeQuery.ftpl.ejs`),
 //                 {
-//                     tableRelation: tableRelation,
+//                     tableRelation: table,
 //                     projectInfo: projectInfo,
 //                     className: listOneClassName,
 //                     masterQueryName: masterQueryName,
@@ -1189,7 +1191,7 @@
 //             await ejs.render(
 //                 await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/query/master/Table_RelationApiTypeQuery.ftpl.ejs`),
 //                 {
-//                     tableRelation: tableRelation,
+//                     tableRelation: table,
 //                     projectInfo: projectInfo,
 //                     className: listClassName,
 //                     masterQueryName: masterQueryName,
@@ -1209,7 +1211,7 @@
 //             await ejs.render(
 //                 await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/query/master/Table_RelationApiTypeQuery.ftpl.ejs`),
 //                 {
-//                     tableRelation: tableRelation,
+//                     tableRelation: table,
 //                     projectInfo: projectInfo,
 //                     className: listCountClassName,
 //                     masterQueryName: masterQueryName,
@@ -1231,7 +1233,7 @@
 //             await ejs.render(
 //                 await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/query/master/Process_Perms_Table_RelationQuery.ftpl.ejs`),
 //                 {
-//                     tableRelation: tableRelation,
+//                     tableRelation: table,
 //                     projectInfo: projectInfo,
 //                     className: className,
 //                     idType: idType,
@@ -1249,10 +1251,10 @@
 //         // queryRule
 //         basePackage = projectInfo.basePackage + ".auto.pojo.query.master.rule";
 //         let queryRuleImports: string[] = [];
-//         queryRuleImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.basics.rule.${util.capFirst(tableClassNamePrefix) + tableRelation.base.masterClassName}QueryRule;`);
+//         queryRuleImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.basics.rule.${util.capFirst(tableClassNamePrefix) + table.base.masterClassName}QueryRule;`);
 //
-//         if (tableRelation.children != null && tableRelation.children.length > 0) {
-//             tableRelation.children.forEach(child => {
+//         if (table.children != null && table.children.length > 0) {
+//             table.children.forEach(child => {
 //                 if (child.isSelfRef === 0) {
 //                     queryRuleImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.basics.rule.${util.capFirst(tableClassNamePrefix) + util.capFirst(child.slaveClassName)}QueryRule;`);
 //                 }
@@ -1263,7 +1265,7 @@
 //             await ejs.render(
 //                 await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/query/master/rule/Table_RelationQueryRule.ftpl.ejs`),
 //                 {
-//                     tableRelation: tableRelation,
+//                     tableRelation: table,
 //                     projectInfo: projectInfo,
 //                     className: queryRuleClassName,
 //                     idType: idType,
@@ -1288,7 +1290,7 @@
 //             await ejs.render(
 //                 await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/vo/master/Table_RelationVO.ftpl.ejs`),
 //                 {
-//                     tableRelation: tableRelation,
+//                     tableRelation: table,
 //                     projectInfo: projectInfo,
 //                     className: findByIdsClassName,
 //                     idType: idType,
@@ -1307,7 +1309,7 @@
 //             await ejs.render(
 //                 await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/vo/master/Table_RelationVO.ftpl.ejs`),
 //                 {
-//                     tableRelation: tableRelation,
+//                     tableRelation: table,
 //                     projectInfo: projectInfo,
 //                     className: findByIdClassName,
 //                     idType: idType,
@@ -1326,7 +1328,7 @@
 //             await ejs.render(
 //                 await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/vo/master/Table_RelationVO.ftpl.ejs`),
 //                 {
-//                     tableRelation: tableRelation,
+//                     tableRelation: table,
 //                     projectInfo: projectInfo,
 //                     className: listClassNameVO,
 //                     idType: idType,
@@ -1345,7 +1347,7 @@
 //             await ejs.render(
 //                 await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/vo/master/Table_RelationVO.ftpl.ejs`),
 //                 {
-//                     tableRelation: tableRelation,
+//                     tableRelation: table,
 //                     projectInfo: projectInfo,
 //                     className: listOneClassNameVO,
 //                     idType: idType,
@@ -1364,7 +1366,7 @@
 //             await ejs.render(
 //                 await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/vo/master/Table_RelationVO.ftpl.ejs`),
 //                 {
-//                     tableRelation: tableRelation,
+//                     tableRelation: table,
 //                     projectInfo: projectInfo,
 //                     className: pageListClassNameVO,
 //                     idType: idType,
@@ -1385,7 +1387,7 @@
 //                 await ejs.render(
 //                     await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/vo/master/Process_Chart_Table_RelationVO.ftpl.ejs`),
 //                     {
-//                         tableRelation: tableRelation,
+//                         tableRelation: table,
 //                         projectInfo: projectInfo,
 //                         className: processChartClassNameVO,
 //                         idType: idType,
@@ -1404,7 +1406,7 @@
 //                 await ejs.render(
 //                     await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/vo/master/Process_Status_Table_RelationVO.ftpl.ejs`),
 //                     {
-//                         tableRelation: tableRelation,
+//                         tableRelation: table,
 //                         projectInfo: projectInfo,
 //                         className: processStatusClassNameVO,
 //                         idType: idType,
@@ -1423,7 +1425,7 @@
 //                 await ejs.render(
 //                     await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/vo/master/Process_Tasks_Table_RelationVO.ftpl.ejs`),
 //                     {
-//                         tableRelation: tableRelation,
+//                         tableRelation: table,
 //                         projectInfo: projectInfo,
 //                         className: processTasksClassNameVO,
 //                         idType: idType,
@@ -1442,7 +1444,7 @@
 //                 await ejs.render(
 //                     await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/vo/master/Start_Process_Table_RelationVO.ftpl.ejs`),
 //                     {
-//                         tableRelation: tableRelation,
+//                         tableRelation: table,
 //                         projectInfo: projectInfo,
 //                         className: startProcessClassNameVO,
 //                         idType: idType,
@@ -1464,7 +1466,7 @@
 //                 await ejs.render(
 //                     await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/vo/master/Process_Perms_Table_RelationVO.ftpl.ejs`),
 //                     {
-//                         tableRelation: tableRelation,
+//                         tableRelation: table,
 //                         projectInfo: projectInfo,
 //                         className: processPermsClassNameVO,
 //                         idType: idType,
@@ -1479,5 +1481,168 @@
 //                         tableRelationClassNamePrefix: tableRelationClassNamePrefix
 //                     }));
 //         }
-//     }
-// }
+
+    }
+
+    /**
+     * 构建数据范围数组
+     * 该方法用于递归地构建一个包含所有子表代码的数据范围数组
+     * 它首先将当前表的编码（首字母大写）添加到数组中，然后对当前表的所有子表递归执行相同的操作
+     *
+     * @param dataScopeArray 数据范围数组，用于存储所有子表的代码
+     * @param tableInfo 当前表的信息，包括表代码和子表信息
+     */
+    private buildDataScope(dataScopeArray: string[], tableInfo: Model_8_0) {
+        // 将当前表的编码（首字母大写）添加到数据范围数组中
+        dataScopeArray.push('"' + util.capFirst(tableInfo.code) + '"');
+        // 检查当前表是否有子表，如果有，则遍历所有子表
+        if (tableInfo.children != null && tableInfo.children.length > 0) {
+            for (let child of tableInfo.children) {
+                // 将子表的代码（首字母大写）添加到数据范围数组中
+                dataScopeArray.push('"' + util.capFirst(child.code) + '"');
+                // 检查子表是否有自己的子表，如果有，则递归调用buildDataScope方法
+                if (child.children != null && child.children.length > 0) {
+                    this.buildDataScope(dataScopeArray, child);
+                }
+            }
+        }
+    }
+
+    /**
+     * 构建用户数组
+     * 该函数用于遍历表格信息，将涉及到用户的字段添加到用户数组中
+     * 根据表格信息、模型字段、关系类型等，决定如何构建用户数组
+     *
+     * @param userArray 用户数组，用于存储找到的用户相关字段
+     * @param tableInfo 表格信息对象，包含模型字段、关系类型等信息
+     * @param prefix 字段前缀，用于处理关系字段的前缀，默认为空
+     */
+    private buildUserArray(userArray: string[], tableInfo: Model_8_0, prefix: string = "") {
+        // 检查是否有模型字段，如果没有则直接返回
+        if (tableInfo.modelFields != null && tableInfo.modelFields.length > 0) {
+            // 遍历每个模型字段
+            for (let modelField of tableInfo.modelFields) {
+                // 检查关系类型，并根据关系类型设置字段前缀
+                if (modelField.fieldType != undefined && modelField.fieldType != null) {
+                    // 主关系或单引用关系，在字段前缀后添加"*."
+                    if (modelField.fieldType == "RELATION_MS_MASTER" || modelField.fieldType == "RELATION_SINGLE_REF") {
+                    } else if (modelField.fieldType == "RELATION_MS_SLAVE") {
+                        // 从关系，根据引用数量设置字段前缀
+                        if (modelField.refCount != undefined && modelField.refCount != null) {
+                            // 单一引用，在字段前缀后添加"*."
+                            if (modelField.refCount == "REF_ONE") {
+                                prefix = prefix + "*."
+                            } else if (modelField.refCount == "REF_MANY") {
+                                // 多引用，在字段前缀后添加"*[*]."
+                                prefix = prefix + "*[*]."
+                            }
+                        }
+                    }
+                }
+                // 自定义业务类型字段处理
+                if (modelField.bizType == "CUSTOM") {
+                    // 单选用户字段，直接添加到用户数组
+                    if (modelField.fieldType == "USER_SINGLE_CHOICE") {
+                        userArray.push(prefix + modelField.fieldName);
+                    } else if (modelField.fieldType == "USER_MULTIPLE_CHOICE") {
+                        // 多选用户字段，添加时带上数组标记
+                        userArray.push(prefix + modelField.fieldName + "[*]")
+                    }
+                }
+            }
+        }
+
+        // 递归处理子表格信息
+        if (tableInfo.children != null && tableInfo.children.length > 0) {
+            for (let child of tableInfo.children) {
+                this.buildUserArray(userArray, child, prefix)
+            }
+        }
+    }
+
+    private buildOrgArray(orgArray: string[], tableInfo: Model_8_0, prefix: string = "") {
+        // 检查是否有模型字段，如果没有则直接返回
+        if (tableInfo.modelFields != null && tableInfo.modelFields.length > 0) {
+            // 遍历每个模型字段
+            for (let modelField of tableInfo.modelFields) {
+                // 检查关系类型，并根据关系类型设置字段前缀
+                if (modelField.fieldType != undefined && modelField.fieldType != null) {
+                    // 主关系或单引用关系，在字段前缀后添加"*."
+                    if (modelField.fieldType == "RELATION_MS_MASTER" || modelField.fieldType == "RELATION_SINGLE_REF") {
+                    } else if (modelField.fieldType == "RELATION_MS_SLAVE") {
+                        // 从关系，根据引用数量设置字段前缀
+                        if (modelField.refCount != undefined && modelField.refCount != null) {
+                            // 单一引用，在字段前缀后添加"*."
+                            if (modelField.refCount == "REF_ONE") {
+                                prefix = prefix + "*."
+                            } else if (modelField.refCount == "REF_MANY") {
+                                // 多引用，在字段前缀后添加"*[*]."
+                                prefix = prefix + "*[*]."
+                            }
+                        }
+                    }
+                }
+                // 自定义业务类型字段处理
+                if (modelField.bizType == "AUDIT_ORG_BY") {
+                    // 单选用户字段，直接添加到用户数组
+                    if (modelField.fieldType == "DEPT_SINGLE_CHOICE") {
+                        orgArray.push(prefix + modelField.fieldName);
+                    } else if (modelField.fieldType == "DEPT_MULTIPLE_CHOICE") {
+                        // 多选用户字段，添加时带上数组标记
+                        orgArray.push(prefix + modelField.fieldName + "[*]")
+                    }
+                }
+            }
+        }
+
+        // 递归处理子表格信息
+        if (tableInfo.children != null && tableInfo.children.length > 0) {
+            for (let child of tableInfo.children) {
+                this.buildOrgArray(orgArray, child, prefix)
+            }
+        }
+    }
+
+    private buildAuditorArray(auditorArray: string[], tableInfo: Model_8_0, prefix: string = "") {
+        // 检查是否有模型字段，如果没有则直接返回
+        if (tableInfo.modelFields != null && tableInfo.modelFields.length > 0) {
+            // 遍历每个模型字段
+            for (let modelField of tableInfo.modelFields) {
+                // 检查关系类型，并根据关系类型设置字段前缀
+                if (modelField.fieldType != undefined && modelField.fieldType != null) {
+                    // 主关系或单引用关系，在字段前缀后添加"*."
+                    if (modelField.fieldType == "RELATION_MS_MASTER" || modelField.fieldType == "RELATION_SINGLE_REF") {
+                    } else if (modelField.fieldType == "RELATION_MS_SLAVE") {
+                        // 从关系，根据引用数量设置字段前缀
+                        if (modelField.refCount != undefined && modelField.refCount != null) {
+                            // 单一引用，在字段前缀后添加"*."
+                            if (modelField.refCount == "REF_ONE") {
+                                prefix = prefix + "*."
+                            } else if (modelField.refCount == "REF_MANY") {
+                                // 多引用，在字段前缀后添加"*[*]."
+                                prefix = prefix + "*[*]."
+                            }
+                        }
+                    }
+                }
+                // 自定义业务类型字段处理
+                if (modelField.bizType != "CUSTOM") {
+                    // 单选用户字段，直接添加到用户数组
+                    if (modelField.fieldType == "USER_SINGLE_CHOICE") {
+                        auditorArray.push(prefix + modelField.fieldName);
+                    } else if (modelField.fieldType == "USER_MULTIPLE_CHOICE") {
+                        // 多选用户字段，添加时带上数组标记
+                        auditorArray.push(prefix + modelField.fieldName + "[*]")
+                    }
+                }
+            }
+        }
+
+        // 递归处理子表格信息
+        if (tableInfo.children != null && tableInfo.children.length > 0) {
+            for (let child of tableInfo.children) {
+                this.buildAuditorArray(auditorArray, child, prefix)
+            }
+        }
+    }
+}

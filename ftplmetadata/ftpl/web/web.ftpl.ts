@@ -243,8 +243,8 @@ export class WebFtpl extends MainHandler {
                 }
 
                 basePackage = projectInfo.basePackage + ".auto.web.basics.normal";
-                let dictFields: string[] = tableInfo.modelFields.filter(t => "DICT_SINGLE_CHOICE" == t.fieldType || "DICT_MULTIPLE_CHOICE" == t.fieldType).map(k => k.fieldName);
-                let enumFields: string[] = tableInfo.modelFields.filter(t => "ENUM_SINGLE_CHOICE" == t.fieldType || "ENUM_MULTIPLE_CHOICE" == t.fieldType).map(k => k.fieldName);
+                let dictFields: string[] = tableInfo.modelFields.filter(t => "OPTIONS_SINGLE_CHOICE" == t.fieldType || "OPTIONS_MULTIPLE_CHOICE" == t.fieldType).map(k => k.fieldName);
+                let enumFields: string[] = tableInfo.modelFields.filter(t => "OPTIONS_SINGLE_CHOICE" == t.fieldType || "OPTIONS_MULTIPLE_CHOICE" == t.fieldType).map(k => k.fieldName);
                 let staffFields: Model_Field_8_0[] = tableInfo.modelFields.filter(t => "USER_MULTIPLE_CHOICE" == t.fieldType || "USER_SINGLE_CHOICE" == t.fieldType);
                 let deptFields: Model_Field_8_0[] = tableInfo.modelFields.filter(t => "DEPT_MULTIPLE_CHOICE" == t.fieldType || "DEPT_SINGLE_CHOICE" == t.fieldType || "orgBy" == t.fieldName);
 
