@@ -143,7 +143,7 @@ export class InitMdaComponent extends MainHandler {
 
                    })
 
-                    model.modelIndexList = modelUniqueIndex;
+                    model.modelUniqueIndexes = modelUniqueIndex;
 
                 }
 

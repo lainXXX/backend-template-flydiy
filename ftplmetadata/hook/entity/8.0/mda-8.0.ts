@@ -50,7 +50,7 @@ export class Model {
     /**
      * 模型索引
      */
-    modelIndexList: Model_Index[];
+    modelUniqueIndexes: Model_Index[];
 }
 
 /**

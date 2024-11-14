@@ -489,6 +489,10 @@ export class TableServiceIteratorItemFtpl extends MainIteratorItemHandler<Model_
             serviceRuleImplImprots.push(`import ${projectInfo.basePackage}.auto.dao.MultiFileRefMapper;`);
             serviceRuleImplImprots.push(`import ${projectInfo.basePackage}.auto.pojo.po.MultiFileRefPO;`);
         }
+        if (hasOptionsMulti) {
+            serviceRuleImplImprots.push(`import ${projectInfo.basePackage}.auto.dao.MultiOptionRefMapper;`);
+            serviceRuleImplImprots.push(`import ${projectInfo.basePackage}.auto.pojo.po.MultiOptionRefPO;`);
+        }
 
         await fs.writeFile(`${autoSourceBasePath}/service/basics/impl/${className}ServiceRuleImpl.java`, await ejs.render(
             await fs.getFtplEjs(`/${autoEjsBasePath}/service/basics/impl/Table_ServiceRuleImpl.ftpl.ejs`),
@@ -502,6 +506,7 @@ export class TableServiceIteratorItemFtpl extends MainIteratorItemHandler<Model_
                 enableStaffMulti: enableStaffMulti,
                 enableDeptMulti: enableDeptMulti,
                 hasAttachmentField: hasAttachmentField,
+                hasOptionsMulti: hasOptionsMulti,
                 attachMeta: attachMeta,
                 table: table,
                 idType: idType,
