@@ -385,229 +385,272 @@ export class TableRelationIteratorItemFtpl extends MainIteratorItemHandler<Model
                 tableRelationServiceRuleImports: tableRelationServiceRuleImports,
                 util: util
             }));
-//
-//         // serviceImpl
-//         basePackage = projectInfo.basePackage + ".auto.service.master.impl";
-//
-//         tableRelationServiceImports.push('import cn.flydiy.cloud.plugin.flowcenter.constant.ProcessStatusEnum;');
-//         tableRelationServiceImports.push('import cn.flydiy.cloud.plugin.flowcenter.feign.FlowCenterFeignClient;');
-//         tableRelationServiceImports.push('import cn.flydiy.cloud.plugin.flowcenter.pojo.vo.ProcessHandlerParamsVo;');
-//         tableRelationServiceImports.push('import cn.flydiy.cloud.plugin.flowcenter.pojo.vo.ProcessOperationVO;');
-//         tableRelationServiceImports.push(`import ${projectInfo.basePackage}.auto.util.DataCheckUtil;`);
-//         tableRelationServiceImports.push(`import ${projectInfo.basePackage}.auto.util.DataCheckUtil.Pair;`);
-//         tableRelationServiceImports.push(`import ${projectInfo.basePackage}.auto.util.${className}SearchUtil;`);
-//         tableRelationServiceImports.push(`import ${projectInfo.basePackage}.auto.util.MasterRefUtil;`);
-//         tableRelationServiceImports.push(`import ${projectInfo.basePackage}.auto.service.master.${className}Service;`);
-//         tableRelationServiceImports.push(`import ${projectInfo.basePackage}.auto.plugin.master.*;`);
-//         tableRelationServiceImports.push(`import ${projectInfo.basePackage}.auto.convert.master.*;`);
-//
-//         if (projectInfo.templateCode === 'server-runtime') {
-//             tableRelationServiceImports.push(`import cn.flydiy.cloud.plugin.process.engine.support.pojo.form.TaskHandleForm;`);
-//             tableRelationServiceImports.push(`import cn.flydiy.cloud.plugin.process.engine.support.enums.TaskHandleActionEnum;`);
-//             tableRelationServiceImports.push(`import cn.flydiy.cloud.plugin.process.engine.support.pojo.query.TaskListQuery;`);
-//             tableRelationServiceImports.push(`import cn.flydiy.cloud.plugin.process.engine.support.pojo.dto.TaskListDTO;`);
-//             tableRelationServiceImports.push(`import cn.flydiy.cloud.plugin.process.engine.support.pojo.query.ProcessChartQuery;`);
-//             tableRelationServiceImports.push(`import cn.flydiy.cloud.plugin.process.engine.support.pojo.dto.ProcessChartDTO;`);
-//             tableRelationServiceImports.push(`import cn.flydiy.cloud.common.io.PropertiesUtils;`);
-//             tableRelationServiceImports.push(`import com.baomidou.mybatisplus.core.metadata.TableInfoHelper;`);
-//             tableRelationServiceImports.push(`import cn.flydiy.cloud.plugin.process.engine.support.feign.ProcessEngineFeignClient;`);
-//             tableRelationServiceImports.push(`import cn.flydiy.cloud.plugin.process.engine.support.enums.BusinessRefTypeEnum;`);
-//             tableRelationServiceImports.push(`import cn.flydiy.cloud.plugin.process.engine.support.pojo.query.ProcessStatusQuery;`);
-//             tableRelationServiceImports.push(`import cn.flydiy.cloud.plugin.process.engine.support.pojo.dto.ProcessStartedResultDTO;`);
-//             tableRelationServiceImports.push(`import cn.flydiy.cloud.plugin.process.engine.support.pojo.dto.ProcessStatusDTO;`);
-//             tableRelationServiceImports.push(`import cn.flydiy.cloud.plugin.process.engine.support.pojo.form.ProcessStartForm;`);
-//             tableRelationServiceImports.push(`import cn.flydiy.cloud.base.enums.StatusCodeEnum;`);
-//             tableRelationServiceImports.push(`import cn.hutool.json.JSONUtil;`);
-//             tableRelationServiceImports.push(`import cn.flydiy.cloud.base.response.ResponseInfo;`);
-//             tableRelationServiceImports.push(`import org.springframework.transaction.interceptor.TransactionAspectSupport;`);
-//             tableRelationServiceImports.push(`import ${projectInfo.basePackage}.auto.util.${className}ProcessStructUtil;`);
-//         }
-//
-//         let importName = null;
-//         let childrens = table.children;
-//         childrens.forEach(children => {
-//             if (importName === children.slaveClassName) {
-//                 return true;
-//             }
-//             tableRelationServiceImports.push(`import ${projectInfo.basePackage}.auto.dao.${util.capFirst(tableClassNamePrefix + children.slaveClassName)}Mapper;`);
-//             tableRelationServiceImports.push(`import ${projectInfo.basePackage}.auto.pojo.po.${util.capFirst(children.slaveClassName)}PO;`);
-//             tableRelationServiceImports.push(`import ${projectInfo.basePackage}.auto.service.basics.${util.capFirst(children.slaveClassName)}Service;`);
-//             importName = children.slaveClassName
-//         });
-//
-//         if (projectInfo.templateCode === 'server-runtime') {
-//             tableRelationServiceImports.push(`import ${projectInfo.basePackage}.auto.extend.datascope.RuntimeDataSocpeFieldFilterUtil;`);
-//         }
-//
-//         let enableStaffMulti = false;
-//         let enableDeptMulti = false;
-//         let hasAttachmentField = false;
-//         // 设置子表人员多选&附件
-//         childrens.forEach(child => {
-//             let slaveMultiMeta: StaffDeptMulti_6_0[] = [];
-//             let slaveAttachMeta: AttachmentField_6_0[] = [];
-//             let slaveTableInfo = fn.getTable(child.slaveClassName);
-//             slaveTableInfo.fields.forEach(field => {
-//                 if (field.dataDomainId === 'USER_MULTIPLE_CHOICE') {
-//                     let staffMulti = new StaffDeptMulti_6_0();
-//                     staffMulti.tableName = slaveTableInfo.table.className + 'PO.TABLE_NAME';
-//                     staffMulti.columnName = slaveTableInfo.table.className + 'PO.' + util.toUpperCase(field.columnName) + '_NAME';
-//                     staffMulti.propertyName = util.toCamelCase(field.propertyName, false);
-//                     staffMulti.varName = util.uncapFirst(slaveTableInfo.table.className) + util.capFirst(child.slavePropertyName) + util.toCamelCase(field.columnName, true) + 'Staff';
-//                     staffMulti.type = 'USER_MULTIPLE_CHOICE';
-//                     staffMulti.multiMapper = 'multiUserRefMapper';
-//                     staffMulti.poName = 'MultiUserRefPO';
-//                     staffMulti.multiField = "userId";
-//                     slaveMultiMeta.push(staffMulti);
-//                     enableStaffMulti = true;
-//                 } else if (field.dataDomainId === 'DEPT_MULTIPLE_CHOICE') {
-//                     let deptMulti = new StaffDeptMulti_6_0();
-//                     deptMulti.tableName = slaveTableInfo.table.className + 'PO.TABLE_NAME';
-//                     deptMulti.columnName = slaveTableInfo.table.className + 'PO.' + util.toUpperCase(field.columnName) + '_NAME';
-//                     deptMulti.propertyName = util.toCamelCase(field.propertyName, false);
-//                     deptMulti.varName = util.uncapFirst(slaveTableInfo.table.className) + util.capFirst(child.slavePropertyName) + util.toCamelCase(field.columnName, true) + 'Dept';
-//                     deptMulti.type = 'DEPT_MULTIPLE_CHOICE';
-//                     deptMulti.multiMapper = 'multiDeptRefMapper';
-//                     deptMulti.poName = 'MultiDeptRefPO';
-//                     deptMulti.multiField = "deptId";
-//                     slaveMultiMeta.push(deptMulti);
-//                     enableDeptMulti = true;
-//                 } else if (field.dataDomainId === 'FILE_ATTACHMENT') {
-//                     let attach = new AttachmentField_6_0();
-//                     attach.tableName = slaveTableInfo.table.className + 'PO.TABLE_NAME';
-//                     attach.columnName = slaveTableInfo.table.className + 'PO.' + util.toUpperCase(field.columnName) + '_NAME';
-//                     attach.propertyName = util.toCamelCase(field.propertyName, false);
-//                     attach.varName = util.uncapFirst(slaveTableInfo.table.className) + util.capFirst(child.slavePropertyName) + util.toCamelCase(field.columnName, true) + 'Attach';
-//                     attach.attachMapper = 'multiFileRefMapper';
-//                     attach.poName = 'MultiFileRefPO';
-//                     attach.attachField = "fileId";
-//                     slaveAttachMeta.push(attach);
-//                     hasAttachmentField = true;
-//                 }
-//             });
-//             child.multiMeta = slaveMultiMeta;
-//             child.attachMeta = slaveAttachMeta;
-//         });
-//
-//         // 设置主表人员多选信息
-//         let multiMeta: StaffDeptMulti_6_0[] = [];
-//         let attachMeta: AttachmentField_6_0[] = [];
-//         table.fields.forEach(field => {
-//             if (field.dataDomainId === 'USER_MULTIPLE_CHOICE') {
-//                 let staffMulti = new StaffDeptMulti_6_0();
-//                 staffMulti.tableName = table.table.className + 'PO.TABLE_NAME';
-//                 staffMulti.columnName = table.table.className + 'PO.' + util.toUpperCase(field.columnName) + '_NAME';
-//                 staffMulti.propertyName = util.toCamelCase(field.propertyName, false);
-//                 staffMulti.varName = util.toCamelCase(field.columnName, false) + 'Staff';
-//                 staffMulti.type = 'USER_MULTIPLE_CHOICE';
-//                 staffMulti.multiMapper = 'multiUserRefMapper';
-//                 staffMulti.poName = 'MultiUserRefPO';
-//                 staffMulti.multiField = "userId";
-//                 multiMeta.push(staffMulti);
-//                 enableStaffMulti = true;
-//             } else if (field.dataDomainId === 'DEPT_MULTIPLE_CHOICE') {
-//                 let deptMulti = new StaffDeptMulti_6_0();
-//                 deptMulti.tableName = table.table.className + 'PO.TABLE_NAME';
-//                 deptMulti.columnName = table.table.className + 'PO.' + util.toUpperCase(field.columnName) + '_NAME';
-//                 deptMulti.propertyName = util.toCamelCase(field.propertyName, false);
-//                 deptMulti.varName = util.toCamelCase(field.columnName, false) + 'Dept';
-//                 deptMulti.type = 'DEPT_MULTIPLE_CHOICE';
-//                 deptMulti.multiMapper = 'multiDeptRefMapper';
-//                 deptMulti.poName = 'MultiDeptRefPO';
-//                 deptMulti.multiField = "deptId";
-//                 multiMeta.push(deptMulti);
-//                 enableDeptMulti = true;
-//             } else if (field.dataDomainId === 'FILE_ATTACHMENT') {
-//                 let attach = new AttachmentField_6_0();
-//                 attach.tableName = table.table.className + 'PO.TABLE_NAME';
-//                 attach.columnName = table.table.className + 'PO.' + util.toUpperCase(field.columnName) + '_NAME';
-//                 attach.propertyName = util.toCamelCase(field.propertyName, false);
-//                 attach.varName = util.toCamelCase(field.columnName, false) + 'Attach';
-//                 attach.attachMapper = 'multiFileRefMapper';
-//                 attach.poName = 'MultiFileRefPO';
-//                 attach.attachField = "fileId";
-//                 attachMeta.push(attach);
-//                 hasAttachmentField = true;
-//             }
-//         })
-//         if (enableStaffMulti) {
-//             tableRelationServiceImports.push(`import ${projectInfo.basePackage}.auto.dao.MultiUserRefMapper;`);
-//             tableRelationServiceImports.push(`import ${projectInfo.basePackage}.auto.pojo.po.MultiUserRefPO;`);
-//         }
-//         if (enableDeptMulti) {
-//             tableRelationServiceImports.push(`import ${projectInfo.basePackage}.auto.dao.MultiDeptRefMapper;`);
-//             tableRelationServiceImports.push(`import ${projectInfo.basePackage}.auto.pojo.po.MultiDeptRefPO;`);
-//         }
-//         if (hasAttachmentField) {
-//             tableRelationServiceImports.push(`import ${projectInfo.basePackage}.auto.dao.MultiFileRefMapper;`);
-//             tableRelationServiceImports.push(`import ${projectInfo.basePackage}.auto.pojo.po.MultiFileRefPO;`);
-//             tableRelationServiceImports.push(`import ${projectInfo.basePackage}.auto.pojo.common.AttachmentFieldInfo;`);
-//             tableRelationServiceImports.push(`import ${projectInfo.basePackage}.auto.convert.system.AttachmentFieldInfoConvert;`);
-//         }
-//
-//         await fs.writeFile(`${autoSourceBasePath}/service/master/impl/${className}ServiceImpl.java`, await ejs.render(
-//             await fs.getFtplEjs(`/${autoEjsBasePath}/service/master/impl/Table_RelationServiceImpl.ftpl.ejs`),
-//             {
-//                 tableRelation: table,
-//                 projectInfo: projectInfo,
-//                 className: className,
-//                 workFlow: workFlow,
-//                 idType: idType,
-//                 masterPrimaryKeyGenerationType: masterPrimaryKeyGenerationType,
-//                 baseDependence: baseDependence,
-//                 basePackage: basePackage,
-//                 tableRelationServiceImports: tableRelationServiceImports,
-//                 multiMeta: multiMeta,
-//                 enableStaffMulti: enableStaffMulti,
-//                 enableDeptMulti: enableDeptMulti,
-//                 attachMeta: attachMeta,
-//                 hasAttachmentField: hasAttachmentField,
-//                 util: util,
-//                 fn: fn,
-//                 tableClassNamePrefix: tableClassNamePrefix,
-//                 tableRelationClassNamePrefix: tableRelationClassNamePrefix
-//             }));
-//
-//         tableRelationServiceRuleImports.push(`import ${projectInfo.basePackage}.auto.util.MasterRefUtil;`);
-//         tableRelationServiceRuleImports.push(`import ${projectInfo.basePackage}.auto.util.${className}SearchUtil;`);
-//         tableRelationServiceRuleImports.push(`import ${projectInfo.basePackage}.auto.service.master.${className}ServiceRule;`);
-//         tableRelationServiceRuleImports.push(`import ${projectInfo.basePackage}.auto.plugin.master.*;`);
-//         tableRelationServiceRuleImports.push(`import ${projectInfo.basePackage}.auto.convert.master.*;`);
-//         tableRelationServiceRuleImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.basics.*;`);
-//
-//         importName = null;
-//         childrens = table.children;
-//         childrens.forEach(children => {
-//             if (importName === children.slaveClassName) {
-//                 return true;
-//             }
-//             tableRelationServiceRuleImports.push(`import ${projectInfo.basePackage}.auto.dao.${util.capFirst(tableClassNamePrefix + children.slaveClassName)}Mapper;`);
-//             tableRelationServiceRuleImports.push(`import ${projectInfo.basePackage}.auto.service.basics.${util.capFirst(tableClassNamePrefix + children.slaveClassName)}Service;`);
-//             tableRelationServiceRuleImports.push(`import ${projectInfo.basePackage}.auto.pojo.po.${util.capFirst(children.slaveClassName)}PO;`);
-//             importName = children.slaveClassName
-//         });
-//         if (enableStaffMulti) {
-//             tableRelationServiceRuleImports.push(`import ${projectInfo.basePackage}.auto.dao.MultiUserRefMapper;`);
-//             tableRelationServiceRuleImports.push(`import ${projectInfo.basePackage}.auto.pojo.po.MultiUserRefPO;`);
-//         }
-//         if (enableDeptMulti) {
-//             tableRelationServiceRuleImports.push(`import ${projectInfo.basePackage}.auto.dao.MultiDeptRefMapper;`);
-//             tableRelationServiceRuleImports.push(`import ${projectInfo.basePackage}.auto.pojo.po.MultiDeptRefPO;`);
-//         }
-//         if (hasAttachmentField) {
-//             tableRelationServiceRuleImports.push(`import ${projectInfo.basePackage}.auto.dao.MultiFileRefMapper;`);
-//             tableRelationServiceRuleImports.push(`import ${projectInfo.basePackage}.auto.pojo.po.MultiFileRefPO;`);
-//         }
-//         tableRelationServiceRuleImports.push(`import cn.hutool.core.util.ObjectUtil;`);
-//         tableRelationServiceRuleImports.push(`import cn.hutool.core.util.StrUtil;`);
-//         tableRelationServiceRuleImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.basics.rule.${util.capFirst(tableClassNamePrefix + masterClassName)}QueryRule;`);
-//
-//         const child = table.children;
-//         if (child != null && child.length > 0) {
-//             child.forEach(child => {
-//                 tableRelationServiceRuleImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.basics.rule.${util.capFirst(tableClassNamePrefix + child.slaveClassName)}QueryRule;`);
-//             })
-//         }
+
+        // serviceImpl
+        basePackage = projectInfo.basePackage + ".auto.service.master.impl";
+
+        tableRelationServiceImports.push('import cn.flydiy.cloud.plugin.flowcenter.constant.ProcessStatusEnum;');
+        tableRelationServiceImports.push('import cn.flydiy.cloud.plugin.flowcenter.feign.FlowCenterFeignClient;');
+        tableRelationServiceImports.push('import cn.flydiy.cloud.plugin.flowcenter.pojo.vo.ProcessHandlerParamsVo;');
+        tableRelationServiceImports.push('import cn.flydiy.cloud.plugin.flowcenter.pojo.vo.ProcessOperationVO;');
+        tableRelationServiceImports.push(`import ${projectInfo.basePackage}.auto.util.DataCheckUtil;`);
+        tableRelationServiceImports.push(`import ${projectInfo.basePackage}.auto.util.DataCheckUtil.Pair;`);
+        tableRelationServiceImports.push(`import ${projectInfo.basePackage}.auto.util.${className}SearchUtil;`);
+        tableRelationServiceImports.push(`import ${projectInfo.basePackage}.auto.util.MasterRefUtil;`);
+        tableRelationServiceImports.push(`import ${projectInfo.basePackage}.auto.service.master.${className}Service;`);
+        tableRelationServiceImports.push(`import ${projectInfo.basePackage}.auto.plugin.master.*;`);
+        tableRelationServiceImports.push(`import ${projectInfo.basePackage}.auto.convert.master.*;`);
+
+        if (projectInfo.templateCode === 'server-runtime') {
+            tableRelationServiceImports.push(`import cn.flydiy.cloud.plugin.process.engine.support.pojo.form.TaskHandleForm;`);
+            tableRelationServiceImports.push(`import cn.flydiy.cloud.plugin.process.engine.support.enums.TaskHandleActionEnum;`);
+            tableRelationServiceImports.push(`import cn.flydiy.cloud.plugin.process.engine.support.pojo.query.TaskListQuery;`);
+            tableRelationServiceImports.push(`import cn.flydiy.cloud.plugin.process.engine.support.pojo.dto.TaskListDTO;`);
+            tableRelationServiceImports.push(`import cn.flydiy.cloud.plugin.process.engine.support.pojo.query.ProcessChartQuery;`);
+            tableRelationServiceImports.push(`import cn.flydiy.cloud.plugin.process.engine.support.pojo.dto.ProcessChartDTO;`);
+            tableRelationServiceImports.push(`import cn.flydiy.cloud.common.io.PropertiesUtils;`);
+            tableRelationServiceImports.push(`import com.baomidou.mybatisplus.core.metadata.TableInfoHelper;`);
+            tableRelationServiceImports.push(`import cn.flydiy.cloud.plugin.process.engine.support.feign.ProcessEngineFeignClient;`);
+            tableRelationServiceImports.push(`import cn.flydiy.cloud.plugin.process.engine.support.enums.BusinessRefTypeEnum;`);
+            tableRelationServiceImports.push(`import cn.flydiy.cloud.plugin.process.engine.support.pojo.query.ProcessStatusQuery;`);
+            tableRelationServiceImports.push(`import cn.flydiy.cloud.plugin.process.engine.support.pojo.dto.ProcessStartedResultDTO;`);
+            tableRelationServiceImports.push(`import cn.flydiy.cloud.plugin.process.engine.support.pojo.dto.ProcessStatusDTO;`);
+            tableRelationServiceImports.push(`import cn.flydiy.cloud.plugin.process.engine.support.pojo.form.ProcessStartForm;`);
+            tableRelationServiceImports.push(`import cn.flydiy.cloud.base.enums.StatusCodeEnum;`);
+            tableRelationServiceImports.push(`import cn.hutool.json.JSONUtil;`);
+            tableRelationServiceImports.push(`import cn.flydiy.cloud.base.response.ResponseInfo;`);
+            tableRelationServiceImports.push(`import org.springframework.transaction.interceptor.TransactionAspectSupport;`);
+            tableRelationServiceImports.push(`import ${projectInfo.basePackage}.auto.util.${className}ProcessStructUtil;`);
+        }
+
+        let importName = null;
+        let children = table.children;
+
+        if (children && children.length > 0) {
+            children.forEach(child => {
+                if (importName === child.code) {
+                    return true;
+                }
+                tableRelationServiceImports.push(`import ${projectInfo.basePackage}.auto.dao.${util.capFirst(tableClassNamePrefix + child.code)}Mapper;`);
+                tableRelationServiceImports.push(`import ${projectInfo.basePackage}.auto.pojo.po.${util.capFirst(child.code)}PO;`);
+                tableRelationServiceImports.push(`import ${projectInfo.basePackage}.auto.service.basics.${util.capFirst(child.code)}Service;`);
+                importName = child.code
+            });
+        }
+        if (projectInfo.templateCode === 'server-runtime') {
+            tableRelationServiceImports.push(`import ${projectInfo.basePackage}.auto.extend.datascope.RuntimeDataSocpeFieldFilterUtil;`);
+        }
+
+        let enableStaffMulti = false;
+        let enableDeptMulti = false;
+        let enableOptionMulti = false;
+        let hasAttachmentField = false;
+        let slaveMultiMeta: StaffDeptMulti_6_0[] = [];
+        let slaveAttachMeta: AttachmentField_6_0[] = [];
+        let slaveMultiMetaRecord: Record<string, StaffDeptMulti_6_0[]> = {};
+        let slaveAttachMetaRecord: Record<string, AttachmentField_6_0[]> = {};
+        if (children && children.length > 0) {
+            // 设置子表人员多选&附件
+            children.forEach(child => {
+                child.modelFields.forEach(field => {
+                    if (field.fieldType === 'USER_MULTIPLE_CHOICE') {
+                        let staffMulti = new StaffDeptMulti_6_0();
+                        staffMulti.tableName = util.capFirst(child.code) + 'PO.TABLE_NAME';
+                        staffMulti.columnName = util.capFirst(child.code) + 'PO.' + util.toUpperCase(field.columnName) + '_NAME';
+                        staffMulti.propertyName = util.toCamelCase(field.fieldName, false);
+                        staffMulti.varName = util.uncapFirst(child.code) + util.capFirst(child.relationField.fieldName) + util.toCamelCase(field.columnName, true) + 'Staff';
+                        staffMulti.type = 'USER_MULTIPLE_CHOICE';
+                        staffMulti.multiMapper = 'multiUserRefMapper';
+                        staffMulti.poName = 'MultiUserRefPO';
+                        staffMulti.multiField = "userId";
+                        slaveMultiMeta.push(staffMulti);
+                        enableStaffMulti = true;
+                    } else if (field.fieldType === 'DEPT_MULTIPLE_CHOICE') {
+                        let deptMulti = new StaffDeptMulti_6_0();
+                        deptMulti.tableName = util.capFirst(child.code) + 'PO.TABLE_NAME';
+                        deptMulti.columnName = util.capFirst(child.code) + 'PO.' + util.toUpperCase(field.columnName) + '_NAME';
+                        deptMulti.propertyName = util.toCamelCase(field.fieldName, false);
+                        deptMulti.varName = util.uncapFirst(child.code) + util.capFirst(child.relationField.fieldName) + util.toCamelCase(field.columnName, true) + 'Dept';
+                        deptMulti.type = 'DEPT_MULTIPLE_CHOICE';
+                        deptMulti.multiMapper = 'multiDeptRefMapper';
+                        deptMulti.poName = 'MultiDeptRefPO';
+                        deptMulti.multiField = "deptId";
+                        slaveMultiMeta.push(deptMulti);
+                        enableDeptMulti = true;
+                    } else if (field.fieldType === 'OPTIONS_MULTIPLE_CHOICE') {
+                        let deptMulti = new StaffDeptMulti_6_0();
+                        deptMulti.tableName = util.capFirst(child.code) + 'PO.TABLE_NAME';
+                        deptMulti.columnName = util.capFirst(child.code) + 'PO.' + util.toUpperCase(field.columnName) + '_NAME';
+                        deptMulti.propertyName = util.toCamelCase(field.fieldName, false);
+                        deptMulti.varName = util.uncapFirst(child.code) + util.capFirst(child.relationField.fieldName) + util.toCamelCase(field.columnName, true) + 'Option';
+                        deptMulti.type = 'OPTIONS_MULTIPLE_CHOICE';
+                        deptMulti.multiMapper = 'multiOptionRefMapper';
+                        deptMulti.poName = 'MultiOptionRefPO';
+                        deptMulti.multiField = "stringValue";
+                        slaveMultiMeta.push(deptMulti);
+                        enableOptionMulti = true;
+                    } else if (field.fieldType === 'FILE_ATTACHMENT' || field.fieldType === 'FILE_IMAGE') {
+                        let attach = new AttachmentField_6_0();
+                        attach.tableName = util.capFirst(child.code) + 'PO.TABLE_NAME';
+                        attach.columnName = util.capFirst(child.code) + 'PO.' + util.toUpperCase(field.columnName) + '_NAME';
+                        attach.propertyName = util.toCamelCase(field.fieldName, false);
+                        attach.varName = util.uncapFirst(child.code) + util.capFirst(child.relationField.fieldName) + util.toCamelCase(field.columnName, true) + 'Attach';
+                        attach.attachMapper = 'multiFileRefMapper';
+                        attach.poName = 'MultiFileRefPO';
+                        attach.attachField = "fileId";
+                        slaveAttachMeta.push(attach);
+                        hasAttachmentField = true;
+                    }
+                });
+                slaveMultiMetaRecord[child.code] = slaveMultiMeta;
+                slaveAttachMetaRecord[child.code] = slaveAttachMeta;
+            });
+        }
+
+        // 设置主表人员多选信息
+        let multiMeta: StaffDeptMulti_6_0[] = [];
+        let attachMeta: AttachmentField_6_0[] = [];
+        table.modelFields.forEach(field => {
+            if (field.fieldType === 'USER_MULTIPLE_CHOICE') {
+                let staffMulti = new StaffDeptMulti_6_0();
+                staffMulti.tableName = util.capFirst(table.code) + 'PO.TABLE_NAME';
+                staffMulti.columnName = util.capFirst(table.code) + 'PO.' + util.toUpperCase(field.columnName) + '_NAME';
+                staffMulti.propertyName = util.toCamelCase(field.fieldName, false);
+                staffMulti.varName = util.toCamelCase(field.columnName, false) + 'Staff';
+                staffMulti.type = 'USER_MULTIPLE_CHOICE';
+                staffMulti.multiMapper = 'multiUserRefMapper';
+                staffMulti.poName = 'MultiUserRefPO';
+                staffMulti.multiField = "userId";
+                multiMeta.push(staffMulti);
+                enableStaffMulti = true;
+            } else if (field.fieldType === 'DEPT_MULTIPLE_CHOICE') {
+                let deptMulti = new StaffDeptMulti_6_0();
+                deptMulti.tableName = util.capFirst(table.code) + 'PO.TABLE_NAME';
+                deptMulti.columnName = util.capFirst(table.code) + 'PO.' + util.toUpperCase(field.columnName) + '_NAME';
+                deptMulti.propertyName = util.toCamelCase(field.fieldName, false);
+                deptMulti.varName = util.toCamelCase(field.columnName, false) + 'Dept';
+                deptMulti.type = 'DEPT_MULTIPLE_CHOICE';
+                deptMulti.multiMapper = 'multiDeptRefMapper';
+                deptMulti.poName = 'MultiDeptRefPO';
+                deptMulti.multiField = "deptId";
+                multiMeta.push(deptMulti);
+                enableDeptMulti = true;
+            } else if (field.fieldType === 'OPTIONS_MULTIPLE_CHOICE') {
+                let deptMulti = new StaffDeptMulti_6_0();
+                deptMulti.tableName = util.capFirst(table.code) + 'PO.TABLE_NAME';
+                deptMulti.columnName = util.capFirst(table.code) + 'PO.' + util.toUpperCase(field.columnName) + '_NAME';
+                deptMulti.propertyName = util.toCamelCase(field.fieldName, false);
+                deptMulti.varName = util.toCamelCase(field.columnName, false) + 'Option';
+                deptMulti.type = 'OPTIONS_MULTIPLE_CHOICE';
+                deptMulti.multiMapper = 'multiOptionRefMapper';
+                deptMulti.poName = 'MultiOptionRefPO';
+                deptMulti.multiField = "stringValue";
+                multiMeta.push(deptMulti);
+                enableOptionMulti = true;
+            } else if (field.fieldType === 'FILE_ATTACHMENT' || field.fieldType === 'FILE_IMAGE') {
+                let attach = new AttachmentField_6_0();
+                attach.tableName = util.capFirst(table.code) + 'PO.TABLE_NAME';
+                attach.columnName = util.capFirst(table.code) + 'PO.' + util.toUpperCase(field.columnName) + '_NAME';
+                attach.propertyName = util.toCamelCase(field.fieldName, false);
+                attach.varName = util.toCamelCase(field.columnName, false) + 'Attach';
+                attach.attachMapper = 'multiFileRefMapper';
+                attach.poName = 'MultiFileRefPO';
+                attach.attachField = "fileId";
+                attachMeta.push(attach);
+                hasAttachmentField = true;
+            }
+        })
+        if (enableStaffMulti) {
+            tableRelationServiceImports.push(`import ${projectInfo.basePackage}.auto.dao.MultiUserRefMapper;`);
+            tableRelationServiceImports.push(`import ${projectInfo.basePackage}.auto.pojo.po.MultiUserRefPO;`);
+        }
+        if (enableDeptMulti) {
+            tableRelationServiceImports.push(`import ${projectInfo.basePackage}.auto.dao.MultiDeptRefMapper;`);
+            tableRelationServiceImports.push(`import ${projectInfo.basePackage}.auto.pojo.po.MultiDeptRefPO;`);
+        }
+        if (enableOptionMulti) {
+            tableRelationServiceImports.push(`import ${projectInfo.basePackage}.auto.dao.MultiOptionRefMapper;`);
+            tableRelationServiceImports.push(`import ${projectInfo.basePackage}.auto.pojo.po.MultiOptionRefPO;`);
+        }
+        if (hasAttachmentField) {
+            tableRelationServiceImports.push(`import ${projectInfo.basePackage}.auto.dao.MultiFileRefMapper;`);
+            tableRelationServiceImports.push(`import ${projectInfo.basePackage}.auto.pojo.po.MultiFileRefPO;`);
+            tableRelationServiceImports.push(`import ${projectInfo.basePackage}.auto.pojo.common.AttachmentFieldInfo;`);
+            tableRelationServiceImports.push(`import ${projectInfo.basePackage}.auto.convert.system.AttachmentFieldInfoConvert;`);
+        }
+
+        await fs.writeFile(`${autoSourceBasePath}/service/master/impl/${className}ServiceImpl.java`, await ejs.render(
+            await fs.getFtplEjs(`/${autoEjsBasePath}/service/master/impl/Table_RelationServiceImpl.ftpl.ejs`),
+            {
+                table: table,
+                projectInfo: projectInfo,
+                className: className,
+                workFlow: workFlow,
+                idType: idType,
+                masterPrimaryKeyGenerationType: masterPrimaryKeyField.primaryKeyPolicy,
+                baseDependence: baseDependence,
+                basePackage: basePackage,
+                tableRelationServiceImports: tableRelationServiceImports,
+                multiMeta: multiMeta,
+                enableStaffMulti: enableStaffMulti,
+                enableDeptMulti: enableDeptMulti,
+                enableOptionMulti: enableOptionMulti,
+                attachMeta: attachMeta,
+                hasAttachmentField: hasAttachmentField,
+                util: util,
+                fn: fn,
+                tableClassNamePrefix: tableClassNamePrefix,
+                tableRelationClassNamePrefix: tableRelationClassNamePrefix,
+                slaveMultiMetaRecord: slaveMultiMetaRecord,
+                slaveAttachMetaRecord: slaveAttachMetaRecord
+            }));
+
+        tableRelationServiceRuleImports.push(`import ${projectInfo.basePackage}.auto.util.MasterRefUtil;`);
+        tableRelationServiceRuleImports.push(`import ${projectInfo.basePackage}.auto.util.${className}SearchUtil;`);
+        tableRelationServiceRuleImports.push(`import ${projectInfo.basePackage}.auto.service.master.${className}ServiceRule;`);
+        tableRelationServiceRuleImports.push(`import ${projectInfo.basePackage}.auto.plugin.master.*;`);
+        tableRelationServiceRuleImports.push(`import ${projectInfo.basePackage}.auto.convert.master.*;`);
+        tableRelationServiceRuleImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.basics.*;`);
+
+        importName = null;
+        children = table.children;
+        if (children && children.length > 0) {
+            children.forEach(child => {
+                if (importName === child.code) {
+                    return true;
+                }
+                tableRelationServiceRuleImports.push(`import ${projectInfo.basePackage}.auto.dao.${util.capFirst(tableClassNamePrefix + child.code)}Mapper;`);
+                tableRelationServiceRuleImports.push(`import ${projectInfo.basePackage}.auto.service.basics.${util.capFirst(tableClassNamePrefix + child.code)}Service;`);
+                tableRelationServiceRuleImports.push(`import ${projectInfo.basePackage}.auto.pojo.po.${util.capFirst(child.code)}PO;`);
+                importName = child.code;
+            });
+        }
+        if (enableStaffMulti) {
+            tableRelationServiceRuleImports.push(`import ${projectInfo.basePackage}.auto.dao.MultiUserRefMapper;`);
+            tableRelationServiceRuleImports.push(`import ${projectInfo.basePackage}.auto.pojo.po.MultiUserRefPO;`);
+        }
+        if (enableDeptMulti) {
+            tableRelationServiceRuleImports.push(`import ${projectInfo.basePackage}.auto.dao.MultiDeptRefMapper;`);
+            tableRelationServiceRuleImports.push(`import ${projectInfo.basePackage}.auto.pojo.po.MultiDeptRefPO;`);
+        }
+        if (enableOptionMulti) {
+            tableRelationServiceRuleImports.push(`import ${projectInfo.basePackage}.auto.dao.MultiOptionRefMapper;`);
+            tableRelationServiceRuleImports.push(`import ${projectInfo.basePackage}.auto.pojo.po.MultiOptionRefPO;`);
+        }
+        if (hasAttachmentField) {
+            tableRelationServiceRuleImports.push(`import ${projectInfo.basePackage}.auto.dao.MultiFileRefMapper;`);
+            tableRelationServiceRuleImports.push(`import ${projectInfo.basePackage}.auto.pojo.po.MultiFileRefPO;`);
+        }
+        tableRelationServiceRuleImports.push(`import cn.hutool.core.util.ObjectUtil;`);
+        tableRelationServiceRuleImports.push(`import cn.hutool.core.util.StrUtil;`);
+        tableRelationServiceRuleImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.basics.rule.${util.capFirst(tableClassNamePrefix + masterClassName)}QueryRule;`);
+
+        const child = table.children;
+        if (child != null && child.length > 0) {
+            child.forEach(child => {
+                tableRelationServiceRuleImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.basics.rule.${util.capFirst(tableClassNamePrefix + child.code)}QueryRule;`);
+            })
+        }
 //
 //         await fs.writeFile(`${autoSourceBasePath}/service/master/impl/${className}ServiceRuleImpl.java`, await ejs.render(
 //             await fs.getFtplEjs(`/${autoEjsBasePath}/service/master/impl/Table_RelationServiceRuleImpl.ftpl.ejs`),
