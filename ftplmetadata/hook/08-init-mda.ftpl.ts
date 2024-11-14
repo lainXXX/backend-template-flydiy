@@ -130,7 +130,6 @@ export class InitMdaComponent extends MainHandler {
 
                        let modelIndex: Model_Index = new Model_Index();
                        modelIndex.name = uniqIndex.name;
-                       modelIndex.isUnique = uniqIndex.isUnique;
                        if (!uniqIndex.columns) {
                            return
                        }
