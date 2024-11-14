@@ -17,11 +17,13 @@ export class InitMdaComponent extends MainHandler {
 
     in: {
         tables: any,
+        workId: any,
         projectInfo: any,
         computeRuleList: any,
         submitRuleList: any,
         requiredRuleList: any,
         sequenceRuleList: any,
+        projectCode: any,
     }
 
     out = {
@@ -31,7 +33,9 @@ export class InitMdaComponent extends MainHandler {
     init(MD: any) {
         this.in = {
             tables: MD.tables,
+            workId: MD.project[0].workId as string,
             projectInfo: MD.projectInfo,
+            projectCode: MD.projectCode,
             computeRuleList: MD.computeRuleList,
             submitRuleList: MD.submitRuleList,
             requiredRuleList: MD.requiredRuleList,
@@ -49,7 +53,10 @@ export class InitMdaComponent extends MainHandler {
         let daoPackage = this.in.projectInfo.basePackage + ".auto.dao";
         // 基础Service包名
         let basicsServicePackage = this.in.projectInfo.basePackage + ".auto.service.basics";
-
+        // 模块编码
+        let projectCode = this.in.projectCode;
+        // 应用ID
+        let workId = this.in.workId;
         // 模型序列号规则
         let sequenceRuleList: Sequence_Rule_V2[] = this.in.sequenceRuleList;
 
@@ -61,6 +68,7 @@ export class InitMdaComponent extends MainHandler {
                 let table = this.in.tables[i];
 
                 let model: Model = new Model();
+                model.modelId = table.id;
                 model.modelCode = table.code;
                 model.modelName = table.displayName;
                 model.tableName = table.name;
@@ -89,6 +97,7 @@ export class InitMdaComponent extends MainHandler {
                         let field = table.modelFields[i];
 
                         let modelField: ModelField = new ModelField();
+                        modelField.fieldId = field.id;
                         modelField.bizType = field.bizType;
                         modelField.fieldType = field.fieldType;
                         modelField.fieldName = field.fieldName;
@@ -183,6 +192,16 @@ export class InitMdaComponent extends MainHandler {
                 modelRules.push(modelRule);
             }
 
+        }
+
+        // 序列号规则补充workId和projectCode字段
+        if (sequenceRuleList.length > 0) {
+            for (let sequenceRuleV2 of sequenceRuleList) {
+                sequenceRuleV2.workId = workId;
+                sequenceRuleV2.projectCode = projectCode;
+                // 将字符串形式的简单规则转换为对象
+                sequenceRuleV2.simpleRule = JSON.parse(sequenceRuleV2.simpleRule);
+            }
         }
 
         // 将逗号分隔的字符串转换为数组的辅助函数

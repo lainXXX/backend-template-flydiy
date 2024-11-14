@@ -486,6 +486,17 @@ export class Sequence_Rule_V2 {
      */
     id: string;
 
+
+    /**
+     * 应用id
+     */
+    workId: string;
+
+    /**
+     * 模块编码
+     */
+    projectCode: string;
+
     /**
      * 模型主键
      */
@@ -495,6 +506,16 @@ export class Sequence_Rule_V2 {
      * 模型字段ID
      */
     fieldId: string;
+
+    /**
+     * 序列号规则类型
+     */
+    ruleType: string;
+
+    /**
+     * 序列号简单规则
+     */
+    simpleRule: string;
 
     /**
      * 序列号规则
