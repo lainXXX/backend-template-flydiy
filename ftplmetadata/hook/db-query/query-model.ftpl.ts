@@ -462,6 +462,8 @@ export class QueryModelFtpl extends DatabaseMetadataHandler {
             "t1.id AS id, " +
             "t1.model_id AS modelId, " +
             "t1.field_id AS fieldId, " +
+            "t1.rule_type AS ruleType, " +
+            "t1.simple_rule AS simpleRule, " +
             "t1.sequence_rule AS sequenceRule, " +
             "t1.rule_demo AS ruleDemo, " +
             "t1.description AS description, " +
