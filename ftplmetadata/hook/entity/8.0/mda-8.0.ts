@@ -55,7 +55,7 @@ export class Model {
     /**
      * 模型索引
      */
-    modelIndexList: Model_Index[];
+    modelUniqueIndexes: Model_Index[];
 }
 
 /**
@@ -213,10 +213,6 @@ export class Model_Index {
      */
     columns: Model_Index_Column[];
 
-    /**
-     * 是否为唯一索引
-     */
-    isUnique: boolean;
 }
 
 export class Model_Index_Column {
