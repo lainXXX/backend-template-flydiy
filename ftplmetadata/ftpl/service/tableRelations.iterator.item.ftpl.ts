@@ -896,35 +896,37 @@ export class TableRelationIteratorItemFtpl extends MainIteratorItemHandler<Model
 //                 tableRelationClassNamePrefix: tableRelationClassNamePrefix
 //             }));
 //
-// //---------------------------------------------------------pojo-----------------------------------------------------------------------------
-//
-//         // form
-//         basePackage = projectInfo.basePackage + ".auto.pojo.form.master";
-//         let pojoCommonImports: string[] = [];
-//         pojoCommonImports.push(`import ${projectInfo.basePackage}.auto.enums.*;`);
-//         pojoCommonImports.push(`import ${projectInfo.basePackage}.auto.pojo.common.AttachmentFieldInfo;`);
-//
-//         let saveClassName = className + 'Save';
-//         let saveTableRelationClassName = tableRelationClassName + 'Save';
-//         await fs.writeFile(`${autoSourceApiBasePath}/pojo/form/master/${saveClassName}Form.java`,
-//             await ejs.render(
-//                 await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/form/master/Table_RelationForm.ftpl.ejs`),
-//                 {
-//                     tableRelation: table,
-//                     projectInfo: projectInfo,
-//                     className: saveClassName,
-//                     idType: idType,
-//                     masterPrimaryKeyField: masterPrimaryKeyField,
-//                     baseDependence: baseDependence,
-//                     basePackage: basePackage,
-//                     pojoCommonImports: pojoCommonImports,
-//                     util: util,
-//                     fn: fn,
-//                     tableClassNamePrefix: tableClassNamePrefix,
-//                     tableRelationClassNamePrefix: tableRelationClassNamePrefix,
-//                     tableRelationClassName: saveTableRelationClassName
-//                 }));
-//
+//---------------------------------------------------------pojo-----------------------------------------------------------------------------
+
+        // form
+        basePackage = projectInfo.basePackage + ".auto.pojo.form.master";
+        let pojoCommonImports: string[] = [];
+        pojoCommonImports.push(`import ${projectInfo.basePackage}.auto.enums.*;`);
+        pojoCommonImports.push(`import ${projectInfo.basePackage}.auto.pojo.common.AttachmentFieldInfo;`);
+
+        let saveClassName = className + 'Save';
+        // let saveTableRelationClassName = tableRelationClassName + 'Save';
+        console.log(JSON.stringify(table))
+        // console.log(saveClassName + " -- 22222222")
+        await fs.writeFile(`${autoSourceApiBasePath}/pojo/form/master/${saveClassName}Form.java`,
+            await ejs.render(
+                await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/form/master/Table_RelationForm.ftpl.ejs`),
+                {
+                    tableRelation: table,
+                    projectInfo: projectInfo,
+                    className: saveClassName,
+                    idType: idType,
+                    masterPrimaryKeyField: masterPrimaryKeyField,
+                    baseDependence: baseDependence,
+                    basePackage: basePackage,
+                    pojoCommonImports: pojoCommonImports,
+                    util: util,
+                    fn: fn,
+                    tableClassNamePrefix: tableClassNamePrefix,
+                    tableRelationClassNamePrefix: tableRelationClassNamePrefix,
+                    // tableRelationClassName: saveTableRelationClassName
+                }));
+
 //         let updateClassName = className + 'Update';
 //         let updateTableRelationClassName = tableRelationClassName + 'Update';
 //         await fs.writeFile(`${autoSourceApiBasePath}/pojo/form/master/${updateClassName}Form.java`,
