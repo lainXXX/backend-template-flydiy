@@ -947,10 +947,7 @@ export class TableRelationIteratorItemFtpl extends MainIteratorItemHandler<Model
         pojoCommonImports.push(`import ${projectInfo.basePackage}.auto.enums.*;`);
         pojoCommonImports.push(`import ${projectInfo.basePackage}.auto.pojo.common.AttachmentFieldInfo;`);
 
-        let saveClassName = className + 'Save'; // ModeaSave
-        // let saveTableRelationClassName = tableRelationClassName + 'Save';
-        console.log(JSON.stringify(table))
-        // console.log(saveClassName + " -- 22222222")
+        let saveClassName = className + 'Save';
         await fs.writeFile(`${autoSourceApiBasePath}/pojo/form/master/${saveClassName}Form.java`,
             await ejs.render(
                 await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/form/master/Table_RelationForm.ftpl.ejs`),
@@ -967,93 +964,84 @@ export class TableRelationIteratorItemFtpl extends MainIteratorItemHandler<Model
                     fn: fn,
                     tableClassNamePrefix: tableClassNamePrefix,
                     tableRelationClassNamePrefix: tableRelationClassNamePrefix,
-                    //tableRelationClassName: saveTableRelationClassName
                 }));
 
-//         let updateClassName = className + 'Update';
-//         let updateTableRelationClassName = tableRelationClassName + 'Update';
-//         await fs.writeFile(`${autoSourceApiBasePath}/pojo/form/master/${updateClassName}Form.java`,
-//             await ejs.render(
-//                 await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/form/master/Table_RelationForm.ftpl.ejs`),
-//                 {
-//                     tableRelation: table,
-//                     projectInfo: projectInfo,
-//                     className: updateClassName,
-//                     idType: idType,
-//                     masterPrimaryKeyField: masterPrimaryKeyField,
-//                     baseDependence: baseDependence,
-//                     basePackage: basePackage,
-//                     pojoCommonImports: pojoCommonImports,
-//                     util: util,
-//                     fn: fn,
-//                     tableClassNamePrefix: tableClassNamePrefix,
-//                     tableRelationClassNamePrefix: tableRelationClassNamePrefix,
-//                     tableRelationClassName: updateTableRelationClassName
-//                 }));
-//
-//         let saveBatchClassName = className + 'SaveBatch';
-//         let saveBatchTableRelationClassName = tableRelationClassName + 'SaveBatch';
-//         await fs.writeFile(`${autoSourceApiBasePath}/pojo/form/master/${saveBatchClassName}Form.java`,
-//             await ejs.render(
-//                 await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/form/master/Table_RelationForm.ftpl.ejs`),
-//                 {
-//                     tableRelation: table,
-//                     projectInfo: projectInfo,
-//                     className: saveBatchClassName,
-//                     idType: idType,
-//                     masterPrimaryKeyField: masterPrimaryKeyField,
-//                     baseDependence: baseDependence,
-//                     basePackage: basePackage,
-//                     pojoCommonImports: pojoCommonImports,
-//                     util: util,
-//                     fn: fn,
-//                     tableClassNamePrefix: tableClassNamePrefix,
-//                     tableRelationClassNamePrefix: tableRelationClassNamePrefix,
-//                     tableRelationClassName: saveBatchTableRelationClassName
-//                 }));
-//
-//         let updateBatchClassName = className + 'UpdateBatch';
-//         let updateBatchTableRelationClassName = tableRelationClassName + 'UpdateBatch';
-//         await fs.writeFile(`${autoSourceApiBasePath}/pojo/form/master/${updateBatchClassName}Form.java`,
-//             await ejs.render(
-//                 await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/form/master/Table_RelationForm.ftpl.ejs`),
-//                 {
-//                     tableRelation: table,
-//                     projectInfo: projectInfo,
-//                     className: updateBatchClassName,
-//                     idType: idType,
-//                     masterPrimaryKeyField: masterPrimaryKeyField,
-//                     baseDependence: baseDependence,
-//                     basePackage: basePackage,
-//                     pojoCommonImports: pojoCommonImports,
-//                     util: util,
-//                     fn: fn,
-//                     tableClassNamePrefix: tableClassNamePrefix,
-//                     tableRelationClassNamePrefix: tableRelationClassNamePrefix,
-//                     tableRelationClassName: updateBatchTableRelationClassName
-//                 }));
-//
-//         let saveOrUpdateClassName = className + 'SaveOrUpdate';
-//         let saveOrUpdateTableRelationClassName = tableRelationClassName + 'SaveOrUpdate';
-//         await fs.writeFile(`${autoSourceApiBasePath}/pojo/form/master/${saveOrUpdateClassName}Form.java`,
-//             await ejs.render(
-//                 await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/form/master/Table_RelationForm.ftpl.ejs`),
-//                 {
-//                     tableRelation: table,
-//                     projectInfo: projectInfo,
-//                     className: saveOrUpdateClassName,
-//                     idType: idType,
-//                     masterPrimaryKeyField: masterPrimaryKeyField,
-//                     baseDependence: baseDependence,
-//                     basePackage: basePackage,
-//                     pojoCommonImports: pojoCommonImports,
-//                     util: util,
-//                     fn: fn,
-//                     tableClassNamePrefix: tableClassNamePrefix,
-//                     tableRelationClassNamePrefix: tableRelationClassNamePrefix,
-//                     tableRelationClassName: saveOrUpdateTableRelationClassName
-//                 }));
-//
+        let updateClassName = className + 'Update';
+        await fs.writeFile(`${autoSourceApiBasePath}/pojo/form/master/${updateClassName}Form.java`,
+            await ejs.render(
+                await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/form/master/Table_RelationForm.ftpl.ejs`),
+                {
+                    tableRelation: table,
+                    projectInfo: projectInfo,
+                    className: updateClassName,
+                    idType: idType,
+                    masterPrimaryKeyField: masterPrimaryKeyField,
+                    baseDependence: baseDependence,
+                    basePackage: basePackage,
+                    pojoCommonImports: pojoCommonImports,
+                    util: util,
+                    fn: fn,
+                    tableClassNamePrefix: tableClassNamePrefix,
+                    tableRelationClassNamePrefix: tableRelationClassNamePrefix,
+                }));
+
+        let saveBatchClassName = className + 'SaveBatch';
+        await fs.writeFile(`${autoSourceApiBasePath}/pojo/form/master/${saveBatchClassName}Form.java`,
+            await ejs.render(
+                await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/form/master/Table_RelationForm.ftpl.ejs`),
+                {
+                    tableRelation: table,
+                    projectInfo: projectInfo,
+                    className: saveBatchClassName,
+                    idType: idType,
+                    masterPrimaryKeyField: masterPrimaryKeyField,
+                    baseDependence: baseDependence,
+                    basePackage: basePackage,
+                    pojoCommonImports: pojoCommonImports,
+                    util: util,
+                    fn: fn,
+                    tableClassNamePrefix: tableClassNamePrefix,
+                    tableRelationClassNamePrefix: tableRelationClassNamePrefix,
+                }));
+
+        let updateBatchClassName = className + 'UpdateBatch';
+        await fs.writeFile(`${autoSourceApiBasePath}/pojo/form/master/${updateBatchClassName}Form.java`,
+            await ejs.render(
+                await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/form/master/Table_RelationForm.ftpl.ejs`),
+                {
+                    tableRelation: table,
+                    projectInfo: projectInfo,
+                    className: updateBatchClassName,
+                    idType: idType,
+                    masterPrimaryKeyField: masterPrimaryKeyField,
+                    baseDependence: baseDependence,
+                    basePackage: basePackage,
+                    pojoCommonImports: pojoCommonImports,
+                    util: util,
+                    fn: fn,
+                    tableClassNamePrefix: tableClassNamePrefix,
+                    tableRelationClassNamePrefix: tableRelationClassNamePrefix,
+                }));
+
+        let saveOrUpdateClassName = className + 'SaveOrUpdate';
+        await fs.writeFile(`${autoSourceApiBasePath}/pojo/form/master/${saveOrUpdateClassName}Form.java`,
+            await ejs.render(
+                await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/form/master/Table_RelationForm.ftpl.ejs`),
+                {
+                    tableRelation: table,
+                    projectInfo: projectInfo,
+                    className: saveOrUpdateClassName,
+                    idType: idType,
+                    masterPrimaryKeyField: masterPrimaryKeyField,
+                    baseDependence: baseDependence,
+                    basePackage: basePackage,
+                    pojoCommonImports: pojoCommonImports,
+                    util: util,
+                    fn: fn,
+                    tableClassNamePrefix: tableClassNamePrefix,
+                    tableRelationClassNamePrefix: tableRelationClassNamePrefix,
+                }));
+
 //         if (workFlow) {
 //             let startFlowClassName = className + 'StartMasterFlow';
 //             let startFlowTableRelationClassName = tableRelationClassName + 'StartMaster'
