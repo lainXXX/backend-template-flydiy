@@ -1,8 +1,5 @@
 <%_
-// const masterClassName = tableRelation.base.masterClassName;
-// const masterTableInfo = fn.getTable(masterClassName);
 const SUFFIX_CLASS_NAME = 'Form';
-const LIST_RELATION_TYPE = ['LIST_REF', 'REF_REF'];
 -%>
 package <%- basePackage %>;
 
@@ -46,7 +43,11 @@ public class <%- util.capFirst(className) + SUFFIX_CLASS_NAME %> extends FORM im
 
 <%# 添加Form对象属性 -%>
 <%_ tableRelation.modelFields.forEach(field => {
-    let masterFieldType = field.fieldType === 'ENUM_SINGLE_CHOICE' ? (className + util.capFirst(field.fieldName) + 'Enum') : field.codeFieldType;
+    if (field.fieldType === 'RELATION_MS_MASTER' || field.fieldType === 'RELATION_SINGLE_REF') {
+        return;
+    }
+
+    let masterFieldType = field.codeFieldType;
     masterFieldType = field.fieldType === 'FILE_ATTACHMENT' || field.fieldType === 'FILE_IMAGE' ? 'List<AttachmentFieldInfo>' : masterFieldType;-%>
     /**
      * <%- field.displayName %>
@@ -70,47 +71,55 @@ public class <%- util.capFirst(className) + SUFFIX_CLASS_NAME %> extends FORM im
 
 <%_ }); -%>
 
-<%_ tableRelation.children.forEach(children => {
-    const slaveClassName = children.code;
-    const isOneToMany = children.relationType === 'RELATION_MS_SLAVE';
-    let relationClassName = util.capFirst(className) + util.capFirst(slaveClassName) + SUFFIX_CLASS_NAME;
-    if (isOneToMany) {
-        relationClassName = `List<${relationClassName}>`;
+<%_ if (tableRelation.children && tableRelation.children.length > 0) {
+        tableRelation.children.forEach(children => {
+            if (children.relationType === 'RELATION_MS_MASTER' || children.relationType === 'RELATION_SINGLE_REF') {
+                return;
+            }
+            const slaveClassName = children.code;
+            const slaveName = children.masterRelationField.fieldName + children.code + children.relationField.fieldName;
+            const isOneToMany = children.relationType === 'RELATION_MS_SLAVE';
+            let relationClassName = util.capFirst(className) + util.capFirst(slaveClassName) + SUFFIX_CLASS_NAME;
+            if (isOneToMany) {
+                relationClassName = `List<${relationClassName}>`;
  -%>
+
     /**
      * <%- children.displayName %>
      */
     @Valid
     @ApiModelProperty("<%- children.displayName %>")
-        <%_ if (tableRelation.base.className + 'Update' === tableRelationClassName || tableRelation.base.className + 'UpdateBatch' === tableRelationClassName) { -%>
-    private <%- relationClassName %> <%- util.uncapFirst(children.slaveName) %>;
+        <%_ if (tableRelation.code + 'Update' === className || tableRelation.code + 'UpdateBatch' === className) { -%>
+    private <%- relationClassName %> <%- util.uncapFirst(slaveName) %>;
         <%_ } else { -%>
-    private <%- relationClassName %> <%- util.uncapFirst(children.slaveName) %> = new ArrayList<>();
+    private <%- relationClassName %> <%- util.uncapFirst(slaveName) %> = new ArrayList<>();
         <%_ } -%>
     <%_ } -%>
 
-<%_ }); -%>
-<%_ if (tableRelation.base.className + 'SaveOrUpdate' === tableRelationClassName) { -%>
+<%_ });} -%>
+<%_ if (tableRelation.code + 'SaveOrUpdate' === className) { -%>
+
     @Valid
     @ApiModelProperty("删除的子实体id对象")
     private SlaveDeleteIds slaveDeleteIds;
 
 <%_ } -%>
 <%# 添加Form子对象的类型及其属性 -%>
-<%_ fn.distinctForm(tableRelation.children).forEach(children => {
-    const slaveTableInfo = fn.getTable(children.slaveClassName);
-    const isOneToMany = LIST_RELATION_TYPE.includes(children.relationType);
-    let relationClassName = util.capFirst(className) + util.capFirst(children.code) + SUFFIX_CLASS_NAME;
-    if (isOneToMany) { -%>
+<%_ if (tableRelation.children && tableRelation.children.length > 0) {
+        tableRelation.children.forEach(children => {
+            const slaveClassName = children.code;
+            const isOneToMany = children.relationType === 'RELATION_MS_SLAVE';
+            let relationClassName = util.capFirst(className) + util.capFirst(children.code) + SUFFIX_CLASS_NAME;
+            if (isOneToMany) { -%>
     @Data
     @NoArgsConstructor
-    <%_ if (slaveTableInfo.fields != null && slaveTableInfo.fields.length > 0) { -%>
+    <%_ if (children.modelFields != null && children.modelFields.length > 0) { -%>
     @AllArgsConstructor
     <%_ } -%>
     public static class <%- relationClassName %> extends FORM {
 
-    <%_ slaveTableInfo.fields.forEach(field => {
-        let slaveParamType = field.fieldType === 'ENUM_SINGLE_CHOICE' ? (slaveTableInfo.table.className + util.capFirst(field.fieldName) + 'Enum') : field.codeFieldType;
+    <%_ children.modelFields.forEach(field => {
+        let slaveParamType = field.codeFieldType;
          slaveParamType = field.fieldType === 'FILE_ATTACHMENT' || field.fieldType === 'FILE_IMAGE' ? 'List<AttachmentFieldInfo>' : slaveParamType;-%>
         /**
          * <%- field.displayName %>
@@ -136,20 +145,25 @@ public class <%- util.capFirst(className) + SUFFIX_CLASS_NAME %> extends FORM im
     }
 
     <%_ } -%>
-<%_ }) -%>
-<%_ if (tableRelation.base.className + 'SaveOrUpdate' === tableRelationClassName) { -%>
+<%_ })} -%>
+<%_ if (tableRelation.code + 'SaveOrUpdate' === className) { -%>
+
     @Data
     @NoArgsConstructor
     <%_ if (tableRelation.children != null && tableRelation.children.length > 0) { -%>
     @AllArgsConstructor
     <%_ } -%>
     public static class SlaveDeleteIds extends FORM {
-    <%_ tableRelation.children.forEach(children => {
-        let field = fn.getPrimaryKey(children.slaveClassName) -%>
+    <%_ if (tableRelation.children && tableRelation.children.length > 0) {
+            tableRelation.children.forEach(children => {
+                let field = fn.getPrimaryKey(children.code) -%>
+        /**
+         * 删除的子表ids
+         */
         @ApiModelProperty("删除的子表ids")
-        private List<<%- field.propertyType %>> <%- util.uncapFirst(children.slaveName) %>Ids;
+        private List<<%- field.codeFieldType %>> <%- util.uncapFirst(children.code) %>Ids;
 
-    <%_ }); -%>
+    <%_ });} -%>
     }
 
 <%_ } -%>
