@@ -629,10 +629,10 @@ public class <%- className %>InnerController {
         if (CollUtil.isNotEmpty(query.getIds())) {
 
             // idList不为空，直接根据ids查询数据
-            List<<%- pojoClassName %>VO> results = <%- classNameLower %>Service.getExportDataByIds(query.getIds());
+            List<<%- className %>ExportVO> results = <%- classNameLower %>Service.getExportDataByIds(query.getIds());
 
             // 导出数据
-            excelTemplate.exportExcel(response, "<%- methodDisplayName %>", query.getTitleList(), results, <%- pojoClassName %>VO.class);
+            excelTemplate.exportExcel(response, "导出", query.getTitleList(), results, <%- className %>ExportVO.class);
 
         } else {
 
@@ -643,9 +643,9 @@ public class <%- className %>InnerController {
             int pageSize = 10000;
 
             // 导出数据
-            excelTemplate.exportBigExcel(response, "<%- methodDisplayName %>", null, null, query.getTitleList(), <%- pojoClassName %>VO.class, total, pageSize, (index, size) -> {
+            excelTemplate.exportBigExcel(response, "导出", null, null, query.getTitleList(), <%- className %>ExportVO.class, total, pageSize, (index, size) -> {
 
-                List<<%- pojoClassName %>VO> results = <%- classNameLower %>Service.export(query, index, size);
+                List<<%- className %>ExportVO> results = <%- classNameLower %>Service.export(query, index, size);
 
                 // 格式化出参
                 ParameterSupport.formatParameter(results);
@@ -673,7 +673,7 @@ public class <%- className %>InnerController {
     public ResponseInfo<Boolean> importExcel(MultipartFile file) {
 
         // 导入
-        List<<%- pojoClassName %>Form> results = excelTemplate.importExcel(file, 0, 1, <%- pojoClassName %>Form.class);
+        List<<%- className %>ImportExcelForm> results = excelTemplate.importExcel(file, 0, 1, <%- className %>ImportExcelForm.class);
 
         // 调用Service
         return ResponseInfo.<Boolean>success().data(<%- classNameLower %>Service.importExcel(results));
@@ -702,10 +702,10 @@ public class <%- className %>InnerController {
         ZipSecureFile.setMinInflateRatio(0.0001);
 
         // 解析Excel
-        List<<%- pojoClassName %>Form> importExcelFormList = excelTemplate.importExcel(file, 0, 1, <%- pojoClassName %>Form.class);
+        List<<%- className %>ImportExcelForm> importExcelFormList = excelTemplate.importExcel(file, 0, 1, <%- className %>ImportExcelForm.class);
 
         // 过滤空数据
-        List<<%- pojoClassName %>Form> excelFormList = importExcelFormList.stream().filter(importExcelForm -> ObjectIsNotNullUtil.isAllFieldNotNull(importExcelForm)).collect(Collectors.toList());
+        List<<%- className %>ImportExcelForm> excelFormList = importExcelFormList.stream().filter(importExcelForm -> ObjectIsNotNullUtil.isAllFieldNotNull(importExcelForm)).collect(Collectors.toList());
 
         // 如果为空则直接返回
         if (CollUtil.isEmpty(excelFormList)) {
@@ -717,13 +717,13 @@ public class <%- className %>InnerController {
         }
 
         // 调用Service
-        List<<%- pojoClassName %>Form> failureDataList = <%- classNameLower %>Service.importExcel(importMode, excelFormList, importResultVO);
+        List<<%- className %>ImportExcelForm> failureDataList = <%- classNameLower %>Service.importExcel(importMode, excelFormList, importResultVO);
 
         if (CollUtil.isNotEmpty(failureDataList)) {
 
             ExportParams exportParams = new ExportParams(null, null, ExcelType.XSSF);
 
-            Workbook workbook = ExcelExportUtil.exportExcel(exportParams, <%- pojoClassName %>Form.class, failureDataList);
+            Workbook workbook = ExcelExportUtil.exportExcel(exportParams, <%- className %>ImportExcelForm.class, failureDataList);
 
             try {
                 ByteArrayOutputStream byteArrayOutputStream = new ByteArrayOutputStream();
@@ -1875,10 +1875,10 @@ public class <%- className %>InnerController {
         if (CollUtil.isNotEmpty(query.getIds())) {
 
             // idList不为空，直接根据ids查询数据
-            List<<%- pojoClassName %>VO> results = <%- classNameLower %>Service.getAdvanceExportDataByIds(query.getIds());
+            List<<%- className %>AdvanceExportVO> results = <%- classNameLower %>Service.getAdvanceExportDataByIds(query.getIds());
 
             // 导出数据
-            excelTemplate.exportExcel(response, "<%- methodDisplayName %>", query.getTitleList(), results, <%- className %>AdvanceExportVO.class);
+            excelTemplate.exportExcel(response, "高级导出", query.getTitleList(), results, <%- className %>AdvanceExportVO.class);
 
         } else {
 
