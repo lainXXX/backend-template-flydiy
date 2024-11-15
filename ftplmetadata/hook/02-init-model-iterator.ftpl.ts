@@ -266,7 +266,7 @@ export class InitModelIterator extends MainIteratorHandler<Model_V2, any, ModelO
             }
         } else if (field.fieldType == "DEPT_MULTIPLE_CHOICE" || field.fieldType == "USER_MULTIPLE_CHOICE") {
             codeFieldType = "List<String>";
-        } else if (field.fieldType == "LOCATION_ADDRESS" || field.fieldType == "LOCATION_MAP"
+        } else if (field.fieldType == "LOCATION_MAP"
             || field.fieldType == "SIGNATURE" || field.fieldType == "USER_SINGLE_CHOICE"
             || field.fieldType == "DEPT_SINGLE_CHOICE") {
             codeFieldType = "String";
