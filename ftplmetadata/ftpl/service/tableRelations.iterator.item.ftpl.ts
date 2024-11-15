@@ -1109,32 +1109,33 @@ export class TableRelationIteratorItemFtpl extends MainIteratorItemHandler<Model
 //                         tableRelationClassName: startProcessRelationClassName
 //                     }));
 //         }
-//
-//         // query
-//         basePackage = projectInfo.basePackage + ".auto.pojo.query.master";
-//
-//         let relationQueryImports: string[] = [];
-//         relationQueryImports.push(`import ${projectInfo.basePackage}.auto.enums.*;`);
-//         relationQueryImports.push(`import ${projectInfo.basePackage}.auto.pojo.common.AttachmentFieldInfo;`);
-//         let masterQueryName = className;
-//         await fs.writeFile(`${autoSourceApiBasePath}/pojo/query/master/${masterQueryName}Query.java`,
-//             await ejs.render(
-//                 await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/query/master/Table_RelationQuery.ftpl.ejs`),
-//                 {
-//                     tableRelation: table,
-//                     projectInfo: projectInfo,
-//                     className: masterQueryName,
-//                     idType: idType,
-//                     masterPrimaryKeyField: masterPrimaryKeyField,
-//                     baseDependence: baseDependence,
-//                     basePackage: basePackage,
-//                     relationQueryImports: relationQueryImports,
-//                     util: util,
-//                     fn: fn,
-//                     tableClassNamePrefix: tableClassNamePrefix,
-//                     tableRelationClassNamePrefix: tableRelationClassNamePrefix
-//                 }));
-//
+
+        // query
+        basePackage = projectInfo.basePackage + ".auto.pojo.query.master";
+
+        let relationQueryImports: string[] = [];
+        relationQueryImports.push(`import ${projectInfo.basePackage}.auto.enums.*;`);
+        relationQueryImports.push(`import ${projectInfo.basePackage}.auto.pojo.common.AttachmentFieldInfo;`);
+
+        let masterQueryName = className;
+        await fs.writeFile(`${autoSourceApiBasePath}/pojo/query/master/${masterQueryName}Query.java`,
+            await ejs.render(
+                await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/query/master/Table_RelationQuery.ftpl.ejs`),
+                {
+                    tableRelation: table,
+                    projectInfo: projectInfo,
+                    className: masterQueryName,
+                    idType: idType,
+                    masterPrimaryKeyField: masterPrimaryKeyField,
+                    baseDependence: baseDependence,
+                    basePackage: basePackage,
+                    relationQueryImports: relationQueryImports,
+                    util: util,
+                    fn: fn,
+                    tableClassNamePrefix: tableClassNamePrefix,
+                    tableRelationClassNamePrefix: tableRelationClassNamePrefix
+                }));
+
 //         let apiQueryImports: string[] = [];
 //         apiQueryImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.master.${masterQueryName}Query;`);
 //

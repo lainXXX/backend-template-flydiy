@@ -1,6 +1,4 @@
 <%_
-const masterClassName = tableRelation.base.masterClassName;
-const masterTableInfo = fn.getTable(masterClassName);
 const SUFFIX_CLASS_NAME = 'Query';
 -%>
 package <%- basePackage %>;
@@ -18,6 +16,7 @@ import java.util.*;
 import java.math.BigDecimal;
 import lombok.Data;
 import lombok.AllArgsConstructor;
+import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
 <%_ if (relationQueryImports != null && relationQueryImports.length > 0) {
     relationQueryImports.forEach(vImport => { -%>
@@ -45,20 +44,23 @@ public class <%- util.capFirst(className) + SUFFIX_CLASS_NAME %> extends QUERY i
     private static final long serialVersionUID = 1L;
 
 <%# 添加Query对象的属性 -%>
-<%_ masterTableInfo.fields.forEach(field => {
-    let masterParamType = field.propertyType == 'Enum' ? (masterClassName + util.capFirst(field.propertyName) + 'Enum') : field.propertyType;
-     masterParamType = field.dataDomainId === 'FILE_ATTACHMENT' ? 'List<AttachmentFieldInfo>' : masterParamType;-%>
+<%_ tableRelation.modelFields.forEach(field => {
+    if (field.fieldType === 'RELATION_MS_SLAVE') {
+        return;
+    }
+
+    let masterParamType = field.codeFieldType;
+    masterParamType = field.dataDomainId === 'FILE_ATTACHMENT' || field.fieldType === 'FILE_IMAGE' ? 'List<AttachmentFieldInfo>' : masterParamType;-%>
     /**
-     * <%- field.columnDisplayName %>
+     * <%- field.displayName %>
      */
-    <%_ if (field.propertyType === 'Long') { -%>
+    <%_ if (field.codeFieldType === 'Long') { -%>
     @JsonDeserialize(using = LongJsonDeserializer.class)
     <%_ } -%>
-    <%_ if (field.propertyType == 'Enum' && field.columnConfig.enum) { -%>
-        <%_ if (field.columnConfig.enum.type == 'String') { -%>
+    <%_ if (field.fieldType === 'ENUM_SINGLE_CHOICE' && field.modelFieldConfig.enumConfig) { -%>
+        <%_ if (field.modelFieldConfig.enumConfig.type === 'String') { -%>
     @JsonDeserialize(using = StringEnumDeserializer.class)
-        <%_ } -%>
-        <%_ if (field.columnConfig.enum.type == 'Integer') { -%>
+        <%_ } else { -%>
     @JsonDeserialize(using = IntegerEnumDeserializer.class)
         <%_ } -%>
     <%_ } -%>
