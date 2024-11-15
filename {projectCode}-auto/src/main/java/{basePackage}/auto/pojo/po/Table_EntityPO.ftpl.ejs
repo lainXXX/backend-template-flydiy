@@ -350,6 +350,10 @@ fields.forEach(field =>{
     @Transient
     @TableField(exist = false)
     private List<AttachmentFieldInfo> <%- field.fieldName %>;
+    <%_ } else if (field.fieldType === 'LOCATION_ADDRESS') { -%>
+    @Transient
+    @TableField(exist = false)
+    private List<AddressFieldInfo> <%- field.fieldName %>;
     <%_ } else if (field.fieldName == treeName) { -%>
     @TreeName
     private <%- field.codeFieldType %> <%- field.fieldName %>;
