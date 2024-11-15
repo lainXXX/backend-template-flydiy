@@ -904,7 +904,7 @@ export class TableRelationIteratorItemFtpl extends MainIteratorItemHandler<Model
         pojoCommonImports.push(`import ${projectInfo.basePackage}.auto.enums.*;`);
         pojoCommonImports.push(`import ${projectInfo.basePackage}.auto.pojo.common.AttachmentFieldInfo;`);
 
-        let saveClassName = className + 'Save';
+        let saveClassName = className + 'Save'; // ModeaSave
         // let saveTableRelationClassName = tableRelationClassName + 'Save';
         console.log(JSON.stringify(table))
         // console.log(saveClassName + " -- 22222222")
@@ -924,7 +924,7 @@ export class TableRelationIteratorItemFtpl extends MainIteratorItemHandler<Model
                     fn: fn,
                     tableClassNamePrefix: tableClassNamePrefix,
                     tableRelationClassNamePrefix: tableRelationClassNamePrefix,
-                    // tableRelationClassName: saveTableRelationClassName
+                    //tableRelationClassName: saveTableRelationClassName
                 }));
 
 //         let updateClassName = className + 'Update';
