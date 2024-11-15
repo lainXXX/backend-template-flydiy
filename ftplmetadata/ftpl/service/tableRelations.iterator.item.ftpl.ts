@@ -651,27 +651,30 @@ export class TableRelationIteratorItemFtpl extends MainIteratorItemHandler<Model
                 tableRelationServiceRuleImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.basics.rule.${util.capFirst(tableClassNamePrefix + child.code)}QueryRule;`);
             })
         }
-//
-//         await fs.writeFile(`${autoSourceBasePath}/service/master/impl/${className}ServiceRuleImpl.java`, await ejs.render(
-//             await fs.getFtplEjs(`/${autoEjsBasePath}/service/master/impl/Table_RelationServiceRuleImpl.ftpl.ejs`),
-//             {
-//                 tableRelation: table,
-//                 projectInfo: projectInfo,
-//                 className: className,
-//                 idType: idType,
-//                 baseDependence: baseDependence,
-//                 basePackage: basePackage,
-//                 tableRelationServiceRuleImports: tableRelationServiceRuleImports,
-//                 multiMeta: multiMeta,
-//                 enableStaffMulti: enableStaffMulti,
-//                 enableDeptMulti: enableDeptMulti,
-//                 hasAttachmentField: hasAttachmentField,
-//                 attachMeta: attachMeta,
-//                 util: util,
-//                 fn: fn,
-//                 tableClassNamePrefix: tableClassNamePrefix,
-//                 tableRelationClassNamePrefix: tableRelationClassNamePrefix
-//             }));
+
+        await fs.writeFile(`${autoSourceBasePath}/service/master/impl/${className}ServiceRuleImpl.java`, await ejs.render(
+            await fs.getFtplEjs(`/${autoEjsBasePath}/service/master/impl/Table_RelationServiceRuleImpl.ftpl.ejs`),
+            {
+                table: table,
+                projectInfo: projectInfo,
+                className: className,
+                idType: idType,
+                baseDependence: baseDependence,
+                basePackage: basePackage,
+                tableRelationServiceRuleImports: tableRelationServiceRuleImports,
+                multiMeta: multiMeta,
+                enableStaffMulti: enableStaffMulti,
+                enableDeptMulti: enableDeptMulti,
+                enableOptionMulti: enableOptionMulti,
+                hasAttachmentField: hasAttachmentField,
+                attachMeta: attachMeta,
+                util: util,
+                fn: fn,
+                tableClassNamePrefix: tableClassNamePrefix,
+                tableRelationClassNamePrefix: tableRelationClassNamePrefix,
+                slaveMultiMetaRecord: slaveMultiMetaRecord,
+                slaveAttachMetaRecord: slaveAttachMetaRecord
+            }));
 //
 //         // plugin
 //         basePackage = projectInfo.basePackage + ".auto.plugin.master";
