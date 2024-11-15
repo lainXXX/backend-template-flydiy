@@ -144,7 +144,7 @@ public class <%- util.capFirst(utilClassName) %> {
             <%_ } -%>
 
         <%_ } -%>
-        lambdaWrapper.groupBy(<%- masterClassName + 'PO' %>::getId);
+        lambdaWrapper.distinct();
 
         lambdaWrapper.orderByDesc("t.created_date");
 
@@ -459,7 +459,7 @@ public class <%- util.capFirst(utilClassName) %> {
         <%_ if (masterDepts.length > 0) { -%>
             parseWhereDeptSql(masterQueryRule, lambdaWrapper);
         <%_ } -%>
-        lambdaWrapper.groupBy(<%- util.capFirst(masterClassName) %>PO::getId);
+        lambdaWrapper.distinct();
 
         return lambdaWrapper;
     }
