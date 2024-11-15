@@ -8,7 +8,7 @@ import {
     Model_Field_Type_Mapping_V2,
     Model_Field_V2,
     Model_V2,
-    ModelIndex_V2, Required_Rule_V2, ColumnConfigFile, ColumnConfigImage, ColumnConfigDatetime
+    ModelIndex_V2, Required_Rule_V2, ColumnConfigFile, ColumnConfigImage, ColumnConfigDatetime, ColumnConfigAddress
 } from "./entity/8.0/model-8.0";
 import {util} from "@flydiy/sandbox";
 
@@ -194,6 +194,15 @@ export class InitModelIterator extends MainIteratorHandler<Model_V2, any, ModelO
             modelFieldConfigMetadata.fileConfig = columnConfigFile;
         }
 
+        // 地址
+        if (modelField.fieldType === 'LOCATION_ADDRESS' && columnConfig && columnConfig.addressConfig) {
+            const columnConfigAddress: ColumnConfigAddress = new ColumnConfigAddress();
+            const fileConfig = columnConfig.addressConfig;
+            columnConfigAddress.type = fileConfig.type;
+
+            modelFieldConfigMetadata.addressConfig = columnConfigAddress;
+        }
+
         // 图片
         if (modelField.fieldType === 'FILE_IMAGE' && columnConfig && columnConfig.imageConfig) {
             const columnConfigImage: ColumnConfigImage = new ColumnConfigImage();
@@ -263,8 +272,8 @@ export class InitModelIterator extends MainIteratorHandler<Model_V2, any, ModelO
             codeFieldType = "String";
         } else if (field.fieldType == "FILE_ATTACHMENT" || field.fieldType == "FILE_IMAGE") {
             codeFieldType = "List<AttachmentFieldInfo>";
-        } else if (field.fieldType == "OBJECT") {
-            codeFieldType = "JsonNode";
+        } else if (field.fieldType == "LOCATION_ADDRESS") {
+            codeFieldType = "AddressFieldInfo";
         } else if (field.fieldType == "OPTIONS_SINGLE_CHOICE") {
             if (field.optionsCode != null) {
                 codeFieldType = util.capFirst(field.optionsCode) + "Enum";

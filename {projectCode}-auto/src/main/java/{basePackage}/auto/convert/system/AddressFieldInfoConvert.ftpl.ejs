@@ -1,0 +1,60 @@
+package <%- basePackage %>;
+
+<%_ if (addressFieldImports != null && addressFieldImports.length > 0) { -%>
+    <%_ addressFieldImports.forEach(addressImport => { -%>
+<%- addressImport %>
+    <%_ }) -%>
+<%_ } -%>
+
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+* 地址表转换器
+*
+* @author 飞速低代码平台
+*/
+public class AddressFieldInfoConvert {
+
+    /**
+    * PO转VO对象
+    *
+    * @param source PO对象
+    * @return VO对象
+    */
+    public static AddressFieldInfo toVO(AutoAddressRefPO source) {
+        AddressFieldInfo target = new AddressFieldInfo();
+        if (source == null) {
+            return target;
+        }
+        target.setType(source.getType());
+        target.setProvinceCode(source.getProvinceCode());
+        target.setProvinceName(source.getProvinceName());
+        target.setCityCode(source.getCityCode());
+        target.setCityName(source.getCityName());
+        target.setAreaCode(source.getAreaCode());
+        target.setAreaName(source.getAreaName());
+        target.setStreetCode(source.getStreetCode());
+        target.setStreetName(source.getStreetName());
+        target.setDetail(source.getDetail());
+        target.setAddrAllPath(source.getAddrAllPath());
+        return target;
+    }
+
+    /**
+    * PO转VO对象集合
+    *
+    * @param poList PO对象集合
+    * @return VO对象集合
+    */
+    public static List<AddressFieldInfo> toVOs(List<AutoAddressRefPO> poList) {
+        if (poList == null) {
+            return null;
+        }
+        List<AddressFieldInfo> list = new ArrayList<>(poList.size());
+        for (AutoAddressRefPO po : poList) {
+            list.add(toVO(po));
+        }
+        return list;
+    }
+}
