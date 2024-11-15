@@ -1636,7 +1636,7 @@ if (table.modelUniqueIndex) { -%>
                 DataCheckUtil.setWrapperOrderField(queryWrapper, field, type.equals("orderByAsc"));
             });
         }
-        <%_ if (table.table.logicEnable) { -%>
+        <%_ if (table.modelConfig.enableLogicDelete) { -%>
             IPage<<%- pojoPOClassName %>> pageResult = mapper.logicSelectPage(page, queryWrapper);
         <%_ } else { -%>
             IPage<<%- pojoPOClassName %>> pageResult = mapper.selectPage(page, queryWrapper);
@@ -2061,7 +2061,7 @@ if (table.modelUniqueIndex) { -%>
         for (int i = 1; i <= pageIndexMax; i++) {
             queryWrapper.selectAll(<%- className %>PO.class, "t");
             IPage<<%- pojoPOClassName %>> page = new Page<>(i, 10000L);
-            <%_ if (table.table.logicEnable) { -%>
+            <%_ if (table.modelConfig.enableLogicDelete) { -%>
             IPage<<%- pojoPOClassName %>> pageResult = mapper.logicSelectPage(page, queryWrapper);
             <%_ } else { -%>
             IPage<<%- pojoPOClassName %>> pageResult = mapper.selectPage(page, queryWrapper);
@@ -2156,7 +2156,7 @@ if (table.modelUniqueIndex) { -%>
         queryWrapper.selectAll(<%- className %>PO.class, "t");
         for (int i = 1; i <= pageIndexMax; i++) {
             IPage<<%- pojoPOClassName %>> page = new Page<>(i, 10000L);
-            <%_ if (table.table.logicEnable) { -%>
+            <%_ if (table.modelConfig.enableLogicDelete) { -%>
             IPage<<%- pojoPOClassName %>> pageResult = mapper.logicSelectPage(page, queryWrapper);
             <%_ } else { -%>
             IPage<<%- pojoPOClassName %>> pageResult = mapper.selectPage(page, queryWrapper);
@@ -3303,7 +3303,7 @@ if (table.modelUniqueIndex) { -%>
         int pageIndexMax = NumberUtil.ceilDiv(count.intValue(), 10000);
         for (int i = 1; i <= pageIndexMax; i++) {
             IPage<<%- pojoPOClassName %>> page = new Page<>(i, 10000L);
-            <%_ if (table.table.logicEnable) { -%>
+            <%_ if (table.modelConfig.enableLogicDelete) { -%>
             IPage<<%- pojoPOClassName %>> pageResult = mapper.logicSelectPage(page, queryWrapper);
             <%_ } else { -%>
             IPage<<%- pojoPOClassName %>> pageResult = mapper.selectPage(page, queryWrapper);
@@ -3376,7 +3376,7 @@ if (table.modelUniqueIndex) { -%>
         int pageIndexMax = NumberUtil.ceilDiv(count.intValue(), 10000);
         for (int i = 1; i <= pageIndexMax; i++) {
             IPage<<%- pojoPOClassName %>> page = new Page<>(i, 10000L);
-            <%_ if (table.table.logicEnable) { -%>
+            <%_ if (table.modelConfig.enableLogicDelete) { -%>
             IPage<<%- pojoPOClassName %>> pageResult = mapper.logicSelectPage(page, queryWrapper);
             <%_ } else { -%>
             IPage<<%- pojoPOClassName %>> pageResult = mapper.selectPage(page, queryWrapper);
