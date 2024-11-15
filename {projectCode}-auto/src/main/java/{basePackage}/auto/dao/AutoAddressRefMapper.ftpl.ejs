@@ -1,0 +1,118 @@
+package <%- basePackage %>;
+
+import cn.flydiy.cloud.data.mybatis.mapper.BaseMapper;
+import cn.flydiy.cloud.data.dynamicsource.anno.DS;
+import cn.hutool.core.util.IdUtil;
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.core.toolkit.Wrappers;
+import org.apache.ibatis.annotations.Mapper;
+import <%- projectInfo.basePackage %>.auto.pojo.po.AutoAddressRefPO;
+import <%- projectInfo.basePackage %>.auto.pojo.common.AddressFieldInfo;
+
+import java.util.List;
+
+/**
+ * DAO层数据表模型接口定义
+ *
+ * @author 飞速低代码平台
+ */
+@DS("master")
+@Mapper
+public interface AutoAddressRefMapper extends BaseMapper<AutoAddressRefPO> {
+
+    /**
+    * 保存地址信息
+    *
+    * @param tableName 表名
+    * @param fieldName 字段名
+    * @param address 地址对象
+    * @param refId 关联的主表ID
+    */
+    default void save(String tableName, String fieldName, AddressFieldInfo address, String refId) {
+        AutoAddressRefPO dataPO = new AutoAddressRefPO();
+        dataPO.setId(IdUtil.simpleUUID());
+        dataPO.setTableName(tableName);
+        dataPO.setFieldName(fieldName);
+        dataPO.setRefId(refId);
+        dataPO.setType(address.getType());
+        dataPO.setProvinceCode(address.getProvinceCode());
+        dataPO.setProvinceName(address.getProvinceName());
+        dataPO.setCityCode(address.getCityCode());
+        dataPO.setCityName(address.getCityName());
+        dataPO.setAreaCode(address.getAreaCode());
+        dataPO.setAreaName(address.getAreaName());
+        dataPO.setStreetCode(address.getStreetCode());
+        dataPO.setStreetName(address.getStreetName());
+        dataPO.setDetail(address.getDetail());
+        dataPO.setAddrAllPath(address.getAddrAllPath());
+        insert(dataPO);
+    }
+
+    /**
+    * 根据关联ID查询附件信息
+    *
+    * @param tableName 表名
+    * @param fieldName 字段名
+    * @param refId 关联的主表ID
+    * @return PO对象列表
+    */
+    default List<AutoAddressRefPO> selectByRefId(String tableName, String fieldName, String refId) {
+        LambdaQueryWrapper<AutoAddressRefPO> wrapper = Wrappers.lambdaQuery(AutoAddressRefPO.class)
+            .eq(AutoAddressRefPO::getTableName, tableName)
+            .eq(AutoAddressRefPO::getFieldName, fieldName)
+            .eq(AutoAddressRefPO::getRefId, refId);
+
+            return selectList(wrapper);
+        }
+
+    /**
+    * 根据关联ID批量查询地址信息
+    *
+    * @param tableName 表名
+    * @param fieldName 字段名
+    * @param refIds 关联的主表ID集合
+    * @return PO对象列表
+    */
+    default List<AutoAddressRefPO> selectByRefIds(String tableName, String fieldName, List<String> refIds) {
+        LambdaQueryWrapper<AutoAddressRefPO> wrapper = Wrappers.lambdaQuery(AutoAddressRefPO.class)
+            .eq(AutoAddressRefPO::getTableName, tableName)
+            .eq(AutoAddressRefPO::getFieldName, fieldName)
+            .in(AutoAddressRefPO::getRefId, refIds);
+
+            return selectList(wrapper);
+        }
+
+    /**
+    * 根据关联ID删除
+    *
+    * @param tableName 表名
+    * @param fieldName 字段名
+    * @param refId 关联的主表ID
+    * @return PO对象列表
+    */
+    default int deleteByRefId(String tableName, String fieldName, String refId) {
+        LambdaQueryWrapper<AutoAddressRefPO> wrapper = Wrappers.lambdaQuery(AutoAddressRefPO.class)
+            .eq(AutoAddressRefPO::getTableName, tableName)
+            .eq(AutoAddressRefPO::getFieldName, fieldName)
+            .eq(AutoAddressRefPO::getRefId, refId);
+
+            return delete(wrapper);
+        }
+
+    /**
+    * 根据引用ID批量删除
+    *
+    * @param tableName 表名
+    * @param fieldName 字段名
+    * @param refIds 关联的主表ID集合
+    * @return PO对象列表
+    */
+    default int deleteByRefIds(String tableName, String fieldName, List<String> refIds) {
+        LambdaQueryWrapper<AutoAddressRefPO> wrapper = Wrappers.lambdaQuery(AutoAddressRefPO.class)
+            .eq(AutoAddressRefPO::getTableName, tableName)
+            .eq(AutoAddressRefPO::getFieldName, fieldName)
+            .in(AutoAddressRefPO::getRefId, refIds);
+
+        return delete(wrapper);
+    }
+}

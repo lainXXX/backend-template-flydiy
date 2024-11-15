@@ -156,6 +156,16 @@ export class DaoFtpl extends MainHandler {
                 util: util,
             }));
 
+        // 生成地址信息的Mapper
+        await fs.writeFile(`${autoSourceBasePath}/dao/AutoAddressRefMapper.java`, await ejs.render(
+            await fs.getFtplEjs(`/${autoEjsBasePath}/dao/AutoAddressRefMapper.ftpl.ejs`),
+            {
+                basePackage: basePackage,
+                projectInfo: projectInfo,
+                baseDependence: baseDependence,
+                util: util,
+            }));
+
         // 生成选项多选的Mapper
         await fs.writeFile(`${autoSourceBasePath}/dao/MultiOptionRefMapper.java`, await ejs.render(
             await fs.getFtplEjs(`/${autoEjsBasePath}/dao/UserDeptMultipleMapper.ftpl.ejs`),

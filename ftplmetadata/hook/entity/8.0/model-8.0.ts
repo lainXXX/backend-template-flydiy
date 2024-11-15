@@ -893,6 +893,7 @@ export class ModelFieldConfig {
     fileConfig: ColumnConfigFile; // 附件字段
     imageConfig: ColumnConfigImage; // 图片字段
     datetimeConfig: ColumnConfigDatetime; // 日期字段
+    addressConfig: ColumnConfigAddress; // 地址字段
 }
 
 export class ColumnConfigTranslate {
@@ -930,6 +931,20 @@ export class ColumnConfigImage {
 export class ColumnConfigDatetime {
     dateFormat: string; // 日期格式
     isTimeStamp: boolean;  // 是否时间戳
+}
+
+export class ColumnConfigAddress {
+    type: string; // 地址格式类型
+    // provinceCode: string; // 省
+    // provinceName: string; // 省
+    // cityCode: string; // 市
+    // cityName: string; // 市
+    // areaCode: string; // 区
+    // areaName: string; // 区
+    // streetCode: string; // 街
+    // streetName: string; // 街
+    // detail: string; // 详细地址
+    // addrAllPath: string; // 全路径地址
 }
 
 export class Model_Config_Extend_Json {
