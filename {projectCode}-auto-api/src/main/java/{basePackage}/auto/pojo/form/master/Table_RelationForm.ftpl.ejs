@@ -10,6 +10,7 @@ import cn.flydiy.cloud.base.data.pojo.form.FORM;
 import cn.flydiy.cloud.plugin.validator.annotation.ParameterFormatStrategy;
 import lombok.Data;
 import lombok.AllArgsConstructor;
+import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
 import javax.validation.Valid;
 import javax.validation.constraints.*;
@@ -43,7 +44,7 @@ public class <%- util.capFirst(className) + SUFFIX_CLASS_NAME %> extends FORM im
 
 <%# 添加Form对象属性 -%>
 <%_ tableRelation.modelFields.forEach(field => {
-    if (field.fieldType === 'RELATION_MS_MASTER' || field.fieldType === 'RELATION_SINGLE_REF') {
+    if (field.fieldType === 'RELATION_MS_SLAVE') {
         return;
     }
 
@@ -70,7 +71,7 @@ public class <%- util.capFirst(className) + SUFFIX_CLASS_NAME %> extends FORM im
     <%_ } -%>
 
 <%_ }); -%>
-
+<%# 添加Form对象关联属性 -%>
 <%_ if (tableRelation.children && tableRelation.children.length > 0) {
         tableRelation.children.forEach(children => {
             if (children.relationType === 'RELATION_MS_MASTER' || children.relationType === 'RELATION_SINGLE_REF') {
@@ -83,7 +84,6 @@ public class <%- util.capFirst(className) + SUFFIX_CLASS_NAME %> extends FORM im
             if (isOneToMany) {
                 relationClassName = `List<${relationClassName}>`;
  -%>
-
     /**
      * <%- children.displayName %>
      */
@@ -98,7 +98,9 @@ public class <%- util.capFirst(className) + SUFFIX_CLASS_NAME %> extends FORM im
 
 <%_ });} -%>
 <%_ if (tableRelation.code + 'SaveOrUpdate' === className) { -%>
-
+    /**
+     * 删除的子实体id对象
+     */
     @Valid
     @ApiModelProperty("删除的子实体id对象")
     private SlaveDeleteIds slaveDeleteIds;
@@ -111,11 +113,15 @@ public class <%- util.capFirst(className) + SUFFIX_CLASS_NAME %> extends FORM im
             const isOneToMany = children.relationType === 'RELATION_MS_SLAVE';
             let relationClassName = util.capFirst(className) + util.capFirst(children.code) + SUFFIX_CLASS_NAME;
             if (isOneToMany) { -%>
+    /**
+     * <%- children.displayName %>
+     */
     @Data
     @NoArgsConstructor
     <%_ if (children.modelFields != null && children.modelFields.length > 0) { -%>
     @AllArgsConstructor
     <%_ } -%>
+    @EqualsAndHashCode(callSuper = true)
     public static class <%- relationClassName %> extends FORM {
 
     <%_ children.modelFields.forEach(field => {
