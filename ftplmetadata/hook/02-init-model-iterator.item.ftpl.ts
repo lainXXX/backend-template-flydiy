@@ -112,7 +112,7 @@ export class InitModelIteratorItem extends MainIteratorItemHandler<Model_V2, any
         if (currentModelFieldList != null && currentModelFieldList.length > 0) {
             const parentModelCodeList: string[] = [];
             parentModelCodeList.push(modelMetadata.code)
-            this.buildRelation(modelMetadata, parentModelCodeList, currentModelFieldList, modelFieldRecord, modelList, modelIndexList);
+            this.buildRelation(modelMetadata, parentModelCodeList, currentModelFieldList, modelFieldRecord, modelList, modelIndexList, modelConfigList);
         }
         return {
             "tables": modelMetadata
@@ -136,6 +136,7 @@ export class InitModelIteratorItem extends MainIteratorItemHandler<Model_V2, any
         modelFieldRecord: Record<string, Model_Field_8_0[]>,
         modelList: Model_V2[],
         modelIndexList: ModelIndex_V2[],
+        modelConfigList: Model_Config_V2[],
         depth: number = 0,
         maxDepth: number = 4
     ) {
@@ -153,8 +154,6 @@ export class InitModelIteratorItem extends MainIteratorItemHandler<Model_V2, any
                 || currentModelField.fieldType == ModelFieldBizTypeEnum.RELATION_SINGLE_REF) {
                 // 根据引用模型编码获取引用模型信息
                 const child: Model_8_0 = new Model_8_0();
-                const modelOrdinaryIndexMetadataList: Model_Index_8_0[] = [];
-                const modelUniqueIndexMetadataList: Model_Index_8_0[] = [];
                 const refModelList = modelList.filter(item => item.code == currentModelField.refModelCode);
                 if (refModelList && refModelList.length > 0) {
                     const refModel = refModelList[0];
@@ -176,6 +175,29 @@ export class InitModelIteratorItem extends MainIteratorItemHandler<Model_V2, any
                             if (refFieldList && refFieldList.length > 0) {
                                 child.relationField = refFieldList[0];
                             }
+                            const modelConfigMetadata: Model_Config_8_0 = new Model_Config_8_0();
+
+                            // 模型配置信息
+                            if (modelConfigList != null && modelConfigList.length > 0) {
+                                for (let modelConfig of modelConfigList) {
+                                    if (modelConfig.modelId == child.id) {
+                                        modelConfigMetadata.id = modelConfig.id;
+                                        modelConfigMetadata.modelId = modelConfig.modelId;
+                                        modelConfigMetadata.enableLogicDelete = modelConfig.enableLogicDelete == "1" ? true : false;
+                                        modelConfigMetadata.enableTenant = modelConfig.enableTenant == "1" ? true : false;
+                                        modelConfigMetadata.enableOptimisticLock = modelConfig.enableOptimisticLock == "1" ? true : false;
+                                        modelConfigMetadata.enableTreeStructure = modelConfig.enableTreeStructure == "1" ? true : false;
+                                        modelConfigMetadata.enableIndex = modelConfig.enableIndex == "1" ? true : false;
+                                        modelConfigMetadata.enableWorkflow = modelConfig.enableWorkflow == "1" ? true : false;
+                                        modelConfigMetadata.fuzzyMatchColumns = modelConfig.fuzzyMatchFieldNames;
+                                        modelConfigMetadata.extendJson = modelConfig.extendJson;
+                                        child.modelConfig = modelConfigMetadata;
+                                    }
+                                }
+                            }
+
+                            const modelOrdinaryIndexMetadataList: Model_Index_8_0[] = [];
+                            const modelUniqueIndexMetadataList: Model_Index_8_0[] = [];
 
                             if (modelIndexList != null && modelIndexList.length > 0) {
 
@@ -222,7 +244,7 @@ export class InitModelIteratorItem extends MainIteratorItemHandler<Model_V2, any
                                 const childModelFieldList: Model_Field_8_0[] = modelFieldRecord[child.id];
                                 if (childModelFieldList && childModelFieldList.length > 0) {
                                     parentModelCodeList.push(child.code);
-                                    this.buildRelation(child, parentModelCodeList, childModelFieldList, modelFieldRecord, modelList, modelIndexList, depth + 1, maxDepth);
+                                    this.buildRelation(child, parentModelCodeList, childModelFieldList, modelFieldRecord, modelList, modelIndexList, modelConfigList, depth + 1, maxDepth);
                                 }
                             }
                         }

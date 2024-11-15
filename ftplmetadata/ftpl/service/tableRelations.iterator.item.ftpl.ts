@@ -445,11 +445,11 @@ export class TableRelationIteratorItemFtpl extends MainIteratorItemHandler<Model
         let enableDeptMulti = false;
         let enableOptionMulti = false;
         let hasAttachmentField = false;
-        let slaveMultiMeta: StaffDeptMulti_6_0[] = [];
-        let slaveAttachMeta: AttachmentField_6_0[] = [];
         let slaveMultiMetaRecord: Record<string, StaffDeptMulti_6_0[]> = {};
         let slaveAttachMetaRecord: Record<string, AttachmentField_6_0[]> = {};
         if (children && children.length > 0) {
+            let slaveMultiMeta: StaffDeptMulti_6_0[] = [];
+            let slaveAttachMeta: AttachmentField_6_0[] = [];
             // 设置子表人员多选&附件
             children.forEach(child => {
                 child.modelFields.forEach(field => {
