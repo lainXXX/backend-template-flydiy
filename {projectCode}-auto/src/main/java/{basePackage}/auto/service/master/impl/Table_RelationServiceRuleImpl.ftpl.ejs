@@ -5,7 +5,7 @@ const defaultStringClassName = 'String';
 const defaultObjectClassName = 'Object';
 const listVOClassName = className + 'ListVO';
 const pageListVOClassName = className + 'PageListVO';
-
+const modelConfig = table.modelConfig;
 const masterClassName = table.code
 const masterTableInfo = table
 const masterClassPOName = masterClassName + 'PO';
@@ -59,7 +59,7 @@ public class <%- className %>ServiceRuleImpl extends CrudServiceImpl<<%- masterC
 
 <%_
 if (children && children.length > 0) {
-children.forEach(children => { -%>
+children.forEach(child => { -%>
     @Resource
     private <%- util.capFirst(tableClassNamePrefix) + child.code %>Mapper <%- util.uncapFirst(tableClassNamePrefix + child.code) %>Mapper;
 
@@ -67,8 +67,6 @@ children.forEach(children => { -%>
     private <%- util.capFirst(tableClassNamePrefix) + child.code %>Service <%- util.uncapFirst(tableClassNamePrefix + child.code) %>Service;
 
     <%_});}
-let optimisticLockName = null
-let optimisticLockType = null
     let optimisticLockName = null
     let optimisticLockType = null
     if (modelConfig && modelConfig.enableOptimisticLock) {
@@ -162,7 +160,7 @@ if (table.children && table.children.length > 0) {
             childEnableLogicDelete = true;
         }
         const slaveName = child.masterRelationField.fieldName + child.code + child.relationField.fieldName;
-        const refField = child.masterRelationField;
+        const refField = child.relationField;
         if (child.relationType === 'RELATION_MS_MASTER') {
             if (distinctAttr.indexOf('masterIds') < 0) { -%>
                     List<<%- idType %>> masterIds = masterRecords.stream().map(<%- masterClassPOName %>::getId).collect(Collectors.toList());
@@ -345,6 +343,7 @@ if (table.children && table.children.length > 0) {
 <%_ let convertMaxParamStr2 = "record"
 if (table.children && table.children.length > 0) {
     table.children.forEach(child => {
+        const slaveName = child.masterRelationField.fieldName + child.code + child.relationField.fieldName;
         if (child.relationType === 'RELATION_MS_MASTER') { -%>
                     List<<%- util.capFirst(child.code) + 'PO' %>> <%- util.uncapFirst(slaveName) %>POs = <%- util.uncapFirst(slaveName) %>POsMap.get(record.get<%- util.capFirst(child.masterRelationField.fieldName) %>());
 
@@ -744,6 +743,7 @@ if (table.children && table.children.length > 0) {
 <%_ let distinctAttr1 = [];
 if (table.children && table.children.length > 0) {
     table.children.forEach(child => {
+        const slaveName = child.masterRelationField.fieldName + child.code + child.relationField.fieldName;
         let childEnableLogicDelete = false;
         if (child.modelConfig && child.modelConfig.enableLogicDelete) {
             childEnableLogicDelete = true;
@@ -767,6 +767,7 @@ if (table.children && table.children.length > 0) {
 <%_ let convertParamStr4 = "record";
 if (table.children && table.children.length > 0) {
     table.children.forEach(child => {
+        const slaveName = child.masterRelationField.fieldName + child.code + child.relationField.fieldName;
         if (child.relationType === 'RELATION_MS_MASTER') { -%>
                 List<<%- util.capFirst(child.code) + 'PO' %>> <%- util.uncapFirst(slaveName) %>POs = <%- util.uncapFirst(slaveName) %>POsMap.get(record.get<%- util.capFirst(child.masterRelationField.fieldName) %>());
 
