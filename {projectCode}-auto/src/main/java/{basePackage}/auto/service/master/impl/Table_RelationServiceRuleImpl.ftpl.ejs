@@ -942,9 +942,9 @@ if (table.children && table.children.length > 0) {
     /*
      * 级联查找关联表数据
      */
-    private List<<%- util.capFirst(child.code) + 'PO' %>> get<%- child.code %>By<%- util.capFirst(child.relationField.fieldName) %>(<%- fieldType %> id) {
+    private List<<%- util.capFirst(child.code) + 'PO' %>> get<%- child.code %>By<%- util.capFirst(child.refModelFieldName) %>(<%- fieldType %> id) {
         LambdaQueryWrapper<<%- util.capFirst(child.code) + 'PO' %>> wrapper = Wrappers.<<%- util.capFirst(child.code) + 'PO' %>>lambdaQuery()
-                .eq(<%- util.capFirst(child.code) %>PO::get<%- util.capFirst(child.relationField.fieldName) %>, id);
+                .eq(<%- util.capFirst(child.code) %>PO::get<%- util.capFirst(child.refModelFieldName) %>, id);
 
         <%_ if (child.modelConfig && child.modelConfig.enableLogicDelete) { -%>
         return <%- util.uncapFirst(tableClassNamePrefix + child.code) %>Mapper.logicSelectList(wrapper);
@@ -958,20 +958,20 @@ if (table.children && table.children.length > 0) {
     /*
      * 根据关联字段级联更新关联表数据
      */
-    private int update<%- child.code %>By<%- util.capFirst(child.relationField.fieldName) %>(<%- fieldType %> <%- child.relationField.fieldName %>) {
+    private int update<%- child.code %>By<%- util.capFirst(child.refModelFieldName) %>(<%- fieldType %> <%- child.refModelFieldName %>) {
         LambdaUpdateWrapper<<%- util.capFirst(child.code) + 'PO' %>> wrapper = Wrappers.<<%- util.capFirst(child.code) + 'PO' %>>lambdaUpdate()
-                .eq(<%- util.capFirst(child.code) %>PO::get<%- util.capFirst(child.relationField.fieldName) %>, <%- child.relationField.fieldName %>)
-                .set(<%- util.capFirst(child.code) %>PO::get<%- util.capFirst(child.relationField.fieldName) %>, null);
+                .eq(<%- util.capFirst(child.code) %>PO::get<%- util.capFirst(child.refModelFieldName) %>, <%- child.refModelFieldName %>)
+                .set(<%- util.capFirst(child.code) %>PO::get<%- util.capFirst(child.refModelFieldName) %>, null);
         return <%- util.uncapFirst(tableClassNamePrefix + child.code) %>Mapper.<%- updateMethodName %>(null, wrapper);
     }
 
     /*
      * 根据关联字段级联更新关联表数据
      */
-    private int update<%- child.code %>By<%- util.capFirst(child.relationField.fieldName) %>(List<<%- fieldType %>> <%- child.relationField.fieldName %>s) {
+    private int update<%- child.code %>By<%- util.capFirst(child.refModelFieldName) %>(List<<%- fieldType %>> <%- child.refModelFieldName %>s) {
         LambdaUpdateWrapper<<%- util.capFirst(child.code) + 'PO' %>> wrapper = Wrappers.<<%- util.capFirst(child.code) + 'PO' %>>lambdaUpdate()
-                .in(<%- util.capFirst(child.code) %>PO::get<%- util.capFirst(child.relationField.fieldName) %>, <%- child.relationField.fieldName %>s)
-                .set(<%- util.capFirst(child.code) %>PO::get<%- util.capFirst(child.relationField.fieldName) %>, null);
+                .in(<%- util.capFirst(child.code) %>PO::get<%- util.capFirst(child.refModelFieldName) %>, <%- child.refModelFieldName %>s)
+                .set(<%- util.capFirst(child.code) %>PO::get<%- util.capFirst(child.refModelFieldName) %>, null);
         return <%- util.uncapFirst(tableClassNamePrefix + child.code) %>Mapper.<%- updateMethodName %>(null, wrapper);
     }
 
