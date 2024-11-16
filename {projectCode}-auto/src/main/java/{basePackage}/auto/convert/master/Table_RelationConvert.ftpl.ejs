@@ -62,7 +62,7 @@ public class <%- className %>Convert {
 
     <%_ if (table.children != null && table.children.length > 0) {
     table.children.forEach(child => {
-         if (child.relationType == 'RELATION_MS_MASTER') { -%>
+         if (child.relationType == 'RELATION_MS_SLAVE') { -%>
     /**
      * Form转PO对象，主从表新增
      *
@@ -130,7 +130,7 @@ public class <%- className %>Convert {
 
     <%_ if (table.children != null && table.children.length > 0) {
     table.children.forEach(child => {
-         if (child.relationType == 'RELATION_MS_MASTER') { -%>
+         if (child.relationType == 'RELATION_MS_SLAVE') { -%>
     /**
      * Form转PO对象，主从表更新
      *
@@ -198,7 +198,7 @@ public class <%- className %>Convert {
 
     <%_ if (table.children != null && table.children.length > 0) { 
     table.children.forEach(child => {
-         if (child.relationType == 'RELATION_MS_MASTER') { -%>
+         if (child.relationType == 'RELATION_MS_SLAVE') { -%>
     /**
      * Form转PO对象，主从表批量新增
      *
@@ -265,7 +265,7 @@ public class <%- className %>Convert {
 
     <%_ if (table.children != null && table.children.length > 0) { 
     table.children.forEach(child => {
-         if (child.relationType == 'RELATION_MS_MASTER') { -%>
+         if (child.relationType == 'RELATION_MS_SLAVE') { -%>
     /**
      * Form转PO对象，主从表批量更新
      *
@@ -340,7 +340,7 @@ public class <%- className %>Convert {
 
     <%_ if (table.children != null && table.children.length > 0) { 
     table.children.forEach(child => {
-         if (child.relationType == 'RELATION_MS_MASTER') { -%>
+         if (child.relationType == 'RELATION_MS_SLAVE') { -%>
     /**
      * Form转PO对象，主从表新增或更新
      *
@@ -413,7 +413,7 @@ public class <%- className %>Convert {
 
     <%_ if (table.children != null && table.children.length > 0) {
     table.children.forEach(child => { -%>
-        <%_ if (child.relationType == 'RELATION_MS_MASTER') { -%>
+        <%_ if (child.relationType == 'RELATION_MS_SLAVE') { -%>
     /**
      * Form转PO对象，流程启动
      *
@@ -453,8 +453,8 @@ public class <%- className %>Convert {
     table.children.forEach(child => {
         const slaveName = child.masterRelationField.fieldName + child.code + child.relationField.fieldName;
     -%>
-        <%_ if(child.relationType == 'RELATION_MS_MASTER') {
-            findByIdsParamList.push('", List<"' + util.capFirst(child.code) + 'PO> ' + util.uncapFirst(tableClassNamePrefix + slaveName) + 'POs')
+        <%_ if(child.relationType == 'RELATION_MS_SLAVE') {
+            findByIdsParamList.push(', List<' + util.capFirst(child.code) + 'PO> ' + util.uncapFirst(tableClassNamePrefix + slaveName) + 'POs')
         } else {
             findByIdsParamList.push(',' + util.capFirst(child.code) + 'PO ' + util.uncapFirst(tableClassNamePrefix + slaveName) + 'PO')
         } -%>
@@ -484,7 +484,7 @@ public class <%- className %>Convert {
         if (table.children != null && table.children.length > 0) {
          table.children.forEach(child => {
                 const slaveName = child.masterRelationField.fieldName + child.code + child.relationField.fieldName;
-             if (child.relationType == 'RELATION_MS_MASTER') { -%>
+             if (child.relationType == 'RELATION_MS_SLAVE') { -%>
 
         List<<%- className %>FindByIds<%- util.capFirst(child.code) %>VO> <%- util.uncapFirst(tableRelationClassNamePrefix + slaveName) %> = new ArrayList<>();
 
@@ -543,8 +543,8 @@ public class <%- className %>Convert {
     table.children.forEach(child => {
         const slaveName = child.masterRelationField.fieldName + child.code + child.relationField.fieldName;
     -%>
-        <%_ if(child.relationType == 'RELATION_MS_MASTER') {
-            findByIdParamList.push(', "List<"' + util.capFirst(child.code) + 'PO> ' + util.uncapFirst(tableClassNamePrefix + slaveName) + 'POs')
+        <%_ if(child.relationType == 'RELATION_MS_SLAVE') {
+            findByIdParamList.push(', List<' + util.capFirst(child.code) + 'PO> ' + util.uncapFirst(tableClassNamePrefix + slaveName) + 'POs')
         } else {
             findByIdParamList.push(',' + util.capFirst(child.code) + 'PO ' + util.uncapFirst(tableClassNamePrefix + slaveName) + 'PO')
         } -%>
@@ -574,7 +574,7 @@ public class <%- className %>Convert {
         if (table.children != null && table.children.length > 0) {
          table.children.forEach(child => {
              const slaveName = child.masterRelationField.fieldName + child.code + child.relationField.fieldName;
-             if(child.relationType == 'RELATION_MS_MASTER'){ -%>
+             if(child.relationType == 'RELATION_MS_SLAVE'){ -%>
 
         List<<%- className %>FindById<%- util.capFirst(child.code) %>VO> <%- util.uncapFirst(tableRelationClassNamePrefix + slaveName) %> = new ArrayList<>();
 
@@ -636,8 +636,8 @@ public class <%- className %>Convert {
     table.children.forEach(child => {
         const slaveName = child.masterRelationField.fieldName + child.code + child.relationField.fieldName;
     -%>
-        <%_ if(child.relationType == 'RELATION_MS_MASTER') {
-            listParamList.push('", List<"' + util.capFirst(child.code) + 'PO> ' + util.uncapFirst(tableClassNamePrefix + slaveName) + 'POs')
+        <%_ if(child.relationType == 'RELATION_MS_SLAVE') {
+            listParamList.push(', List<' + util.capFirst(child.code) + 'PO> ' + util.uncapFirst(tableClassNamePrefix + slaveName) + 'POs')
         } else {
             listParamList.push(',' + util.capFirst(child.code) + 'PO ' + util.uncapFirst(tableClassNamePrefix + slaveName) + 'PO')
         } -%>
@@ -667,7 +667,7 @@ public class <%- className %>Convert {
         if (table.children != null && table.children.length > 0) {
          table.children.forEach(child => {
              const slaveName = child.masterRelationField.fieldName + child.code + child.relationField.fieldName;
-             if(child.relationType == 'RELATION_MS_MASTER'){ -%>
+             if(child.relationType == 'RELATION_MS_SLAVE'){ -%>
 
         List<<%- className %>List<%- util.capFirst(child.code) %>VO> <%- util.uncapFirst(tableRelationClassNamePrefix + slaveName) %> = new ArrayList<>();
 
@@ -726,8 +726,8 @@ public class <%- className %>Convert {
     table.children.forEach(child => {
         const slaveName = child.masterRelationField.fieldName + child.code + child.relationField.fieldName;
     -%>
-        <%_ if(child.relationType == 'RELATION_MS_MASTER'){
-            listOneParamList.push('", List<"' +  util.capFirst(child.code) + 'PO> ' + util.uncapFirst(tableClassNamePrefix + slaveName) + 'POs')
+        <%_ if(child.relationType == 'RELATION_MS_SLAVE'){
+            listOneParamList.push(', List<' +  util.capFirst(child.code) + 'PO> ' + util.uncapFirst(tableClassNamePrefix + slaveName) + 'POs')
         } else {
             listOneParamList.push(',' +  util.capFirst(child.code) + 'PO ' + util.uncapFirst(tableClassNamePrefix + slaveName) + 'PO')
         } -%>
@@ -756,7 +756,7 @@ public class <%- className %>Convert {
         if (table.children != null && table.children.length > 0) {
          table.children.forEach(child => {
              const slaveName = child.masterRelationField.fieldName + child.code + child.relationField.fieldName;
-             if(child.relationType == 'RELATION_MS_MASTER'){ -%>
+             if(child.relationType == 'RELATION_MS_SLAVE'){ -%>
 
         List<<%- className %>ListOne<%- util.capFirst(child.code) %>VO> <%- util.uncapFirst(tableRelationClassNamePrefix + slaveName) %> = new ArrayList<>();
 
@@ -815,8 +815,8 @@ public class <%- className %>Convert {
     table.children.forEach(child => {
         const slaveName = child.masterRelationField.fieldName + child.code + child.relationField.fieldName;
     -%>
-        <%_ if(child.relationType == 'RELATION_MS_MASTER'){
-                pageListParamList.push('", List<"' + util.capFirst(child.code) + 'PO> ' + util.uncapFirst(tableClassNamePrefix + slaveName) + 'POs')
+        <%_ if(child.relationType == 'RELATION_MS_SLAVE'){
+                pageListParamList.push(', List<' + util.capFirst(child.code) + 'PO> ' + util.uncapFirst(tableClassNamePrefix + slaveName) + 'POs')
 
         } else {
             pageListParamList.push(',' + util.capFirst(child.code) + 'PO ' + util.uncapFirst(tableClassNamePrefix + slaveName) + 'PO')
@@ -847,7 +847,7 @@ public class <%- className %>Convert {
         if (table.children != null && table.children.length > 0) {
          table.children.forEach(child => {
              const slaveName = child.masterRelationField.fieldName + child.code + child.relationField.fieldName;
-             if (child.relationType == 'RELATION_MS_MASTER') { -%>
+             if (child.relationType == 'RELATION_MS_SLAVE') { -%>
 
         List<<%- className %>PageList<%- util.capFirst(child.code) %>VO> <%- util.uncapFirst(tableRelationClassNamePrefix + slaveName) %> = new ArrayList<>();
 
@@ -1160,7 +1160,7 @@ public class <%- className %>Convert {
 
     <%_ if (table.children && table.children.length > 0) {
     table.children.forEach(child => {
-         if (child.relationType == 'RELATION_MS_MASTER') { -%>
+         if (child.relationType == 'RELATION_MS_SLAVE') { -%>
     /**
      * Form转PO对象，主从表启动流程
      *
@@ -1236,7 +1236,7 @@ public class <%- className %>Convert {
 
     <%_ if (table.children && table.children.length > 0) { 
     table.children.forEach(child => {
-         if (child.relationType == 'RELATION_MS_MASTER') { -%>
+         if (child.relationType == 'RELATION_MS_SLAVE') { -%>
     /**
      * Form转PO对象，主从表流程任务操作
      *

@@ -752,7 +752,7 @@ export class TableRelationIteratorItemFtpl extends MainIteratorItemHandler<Model
 
         if (table.children && table.children.length > 0) {
             table.children.forEach(child => {
-                if (child.relationType == 'RELATION_MS_MASTER') {
+                if (child.relationType == 'RELATION_MS_SLAVE') {
                     tableRelationConvertImports.push(`import ${projectInfo.basePackage}.auto.pojo.form.master.${className}SaveForm.${className}Save${util.capFirst(child.code)}Form;`);
                     tableRelationConvertImports.push(`import ${projectInfo.basePackage}.auto.pojo.form.master.${className}UpdateForm.${className}Update${util.capFirst(child.code)}Form;`);
                     tableRelationConvertImports.push(`import ${projectInfo.basePackage}.auto.pojo.form.master.${className}SaveBatchForm.${className}SaveBatch${util.capFirst(child.code)}Form;`);
@@ -763,7 +763,6 @@ export class TableRelationIteratorItemFtpl extends MainIteratorItemHandler<Model
                     tableRelationConvertImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.master.${className}ListVO.${className}List${util.capFirst(child.code)}VO;`);
                     tableRelationConvertImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.master.${className}ListOneVO.${className}ListOne${util.capFirst(child.code)}VO;`);
                     tableRelationConvertImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.master.${className}PageListVO.${className}PageList${util.capFirst(child.code)}VO;`);
-
                 }
             })
         }
