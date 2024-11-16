@@ -878,25 +878,25 @@ export class TableRelationIteratorItemFtpl extends MainIteratorItemHandler<Model
 //                 tableRelationClassNamePrefix: tableRelationClassNamePrefix
 //             }));
 //
-//         if (projectInfo.templateCode === 'server-runtime') {
-//             let processStructUtilClassName = className + 'ProcessStructUtil';
-//             await fs.writeFile(`${autoSourceBasePath}/util/${processStructUtilClassName}.java`,
-//                 await ejs.render(
-//                     await fs.getFtplEjs(`/${autoEjsBasePath}/util/Table_RelationProcessStructUtil.ftpl.ejs`),
-//                     {
-//                         tableRelation: table,
-//                         projectInfo: projectInfo,
-//                         className: processStructUtilClassName,
-//                         idType: idType,
-//                         masterPrimaryKeyField: masterPrimaryKeyField,
-//                         baseDependence: baseDependence,
-//                         basePackage: basePackage,
-//                         util: util,
-//                         fn: fn,
-//                         tableClassNamePrefix: tableClassNamePrefix,
-//                         tableRelationClassNamePrefix: tableRelationClassNamePrefix,
-//                     }));
-//         }
+        if (projectInfo.templateCode === 'server-runtime') {
+            let processStructUtilClassName = className + 'ProcessStructUtil';
+            await fs.writeFile(`${autoSourceBasePath}/util/${processStructUtilClassName}.java`,
+                await ejs.render(
+                    await fs.getFtplEjs(`/${autoEjsBasePath}/util/Table_RelationProcessStructUtil.ftpl.ejs`),
+                    {
+                        table: table,
+                        projectInfo: projectInfo,
+                        className: processStructUtilClassName,
+                        idType: idType,
+                        masterPrimaryKeyField: masterPrimaryKeyField,
+                        baseDependence: baseDependence,
+                        basePackage: basePackage,
+                        util: util,
+                        fn: fn,
+                        tableClassNamePrefix: tableClassNamePrefix,
+                        tableRelationClassNamePrefix: tableRelationClassNamePrefix,
+                    }));
+        }
 //
 //         // dao
 //         basePackage = projectInfo.basePackage + ".auto.dao";
