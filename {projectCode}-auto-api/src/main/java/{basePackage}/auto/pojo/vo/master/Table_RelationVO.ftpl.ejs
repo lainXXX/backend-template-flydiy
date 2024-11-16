@@ -43,27 +43,29 @@ public class <%- util.capFirst(className) + SUFFIX_CLASS_NAME %> extends VO impl
 
 <%# 添加VO对象属性 -%>
 <%_ tableRelation.modelFields.forEach(field => {
+        if (field.fieldType === 'RELATION_MS_SLAVE') {
+            return
+        }
         let masterFieldType = field.codeFieldType;
         masterFieldType = field.fieldType === 'FILE_ATTACHMENT' || field.fieldType === 'FILE_IMAGE' ? 'List<AttachmentFieldInfo>' : masterFieldType;
 -%>
     /**
      * <%- field.displayName %>
      */
-    <%_ const checkTranslate = fn.checkTranslateField(field.columnConfig);
-        if (checkTranslate) {
-            const translate = field.columnConfig.translate
-            const bindField = fn.getFieldById(masterTableInfo.table.id, translate.modelColumn)
-            const refTable = fn.getTableById(translate.refModel)
-            const refField = fn.getFieldById(translate.refModel, translate.refColumn)
-            const showField = fn.getFieldById(translate.refModel, translate.refColumnShow)
+    <%_ if (field.modelFieldConfig && field.modelFieldConfig.translate) {
+        const translate = field.modelFieldConfig.translate
+        const bindField = fn.getFieldById(masterTableInfo.table.id, translate.modelColumn)
+        const refTable = fn.getTableById(translate.refModel)
+        const refField = fn.getFieldById(translate.refModel, translate.refColumn)
+        const showField = fn.getFieldById(translate.refModel, translate.refColumnShow)
     -%>
     @TranslateField(bindField = "<%-bindField.propertyName %>", refMapper = "<%-util.uncapFirst(refTable.table.className) %>Mapper", refField ="<%-refField.columnName %>" , showField = "<%-showField.propertyName %>", logicEnabled = <%-refTable.table.logicEnable %>)
-        <%_ } -%>
+    <%_ } -%>
     <%_ if (field.fieldType === 'Long') { -%>
     @JsonSerialize(using = LongJsonSerializer.class)
     <%_ } -%>
-    <%_ if (field.fieldType === 'Enum') { -%>
-        <%_ if (field.modelFieldConfig.enumConfig.type === 'Integer') { -%>
+    <%_ if (field.fieldType === 'OPTIONS_SINGLE_CHOICE') { -%>
+        <%_ if (field.dataType === 'VARCHAR') { -%>
     @JsonSerialize(using = IntegerEnumSerializer.class)
         <%_ } else { -%>
     @JsonSerialize(using = StringEnumSerializer.class)
@@ -116,15 +118,17 @@ public class <%- util.capFirst(className) + SUFFIX_CLASS_NAME %> extends VO impl
     public static class <%- relationClassName %> extends VO {
 
     <%_ children.modelFields.forEach(field => {
+            if (field.fieldType === 'RELATION_MS_SLAVE') {
+                return
+            }
             let slaveFieldType = field.codeFieldType;
             slaveFieldType = field.fieldType === 'FILE_ATTACHMENT' || field.fieldType === 'FILE_IMAGE' ? 'List<AttachmentFieldInfo>' : slaveFieldType;
     -%>
         /**
          * <%- field.displayName %>
          */
-    <%_ const checkSlaveTranslate = fn.checkTranslateField(field.columnConfig);
-        if (checkSlaveTranslate) {
-            const translate = field.columnConfig.translate
+    <%_ if (field.modelFieldConfig && field.modelFieldConfig.translate) {
+            const translate = field.modelFieldConfig.translate
             const bindField = fn.getFieldById(slaveTableInfo.table.id, translate.modelColumn)
             const refTable = fn.getTableById(translate.refModel)
             const refField = fn.getFieldById(translate.refModel, translate.refColumn)
@@ -134,8 +138,8 @@ public class <%- util.capFirst(className) + SUFFIX_CLASS_NAME %> extends VO impl
         <%_ if (field.codeFieldType === 'Long') { -%>
         @JsonSerialize(using = LongJsonSerializer.class)
         <%_ } -%>
-        <%_ if (field.fieldType === 'Enum') { -%>
-            <%_ if (field.modelFieldConfig.enumConfig.type === 'Integer') { -%>
+        <%_ if (field.fieldType === 'OPTIONS_SINGLE_CHOICE') { -%>
+            <%_ if (field.dataType === 'VARCHAR') { -%>
         @JsonSerialize(using = IntegerEnumSerializer.class)
             <%_ } else { -%>
         @JsonSerialize(using = StringEnumSerializer.class)

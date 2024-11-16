@@ -126,6 +126,9 @@ public class <%- util.capFirst(className) + SUFFIX_CLASS_NAME %> extends FORM im
     public static class <%- relationClassName %> extends FORM {
 
     <%_ children.modelFields.forEach(field => {
+            if (field.fieldType === 'RELATION_MS_SLAVE') {
+                return
+            }
             let slaveParamType = field.codeFieldType;
             slaveParamType = field.fieldType === 'FILE_ATTACHMENT' || field.fieldType === 'FILE_IMAGE' ? 'List<AttachmentFieldInfo>' : slaveParamType;
     -%>
