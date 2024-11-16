@@ -1311,82 +1311,82 @@ export class TableRelationIteratorItemFtpl extends MainIteratorItemHandler<Model
                     tableRelationClassNamePrefix: tableRelationClassNamePrefix
                 }));
 
-//         let findByIdClassName = className + 'FindById';
-//         await fs.writeFile(`${autoSourceApiBasePath}/pojo/vo/master/${findByIdClassName}VO.java`,
-//             await ejs.render(
-//                 await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/vo/master/Table_RelationVO.ftpl.ejs`),
-//                 {
-//                     tableRelation: table,
-//                     projectInfo: projectInfo,
-//                     className: findByIdClassName,
-//                     idType: idType,
-//                     masterPrimaryKeyField: masterPrimaryKeyField,
-//                     baseDependence: baseDependence,
-//                     basePackage: basePackage,
-//                     tableRelationVOImports: tableRelationVOImports,
-//                     util: util,
-//                     fn: fn,
-//                     tableClassNamePrefix: tableClassNamePrefix,
-//                     tableRelationClassNamePrefix: tableRelationClassNamePrefix
-//                 }));
-//
-//         let listClassNameVO = className + 'List';
-//         await fs.writeFile(`${autoSourceApiBasePath}/pojo/vo/master/${listClassNameVO}VO.java`,
-//             await ejs.render(
-//                 await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/vo/master/Table_RelationVO.ftpl.ejs`),
-//                 {
-//                     tableRelation: table,
-//                     projectInfo: projectInfo,
-//                     className: listClassNameVO,
-//                     idType: idType,
-//                     masterPrimaryKeyField: masterPrimaryKeyField,
-//                     baseDependence: baseDependence,
-//                     basePackage: basePackage,
-//                     tableRelationVOImports: tableRelationVOImports,
-//                     util: util,
-//                     fn: fn,
-//                     tableClassNamePrefix: tableClassNamePrefix,
-//                     tableRelationClassNamePrefix: tableRelationClassNamePrefix
-//                 }));
-//
-//         let listOneClassNameVO = className + 'ListOne';
-//         await fs.writeFile(`${autoSourceApiBasePath}/pojo/vo/master/${listOneClassNameVO}VO.java`,
-//             await ejs.render(
-//                 await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/vo/master/Table_RelationVO.ftpl.ejs`),
-//                 {
-//                     tableRelation: table,
-//                     projectInfo: projectInfo,
-//                     className: listOneClassNameVO,
-//                     idType: idType,
-//                     masterPrimaryKeyField: masterPrimaryKeyField,
-//                     baseDependence: baseDependence,
-//                     basePackage: basePackage,
-//                     tableRelationVOImports: tableRelationVOImports,
-//                     util: util,
-//                     fn: fn,
-//                     tableClassNamePrefix: tableClassNamePrefix,
-//                     tableRelationClassNamePrefix: tableRelationClassNamePrefix
-//                 }));
-//
-//         let pageListClassNameVO = className + 'PageList';
-//         await fs.writeFile(`${autoSourceApiBasePath}/pojo/vo/master/${pageListClassNameVO}VO.java`,
-//             await ejs.render(
-//                 await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/vo/master/Table_RelationVO.ftpl.ejs`),
-//                 {
-//                     tableRelation: table,
-//                     projectInfo: projectInfo,
-//                     className: pageListClassNameVO,
-//                     idType: idType,
-//                     masterPrimaryKeyField: masterPrimaryKeyField,
-//                     baseDependence: baseDependence,
-//                     basePackage: basePackage,
-//                     tableRelationVOImports: tableRelationVOImports,
-//                     util: util,
-//                     fn: fn,
-//                     tableClassNamePrefix: tableClassNamePrefix,
-//                     tableRelationClassNamePrefix: tableRelationClassNamePrefix
-//                 }));
-//
+        let findByIdClassName = className + 'FindById';
+        await fs.writeFile(`${autoSourceApiBasePath}/pojo/vo/master/${findByIdClassName}VO.java`,
+            await ejs.render(
+                await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/vo/master/Table_RelationVO.ftpl.ejs`),
+                {
+                    tableRelation: table,
+                    projectInfo: projectInfo,
+                    className: findByIdClassName,
+                    idType: idType,
+                    masterPrimaryKeyField: masterPrimaryKeyField,
+                    baseDependence: baseDependence,
+                    basePackage: basePackage,
+                    tableRelationVOImports: tableRelationVOImports,
+                    util: util,
+                    fn: fn,
+                    tableClassNamePrefix: tableClassNamePrefix,
+                    tableRelationClassNamePrefix: tableRelationClassNamePrefix
+                }));
+
+        let listClassNameVO = className + 'List';
+        await fs.writeFile(`${autoSourceApiBasePath}/pojo/vo/master/${listClassNameVO}VO.java`,
+            await ejs.render(
+                await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/vo/master/Table_RelationVO.ftpl.ejs`),
+                {
+                    tableRelation: table,
+                    projectInfo: projectInfo,
+                    className: listClassNameVO,
+                    idType: idType,
+                    masterPrimaryKeyField: masterPrimaryKeyField,
+                    baseDependence: baseDependence,
+                    basePackage: basePackage,
+                    tableRelationVOImports: tableRelationVOImports,
+                    util: util,
+                    fn: fn,
+                    tableClassNamePrefix: tableClassNamePrefix,
+                    tableRelationClassNamePrefix: tableRelationClassNamePrefix
+                }));
+
+        let listOneClassNameVO = className + 'ListOne';
+        await fs.writeFile(`${autoSourceApiBasePath}/pojo/vo/master/${listOneClassNameVO}VO.java`,
+            await ejs.render(
+                await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/vo/master/Table_RelationVO.ftpl.ejs`),
+                {
+                    tableRelation: table,
+                    projectInfo: projectInfo,
+                    className: listOneClassNameVO,
+                    idType: idType,
+                    masterPrimaryKeyField: masterPrimaryKeyField,
+                    baseDependence: baseDependence,
+                    basePackage: basePackage,
+                    tableRelationVOImports: tableRelationVOImports,
+                    util: util,
+                    fn: fn,
+                    tableClassNamePrefix: tableClassNamePrefix,
+                    tableRelationClassNamePrefix: tableRelationClassNamePrefix
+                }));
+
+        let pageListClassNameVO = className + 'PageList';
+        await fs.writeFile(`${autoSourceApiBasePath}/pojo/vo/master/${pageListClassNameVO}VO.java`,
+            await ejs.render(
+                await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/vo/master/Table_RelationVO.ftpl.ejs`),
+                {
+                    tableRelation: table,
+                    projectInfo: projectInfo,
+                    className: pageListClassNameVO,
+                    idType: idType,
+                    masterPrimaryKeyField: masterPrimaryKeyField,
+                    baseDependence: baseDependence,
+                    basePackage: basePackage,
+                    tableRelationVOImports: tableRelationVOImports,
+                    util: util,
+                    fn: fn,
+                    tableClassNamePrefix: tableClassNamePrefix,
+                    tableRelationClassNamePrefix: tableRelationClassNamePrefix
+                }));
+
 //         if (projectInfo.templateCode === 'server-runtime') {
 //
 //             let processChartClassNameVO = className + 'ProcessChart';

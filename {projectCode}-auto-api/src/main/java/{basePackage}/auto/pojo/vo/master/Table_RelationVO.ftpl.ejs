@@ -54,7 +54,7 @@ public class <%- util.capFirst(className) + SUFFIX_CLASS_NAME %> extends VO impl
      */
     <%_ if (field.modelFieldConfig && field.modelFieldConfig.translate) {
         const translate = field.modelFieldConfig.translate
-        const bindField = fn.getFieldById(masterTableInfo.table.id, translate.modelColumn)
+        const bindField = fn.getFieldById(tableRelation.id, translate.modelColumn)
         const refTable = fn.getTableById(translate.refModel)
         const refField = fn.getFieldById(translate.refModel, translate.refColumn)
         const showField = fn.getFieldById(translate.refModel, translate.refColumnShow)
@@ -129,7 +129,7 @@ public class <%- util.capFirst(className) + SUFFIX_CLASS_NAME %> extends VO impl
          */
     <%_ if (field.modelFieldConfig && field.modelFieldConfig.translate) {
             const translate = field.modelFieldConfig.translate
-            const bindField = fn.getFieldById(slaveTableInfo.table.id, translate.modelColumn)
+            const bindField = fn.getFieldById(children.id, translate.modelColumn)
             const refTable = fn.getTableById(translate.refModel)
             const refField = fn.getFieldById(translate.refModel, translate.refColumn)
             const showField = fn.getFieldById(translate.refModel, translate.refColumnShow) -%>
