@@ -44,12 +44,13 @@ public class <%- util.capFirst(className) + SUFFIX_CLASS_NAME %> extends FORM im
 
 <%# 添加Form对象属性 -%>
 <%_ tableRelation.modelFields.forEach(field => {
-    if (field.fieldType === 'RELATION_MS_SLAVE') {
-        return;
-    }
+        if (field.fieldType === 'RELATION_MS_SLAVE') {
+            return;
+        }
 
-    let masterFieldType = field.codeFieldType;
-    masterFieldType = field.fieldType === 'FILE_ATTACHMENT' || field.fieldType === 'FILE_IMAGE' ? 'List<AttachmentFieldInfo>' : masterFieldType;-%>
+        let masterFieldType = field.codeFieldType;
+        masterFieldType = field.fieldType === 'FILE_ATTACHMENT' || field.fieldType === 'FILE_IMAGE' ? 'List<AttachmentFieldInfo>' : masterFieldType;
+-%>
     /**
      * <%- field.displayName %>
      */
