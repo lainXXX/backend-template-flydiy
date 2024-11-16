@@ -105,7 +105,7 @@ export class TableRelationIteratorItemFtpl extends MainIteratorItemHandler<Model
 
         if (table.children && table.children.length > 0) {
             table.children.forEach(child => {
-                if (child.relationType === 'RELATION_MS_MASTER' && child.refCount === 'REF_MANY') {
+                if (child.relationType === 'RELATION_MS_MASTER') {
                     tableRelationControllerImports.push(`import ${projectInfo.basePackage}.auto.service.basics.${util.capFirst(child.code)}Service;`);
                     tableRelationControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.basics.${util.capFirst(child.code)}ExportVO;`);
                     tableRelationControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.form.basics.${util.capFirst(child.code)}Form;`);
@@ -771,7 +771,7 @@ export class TableRelationIteratorItemFtpl extends MainIteratorItemHandler<Model
             tableRelationConvertImports.push(`import ${projectInfo.basePackage}.auto.pojo.form.master.${className}StartMasterFlowForm;`);
             if (table.children && table.children.length > 0) {
                 table.children.forEach(child => {
-                    if (child.relationType == 'RELATION_MS_MASTER') {
+                    if (child.relationType == 'RELATION_MS_SLAVE') {
                         tableRelationConvertImports.push(`import ${projectInfo.basePackage}.auto.pojo.form.master.${className}StartMasterFlowForm.${className}StartMasterFlow${util.capFirst(child.code)}Form;`);
                     }
                 })
@@ -783,7 +783,7 @@ export class TableRelationIteratorItemFtpl extends MainIteratorItemHandler<Model
             tableRelationConvertImports.push(`import ${projectInfo.basePackage}.auto.pojo.form.master.${className}ProcessTaskHandleForm;`);
             if (table.children && table.children.length > 0) {
                 table.children.forEach(child => {
-                    if (child.relationType == 'RELATION_MS_MASTER') {
+                    if (child.relationType == 'RELATION_MS_SLAVE') {
                         tableRelationConvertImports.push(`import ${projectInfo.basePackage}.auto.pojo.form.master.${className}ProcessStartForm.${className}ProcessStart${util.capFirst(child.code)}Form;`);
                         tableRelationConvertImports.push(`import ${projectInfo.basePackage}.auto.pojo.form.master.${className}ProcessTaskHandleForm.${className}ProcessTaskHandle${util.capFirst(child.code)}Form;`);
                     }

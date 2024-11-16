@@ -161,7 +161,7 @@ if (table.children && table.children.length > 0) {
         }
         const slaveName = child.masterRelationField.fieldName + child.code + child.relationField.fieldName;
         const refField = child.relationField;
-        if (child.relationType === 'RELATION_MS_MASTER') {
+        if (child.relationType === 'RELATION_MS_SLAVE') {
             if (distinctAttr.indexOf('masterIds') < 0) { -%>
                     List<<%- idType %>> masterIds = masterRecords.stream().map(<%- masterClassPOName %>::getId).collect(Collectors.toList());
     
@@ -182,12 +182,12 @@ if (table.children && table.children.length > 0) {
     if (table.children && table.children.length > 0) {
     table.children.forEach(child => {
         const slaveName = child.masterRelationField.fieldName + child.code + child.relationField.fieldName;
-    if (child.relationType === 'RELATION_MS_MASTER') { -%>
-                        List<<%- util.capFirst(child.code) + 'PO' %>> <%- util.uncapFirst(slaveName) %>POs = <%- util.uncapFirst(slaveName) %>POsMap.get(record.get<%- util.capFirst(child.masterRelationField.fieldName) %>());
+    if (child.relationType === 'RELATION_MS_SLAVE') { -%>
+                        List<<%- util.capFirst(child.code) + 'PO' %>> <%- util.uncapFirst(slaveName) %>POs = <%- util.uncapFirst(slaveName) %>POsMap.get(record.get<%- util.capFirst(child.relationField.refModelFieldName) %>());
     
         <%_ convertParamStr2 = convertParamStr2 + ", " + util.uncapFirst(slaveName) + "POs"
         } else { -%>
-                    <%- util.capFirst(child.code) %>PO <%- util.uncapFirst(slaveName) %>PO = <%- util.uncapFirst(slaveName) %>POMap.get(record.get<%- util.capFirst(child.masterRelationField.fieldName) %>());
+                    <%- util.capFirst(child.code) %>PO <%- util.uncapFirst(slaveName) %>PO = <%- util.uncapFirst(slaveName) %>POMap.get(record.get<%- util.capFirst(child.relationField.refModelFieldName) %>());
 
     <%_ convertParamStr2 = convertParamStr2 + ", " + util.uncapFirst(slaveName) + "PO"
     }
@@ -209,7 +209,7 @@ if (table.children && table.children.length > 0) {
                         const slaveName = child.masterRelationField.fieldName + child.code + child.relationField.fieldName; -%>
 
                     // 查询从表人员部门多选记录
-                    <%_ if(child.relationType === 'RELATION_MS_MASTER') { -%>
+                    <%_ if(child.relationType === 'RELATION_MS_SLAVE') { -%>
                     List<<%- slaveVO %>> <%- slaveName %> = result.get<%- util.capFirst(slaveName) %>();
                     if (CollUtil.isNotEmpty(<%- slaveName %>)) {
                         List<<%- defaultStringClassName %>> <%- slaveName %>List = <%- slaveName %>.stream().map(t -> String.valueOf(t.getId())).collect(Collectors.toList());
@@ -324,7 +324,7 @@ if (table.children && table.children.length > 0) {
         }
         const refField = child.relationField;
         const slaveName = child.masterRelationField.fieldName + child.code + child.relationField.fieldName;
-        if (child.relationType === 'RELATION_MS_MASTER') {
+        if (child.relationType === 'RELATION_MS_SLAVE') {
             if (distinctMaxAttr.indexOf('masterIds') < 0) { -%>
                     List<<%- idType %>> masterIds = masterRecords.stream().map(<%- masterClassPOName %>::getId).collect(Collectors.toList());
     
@@ -344,12 +344,12 @@ if (table.children && table.children.length > 0) {
 if (table.children && table.children.length > 0) {
     table.children.forEach(child => {
         const slaveName = child.masterRelationField.fieldName + child.code + child.relationField.fieldName;
-        if (child.relationType === 'RELATION_MS_MASTER') { -%>
-                    List<<%- util.capFirst(child.code) + 'PO' %>> <%- util.uncapFirst(slaveName) %>POs = <%- util.uncapFirst(slaveName) %>POsMap.get(record.get<%- util.capFirst(child.masterRelationField.fieldName) %>());
+        if (child.relationType === 'RELATION_MS_SLAVE') { -%>
+                    List<<%- util.capFirst(child.code) + 'PO' %>> <%- util.uncapFirst(slaveName) %>POs = <%- util.uncapFirst(slaveName) %>POsMap.get(record.get<%- util.capFirst(child.relationField.refModelFieldName) %>());
 
         <%_ convertMaxParamStr2 = convertMaxParamStr2 + ", " + util.uncapFirst(slaveName) + "POs"
         } else { -%>
-                    <%- util.capFirst(child.code) %>PO <%- util.uncapFirst(slaveName) %>PO = <%- util.uncapFirst(slaveName) %>POMap.get(record.get<%- util.capFirst(child.masterRelationField.fieldName) %>());
+                    <%- util.capFirst(child.code) %>PO <%- util.uncapFirst(slaveName) %>PO = <%- util.uncapFirst(slaveName) %>POMap.get(record.get<%- util.capFirst(child.relationField.refModelFieldName) %>());
 
     <%_ convertMaxParamStr2 = convertMaxParamStr2 + ", " + util.uncapFirst(slaveName) + "PO"
     }
@@ -371,7 +371,7 @@ if (table.children && table.children.length > 0) {
             -%>
 
                     // 查询从表人员部门多选记录
-                    <%_ if(child.relationType == 'RELATION_MS_MASTER') { -%>
+                    <%_ if(child.relationType == 'RELATION_MS_SLAVE') { -%>
                     List<<%- slaveVO %>> <%- slaveName %> = result.get<%- util.capFirst(slaveName) %>();
                     if (CollUtil.isNotEmpty(<%- slaveName %>)) {
                         List<<%- defaultStringClassName %>> <%- slaveName %>List = <%- slaveName %>.stream().map(t -> String.valueOf(t.getId())).collect(Collectors.toList());
@@ -479,21 +479,21 @@ if (table.children && table.children.length > 0) {
         <%_ if (table.children && table.children.length > 0) {
             table.children.forEach(child => {
             const slaveName = child.masterRelationField.fieldName + child.code + child.relationField.fieldName
-            if (child.relationType !== 'RELATION_MS_MASTER') {
+            if (child.relationType !== 'RELATION_MS_SLAVE') {
                 return true
             }
         -%>
-    <%_ if (child.relationType === 'RELATION_MS_MASTER') { -%>
+    <%_ if (child.relationType === 'RELATION_MS_SLAVE') { -%>
         // 级联更新关联表数据
-        this.update<%- child.code %>By<%- util.capFirst(child.relationField.fieldName) %>(records.stream().map(<%- masterClassPOName %>::get<%- util.capFirst(child.masterRelationField.fieldName) %>).collect(Collectors.toList()));
+        this.update<%- child.code %>By<%- util.capFirst(child.relationField.fieldName) %>(records.stream().map(<%- masterClassPOName %>::get<%- util.capFirst(child.relationField.refModelFieldName) %>).collect(Collectors.toList()));
 
     <%_ } else { -%>
         // 级联删除关联表数据
     <%_ if (child.modelConfig && child.modelConfig.enableLogicDelete) { -%>
-        this.logicDeleteBy<%- util.capFirst(slaveName) %>(records.stream().map(<%- masterClassPOName %>::get<%- util.capFirst(child.masterRelationField.fieldName) %>).collect(Collectors.toList()));
+        this.logicDeleteBy<%- util.capFirst(slaveName) %>(records.stream().map(<%- masterClassPOName %>::get<%- util.capFirst(child.relationField.refModelFieldName) %>).collect(Collectors.toList()));
 
     <%_ } else { -%>
-        this.deleteBy<%- util.capFirst(slaveName) %>(records.stream().map(<%- masterClassPOName %>::get<%- util.capFirst(child.masterRelationField.fieldName) %>).collect(Collectors.toList()));
+        this.deleteBy<%- util.capFirst(slaveName) %>(records.stream().map(<%- masterClassPOName %>::get<%- util.capFirst(child.relationField.refModelFieldName) %>).collect(Collectors.toList()));
 
     <%_ }
     }
@@ -552,21 +552,21 @@ if (table.children && table.children.length > 0) {
         <%_ if (table.children && table.children.length > 0) {
                 table.children.forEach(child => {
                     const slaveName = child.masterRelationField.fieldName + child.code + child.relationField.fieldName;
-                    if (child.relationType !== 'RELATION_MS_MASTER') {
+                    if (child.relationType !== 'RELATION_MS_SLAVE') {
                         return true
                     }
         -%>
-    <%_ if (child.relationType === 'RELATION_MS_MASTER') { -%>
+    <%_ if (child.relationType === 'RELATION_MS_SLAVE') { -%>
         // 级联更新关联表数据
-        this.update<%- child.code %>By<%- util.capFirst(child.relationField.fieldName) %>(records.stream().map(<%- masterClassPOName %>::get<%- util.capFirst(child.masterRelationField.fieldName) %>).collect(Collectors.toList()));
+        this.update<%- child.code %>By<%- util.capFirst(child.relationField.fieldName) %>(records.stream().map(<%- masterClassPOName %>::get<%- util.capFirst(child.relationField.refModelFieldName) %>).collect(Collectors.toList()));
 
     <%_ } else { -%>
         // 级联删除关联表数据
     <%_ if (child.modelConfig && child.modelConfig.enableLogicDelete) { -%>
-        this.logicDeleteBy<%- util.capFirst(slaveName) %>(records.stream().map(<%- masterClassPOName %>::get<%- util.capFirst(child.masterRelationField.fieldName) %>).collect(Collectors.toList()));
+        this.logicDeleteBy<%- util.capFirst(slaveName) %>(records.stream().map(<%- masterClassPOName %>::get<%- util.capFirst(child.relationField.refModelFieldName) %>).collect(Collectors.toList()));
 
     <%_ } else { -%>
-        this.deleteBy<%- util.capFirst(slaveName) %>(records.stream().map(<%- masterClassPOName %>::get<%- util.capFirst(child.masterRelationField.fieldName) %>).collect(Collectors.toList()));
+        this.deleteBy<%- util.capFirst(slaveName) %>(records.stream().map(<%- masterClassPOName %>::get<%- util.capFirst(child.relationField.refModelFieldName) %>).collect(Collectors.toList()));
 
     <%_ }
     }
@@ -617,18 +617,18 @@ if (table.children && table.children.length > 0) {
 if (table.children && table.children.length > 0) {
     table.children.forEach(child => {
         const slaveName = child.masterRelationField.fieldName + child.code + child.relationField.fieldName;
-        if (child.relationType === 'RELATION_MS_MASTER') { -%>
+        if (child.relationType === 'RELATION_MS_SLAVE') { -%>
         // 一对多
-        List<<%- util.capFirst(child.code) + 'PO' %>> <%- util.uncapFirst(slaveName) %>POs = this.get<%- child.code %>By<%- util.capFirst(child.relationField.fieldName) %>(record.get<%- util.capFirst(child.masterRelationField.fieldName) %>());
+        List<<%- util.capFirst(child.code) + 'PO' %>> <%- util.uncapFirst(slaveName) %>POs = this.get<%- child.code %>By<%- util.capFirst(child.relationField.fieldName) %>(record.get<%- util.capFirst(child.relationField.refModelFieldName) %>());
 
     <%_  convertParamStr3 = convertParamStr3 + ", " + util.uncapFirst(slaveName) + "POs"
     } else { -%>
         // 一对一
     <%_ if (child.modelConfig && child.modelConfig.enableLogicDelete) { -%>
-        <%- util.capFirst(child.code) %>PO <%- util.uncapFirst(slaveName) %>PO = <%- util.uncapFirst(tableClassNamePrefix + child.code) %>Mapper.logicSelectById(record.get<%- util.capFirst(child.masterRelationField.fieldName) %>());
+        <%- util.capFirst(child.code) %>PO <%- util.uncapFirst(slaveName) %>PO = <%- util.uncapFirst(tableClassNamePrefix + child.code) %>Mapper.logicSelectById(record.get<%- util.capFirst(child.relationField.refModelFieldName) %>());
 
     <%_ } else { -%>
-        <%- util.capFirst(child.code) %>PO <%- util.uncapFirst(slaveName) %>PO = <%- util.uncapFirst(tableClassNamePrefix + child.code) %>Mapper.selectById(record.get<%- util.capFirst(child.masterRelationField.fieldName) %>());
+        <%- util.capFirst(child.code) %>PO <%- util.uncapFirst(slaveName) %>PO = <%- util.uncapFirst(tableClassNamePrefix + child.code) %>Mapper.selectById(record.get<%- util.capFirst(child.relationField.refModelFieldName) %>());
 
     <%_ }
         convertParamStr3 = convertParamStr3 + ", " + util.uncapFirst(slaveName) + "PO";
@@ -653,7 +653,7 @@ if (table.children && table.children.length > 0) {
 -%>
 
         // 查询从表人员部门多选记录
-        <%_ if(child.relationType == 'RELATION_MS_MASTER') { -%>
+        <%_ if(child.relationType == 'RELATION_MS_SLAVE') { -%>
         List<<%- slaveVO %>> <%- slaveName %> = result.get<%- util.capFirst(slaveName) %>();
         if (CollUtil.isNotEmpty(<%- slaveName %>)) {
             List<<%- defaultStringClassName %>> <%- slaveName %>List = <%- slaveName %>.stream().map(t -> String.valueOf(t.getId())).collect(Collectors.toList());
@@ -749,7 +749,7 @@ if (table.children && table.children.length > 0) {
             childEnableLogicDelete = true;
         }
         const refField = child.relationField;
-        if (child.relationType === 'RELATION_MS_MASTER') {
+        if (child.relationType === 'RELATION_MS_SLAVE') {
             if (distinctAttr1.indexOf('masterIds') < 0) { -%>
             List<<%- idType %>> masterIds = masterRecords.stream().map(<%- masterClassPOName %>::getId).collect(Collectors.toList());
 
@@ -768,13 +768,13 @@ if (table.children && table.children.length > 0) {
 if (table.children && table.children.length > 0) {
     table.children.forEach(child => {
         const slaveName = child.masterRelationField.fieldName + child.code + child.relationField.fieldName;
-        if (child.relationType === 'RELATION_MS_MASTER') { -%>
-                List<<%- util.capFirst(child.code) + 'PO' %>> <%- util.uncapFirst(slaveName) %>POs = <%- util.uncapFirst(slaveName) %>POsMap.get(record.get<%- util.capFirst(child.masterRelationField.fieldName) %>());
+        if (child.relationType === 'RELATION_MS_SLAVE') { -%>
+                List<<%- util.capFirst(child.code) + 'PO' %>> <%- util.uncapFirst(slaveName) %>POs = <%- util.uncapFirst(slaveName) %>POsMap.get(record.get<%- util.capFirst(child.relationField.refModelFieldName) %>());
 
         <%_ convertParamStr4 = convertParamStr4 + ", " + util.uncapFirst(slaveName) + "POs";
     } else { -%>
 
-                <%- util.capFirst(child.code) %>PO <%- util.uncapFirst(slaveName) %>PO = <%- util.uncapFirst(slaveName) %>POMap.get(record.get<%- util.capFirst(child.masterRelationField.fieldName) %>());
+                <%- util.capFirst(child.code) %>PO <%- util.uncapFirst(slaveName) %>PO = <%- util.uncapFirst(slaveName) %>POMap.get(record.get<%- util.capFirst(child.relationField.refModelFieldName) %>());
 
     <%_ convertParamStr4 = convertParamStr4 + ", " + util.uncapFirst(slaveName) + "PO";
     }
@@ -796,7 +796,7 @@ if (table.children && table.children.length > 0) {
 -%>
 
         // 查询从表人员部门多选记录
-        <%_ if(child.relationType == 'RELATION_MS_MASTER') { -%>
+        <%_ if(child.relationType == 'RELATION_MS_SLAVE') { -%>
         List<<%- slaveVO %>> <%- slaveName %> = result.get<%- util.capFirst(slaveName) %>();
         if (CollUtil.isNotEmpty(<%- slaveName %>)) {
             List<<%- defaultStringClassName %>> <%- slaveName %>List = <%- slaveName %>.stream().map(t -> String.valueOf(t.getId())).collect(Collectors.toList());
@@ -898,7 +898,7 @@ if (table.children && table.children.length > 0) {
             table.children.forEach(child => {
                 const slaveName = child.masterRelationField.fieldName + child.code + child.relationField.fieldName;
                 const masterField = child.masterRelationField;
-                if (child.relationType == 'RELATION_MS_MASTER') {
+                if (child.relationType == 'RELATION_MS_SLAVE') {
         -%>
             List<<%- masterField.codeFieldType %>> <%- util.uncapFirst(child.code) + util.uncapFirst(masterField.propertyName)%>List = exportVOS.stream().map(<%- util.capFirst(table.base.masterClassName) %>ExportVO::get<%- util.capFirst(masterField.propertyName)%>).collect(Collectors.toList());
 
@@ -935,16 +935,16 @@ if (table.children && table.children.length > 0) {
             ? `logicDeleteBy${util.capFirst(slaveName)}`
             : `deleteBy${util.capFirst(slaveName)}`;
         const updateMethodName = child.modelConfig && child.modelConfig.enableLogicDelete ? 'logicUpdate' : 'update';
-        if(child.relationType === 'RELATION_MS_MASTER') {
+        if(child.relationType === 'RELATION_MS_SLAVE') {
             const field = child.relationField;
             const fieldType = field ? field.codeFieldType : idType;
 -%>
     /*
      * 级联查找关联表数据
      */
-    private List<<%- util.capFirst(child.code) + 'PO' %>> get<%- child.code %>By<%- util.capFirst(child.refModelFieldName) %>(<%- fieldType %> id) {
+    private List<<%- util.capFirst(child.code) + 'PO' %>> get<%- child.code %>By<%- util.capFirst(child.relationField.fieldName) %>(<%- fieldType %> id) {
         LambdaQueryWrapper<<%- util.capFirst(child.code) + 'PO' %>> wrapper = Wrappers.<<%- util.capFirst(child.code) + 'PO' %>>lambdaQuery()
-                .eq(<%- util.capFirst(child.code) %>PO::get<%- util.capFirst(child.refModelFieldName) %>, id);
+                .eq(<%- util.capFirst(child.code) %>PO::get<%- util.capFirst(child.relationField.fieldName) %>, id);
 
         <%_ if (child.modelConfig && child.modelConfig.enableLogicDelete) { -%>
         return <%- util.uncapFirst(tableClassNamePrefix + child.code) %>Mapper.logicSelectList(wrapper);
@@ -954,24 +954,24 @@ if (table.children && table.children.length > 0) {
     }
 
 <%# 引用关系：级联更新关联id为空 -%>
-<%_ if (child.relationType === 'RELATION_MS_MASTER') { -%>
+<%_ if (child.relationType === 'RELATION_MS_SLAVE') { -%>
     /*
      * 根据关联字段级联更新关联表数据
      */
-    private int update<%- child.code %>By<%- util.capFirst(child.refModelFieldName) %>(<%- fieldType %> <%- child.refModelFieldName %>) {
+    private int update<%- child.code %>By<%- util.capFirst(child.relationField.fieldName) %>(<%- fieldType %> <%- child.relationField.fieldName %>) {
         LambdaUpdateWrapper<<%- util.capFirst(child.code) + 'PO' %>> wrapper = Wrappers.<<%- util.capFirst(child.code) + 'PO' %>>lambdaUpdate()
-                .eq(<%- util.capFirst(child.code) %>PO::get<%- util.capFirst(child.refModelFieldName) %>, <%- child.refModelFieldName %>)
-                .set(<%- util.capFirst(child.code) %>PO::get<%- util.capFirst(child.refModelFieldName) %>, null);
+                .eq(<%- util.capFirst(child.code) %>PO::get<%- util.capFirst(child.relationField.fieldName) %>, <%- child.relationField.fieldName %>)
+                .set(<%- util.capFirst(child.code) %>PO::get<%- util.capFirst(child.relationField.fieldName) %>, null);
         return <%- util.uncapFirst(tableClassNamePrefix + child.code) %>Mapper.<%- updateMethodName %>(null, wrapper);
     }
 
     /*
      * 根据关联字段级联更新关联表数据
      */
-    private int update<%- child.code %>By<%- util.capFirst(child.refModelFieldName) %>(List<<%- fieldType %>> <%- child.refModelFieldName %>s) {
+    private int update<%- child.code %>By<%- util.capFirst(child.relationField.fieldName) %>(List<<%- fieldType %>> <%- child.relationField.fieldName %>s) {
         LambdaUpdateWrapper<<%- util.capFirst(child.code) + 'PO' %>> wrapper = Wrappers.<<%- util.capFirst(child.code) + 'PO' %>>lambdaUpdate()
-                .in(<%- util.capFirst(child.code) %>PO::get<%- util.capFirst(child.refModelFieldName) %>, <%- child.refModelFieldName %>s)
-                .set(<%- util.capFirst(child.code) %>PO::get<%- util.capFirst(child.refModelFieldName) %>, null);
+                .in(<%- util.capFirst(child.code) %>PO::get<%- util.capFirst(child.relationField.fieldName) %>, <%- child.relationField.fieldName %>s)
+                .set(<%- util.capFirst(child.code) %>PO::get<%- util.capFirst(child.relationField.fieldName) %>, null);
         return <%- util.uncapFirst(tableClassNamePrefix + child.code) %>Mapper.<%- updateMethodName %>(null, wrapper);
     }
 
