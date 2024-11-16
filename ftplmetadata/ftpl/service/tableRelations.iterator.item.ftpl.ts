@@ -105,7 +105,7 @@ export class TableRelationIteratorItemFtpl extends MainIteratorItemHandler<Model
 
         if (table.children && table.children.length > 0) {
             table.children.forEach(child => {
-                if (child.relationType === 'RELATION_MS_MASTER') {
+                if (child.relationType === 'RELATION_MS_SLAVE') {
                     tableRelationControllerImports.push(`import ${projectInfo.basePackage}.auto.service.basics.${util.capFirst(child.code)}Service;`);
                     tableRelationControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.basics.${util.capFirst(child.code)}ExportVO;`);
                     tableRelationControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.form.basics.${util.capFirst(child.code)}Form;`);
@@ -758,12 +758,12 @@ export class TableRelationIteratorItemFtpl extends MainIteratorItemHandler<Model
                     tableRelationConvertImports.push(`import ${projectInfo.basePackage}.auto.pojo.form.master.${className}SaveBatchForm.${className}SaveBatch${util.capFirst(child.code)}Form;`);
                     tableRelationConvertImports.push(`import ${projectInfo.basePackage}.auto.pojo.form.master.${className}UpdateBatchForm.${className}UpdateBatch${util.capFirst(child.code)}Form;`);
                     tableRelationConvertImports.push(`import ${projectInfo.basePackage}.auto.pojo.form.master.${className}SaveOrUpdateForm.${className}SaveOrUpdate${util.capFirst(child.code)}Form;`);
-                    tableRelationConvertImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.master.${className}FindByIdsVO.${className}FindByIds${util.capFirst(child.code)}VO;`);
-                    tableRelationConvertImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.master.${className}FindByIdVO.${className}FindById${util.capFirst(child.code)}VO;`);
-                    tableRelationConvertImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.master.${className}ListVO.${className}List${util.capFirst(child.code)}VO;`);
-                    tableRelationConvertImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.master.${className}ListOneVO.${className}ListOne${util.capFirst(child.code)}VO;`);
-                    tableRelationConvertImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.master.${className}PageListVO.${className}PageList${util.capFirst(child.code)}VO;`);
                 }
+                tableRelationConvertImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.master.${className}FindByIdsVO.${className}FindByIds${util.capFirst(child.code)}VO;`);
+                tableRelationConvertImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.master.${className}FindByIdVO.${className}FindById${util.capFirst(child.code)}VO;`);
+                tableRelationConvertImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.master.${className}ListVO.${className}List${util.capFirst(child.code)}VO;`);
+                tableRelationConvertImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.master.${className}ListOneVO.${className}ListOne${util.capFirst(child.code)}VO;`);
+                tableRelationConvertImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.master.${className}PageListVO.${className}PageList${util.capFirst(child.code)}VO;`);
             })
         }
 

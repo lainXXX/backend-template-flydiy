@@ -64,7 +64,7 @@ import java.util.*;
 public class <%- className %>Controller {
 
     @Resource
-    private <%- className %>Service <%- classNameLower %>MasterService;
+    private <%- className %>Service <%- classNameLower %>Service;
 
 <%_ if (skipControllers.indexOf("IMPORT") == -1) { -%>
     @Resource
@@ -88,7 +88,7 @@ public class <%- className %>Controller {
     if (table.children && table.children.length > 0) {
         let childService = [];
         table.children.forEach(child => {
-        if (!childService.includes(child.code)) {
+        if (!childService.includes(child.code) && child.relationType === 'RELATION_MS_SLAVE') {
     -%>
     @Resource
     private <%- util.capFirst(child.code) %>Service <%- util.uncapFirst(child.code) %>Service;

@@ -187,7 +187,7 @@ if (table.children && table.children.length > 0) {
     
         <%_ convertParamStr2 = convertParamStr2 + ", " + util.uncapFirst(slaveName) + "POs"
         } else { -%>
-                    <%- util.capFirst(child.code) %>PO <%- util.uncapFirst(slaveName) %>PO = <%- util.uncapFirst(slaveName) %>POMap.get(record.get<%- util.capFirst(child.relationField.refModelFieldName) %>());
+                    <%- util.capFirst(child.code) %>PO <%- util.uncapFirst(slaveName) %>PO = <%- util.uncapFirst(slaveName) %>POMap.get(record.get<%- util.capFirst(child.masterRelationField.fieldName) %>());
 
     <%_ convertParamStr2 = convertParamStr2 + ", " + util.uncapFirst(slaveName) + "PO"
     }
@@ -349,7 +349,7 @@ if (table.children && table.children.length > 0) {
 
         <%_ convertMaxParamStr2 = convertMaxParamStr2 + ", " + util.uncapFirst(slaveName) + "POs"
         } else { -%>
-                    <%- util.capFirst(child.code) %>PO <%- util.uncapFirst(slaveName) %>PO = <%- util.uncapFirst(slaveName) %>POMap.get(record.get<%- util.capFirst(child.relationField.refModelFieldName) %>());
+                    <%- util.capFirst(child.code) %>PO <%- util.uncapFirst(slaveName) %>PO = <%- util.uncapFirst(slaveName) %>POMap.get(record.get<%- util.capFirst(child.masterRelationField.fieldName) %>());
 
     <%_ convertMaxParamStr2 = convertMaxParamStr2 + ", " + util.uncapFirst(slaveName) + "PO"
     }
@@ -625,7 +625,7 @@ if (table.children && table.children.length > 0) {
     } else { -%>
         // 一对一
     <%_ if (child.modelConfig && child.modelConfig.enableLogicDelete) { -%>
-        <%- util.capFirst(child.code) %>PO <%- util.uncapFirst(slaveName) %>PO = <%- util.uncapFirst(tableClassNamePrefix + child.code) %>Mapper.logicSelectById(record.get<%- util.capFirst(child.relationField.refModelFieldName) %>());
+        <%- util.capFirst(child.code) %>PO <%- util.uncapFirst(slaveName) %>PO = <%- util.uncapFirst(tableClassNamePrefix + child.code) %>Mapper.logicSelectById(record.get<%- util.capFirst(child.masterRelationField.fieldName) %>());
 
     <%_ } else { -%>
         <%- util.capFirst(child.code) %>PO <%- util.uncapFirst(slaveName) %>PO = <%- util.uncapFirst(tableClassNamePrefix + child.code) %>Mapper.selectById(record.get<%- util.capFirst(child.relationField.refModelFieldName) %>());
@@ -774,7 +774,7 @@ if (table.children && table.children.length > 0) {
         <%_ convertParamStr4 = convertParamStr4 + ", " + util.uncapFirst(slaveName) + "POs";
     } else { -%>
 
-                <%- util.capFirst(child.code) %>PO <%- util.uncapFirst(slaveName) %>PO = <%- util.uncapFirst(slaveName) %>POMap.get(record.get<%- util.capFirst(child.relationField.refModelFieldName) %>());
+                <%- util.capFirst(child.code) %>PO <%- util.uncapFirst(slaveName) %>PO = <%- util.uncapFirst(slaveName) %>POMap.get(record.get<%- util.capFirst(child.masterRelationField.fieldName) %>());
 
     <%_ convertParamStr4 = convertParamStr4 + ", " + util.uncapFirst(slaveName) + "PO";
     }

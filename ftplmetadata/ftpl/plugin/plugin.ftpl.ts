@@ -60,7 +60,7 @@ export class PluginFtpl extends MainHandler {
                 let pluginName = util.capFirst(tableRelationClassNamePrefix) + table.code + 'Master';
                 if (!allPlugins.includes(pluginName)) {
                     allPlugins.push(pluginName);
-                    defaultPlugingImports.push(`import ${projectInfo.basePackage}.auto.plugin.master.${pluginName}MasterPlugin;`);
+                    defaultPlugingImports.push(`import ${projectInfo.basePackage}.auto.plugin.master.${pluginName}Plugin;`);
                 }
             }
         }

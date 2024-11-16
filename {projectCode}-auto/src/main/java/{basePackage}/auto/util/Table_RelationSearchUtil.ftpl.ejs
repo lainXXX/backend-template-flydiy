@@ -47,6 +47,9 @@ public class <%- util.capFirst(utilClassName) %> {
         -%>
         <%_ if (masterFields != null && masterFields.length > 0) { -%>
         <%_ for (const masterField of masterFields) {
+            if (masterField.fieldType === 'RELATION_MS_SLAVE') {
+                continue
+            }
             if (masterField.fieldType === 'USER_MULTIPLE_CHOICE') {
                 masterStaffs.push(masterField);-%>
         if (CollUtil.isNotEmpty(query.get<%- util.capFirst(masterField.fieldName) %>())) {
@@ -203,14 +206,14 @@ public class <%- util.capFirst(utilClassName) %> {
             }
             if (logicColumnName) {
         -%>
-        lambdaWrapper.leftJoin(<%- util.capFirst(child.code) %>PO.class, "<%- t %>", on -> on.eq(<%- util.capFirst(child.code) %>PO::<%- 'get' + util.capFirst(child.slavePropertyName) %>, <%- util.capFirst(masterClassName) %>PO::<%- 'get' + util.capFirst(child.masterPropertyName) %>).eq("<%- t %>.<%- logicColumnName -%>", <%- logicValue %>));
+        lambdaWrapper.leftJoin(<%- util.capFirst(child.code) %>PO.class, "<%- t %>", on -> on.eq(<%- util.capFirst(child.code) %>PO::<%- 'get' + util.capFirst(child.relationField.fieldName) %>, <%- util.capFirst(masterClassName) %>PO::<%- 'get' + util.capFirst(child.relationField.refModelFieldName != null ? child.relationField.refModelFieldName : child.masterRelationField.fieldName) %>).eq("<%- t %>.<%- logicColumnName -%>", <%- logicValue %>));
         <%_ } else { -%>
-        lambdaWrapper.leftJoin(<%- util.capFirst(child.code) %>PO.class, "<%- t %>", <%- util.capFirst(child.code) %>PO::<%- 'get' + util.capFirst(child.slavePropertyName) %>, <%- util.capFirst(masterClassName) %>PO::<%- 'get' + util.capFirst(child.masterPropertyName) %>);
+        lambdaWrapper.leftJoin(<%- util.capFirst(child.code) %>PO.class, "<%- t %>", <%- util.capFirst(child.code) %>PO::<%- 'get' + util.capFirst(child.relationField.fieldName) %>, <%- util.capFirst(masterClassName) %>PO::<%- 'get' + util.capFirst(child.relationField.refModelFieldName) %>);
         <%_ } -%>
 
         <%_ if (slaveFields != null && slaveFields.length > 0) { -%>
             <%_ for (const slaveField of slaveFields) { -%>
-        <%_ if (slaveField.fieldType === 'USER_MULTIPLE_CHOICE') {
+        <%_ if (slaveField.fieldType === 'USER_MULTIPLE_CHOICE' || slaveField.fieldType === 'RELATION_MS_SLAVE') {
                 continue;
             }
             if (slaveField.fieldType === 'DEPT_MULTIPLE_CHOICE') {
@@ -707,7 +710,7 @@ public class <%- util.capFirst(utilClassName) %> {
      */
     private static void parse<%- util.capFirst(tableClassNamePrefix + child.code) %>WhereSql(List<<%- util.capFirst(tableClassNamePrefix + child.code) + 'QueryRule' %>> queryRule, MPJLambdaWrapper<<%- util.capFirst(masterClassName) %>PO> lambdaWrapper) {
 
-        lambdaWrapper.leftJoin(<%- util.capFirst(child.code) %>PO.class, "<%- t %>", <%- util.capFirst(child.code) %>PO::<%- 'get' + util.capFirst(child.slavePropertyName) %>, <%- util.capFirst(masterClassName) %>PO::<%- 'get' + util.capFirst(child.masterPropertyName) %>);
+        lambdaWrapper.leftJoin(<%- util.capFirst(child.code) %>PO.class, "<%- t %>", <%- util.capFirst(child.code) %>PO::<%- 'get' + util.capFirst(child.relationField.fieldName) %>, <%- util.capFirst(masterClassName) %>PO::<%- 'get' + util.capFirst(child.relationField.refModelFieldName != null ? child.relationField.refModelFieldName : child.masterRelationField.fieldName) %>);
 
         <%_ let slaveFields = child.modelFields -%>
         for (<%- util.capFirst(tableClassNamePrefix + child.code) + 'QueryRule' %> <%- util.uncapFirst(tableClassNamePrefix + child.code) + 'QueryRule' %> : queryRule) {

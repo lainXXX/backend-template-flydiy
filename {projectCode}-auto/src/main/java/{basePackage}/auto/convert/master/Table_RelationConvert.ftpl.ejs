@@ -699,6 +699,9 @@ public class <%- className %>Convert {
         if (<%- util.uncapFirst(tableClassNamePrefix + slaveName) %>PO != null) {
 
         <%_ child.modelFields.forEach(field => {
+            if (field.fieldType === 'RELATION_MS_SLAVE') {
+                return
+            }
             const columnConfig = field.columnConfig;
             if (columnConfig && columnConfig.translate && columnConfig.translate.modelColumn) {
                 return;
@@ -788,6 +791,9 @@ public class <%- className %>Convert {
         if (<%- util.uncapFirst(tableClassNamePrefix + slaveName) %>PO != null) {
 
         <%_ child.modelFields.forEach(field => {
+            if (field.fieldType === 'RELATION_MS_SLAVE') {
+                return
+            }
             const columnConfig = field.columnConfig;
             if (columnConfig && columnConfig.translate && columnConfig.translate.modelColumn) {
                 return;
