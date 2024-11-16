@@ -1387,107 +1387,106 @@ export class TableRelationIteratorItemFtpl extends MainIteratorItemHandler<Model
                     tableRelationClassNamePrefix: tableRelationClassNamePrefix
                 }));
 
-//         if (projectInfo.templateCode === 'server-runtime') {
-//
-//             let processChartClassNameVO = className + 'ProcessChart';
-//             await fs.writeFile(`${autoSourceApiBasePath}/pojo/vo/master/${processChartClassNameVO}VO.java`,
-//                 await ejs.render(
-//                     await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/vo/master/Process_Chart_Table_RelationVO.ftpl.ejs`),
-//                     {
-//                         tableRelation: table,
-//                         projectInfo: projectInfo,
-//                         className: processChartClassNameVO,
-//                         idType: idType,
-//                         masterPrimaryKeyField: masterPrimaryKeyField,
-//                         baseDependence: baseDependence,
-//                         basePackage: basePackage,
-//                         tableRelationVOImports: tableRelationVOImports,
-//                         util: util,
-//                         fn: fn,
-//                         tableClassNamePrefix: tableClassNamePrefix,
-//                         tableRelationClassNamePrefix: tableRelationClassNamePrefix
-//                     }));
-//
-//             let processStatusClassNameVO = className + 'ProcessStatus';
-//             await fs.writeFile(`${autoSourceApiBasePath}/pojo/vo/master/${processStatusClassNameVO}VO.java`,
-//                 await ejs.render(
-//                     await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/vo/master/Process_Status_Table_RelationVO.ftpl.ejs`),
-//                     {
-//                         tableRelation: table,
-//                         projectInfo: projectInfo,
-//                         className: processStatusClassNameVO,
-//                         idType: idType,
-//                         masterPrimaryKeyField: masterPrimaryKeyField,
-//                         baseDependence: baseDependence,
-//                         basePackage: basePackage,
-//                         tableRelationVOImports: tableRelationVOImports,
-//                         util: util,
-//                         fn: fn,
-//                         tableClassNamePrefix: tableClassNamePrefix,
-//                         tableRelationClassNamePrefix: tableRelationClassNamePrefix
-//                     }));
-//
-//             let processTasksClassNameVO = className + 'ProcessTasks';
-//             await fs.writeFile(`${autoSourceApiBasePath}/pojo/vo/master/${processTasksClassNameVO}VO.java`,
-//                 await ejs.render(
-//                     await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/vo/master/Process_Tasks_Table_RelationVO.ftpl.ejs`),
-//                     {
-//                         tableRelation: table,
-//                         projectInfo: projectInfo,
-//                         className: processTasksClassNameVO,
-//                         idType: idType,
-//                         masterPrimaryKeyField: masterPrimaryKeyField,
-//                         baseDependence: baseDependence,
-//                         basePackage: basePackage,
-//                         tableRelationVOImports: tableRelationVOImports,
-//                         util: util,
-//                         fn: fn,
-//                         tableClassNamePrefix: tableClassNamePrefix,
-//                         tableRelationClassNamePrefix: tableRelationClassNamePrefix
-//                     }));
-//
-//             let startProcessClassNameVO = className + 'ProcessStart';
-//             await fs.writeFile(`${autoSourceApiBasePath}/pojo/vo/master/${startProcessClassNameVO}VO.java`,
-//                 await ejs.render(
-//                     await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/vo/master/Start_Process_Table_RelationVO.ftpl.ejs`),
-//                     {
-//                         tableRelation: table,
-//                         projectInfo: projectInfo,
-//                         className: startProcessClassNameVO,
-//                         idType: idType,
-//                         masterPrimaryKeyField: masterPrimaryKeyField,
-//                         baseDependence: baseDependence,
-//                         basePackage: basePackage,
-//                         tableRelationVOImports: tableRelationVOImports,
-//                         util: util,
-//                         fn: fn,
-//                         tableClassNamePrefix: tableClassNamePrefix,
-//                         tableRelationClassNamePrefix: tableRelationClassNamePrefix
-//                     }));
-//
-//             let processPermsClassNameVO = className + 'ProcessPerms';
-//             let processPermsImports: string[] = [];
-//             let mClassName = masterTableInfo.table.className;
-//             processPermsImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.system.TaskPerms;`);
-//             await fs.writeFile(`${autoSourceApiBasePath}/pojo/vo/master/${processPermsClassNameVO}VO.java`,
-//                 await ejs.render(
-//                     await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/vo/master/Process_Perms_Table_RelationVO.ftpl.ejs`),
-//                     {
-//                         tableRelation: table,
-//                         projectInfo: projectInfo,
-//                         className: processPermsClassNameVO,
-//                         idType: idType,
-//                         masterPrimaryKeyField: masterPrimaryKeyField,
-//                         baseDependence: baseDependence,
-//                         basePackage: basePackage,
-//                         processPermsImports: processPermsImports,
-//                         masterClassName: mClassName,
-//                         util: util,
-//                         fn: fn,
-//                         tableClassNamePrefix: tableClassNamePrefix,
-//                         tableRelationClassNamePrefix: tableRelationClassNamePrefix
-//                     }));
-//         }
+        if (projectInfo.templateCode === 'server-runtime') {
+
+            let processChartClassNameVO = className + 'ProcessChart';
+            await fs.writeFile(`${autoSourceApiBasePath}/pojo/vo/master/${processChartClassNameVO}VO.java`,
+                await ejs.render(
+                    await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/vo/master/Process_Chart_Table_RelationVO.ftpl.ejs`),
+                    {
+                        tableRelation: table,
+                        projectInfo: projectInfo,
+                        className: processChartClassNameVO,
+                        idType: idType,
+                        masterPrimaryKeyField: masterPrimaryKeyField,
+                        baseDependence: baseDependence,
+                        basePackage: basePackage,
+                        tableRelationVOImports: tableRelationVOImports,
+                        util: util,
+                        fn: fn,
+                        tableClassNamePrefix: tableClassNamePrefix,
+                        tableRelationClassNamePrefix: tableRelationClassNamePrefix
+                    }));
+
+            let processStatusClassNameVO = className + 'ProcessStatus';
+            await fs.writeFile(`${autoSourceApiBasePath}/pojo/vo/master/${processStatusClassNameVO}VO.java`,
+                await ejs.render(
+                    await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/vo/master/Process_Status_Table_RelationVO.ftpl.ejs`),
+                    {
+                        tableRelation: table,
+                        projectInfo: projectInfo,
+                        className: processStatusClassNameVO,
+                        idType: idType,
+                        masterPrimaryKeyField: masterPrimaryKeyField,
+                        baseDependence: baseDependence,
+                        basePackage: basePackage,
+                        tableRelationVOImports: tableRelationVOImports,
+                        util: util,
+                        fn: fn,
+                        tableClassNamePrefix: tableClassNamePrefix,
+                        tableRelationClassNamePrefix: tableRelationClassNamePrefix
+                    }));
+
+            let processTasksClassNameVO = className + 'ProcessTasks';
+            await fs.writeFile(`${autoSourceApiBasePath}/pojo/vo/master/${processTasksClassNameVO}VO.java`,
+                await ejs.render(
+                    await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/vo/master/Process_Tasks_Table_RelationVO.ftpl.ejs`),
+                    {
+                        tableRelation: table,
+                        projectInfo: projectInfo,
+                        className: processTasksClassNameVO,
+                        idType: idType,
+                        masterPrimaryKeyField: masterPrimaryKeyField,
+                        baseDependence: baseDependence,
+                        basePackage: basePackage,
+                        tableRelationVOImports: tableRelationVOImports,
+                        util: util,
+                        fn: fn,
+                        tableClassNamePrefix: tableClassNamePrefix,
+                        tableRelationClassNamePrefix: tableRelationClassNamePrefix
+                    }));
+
+            let startProcessClassNameVO = className + 'ProcessStart';
+            await fs.writeFile(`${autoSourceApiBasePath}/pojo/vo/master/${startProcessClassNameVO}VO.java`,
+                await ejs.render(
+                    await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/vo/master/Start_Process_Table_RelationVO.ftpl.ejs`),
+                    {
+                        tableRelation: table,
+                        projectInfo: projectInfo,
+                        className: startProcessClassNameVO,
+                        idType: idType,
+                        masterPrimaryKeyField: masterPrimaryKeyField,
+                        baseDependence: baseDependence,
+                        basePackage: basePackage,
+                        tableRelationVOImports: tableRelationVOImports,
+                        util: util,
+                        fn: fn,
+                        tableClassNamePrefix: tableClassNamePrefix,
+                        tableRelationClassNamePrefix: tableRelationClassNamePrefix
+                    }));
+
+            let processPermsClassNameVO = className + 'ProcessPerms';
+            let processPermsImports: string[] = [];
+            processPermsImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.system.TaskPerms;`);
+            await fs.writeFile(`${autoSourceApiBasePath}/pojo/vo/master/${processPermsClassNameVO}VO.java`,
+                await ejs.render(
+                    await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/vo/master/Process_Perms_Table_RelationVO.ftpl.ejs`),
+                    {
+                        tableRelation: table,
+                        projectInfo: projectInfo,
+                        className: processPermsClassNameVO,
+                        idType: idType,
+                        masterPrimaryKeyField: masterPrimaryKeyField,
+                        baseDependence: baseDependence,
+                        basePackage: basePackage,
+                        processPermsImports: processPermsImports,
+                        // masterClassName: mClassName,
+                        util: util,
+                        fn: fn,
+                        tableClassNamePrefix: tableClassNamePrefix,
+                        tableRelationClassNamePrefix: tableRelationClassNamePrefix
+                    }));
+        }
 
     }
 
