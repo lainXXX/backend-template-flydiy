@@ -461,6 +461,18 @@ export class FN {
     };
 
     /**
+     * 获取逻辑删除字段
+     * @param field
+     */
+    static getLogicField_V8 = (fieldList: Model_Field_8_0[]) => {
+        for (let field of fieldList) {
+            if (field.bizType === 'DELETED') {
+                return field;
+            }
+        }
+    };
+
+    /**
      * 获取树结构字段
      * @param field
      */

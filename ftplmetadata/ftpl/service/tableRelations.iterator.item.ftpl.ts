@@ -46,7 +46,7 @@ export class TableRelationIteratorItemFtpl extends MainIteratorItemHandler<Model
             distinct: FN.distinct,
             distinctVO: FN.distinctVO,
             distinctForm: FN.distinctForm,
-            getLogicField: FN.getLogicField,
+            getLogicField: FN.getLogicField_V8,
         }
 
         let auditorFields: string[] = [];
@@ -839,45 +839,44 @@ export class TableRelationIteratorItemFtpl extends MainIteratorItemHandler<Model
 //                 tableRelationClassNamePrefix: tableRelationClassNamePrefix
 //             }));
 //
-//         // util
-//         basePackage = projectInfo.basePackage + ".auto.util";
-//
-//         let tableRelationUtilImports: string[] = [];
-//         tableRelationUtilImports.push(`import ${projectInfo.basePackage}.auto.enums.SearchTypeEnum;`);
-//         tableRelationUtilImports.push(`import ${basePackage}.ObjectIsNotNullUtil;`);
-//
-//         tableRelationUtilImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.master.rule.${util.capFirst(tableRelationClassNamePrefix + masterClassName)}MasterQueryRule;`);
-//         tableRelationUtilImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.master.${className}Query;`);
-//         tableRelationUtilImports.push(`import ${projectInfo.basePackage}.auto.pojo.po.${util.capFirst(masterClassName)}PO;`);
-//         tableRelationUtilImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.basics.rule.${util.capFirst(tableClassNamePrefix + masterClassName)}QueryRule;`);
-//
-//         const children = table.children;
-//         if (children != null && children.length > 0) {
-//             children.forEach(child => {
-//                 tableRelationUtilImports.push(`import ${projectInfo.basePackage}.auto.pojo.po.${util.capFirst(child.slaveClassName)}PO;`);
-//                 tableRelationUtilImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.basics.rule.${util.capFirst(tableClassNamePrefix + child.slaveClassName)}QueryRule;`);
-//                 tableRelationUtilImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.master.${className}Query.${util.capFirst(className)}${util.capFirst(child.slaveClassName)}Query;`);
-//             })
-//         }
-//
-//         let utilClassName = className + 'SearchUtil';
-//         await fs.writeFile(`${autoSourceBasePath}/util/${utilClassName}.java`, await ejs.render(
-//             await fs.getFtplEjs(`/${autoEjsBasePath}/util/Table_RelationSearchUtil.ftpl.ejs`),
-//             {
-//                 tableRelation: table,
-//                 projectInfo: projectInfo,
-//                 utilClassName: utilClassName,
-//                 className: className,
-//                 idType: idType,
-//                 baseDependence: baseDependence,
-//                 basePackage: basePackage,
-//                 tableRelationUtilImports: tableRelationUtilImports,
-//                 util: util,
-//                 fn: fn,
-//                 tableClassNamePrefix: tableClassNamePrefix,
-//                 tableRelationClassNamePrefix: tableRelationClassNamePrefix
-//             }));
-//
+        // util
+        basePackage = projectInfo.basePackage + ".auto.util";
+
+        let tableRelationUtilImports: string[] = [];
+        tableRelationUtilImports.push(`import ${projectInfo.basePackage}.auto.enums.SearchTypeEnum;`);
+        tableRelationUtilImports.push(`import ${basePackage}.ObjectIsNotNullUtil;`);
+
+        tableRelationUtilImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.master.rule.${util.capFirst(tableRelationClassNamePrefix + masterClassName)}MasterQueryRule;`);
+        tableRelationUtilImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.master.${className}Query;`);
+        tableRelationUtilImports.push(`import ${projectInfo.basePackage}.auto.pojo.po.${util.capFirst(masterClassName)}PO;`);
+        tableRelationUtilImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.basics.rule.${util.capFirst(tableClassNamePrefix + masterClassName)}QueryRule;`);
+
+        if (table.children != null && table.children.length > 0) {
+            table.children.forEach(child => {
+                tableRelationUtilImports.push(`import ${projectInfo.basePackage}.auto.pojo.po.${util.capFirst(child.code)}PO;`);
+                tableRelationUtilImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.basics.rule.${util.capFirst(tableClassNamePrefix + child.code)}QueryRule;`);
+                tableRelationUtilImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.master.${className}Query.${util.capFirst(className)}${util.capFirst(child.code)}Query;`);
+            })
+        }
+
+        let utilClassName = className + 'SearchUtil';
+        await fs.writeFile(`${autoSourceBasePath}/util/${utilClassName}.java`, await ejs.render(
+            await fs.getFtplEjs(`/${autoEjsBasePath}/util/Table_RelationSearchUtil.ftpl.ejs`),
+            {
+                table: table,
+                projectInfo: projectInfo,
+                utilClassName: utilClassName,
+                className: className,
+                idType: idType,
+                baseDependence: baseDependence,
+                basePackage: basePackage,
+                tableRelationUtilImports: tableRelationUtilImports,
+                util: util,
+                fn: fn,
+                tableClassNamePrefix: tableClassNamePrefix,
+                tableRelationClassNamePrefix: tableRelationClassNamePrefix
+            }));
+
         if (projectInfo.templateCode === 'server-runtime') {
             let processStructUtilClassName = className + 'ProcessStructUtil';
             await fs.writeFile(`${autoSourceBasePath}/util/${processStructUtilClassName}.java`,
