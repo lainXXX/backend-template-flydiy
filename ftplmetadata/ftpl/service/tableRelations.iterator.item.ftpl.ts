@@ -1138,129 +1138,129 @@ export class TableRelationIteratorItemFtpl extends MainIteratorItemHandler<Model
                     tableRelationClassNamePrefix: tableRelationClassNamePrefix
                 }));
 
-//         let apiQueryImports: string[] = [];
-//         apiQueryImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.master.${masterQueryName}Query;`);
-//
-//         let deleteByParamClassName = className + 'DeleteByParam';
-//         await fs.writeFile(`${autoSourceApiBasePath}/pojo/query/master/${deleteByParamClassName}Query.java`,
-//             await ejs.render(
-//                 await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/query/master/Table_RelationApiTypeQuery.ftpl.ejs`),
-//                 {
-//                     tableRelation: table,
-//                     projectInfo: projectInfo,
-//                     className: deleteByParamClassName,
-//                     masterQueryName: masterQueryName,
-//                     idType: idType,
-//                     masterPrimaryKeyField: masterPrimaryKeyField,
-//                     baseDependence: baseDependence,
-//                     basePackage: basePackage,
-//                     apiQueryImports: apiQueryImports,
-//                     util: util,
-//                     fn: fn,
-//                     tableClassNamePrefix: tableClassNamePrefix,
-//                     tableRelationClassNamePrefix: tableRelationClassNamePrefix
-//                 }));
-//
-//         let exportClassName = className + 'Export';
-//         await fs.writeFile(`${autoSourceApiBasePath}/pojo/query/master/${exportClassName}Query.java`,
-//             await ejs.render(
-//                 await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/query/master/Table_RelationApiTypeQuery.ftpl.ejs`),
-//                 {
-//                     tableRelation: table,
-//                     projectInfo: projectInfo,
-//                     className: exportClassName,
-//                     masterQueryName: masterQueryName,
-//                     idType: idType,
-//                     masterPrimaryKeyField: masterPrimaryKeyField,
-//                     baseDependence: baseDependence,
-//                     basePackage: basePackage,
-//                     apiQueryImports: apiQueryImports,
-//                     util: util,
-//                     fn: fn,
-//                     tableClassNamePrefix: tableClassNamePrefix,
-//                     tableRelationClassNamePrefix: tableRelationClassNamePrefix
-//                 }));
-//
-//         let pageListClassName = className + 'PageList';
-//         await fs.writeFile(`${autoSourceApiBasePath}/pojo/query/master/${pageListClassName}Query.java`,
-//             await ejs.render(
-//                 await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/query/master/Table_RelationApiTypeQuery.ftpl.ejs`),
-//                 {
-//                     tableRelation: table,
-//                     projectInfo: projectInfo,
-//                     className: pageListClassName,
-//                     masterQueryName: masterQueryName,
-//                     idType: idType,
-//                     masterPrimaryKeyField: masterPrimaryKeyField,
-//                     baseDependence: baseDependence,
-//                     basePackage: basePackage,
-//                     apiQueryImports: apiQueryImports,
-//                     util: util,
-//                     fn: fn,
-//                     tableClassNamePrefix: tableClassNamePrefix,
-//                     tableRelationClassNamePrefix: tableRelationClassNamePrefix
-//                 }));
-//
-//         let listOneClassName = className + 'ListOne';
-//         await fs.writeFile(`${autoSourceApiBasePath}/pojo/query/master/${listOneClassName}Query.java`,
-//             await ejs.render(
-//                 await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/query/master/Table_RelationApiTypeQuery.ftpl.ejs`),
-//                 {
-//                     tableRelation: table,
-//                     projectInfo: projectInfo,
-//                     className: listOneClassName,
-//                     masterQueryName: masterQueryName,
-//                     idType: idType,
-//                     masterPrimaryKeyField: masterPrimaryKeyField,
-//                     baseDependence: baseDependence,
-//                     basePackage: basePackage,
-//                     apiQueryImports: apiQueryImports,
-//                     util: util,
-//                     fn: fn,
-//                     tableClassNamePrefix: tableClassNamePrefix,
-//                     tableRelationClassNamePrefix: tableRelationClassNamePrefix
-//                 }));
-//
-//         let listClassName = className + 'List';
-//         await fs.writeFile(`${autoSourceApiBasePath}/pojo/query/master/${listClassName}Query.java`,
-//             await ejs.render(
-//                 await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/query/master/Table_RelationApiTypeQuery.ftpl.ejs`),
-//                 {
-//                     tableRelation: table,
-//                     projectInfo: projectInfo,
-//                     className: listClassName,
-//                     masterQueryName: masterQueryName,
-//                     idType: idType,
-//                     masterPrimaryKeyField: masterPrimaryKeyField,
-//                     baseDependence: baseDependence,
-//                     basePackage: basePackage,
-//                     apiQueryImports: apiQueryImports,
-//                     util: util,
-//                     fn: fn,
-//                     tableClassNamePrefix: tableClassNamePrefix,
-//                     tableRelationClassNamePrefix: tableRelationClassNamePrefix
-//                 }));
-//
-//         let listCountClassName = className + 'ListCount';
-//         await fs.writeFile(`${autoSourceApiBasePath}/pojo/query/master/${listCountClassName}Query.java`,
-//             await ejs.render(
-//                 await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/query/master/Table_RelationApiTypeQuery.ftpl.ejs`),
-//                 {
-//                     tableRelation: table,
-//                     projectInfo: projectInfo,
-//                     className: listCountClassName,
-//                     masterQueryName: masterQueryName,
-//                     idType: idType,
-//                     masterPrimaryKeyField: masterPrimaryKeyField,
-//                     baseDependence: baseDependence,
-//                     basePackage: basePackage,
-//                     apiQueryImports: apiQueryImports,
-//                     util: util,
-//                     fn: fn,
-//                     tableClassNamePrefix: tableClassNamePrefix,
-//                     tableRelationClassNamePrefix: tableRelationClassNamePrefix
-//                 }));
-//
+        let apiQueryImports: string[] = [];
+        apiQueryImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.master.${masterQueryName}Query;`);
+
+        let deleteByParamClassName = className + 'DeleteByParam';
+        await fs.writeFile(`${autoSourceApiBasePath}/pojo/query/master/${deleteByParamClassName}Query.java`,
+            await ejs.render(
+                await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/query/master/Table_RelationApiTypeQuery.ftpl.ejs`),
+                {
+                    tableRelation: table,
+                    projectInfo: projectInfo,
+                    className: deleteByParamClassName,
+                    masterQueryName: masterQueryName,
+                    idType: idType,
+                    masterPrimaryKeyField: masterPrimaryKeyField,
+                    baseDependence: baseDependence,
+                    basePackage: basePackage,
+                    apiQueryImports: apiQueryImports,
+                    util: util,
+                    fn: fn,
+                    tableClassNamePrefix: tableClassNamePrefix,
+                    tableRelationClassNamePrefix: tableRelationClassNamePrefix
+                }));
+
+        let exportClassName = className + 'Export';
+        await fs.writeFile(`${autoSourceApiBasePath}/pojo/query/master/${exportClassName}Query.java`,
+            await ejs.render(
+                await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/query/master/Table_RelationApiTypeQuery.ftpl.ejs`),
+                {
+                    tableRelation: table,
+                    projectInfo: projectInfo,
+                    className: exportClassName,
+                    masterQueryName: masterQueryName,
+                    idType: idType,
+                    masterPrimaryKeyField: masterPrimaryKeyField,
+                    baseDependence: baseDependence,
+                    basePackage: basePackage,
+                    apiQueryImports: apiQueryImports,
+                    util: util,
+                    fn: fn,
+                    tableClassNamePrefix: tableClassNamePrefix,
+                    tableRelationClassNamePrefix: tableRelationClassNamePrefix
+                }));
+
+        let pageListClassName = className + 'PageList';
+        await fs.writeFile(`${autoSourceApiBasePath}/pojo/query/master/${pageListClassName}Query.java`,
+            await ejs.render(
+                await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/query/master/Table_RelationApiTypeQuery.ftpl.ejs`),
+                {
+                    tableRelation: table,
+                    projectInfo: projectInfo,
+                    className: pageListClassName,
+                    masterQueryName: masterQueryName,
+                    idType: idType,
+                    masterPrimaryKeyField: masterPrimaryKeyField,
+                    baseDependence: baseDependence,
+                    basePackage: basePackage,
+                    apiQueryImports: apiQueryImports,
+                    util: util,
+                    fn: fn,
+                    tableClassNamePrefix: tableClassNamePrefix,
+                    tableRelationClassNamePrefix: tableRelationClassNamePrefix
+                }));
+
+        let listOneClassName = className + 'ListOne';
+        await fs.writeFile(`${autoSourceApiBasePath}/pojo/query/master/${listOneClassName}Query.java`,
+            await ejs.render(
+                await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/query/master/Table_RelationApiTypeQuery.ftpl.ejs`),
+                {
+                    tableRelation: table,
+                    projectInfo: projectInfo,
+                    className: listOneClassName,
+                    masterQueryName: masterQueryName,
+                    idType: idType,
+                    masterPrimaryKeyField: masterPrimaryKeyField,
+                    baseDependence: baseDependence,
+                    basePackage: basePackage,
+                    apiQueryImports: apiQueryImports,
+                    util: util,
+                    fn: fn,
+                    tableClassNamePrefix: tableClassNamePrefix,
+                    tableRelationClassNamePrefix: tableRelationClassNamePrefix
+                }));
+
+        let listClassName = className + 'List';
+        await fs.writeFile(`${autoSourceApiBasePath}/pojo/query/master/${listClassName}Query.java`,
+            await ejs.render(
+                await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/query/master/Table_RelationApiTypeQuery.ftpl.ejs`),
+                {
+                    tableRelation: table,
+                    projectInfo: projectInfo,
+                    className: listClassName,
+                    masterQueryName: masterQueryName,
+                    idType: idType,
+                    masterPrimaryKeyField: masterPrimaryKeyField,
+                    baseDependence: baseDependence,
+                    basePackage: basePackage,
+                    apiQueryImports: apiQueryImports,
+                    util: util,
+                    fn: fn,
+                    tableClassNamePrefix: tableClassNamePrefix,
+                    tableRelationClassNamePrefix: tableRelationClassNamePrefix
+                }));
+
+        let listCountClassName = className + 'ListCount';
+        await fs.writeFile(`${autoSourceApiBasePath}/pojo/query/master/${listCountClassName}Query.java`,
+            await ejs.render(
+                await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/query/master/Table_RelationApiTypeQuery.ftpl.ejs`),
+                {
+                    tableRelation: table,
+                    projectInfo: projectInfo,
+                    className: listCountClassName,
+                    masterQueryName: masterQueryName,
+                    idType: idType,
+                    masterPrimaryKeyField: masterPrimaryKeyField,
+                    baseDependence: baseDependence,
+                    basePackage: basePackage,
+                    apiQueryImports: apiQueryImports,
+                    util: util,
+                    fn: fn,
+                    tableClassNamePrefix: tableClassNamePrefix,
+                    tableRelationClassNamePrefix: tableRelationClassNamePrefix
+                }));
+
 //         let processPermsImports: string[] = [];
 //         processPermsImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.system.ProcessPermsParameterCriteria;`);
 //         let processPermsRelationClassName = tableRelationClassName + 'ProcessPerms';

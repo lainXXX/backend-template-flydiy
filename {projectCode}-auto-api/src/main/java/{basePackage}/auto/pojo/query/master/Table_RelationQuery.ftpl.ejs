@@ -99,9 +99,9 @@ public class <%- util.capFirst(className) + SUFFIX_CLASS_NAME %> extends QUERY i
 <%_ }); -%>
 <%_ if (tableRelation.children && tableRelation.children.length > 0) {
         tableRelation.children.forEach(children => {
-        const slaveClassName = children.code;
-        const slaveName = children.masterRelationField.fieldName + children.code + children.relationField.fieldName;
-        let relationClassName = util.capFirst(className) + util.capFirst(slaveClassName) + SUFFIX_CLASS_NAME;
+            const slaveClassName = children.code;
+            const slaveName = children.masterRelationField.fieldName + children.code + children.relationField.fieldName;
+            let relationClassName = util.capFirst(className) + util.capFirst(slaveClassName) + SUFFIX_CLASS_NAME;
 -%>
     /**
      * <%- children.displayName %>
@@ -128,11 +128,16 @@ public class <%- util.capFirst(className) + SUFFIX_CLASS_NAME %> extends QUERY i
     <%_ if (children.modelFields != null && children.modelFields.length > 0) { -%>
     @AllArgsConstructor
     <%_ } -%>
+    @EqualsAndHashCode(callSuper = true)
     public static class <%- relationClassName %> extends QUERY {
 
         <%_ children.modelFields.forEach(field => {
-            let slaveParamType = field.codeFieldType;
-            slaveParamType = field.fieldType === 'FILE_ATTACHMENT' || field.fieldType === 'FILE_IMAGE' ? 'List<AttachmentFieldInfo>' : slaveParamType;-%>
+                if (field.fieldType === 'RELATION_MS_SLAVE') {
+                    return;
+                }
+                let slaveParamType = field.codeFieldType;
+                slaveParamType = field.fieldType === 'FILE_ATTACHMENT' || field.fieldType === 'FILE_IMAGE' ? 'List<AttachmentFieldInfo>' : slaveParamType;
+        -%>
         /**
          * <%- field.displayName %>
          */

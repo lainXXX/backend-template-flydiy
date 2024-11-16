@@ -112,7 +112,8 @@ public class <%- util.capFirst(className) + SUFFIX_CLASS_NAME %> extends FORM im
             const slaveClassName = children.code;
             const isOneToMany = children.relationType === 'RELATION_MS_SLAVE';
             let relationClassName = util.capFirst(className) + util.capFirst(children.code) + SUFFIX_CLASS_NAME;
-            if (isOneToMany) { -%>
+            if (isOneToMany) {
+-%>
     /**
      * <%- children.displayName %>
      */
@@ -125,8 +126,9 @@ public class <%- util.capFirst(className) + SUFFIX_CLASS_NAME %> extends FORM im
     public static class <%- relationClassName %> extends FORM {
 
     <%_ children.modelFields.forEach(field => {
-        let slaveParamType = field.codeFieldType;
-        slaveParamType = field.fieldType === 'FILE_ATTACHMENT' || field.fieldType === 'FILE_IMAGE' ? 'List<AttachmentFieldInfo>' : slaveParamType;-%>
+            let slaveParamType = field.codeFieldType;
+            slaveParamType = field.fieldType === 'FILE_ATTACHMENT' || field.fieldType === 'FILE_IMAGE' ? 'List<AttachmentFieldInfo>' : slaveParamType;
+    -%>
         /**
          * <%- field.displayName %>
          */
