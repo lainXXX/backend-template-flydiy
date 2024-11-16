@@ -1,8 +1,5 @@
 <%_
-const masterClassName = tableRelation.base.masterClassName;
-const masterTableInfo = fn.getTable(masterClassName);
 const SUFFIX_CLASS_NAME = 'Form';
-const LIST_RELATION_TYPE = ['LIST_REF', 'REF_REF'];
 -%>
 package <%- basePackage %>;
 
@@ -13,6 +10,7 @@ import cn.flydiy.cloud.base.data.pojo.form.FORM;
 import cn.flydiy.cloud.plugin.validator.annotation.ParameterFormatStrategy;
 import lombok.Data;
 import lombok.AllArgsConstructor;
+import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
 import javax.validation.Valid;
 import javax.validation.constraints.*;
@@ -45,111 +43,139 @@ public class <%- util.capFirst(className) + SUFFIX_CLASS_NAME %> extends FORM im
     private static final long serialVersionUID = 1L;
 
 <%# 添加Form对象属性 -%>
-<%_ masterTableInfo.fields.forEach(field => {
-    let masterFieldType = field.propertyType == 'Enum' ? (masterClassName + util.capFirst(field.propertyName) + 'Enum') : field.propertyType;
-     masterFieldType = field.dataDomainId === 'FILE_ATTACHMENT' ? 'List<AttachmentFieldInfo>' : masterFieldType;-%>
+<%_ tableRelation.modelFields.forEach(field => {
+        if (field.fieldType === 'RELATION_MS_SLAVE') {
+            return;
+        }
+
+        let masterFieldType = field.codeFieldType;
+        masterFieldType = field.fieldType === 'FILE_ATTACHMENT' || field.fieldType === 'FILE_IMAGE' ? 'List<AttachmentFieldInfo>' : masterFieldType;
+-%>
     /**
-     * <%- field.columnDisplayName %>
+     * <%- field.displayName %>
      */
-    <%_ if (field.propertyType === 'Long') { -%>
+    <%_ if (field.codeFieldType === 'Long') { -%>
     @JsonDeserialize(using = LongJsonDeserializer.class)
     <%_ } -%>
-    <%_ if (field.propertyType == 'Enum' && field.columnConfig.enum) { -%>
-        <%_ if (field.columnConfig.enum.type == 'Integer') { -%>
+    <%_ if (field.fieldType === 'ENUM_SINGLE_CHOICE' && field.modelFieldConfig.enumConfig) { -%>
+        <%_ if (field.modelFieldConfig.enumConfig.type === 'Integer') { -%>
     @JsonDeserialize(using = IntegerEnumDeserializer.class)
         <%_ } else { -%>
     @JsonDeserialize(using = StringEnumDeserializer.class)
         <%_ } -%>
     <%_ } -%>
-    @ApiModelProperty("<%- field.columnDisplayName %>")
-    <%_ if (field.dataDomainId === 'USER_MULTIPLE_CHOICE' || field.dataDomainId === 'DEPT_MULTIPLE_CHOICE') { -%>
-    private List<String> <%- field.propertyName %> = new ArrayList<>();
+    @ApiModelProperty("<%- field.displayName %>")
+    <%_ if (field.fieldType === 'USER_MULTIPLE_CHOICE' || field.fieldType === 'DEPT_MULTIPLE_CHOICE') { -%>
+    private List<String> <%- field.fieldName %> = new ArrayList<>();
     <%_ } else { -%>
-    private <%- masterFieldType %> <%- field.propertyName %>;
+    private <%- masterFieldType %> <%- field.fieldName %>;
     <%_ } -%>
 
 <%_ }); -%>
-<%_ tableRelation.children.forEach(children => {
-    const slaveTableInfo = fn.getTable(children.slaveClassName);
-    const isOneToMany = LIST_RELATION_TYPE.includes(children.relationType);
-    let relationClassName = util.capFirst(className) + util.capFirst(children.slaveClassName) + SUFFIX_CLASS_NAME;
-    if (isOneToMany) {
-        relationClassName = `List<${relationClassName}>`;
--%>
+<%# 添加Form对象关联属性 -%>
+<%_ if (tableRelation.children && tableRelation.children.length > 0) {
+        tableRelation.children.forEach(children => {
+            if (children.relationType === 'RELATION_MS_MASTER' || children.relationType === 'RELATION_SINGLE_REF') {
+                return;
+            }
+            const slaveClassName = children.code;
+            const slaveName = children.masterRelationField.fieldName + children.code + children.relationField.fieldName;
+            const isOneToMany = children.relationType === 'RELATION_MS_SLAVE';
+            let relationClassName = util.capFirst(className) + util.capFirst(slaveClassName) + SUFFIX_CLASS_NAME;
+            if (isOneToMany) {
+                relationClassName = `List<${relationClassName}>`;
+ -%>
     /**
-    * <%- slaveTableInfo.table.tableDisplayName %>
-    */
+     * <%- children.displayName %>
+     */
     @Valid
-    @ApiModelProperty("<%- slaveTableInfo.table.tableDisplayName %>")
-        <%_ if (tableRelation.base.className + 'Update' === tableRelationClassName || tableRelation.base.className + 'UpdateBatch' === tableRelationClassName) { -%>
-    private <%- relationClassName %> <%- util.uncapFirst(children.slaveName) %>;
+    @ApiModelProperty("<%- children.displayName %>")
+        <%_ if (tableRelation.code + 'Update' === className || tableRelation.code + 'UpdateBatch' === className) { -%>
+    private <%- relationClassName %> <%- util.uncapFirst(slaveName) %>;
         <%_ } else { -%>
-    private <%- relationClassName %> <%- util.uncapFirst(children.slaveName) %> = new ArrayList<>();
+    private <%- relationClassName %> <%- util.uncapFirst(slaveName) %> = new ArrayList<>();
         <%_ } -%>
     <%_ } -%>
 
-<%_ }); -%>
-<%_ if (tableRelation.base.className + 'SaveOrUpdate' === tableRelationClassName) { -%>
+<%_ });} -%>
+<%_ if (tableRelation.code + 'MasterSaveOrUpdate' === className) { -%>
+    /**
+     * 删除的子实体id对象
+     */
     @Valid
     @ApiModelProperty("删除的子实体id对象")
     private SlaveDeleteIds slaveDeleteIds;
 
 <%_ } -%>
 <%# 添加Form子对象的类型及其属性 -%>
-<%_ fn.distinctForm(tableRelation.children).forEach(children => {
-    const slaveTableInfo = fn.getTable(children.slaveClassName);
-    const isOneToMany = LIST_RELATION_TYPE.includes(children.relationType);
-    let relationClassName = util.capFirst(className) + util.capFirst(children.slaveClassName) + SUFFIX_CLASS_NAME;
-    if (isOneToMany) { -%>
+<%_ if (tableRelation.children && tableRelation.children.length > 0) {
+        tableRelation.children.forEach(children => {
+            const slaveClassName = children.code;
+            const isOneToMany = children.relationType === 'RELATION_MS_SLAVE';
+            let relationClassName = util.capFirst(className) + util.capFirst(children.code) + SUFFIX_CLASS_NAME;
+            if (isOneToMany) {
+-%>
+    /**
+     * <%- children.displayName %>
+     */
     @Data
     @NoArgsConstructor
-    <%_ if (slaveTableInfo.fields != null && slaveTableInfo.fields.length > 0) { -%>
+    <%_ if (children.modelFields != null && children.modelFields.length > 0) { -%>
     @AllArgsConstructor
     <%_ } -%>
+    @EqualsAndHashCode(callSuper = true)
     public static class <%- relationClassName %> extends FORM {
 
-    <%_ slaveTableInfo.fields.forEach(field => {
-        let slaveParamType = field.propertyType == 'Enum' ? (slaveTableInfo.table.className + util.capFirst(field.propertyName) + 'Enum') : field.propertyType;
-         slaveParamType = field.dataDomainId === 'FILE_ATTACHMENT' ? 'List<AttachmentFieldInfo>' : slaveParamType;-%>
+    <%_ children.modelFields.forEach(field => {
+            if (field.fieldType === 'RELATION_MS_SLAVE') {
+                return
+            }
+            let slaveParamType = field.codeFieldType;
+            slaveParamType = field.fieldType === 'FILE_ATTACHMENT' || field.fieldType === 'FILE_IMAGE' ? 'List<AttachmentFieldInfo>' : slaveParamType;
+    -%>
         /**
-         * <%- field.columnDisplayName %>
+         * <%- field.displayName %>
          */
-        <%_ if (field.propertyType === 'Long') { -%>
+        <%_ if (field.codeFieldType === 'Long') { -%>
         @JsonDeserialize(using = LongJsonDeserializer.class)
         <%_ } -%>
-        <%_ if (field.propertyType == 'Enum' && field.columnConfig.enum) { -%>
-            <%_ if (field.columnConfig.enum.type == 'String') { -%>
+        <%_ if (field.fieldType === 'ENUM_SINGLE_CHOICE' && field.modelFieldConfig.enumConfig) { -%>
+            <%_ if (field.modelFieldConfig.enumConfig.type === 'Integer') { -%>
+        @JsonDeserialize(using = IntegerEnumDeserializer.class)
+            <%_ } else { -%>
         @JsonDeserialize(using = StringEnumDeserializer.class)
             <%_ } -%>
-            <%_ if (field.columnConfig.enum.type == 'Integer') { -%>
-        @JsonDeserialize(using = IntegerEnumDeserializer.class)
-            <%_ } -%>
         <%_ } -%>
-        @ApiModelProperty("<%- field.columnDisplayName %>")
-        <%_ if (field.dataDomainId === 'USER_MULTIPLE_CHOICE' || field.dataDomainId === 'DEPT_MULTIPLE_CHOICE') { -%>
-        private List<String> <%- field.propertyName %> = new ArrayList<>();
+        @ApiModelProperty("<%- field.displayName %>")
+        <%_ if (field.fieldType === 'USER_MULTIPLE_CHOICE' || field.fieldType === 'DEPT_MULTIPLE_CHOICE') { -%>
+        private List<String> <%- field.fieldName %> = new ArrayList<>();
         <%_ } else { -%>
-        private <%- slaveParamType %> <%- field.propertyName %>;
+        private <%- slaveParamType %> <%- field.fieldName %>;
         <%_ } -%>
 
     <%_ }); -%>
     }
 
     <%_ } -%>
-<%_ }) -%>
-<%_ if (tableRelation.base.className + 'SaveOrUpdate' === tableRelationClassName) { -%>
+<%_ })} -%>
+<%_ if (tableRelation.code + 'MasterSaveOrUpdate' === className) { -%>
+
     @Data
     @NoArgsConstructor
     <%_ if (tableRelation.children != null && tableRelation.children.length > 0) { -%>
     @AllArgsConstructor
     <%_ } -%>
     public static class SlaveDeleteIds extends FORM {
-    <%_ tableRelation.children.forEach(children => {
-        let field = fn.getPrimaryKey(children.slaveClassName) -%>
+    <%_ if (tableRelation.children && tableRelation.children.length > 0) {
+            tableRelation.children.forEach(children => {
+                let field = fn.getPrimaryKey(children.code) -%>
+        /**
+         * 删除的子表ids
+         */
         @ApiModelProperty("删除的子表ids")
-        private List<<%- field.propertyType %>> <%- util.uncapFirst(children.slaveName) %>Ids;
+        private List<<%- field.codeFieldType %>> <%- util.uncapFirst(children.code) %>Ids;
 
-    <%_ }); -%>
+    <%_ });} -%>
     }
 
 <%_ } -%>

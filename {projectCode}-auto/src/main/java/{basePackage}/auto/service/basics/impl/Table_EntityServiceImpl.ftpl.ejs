@@ -303,7 +303,7 @@ if (table.modelUniqueIndex) { -%>
 } -%>
 
     <%_ if(existSavedField) { -%><%# 验证是否除主键外需要保存的字段，没有则不处理数据库操作 -%>
-        <%_ if (table.enableOptimisticLock) { -%>
+        <%_ if (modelConfig && modelConfig.enableOptimisticLock) { -%>
         // 检查乐观锁
         checkOptimisticLock(form.getId(), form.get<%- util.capFirst(optimisticLockName) %>());
         <%_ } -%>
@@ -715,7 +715,7 @@ if (table.modelUniqueIndex) { -%>
             }));
         <%_ } -%>
         } else {
-            <%_ if (table.enableOptimisticLock) { -%>
+            <%_ if (modelConfig && modelConfig.enableOptimisticLock) { -%>
             // 检查乐观锁
             checkOptimisticLock(form.getId(), form.get<%- util.capFirst(optimisticLockName) %>());
             <%_ } -%>
@@ -1120,7 +1120,7 @@ if (table.modelUniqueIndex) { -%>
             // 移除不存在的数据
             forms.removeAll(notExistData);
 
-            <%_ if (table.enableOptimisticLock) { -%>
+            <%_ if (modelConfig && modelConfig.enableOptimisticLock) { -%>
             // 检查乐观锁
             List<<%- importFormClassName %>> checkOptimisticLockFailureData = new ArrayList<>();
 
@@ -1183,7 +1183,7 @@ if (table.modelUniqueIndex) { -%>
             // 移除不存在的数据
             forms.removeAll(notExistData);
 
-            <%_ if (table.enableOptimisticLock) { -%>
+            <%_ if (modelConfig && modelConfig.enableOptimisticLock) { -%>
             // 检查乐观锁
             List<<%- importFormClassName %>> excelFormList = forms.stream()
                     .filter(importExcelForm ->
@@ -5374,7 +5374,7 @@ if (table.modelUniqueIndex) { -%>
     <%_ } -%>
 <%_ } -%>
 
-<%_ if (table.enableOptimisticLock) { -%>
+<%_ if (modelConfig && modelConfig.enableOptimisticLock) { -%>
     private void checkOptimisticLock(<%- idType %> id, <%- optimisticLockType %> <%- optimisticLockName %>) {
         // 检查乐观锁版本号是否一致
         <%- pojoPOClassName %> record = mapper.selectById(id);

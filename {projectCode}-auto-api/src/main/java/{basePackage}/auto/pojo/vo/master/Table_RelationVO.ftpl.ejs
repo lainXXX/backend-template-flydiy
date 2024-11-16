@@ -1,8 +1,5 @@
 <%_
-const masterClassName = tableRelation.base.masterClassName;
-const masterTableInfo = fn.getTable(masterClassName);
 const SUFFIX_CLASS_NAME = 'VO';
-const LIST_RELATION_TYPE = ['LIST_REF', 'REF_REF'];
 -%>
 package <%- basePackage %>;
 
@@ -18,6 +15,7 @@ import java.util.*;
 import java.math.BigDecimal;
 import lombok.Data;
 import lombok.AllArgsConstructor;
+import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
 <%_ if (tableRelationVOImports != null && tableRelationVOImports.length > 0) {
     tableRelationVOImports.forEach(voImport => { -%>
@@ -44,103 +42,118 @@ public class <%- util.capFirst(className) + SUFFIX_CLASS_NAME %> extends VO impl
     private static final long serialVersionUID = 1L;
 
 <%# 添加VO对象属性 -%>
-<%_ masterTableInfo.fields.forEach(field => {
-    let masterFieldType = field.propertyType == 'Enum' ? (masterTableInfo.table.className + util.capFirst(field.propertyName) + 'Enum') : field.propertyType;
-     masterFieldType = field.dataDomainId === 'FILE_ATTACHMENT' ? 'List<AttachmentFieldInfo>' : masterFieldType; -%>
+<%_ tableRelation.modelFields.forEach(field => {
+        if (field.fieldType === 'RELATION_MS_SLAVE') {
+            return
+        }
+        let masterFieldType = field.codeFieldType;
+        masterFieldType = field.fieldType === 'FILE_ATTACHMENT' || field.fieldType === 'FILE_IMAGE' ? 'List<AttachmentFieldInfo>' : masterFieldType;
+-%>
     /**
-     * <%- field.columnDisplayName %>
+     * <%- field.displayName %>
      */
-    <%_ const checkTranslate = fn.checkTranslateField(field.columnConfig);
-        if (checkTranslate) {
-            const translate = field.columnConfig.translate
-            const bindField = fn.getFieldById(masterTableInfo.table.id, translate.modelColumn)
-            const refTable = fn.getTableById(translate.refModel)
-            const refField = fn.getFieldById(translate.refModel, translate.refColumn)
-            const showField = fn.getFieldById(translate.refModel, translate.refColumnShow) -%>
+    <%_ if (field.modelFieldConfig && field.modelFieldConfig.translate) {
+        const translate = field.modelFieldConfig.translate
+        const bindField = fn.getFieldById(tableRelation.id, translate.modelColumn)
+        const refTable = fn.getTableById(translate.refModel)
+        const refField = fn.getFieldById(translate.refModel, translate.refColumn)
+        const showField = fn.getFieldById(translate.refModel, translate.refColumnShow)
+    -%>
     @TranslateField(bindField = "<%-bindField.propertyName %>", refMapper = "<%-util.uncapFirst(refTable.table.className) %>Mapper", refField ="<%-refField.columnName %>" , showField = "<%-showField.propertyName %>", logicEnabled = <%-refTable.table.logicEnable %>)
-        <%_ } -%>
-    <%_ if (field.propertyType === 'Long') { -%>
+    <%_ } -%>
+    <%_ if (field.fieldType === 'Long') { -%>
     @JsonSerialize(using = LongJsonSerializer.class)
     <%_ } -%>
-    <%_ if (field.propertyType == 'Enum') { -%>
-        <%_ if (field.enumType == 'Integer') { -%>
+    <%_ if (field.fieldType === 'OPTIONS_SINGLE_CHOICE') { -%>
+        <%_ if (field.dataType === 'VARCHAR') { -%>
     @JsonSerialize(using = IntegerEnumSerializer.class)
         <%_ } else { -%>
     @JsonSerialize(using = StringEnumSerializer.class)
         <%_ } -%>
     <%_ } -%>
-    @ApiModelProperty("<%- field.columnDisplayName %>")
-    <%_ if (masterFieldType === 'USER_MULTIPLE_CHOICE' && field.array) { -%>
-    private List<String> <%- field.propertyName %>;
+    @ApiModelProperty("<%- field.fieldName %>")
+    <%_ if (field.fieldType === 'USER_MULTIPLE_CHOICE' || field.fieldType === 'DEPT_MULTIPLE_CHOICE') { -%>
+    private List<String> <%- field.fieldName %>;
     <%_ } else { -%>
-    private <%- masterFieldType %> <%- field.propertyName %>;
+    private <%- masterFieldType %> <%- field.fieldName %>;
     <%_ } -%>
 
 <%_ }) -%>
-<%_ tableRelation.children.forEach(children => {
-    const slaveTableInfo = fn.getTable(children.slaveClassName);
-    const isOneToMany = LIST_RELATION_TYPE.includes(children.relationType);
-    let relationClassName = util.capFirst(className) + util.capFirst(children.slaveClassName) + SUFFIX_CLASS_NAME;
-    if (isOneToMany) {
-        relationClassName = `List<${relationClassName}>`;
-    }
+<%_ if (tableRelation.children && tableRelation.children.length > 0) {
+        tableRelation.children.forEach(children => {
+            const slaveClassName = children.code;
+            const slaveName = children.masterRelationField.fieldName + children.code + children.relationField.fieldName;
+            const isOneToMany = children.relationType === 'RELATION_MS_SLAVE';
+            let relationClassName = util.capFirst(className) + util.capFirst(slaveClassName) + SUFFIX_CLASS_NAME;
+            if (isOneToMany) {
+                relationClassName = `List<${relationClassName}>`;
+            }
 -%>
     @Valid
-    @ApiModelProperty("<%- slaveTableInfo.table.tableDisplayName %>")
+    @ApiModelProperty("<%- children.displayName %>")
     <%_ if (isOneToMany) { -%>
-    private <%- relationClassName %> <%- util.uncapFirst(children.slaveName) %> = new ArrayList<>();
+    private <%- relationClassName %> <%- util.uncapFirst(slaveName) %> = new ArrayList<>();
 
     <%_ } else {-%>
-    private <%- relationClassName %> <%- util.uncapFirst(children.slaveName) %> = new <%- relationClassName %>();
+    private <%- relationClassName %> <%- util.uncapFirst(slaveName) %> = new <%- relationClassName %>();
 
     <%_ } -%>
-<%_ }); -%>
+<%_ });} -%>
 <%# 添加VO子对象的类型及其属性 -%>
-<%_ fn.distinctVO(tableRelation.children).forEach(children => {
-    const slaveTableInfo = fn.getTable(children.slaveClassName);
-    let relationClassName = util.capFirst(className) + util.capFirst(children.slaveClassName) + SUFFIX_CLASS_NAME;
+<%_ if (tableRelation.children && tableRelation.children.length > 0) {
+        tableRelation.children.forEach(children => {
+            const slaveClassName = children.code;
+            const slaveName = children.masterRelationField.fieldName + children.code + children.relationField.fieldName;
+            let relationClassName = util.capFirst(className) + util.capFirst(slaveClassName) + SUFFIX_CLASS_NAME;
 -%>
+    /**
+     * <%- children.displayName %>
+     */
     @Data
     @NoArgsConstructor
-    <%_ if (slaveTableInfo.fields != null && slaveTableInfo.fields.length > 0) { -%>
+    <%_ if (children.modelFields != null && children.modelFields.length > 0) { -%>
     @AllArgsConstructor
     <%_ } -%>
+    @EqualsAndHashCode(callSuper = true)
     public static class <%- relationClassName %> extends VO {
 
-    <%_ slaveTableInfo.fields.forEach(field => {
-        let slaveFieldType = field.propertyType == 'Enum' ? (slaveTableInfo.table.className + util.capFirst(field.propertyName) + 'Enum') : field.propertyType;
-         slaveFieldType = field.dataDomainId === 'FILE_ATTACHMENT' ? 'List<AttachmentFieldInfo>' : slaveFieldType;-%>
+    <%_ children.modelFields.forEach(field => {
+            if (field.fieldType === 'RELATION_MS_SLAVE') {
+                return
+            }
+            let slaveFieldType = field.codeFieldType;
+            slaveFieldType = field.fieldType === 'FILE_ATTACHMENT' || field.fieldType === 'FILE_IMAGE' ? 'List<AttachmentFieldInfo>' : slaveFieldType;
+    -%>
         /**
-         * <%- field.columnDisplayName %>
+         * <%- field.displayName %>
          */
-    <%_ const checkSlaveTranslate = fn.checkTranslateField(field.columnConfig);
-        if (checkSlaveTranslate) {
-            const translate = field.columnConfig.translate
-            const bindField = fn.getFieldById(slaveTableInfo.table.id, translate.modelColumn)
+    <%_ if (field.modelFieldConfig && field.modelFieldConfig.translate) {
+            const translate = field.modelFieldConfig.translate
+            const bindField = fn.getFieldById(children.id, translate.modelColumn)
             const refTable = fn.getTableById(translate.refModel)
             const refField = fn.getFieldById(translate.refModel, translate.refColumn)
             const showField = fn.getFieldById(translate.refModel, translate.refColumnShow) -%>
         @TranslateField(bindField = "<%-bindField.propertyName %>", refMapper = "<%-util.uncapFirst(refTable.table.className) %>Mapper", refField ="<%-refField.columnName %>" , showField = "<%-showField.propertyName %>", logicEnabled = <%-refTable.table.logicEnable %>)
         <%_ } -%>
-        <%_ if (field.propertyType === 'Long') { -%>
+        <%_ if (field.codeFieldType === 'Long') { -%>
         @JsonSerialize(using = LongJsonSerializer.class)
         <%_ } -%>
-        <%_ if (field.propertyType == 'Enum') { -%>
-            <%_ if (field.enumType == 'Integer') { -%>
+        <%_ if (field.fieldType === 'OPTIONS_SINGLE_CHOICE') { -%>
+            <%_ if (field.dataType === 'VARCHAR') { -%>
         @JsonSerialize(using = IntegerEnumSerializer.class)
             <%_ } else { -%>
         @JsonSerialize(using = StringEnumSerializer.class)
             <%_ } -%>
         <%_ } -%>
-        @ApiModelProperty("<%- field.columnDisplayName %>")
-        <%_ if (slaveFieldType === 'USER_MULTIPLE_CHOICE' && field.array) { -%>
-        private List<String> <%- field.propertyName %>;
+        @ApiModelProperty("<%- field.displayName %>")
+        <%_ if (field.fieldType === 'USER_MULTIPLE_CHOICE' || field.fieldType === 'DEPT_MULTIPLE_CHOICE') { -%>
+        private List<String> <%- field.fieldName %>;
         <%_ } else { -%>
-        private <%- slaveFieldType %> <%- field.propertyName %>;
+        private <%- slaveFieldType %> <%- field.fieldName %>;
         <%_ } -%>
 
     <%_ }); -%>
     }
 
-<%_ }); -%>
+<%_ });} -%>
 }

@@ -55,23 +55,12 @@ export class PluginFtpl extends MainHandler {
 
         let defaultPlugingImports: string[] = [];
 
-        // 只有新版的需要在DefaultPlugin中生成单表的钩子
-        if (projectInfo.modelVersionType == "NEW") {
-            if (tables != null && tables.length > 0) {
-                for (const table of tables) {
-                    allPlugins.push(util.capFirst(table.code));
-                    defaultPlugingImports.push(`import ${projectInfo.basePackage}.auto.plugin.basics.${util.capFirst(table.code)}Plugin;`);
-                }
-            }
-        }
-
-        // 旧版的主从Plugin继承了单表的Plugin
-        if (projectInfo.modelVersionType != "NEW") {
-            // 将主从表模型的钩子函数添加到默认钩子函数中
-            for (const tableRelation of tableRelations) {
-                if (!allPlugins.includes(tableRelation.base.className)) {
-                    allPlugins.push(util.capFirst(tableRelationClassNamePrefix) + tableRelation.base.className);
-                    defaultPlugingImports.push(`import ${projectInfo.basePackage}.auto.plugin.master.${util.capFirst(tableRelationClassNamePrefix) + tableRelation.base.className}Plugin;`);
+        if (tables != null && tables.length > 0) {
+            for (const table of tables) {
+                let pluginName = util.capFirst(tableRelationClassNamePrefix) + table.code + 'Master';
+                if (!allPlugins.includes(pluginName)) {
+                    allPlugins.push(pluginName);
+                    defaultPlugingImports.push(`import ${projectInfo.basePackage}.auto.plugin.master.${pluginName}Plugin;`);
                 }
             }
         }
