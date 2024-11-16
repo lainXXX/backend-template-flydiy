@@ -1232,57 +1232,55 @@ export class TableRelationIteratorItemFtpl extends MainIteratorItemHandler<Model
                     tableRelationClassNamePrefix: tableRelationClassNamePrefix
                 }));
 
-//         let processPermsImports: string[] = [];
-//         processPermsImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.system.ProcessPermsParameterCriteria;`);
-//         let processPermsRelationClassName = tableRelationClassName + 'ProcessPerms';
-//         await fs.writeFile(`${autoSourceApiBasePath}/pojo/query/master/${className}ProcessPermsQuery.java`,
-//             await ejs.render(
-//                 await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/query/master/Process_Perms_Table_RelationQuery.ftpl.ejs`),
-//                 {
-//                     tableRelation: table,
-//                     projectInfo: projectInfo,
-//                     className: className,
-//                     idType: idType,
-//                     masterPrimaryKeyField: masterPrimaryKeyField,
-//                     baseDependence: baseDependence,
-//                     basePackage: basePackage,
-//                     processPermsImports: processPermsImports,
-//                     util: util,
-//                     fn: fn,
-//                     tableClassNamePrefix: tableClassNamePrefix,
-//                     tableRelationClassNamePrefix: tableRelationClassNamePrefix,
-//                     tableRelationClassName: processPermsRelationClassName
-//                 }));
-//
-//         // queryRule
-//         basePackage = projectInfo.basePackage + ".auto.pojo.query.master.rule";
-//         let queryRuleImports: string[] = [];
-//         queryRuleImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.basics.rule.${util.capFirst(tableClassNamePrefix) + table.base.masterClassName}QueryRule;`);
-//
-//         if (table.children != null && table.children.length > 0) {
-//             table.children.forEach(child => {
-//                 if (child.isSelfRef === 0) {
-//                     queryRuleImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.basics.rule.${util.capFirst(tableClassNamePrefix) + util.capFirst(child.slaveClassName)}QueryRule;`);
-//                 }
-//             })
-//         }
-//         let queryRuleClassName = className + 'QueryRule';
-//         await fs.writeFile(`${autoSourceApiBasePath}/pojo/query/master/rule/${queryRuleClassName}.java`,
-//             await ejs.render(
-//                 await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/query/master/rule/Table_RelationQueryRule.ftpl.ejs`),
-//                 {
-//                     tableRelation: table,
-//                     projectInfo: projectInfo,
-//                     className: queryRuleClassName,
-//                     idType: idType,
-//                     baseDependence: baseDependence,
-//                     basePackage: basePackage,
-//                     queryRuleImports: queryRuleImports,
-//                     util: util,
-//                     fn: fn,
-//                     tableClassNamePrefix: tableClassNamePrefix,
-//                     tableRelationClassNamePrefix: tableRelationClassNamePrefix
-//                 }));
+        let processPermsImports: string[] = [];
+        processPermsImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.system.ProcessPermsParameterCriteria;`);
+        let processPermsRelationClassName = className + 'ProcessPerms';
+        await fs.writeFile(`${autoSourceApiBasePath}/pojo/query/master/${className}ProcessPermsQuery.java`,
+            await ejs.render(
+                await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/query/master/Process_Perms_Table_RelationQuery.ftpl.ejs`),
+                {
+                    table: table,
+                    projectInfo: projectInfo,
+                    className: className,
+                    idType: idType,
+                    masterPrimaryKeyField: masterPrimaryKeyField,
+                    baseDependence: baseDependence,
+                    basePackage: basePackage,
+                    processPermsImports: processPermsImports,
+                    util: util,
+                    fn: fn,
+                    tableClassNamePrefix: tableClassNamePrefix,
+                    tableRelationClassNamePrefix: tableRelationClassNamePrefix,
+                    tableRelationClassName: processPermsRelationClassName
+                }));
+
+        // queryRule
+        basePackage = projectInfo.basePackage + ".auto.pojo.query.master.rule";
+        let queryRuleImports: string[] = [];
+        queryRuleImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.basics.rule.${util.capFirst(tableClassNamePrefix) + table.code}QueryRule;`);
+
+        if (table.children != null && table.children.length > 0) {
+            table.children.forEach(child => {
+                queryRuleImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.basics.rule.${util.capFirst(tableClassNamePrefix) + util.capFirst(child.code)}QueryRule;`);
+            })
+        }
+        let queryRuleClassName = className + 'QueryRule';
+        await fs.writeFile(`${autoSourceApiBasePath}/pojo/query/master/rule/${queryRuleClassName}.java`,
+            await ejs.render(
+                await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/query/master/rule/Table_RelationQueryRule.ftpl.ejs`),
+                {
+                    table: table,
+                    projectInfo: projectInfo,
+                    className: queryRuleClassName,
+                    idType: idType,
+                    baseDependence: baseDependence,
+                    basePackage: basePackage,
+                    queryRuleImports: queryRuleImports,
+                    util: util,
+                    fn: fn,
+                    tableClassNamePrefix: tableClassNamePrefix,
+                    tableRelationClassNamePrefix: tableRelationClassNamePrefix
+                }));
 //
         // vo
         basePackage = projectInfo.basePackage + ".auto.pojo.vo.master";
