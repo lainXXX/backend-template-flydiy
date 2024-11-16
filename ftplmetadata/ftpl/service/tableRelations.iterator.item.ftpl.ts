@@ -1313,32 +1313,32 @@ export class TableRelationIteratorItemFtpl extends MainIteratorItemHandler<Model
 //                     tableRelationClassNamePrefix: tableRelationClassNamePrefix
 //                 }));
 //
-//         // vo
-//         basePackage = projectInfo.basePackage + ".auto.pojo.vo.master";
-//         let tableRelationVOImports: string[] = [];
-//         tableRelationVOImports.push(`import ${projectInfo.basePackage}.auto.annotation.TranslateField;`);
-//         tableRelationVOImports.push(`import ${projectInfo.basePackage}.auto.enums.*;`);
-//         tableRelationVOImports.push(`import ${projectInfo.basePackage}.auto.pojo.common.AttachmentFieldInfo;`);
-//
-//         let findByIdsClassName = className + 'FindByIds';
-//         await fs.writeFile(`${autoSourceApiBasePath}/pojo/vo/master/${findByIdsClassName}VO.java`,
-//             await ejs.render(
-//                 await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/vo/master/Table_RelationVO.ftpl.ejs`),
-//                 {
-//                     tableRelation: table,
-//                     projectInfo: projectInfo,
-//                     className: findByIdsClassName,
-//                     idType: idType,
-//                     masterPrimaryKeyField: masterPrimaryKeyField,
-//                     baseDependence: baseDependence,
-//                     basePackage: basePackage,
-//                     tableRelationVOImports: tableRelationVOImports,
-//                     util: util,
-//                     fn: fn,
-//                     tableClassNamePrefix: tableClassNamePrefix,
-//                     tableRelationClassNamePrefix: tableRelationClassNamePrefix
-//                 }));
-//
+        // vo
+        basePackage = projectInfo.basePackage + ".auto.pojo.vo.master";
+        let tableRelationVOImports: string[] = [];
+        tableRelationVOImports.push(`import ${projectInfo.basePackage}.auto.annotation.TranslateField;`);
+        tableRelationVOImports.push(`import ${projectInfo.basePackage}.auto.enums.*;`);
+        tableRelationVOImports.push(`import ${projectInfo.basePackage}.auto.pojo.common.AttachmentFieldInfo;`);
+
+        let findByIdsClassName = className + 'FindByIds';
+        await fs.writeFile(`${autoSourceApiBasePath}/pojo/vo/master/${findByIdsClassName}VO.java`,
+            await ejs.render(
+                await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/vo/master/Table_RelationVO.ftpl.ejs`),
+                {
+                    tableRelation: table,
+                    projectInfo: projectInfo,
+                    className: findByIdsClassName,
+                    idType: idType,
+                    masterPrimaryKeyField: masterPrimaryKeyField,
+                    baseDependence: baseDependence,
+                    basePackage: basePackage,
+                    tableRelationVOImports: tableRelationVOImports,
+                    util: util,
+                    fn: fn,
+                    tableClassNamePrefix: tableClassNamePrefix,
+                    tableRelationClassNamePrefix: tableRelationClassNamePrefix
+                }));
+
 //         let findByIdClassName = className + 'FindById';
 //         await fs.writeFile(`${autoSourceApiBasePath}/pojo/vo/master/${findByIdClassName}VO.java`,
 //             await ejs.render(
