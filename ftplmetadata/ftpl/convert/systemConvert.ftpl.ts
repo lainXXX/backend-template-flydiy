@@ -85,6 +85,19 @@ export class SystemConvertFtpl extends MainHandler {
                 util: util
             }));
 
+        let addressFieldImports: string[] = [];
+        addressFieldImports.push(`import ${projectInfo.basePackage}.auto.pojo.po.AutoAddressRefPO;`);
+        addressFieldImports.push(`import ${projectInfo.basePackage}.auto.pojo.common.AddressFieldInfo;`);
+        await fs.writeFile(`${autoSourceBasePath}/convert/system/AddressFieldInfoConvert.java`, await ejs.render(
+            await fs.getFtplEjs(`/${autoEjsBasePath}/convert/system/AddressFieldInfoConvert.ftpl.ejs`),
+            {
+                projectInfo: projectInfo,
+                baseDependence: baseDependence,
+                basePackage: basePackage,
+                addressFieldImports: addressFieldImports,
+                util: util
+            }));
+
         await fs.writeFile(`${autoSourceBasePath}/convert/system/package-info.java`, await ejs.render(
             await fs.getFtplEjs(`/${autoEjsBasePath}/convert/system/package-info.ftpl.ejs`),
             {basePackage: basePackage}));

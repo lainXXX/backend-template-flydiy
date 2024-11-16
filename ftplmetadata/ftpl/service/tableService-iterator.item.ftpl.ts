@@ -102,6 +102,7 @@ export class TableServiceIteratorItemFtpl extends MainIteratorItemHandler<Model_
         // 公共导包
         let commonImports: string[] = [];
         commonImports.push(`import ${projectInfo.basePackage}.auto.pojo.common.AttachmentFieldInfo;`);
+        commonImports.push(`import ${projectInfo.basePackage}.auto.pojo.common.AddressFieldInfo;`);
         // 枚举包
         if (ext.checkTableExistsEnum) {
             commonImports.push(`import ${projectInfo.basePackage}.auto.enums.*;`);
@@ -268,6 +269,7 @@ export class TableServiceIteratorItemFtpl extends MainIteratorItemHandler<Model_
         let enableDeptMulti = false;
         let hasAttachmentField = false;
         let hasOptionsMulti = false;
+        let hasAddressField = false;
         if (projectInfo.modelVersionType == "1") {
             entityServiceImplImprots.push(`import ${projectInfo.basePackage}.auto.pojo.form.basics.${className}SaveByModeForm;`);
             entityServiceImplImprots.push(`import ${projectInfo.basePackage}.auto.pojo.form.basics.${className}UpdateByModeForm;`);
@@ -298,6 +300,11 @@ export class TableServiceIteratorItemFtpl extends MainIteratorItemHandler<Model_
                     hasAttachmentField = true;
                 }
 
+                const addressList = modelFields.filter(modelField => "LOCATION_ADDRESS" === modelField.fieldType);
+                if (attachmentList != null && attachmentList.length > 0) {
+                    hasAddressField = true;
+                }
+
                 const optionsMultiList = modelFields.filter(modelField => "OPTIONS_MULTIPLE_CHOICE" === modelField.fieldType);
                 if (optionsMultiList != null && optionsMultiList.length > 0) {
                     hasOptionsMulti = true;
@@ -322,6 +329,10 @@ export class TableServiceIteratorItemFtpl extends MainIteratorItemHandler<Model_
                         const attachmentList = childModelFields.filter(modelField => "FILE_IMAGE" === modelField.fieldType || "FILE_ATTACHMENT" === modelField.fieldType);
                         if (attachmentList != null && attachmentList.length > 0) {
                             hasAttachmentField = true;
+                        }
+                        const addressList = childModelFields.filter(modelField => "LOCATION_ADDRESS" === modelField.fieldType);
+                        if (addressList != null && addressList.length > 0) {
+                            hasAddressField = true;
                         }
                     }
 
@@ -351,6 +362,10 @@ export class TableServiceIteratorItemFtpl extends MainIteratorItemHandler<Model_
                                 const attachmentList = tertiaryModelFields.filter(modelField => "FILE_IMAGE" === modelField.fieldType || "FILE_ATTACHMENT" === modelField.fieldType);
                                 if (attachmentList != null && attachmentList.length > 0) {
                                     hasAttachmentField = true;
+                                }
+                                const addressList = tertiaryModelFields.filter(modelField => "LOCATION_ADDRESS" === modelField.fieldType);
+                                if (addressList != null && addressList.length > 0) {
+                                    hasAddressField = true;
                                 }
                             }
 
@@ -437,6 +452,13 @@ export class TableServiceIteratorItemFtpl extends MainIteratorItemHandler<Model_
             entityServiceImplImprots.push(`import ${projectInfo.basePackage}.auto.pojo.po.MultiFileRefPO;`);
             entityServiceImplImprots.push(`import ${projectInfo.basePackage}.auto.pojo.common.AttachmentFieldInfo;`);
             entityServiceImplImprots.push(`import ${projectInfo.basePackage}.auto.convert.system.AttachmentFieldInfoConvert;`);
+        }
+
+        if (hasAddressField) {
+            entityServiceImplImprots.push(`import ${projectInfo.basePackage}.auto.dao.AutoAddressRefMapper;`);
+            entityServiceImplImprots.push(`import ${projectInfo.basePackage}.auto.pojo.po.AutoAddressRefPO;`);
+            entityServiceImplImprots.push(`import ${projectInfo.basePackage}.auto.pojo.common.AddressFieldInfo;`);
+            entityServiceImplImprots.push(`import ${projectInfo.basePackage}.auto.convert.system.AddressFieldInfoConvert;`);
         }
 
         await fs.writeFile(`${autoSourceBasePath}/service/basics/impl/${className}ServiceImpl.java`, await ejs.render(
@@ -1047,6 +1069,7 @@ export class TableServiceIteratorItemFtpl extends MainIteratorItemHandler<Model_
         // 翻译包
         tableVOImports.push(`import ${projectInfo.basePackage}.auto.annotation.TranslateField;`);
         tableVOImports.push(`import ${projectInfo.basePackage}.auto.pojo.common.AttachmentFieldInfo;`);
+        tableVOImports.push(`import ${projectInfo.basePackage}.auto.pojo.common.AddressFieldInfo;`);
         tableVOImports.push(`import ${projectInfo.basePackage}.auto.extend.web.jackson.serializer.AuditorByUsernameSerializer;`);
         tableVOImports.push(`import ${projectInfo.basePackage}.auto.extend.web.jackson.serializer.EmpUserByUserIdSerializer;`);
         tableVOImports.push(`import ${projectInfo.basePackage}.auto.extend.web.jackson.serializer.EmpUsersByUserIdsSerializer;`);
@@ -1304,6 +1327,7 @@ export class TableServiceIteratorItemFtpl extends MainIteratorItemHandler<Model_
             basePackage = projectInfo.basePackage + ".auto.pojo.vo.basics";
             tableByModeVOImports.push(`import ${projectInfo.basePackage}.auto.annotation.TranslateField;`);
             tableByModeVOImports.push(`import ${projectInfo.basePackage}.auto.pojo.common.AttachmentFieldInfo;`);
+            tableByModeVOImports.push(`import ${projectInfo.basePackage}.auto.pojo.common.AddressFieldInfo;`);
             tableByModeVOImports.push(`import ${projectInfo.basePackage}.auto.extend.web.jackson.serializer.AuditorByUsernameSerializer;`);
             tableByModeVOImports.push(`import ${projectInfo.basePackage}.auto.extend.web.jackson.serializer.EmpUserByUserIdSerializer;`);
             tableByModeVOImports.push(`import ${projectInfo.basePackage}.auto.extend.web.jackson.serializer.EmpUsersByUserIdsSerializer;`);
@@ -1398,6 +1422,7 @@ export class TableServiceIteratorItemFtpl extends MainIteratorItemHandler<Model_
             basePackage = projectInfo.basePackage + ".auto.pojo.form.basics";
             let tableByModeFormImports: string[] = [];
             tableByModeFormImports.push(`import ${projectInfo.basePackage}.auto.pojo.common.AttachmentFieldInfo;`);
+            tableByModeFormImports.push(`import ${projectInfo.basePackage}.auto.pojo.common.AddressFieldInfo;`);
             tableByModeFormImports.push(`import ${projectInfo.basePackage}.auto.enums.*;`);
             apiType = "Save";
             apiClassName = util.capFirst(entityName) + "SaveByModeForm";

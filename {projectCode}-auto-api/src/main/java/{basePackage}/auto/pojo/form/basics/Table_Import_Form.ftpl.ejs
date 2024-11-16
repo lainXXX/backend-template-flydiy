@@ -112,7 +112,9 @@ public class <%- util.capFirst(className) %> extends FORM implements Serializabl
     private List<String> <%- field.fieldName %> = new ArrayList<>();
     <%_ } else if (field.fieldType == 'FILE_ATTACHMENT') { -%>
     private List<AttachmentFieldInfo> <%- util.toCamelCase(field.fieldName, false) %> = new ArrayList<>();
-        <%_ } else { -%>
+    <%_ } else if (field.fieldType == 'LOCATION_ADDRESS') { -%>
+    private AddressFieldInfo <%- util.toCamelCase(field.fieldName, false) %>;
+    <%_ } else { -%>
     <%_ if (paramType === 'List<String>') { -%>
     private <%- paramType %> <%- field.fieldName %> = new ArrayList<>();
     <% } else { -%>
