@@ -47,7 +47,11 @@ public class <%- util.capFirst(className) + SUFFIX_CLASS_NAME %> extends VO impl
             return
         }
         let masterFieldType = field.codeFieldType;
-        masterFieldType = field.fieldType === 'FILE_ATTACHMENT' || field.fieldType === 'FILE_IMAGE' ? 'List<AttachmentFieldInfo>' : masterFieldType;
+        if (field.fieldType === 'FILE_ATTACHMENT' || field.fieldType === 'FILE_IMAGE') {
+            masterFieldType = 'List<AttachmentFieldInfo>';
+        } else if (field.fieldType === 'LOCATION_ADDRESS') {
+            masterFieldType = 'AddressFieldInfo';
+        }
 -%>
     /**
      * <%- field.displayName %>
@@ -122,7 +126,11 @@ public class <%- util.capFirst(className) + SUFFIX_CLASS_NAME %> extends VO impl
                 return
             }
             let slaveFieldType = field.codeFieldType;
-            slaveFieldType = field.fieldType === 'FILE_ATTACHMENT' || field.fieldType === 'FILE_IMAGE' ? 'List<AttachmentFieldInfo>' : slaveFieldType;
+            if (field.fieldType === 'FILE_ATTACHMENT' || field.fieldType === 'FILE_IMAGE') {
+                slaveFieldType = 'List<AttachmentFieldInfo>';
+            } else if (field.fieldType === 'LOCATION_ADDRESS') {
+                slaveFieldType = 'AddressFieldInfo';
+            }
     -%>
         /**
          * <%- field.displayName %>
