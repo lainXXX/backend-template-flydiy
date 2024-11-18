@@ -448,10 +448,10 @@ export class TableRelationIteratorItemFtpl extends MainIteratorItemHandler<Model
         let slaveMultiMetaRecord: Record<string, StaffDeptMulti_6_0[]> = {};
         let slaveAttachMetaRecord: Record<string, AttachmentField_6_0[]> = {};
         if (children && children.length > 0) {
-            let slaveMultiMeta: StaffDeptMulti_6_0[] = [];
-            let slaveAttachMeta: AttachmentField_6_0[] = [];
             // 设置子表人员多选&附件
             children.forEach(child => {
+                let slaveMultiMeta: StaffDeptMulti_6_0[] = [];
+                let slaveAttachMeta: AttachmentField_6_0[] = [];
                 child.modelFields.forEach(field => {
                     if (field.fieldType === 'USER_MULTIPLE_CHOICE') {
                         let staffMulti = new StaffDeptMulti_6_0();
@@ -502,8 +502,12 @@ export class TableRelationIteratorItemFtpl extends MainIteratorItemHandler<Model
                         hasAttachmentField = true;
                     }
                 });
-                slaveMultiMetaRecord[child.code] = slaveMultiMeta;
-                slaveAttachMetaRecord[child.code] = slaveAttachMeta;
+                if (slaveMultiMeta && slaveMultiMeta.length > 0) {
+                    slaveMultiMetaRecord[child.code] = slaveMultiMeta;
+                }
+                if (slaveAttachMeta && slaveAttachMeta.length > 0) {
+                    slaveAttachMetaRecord[child.code] = slaveAttachMeta;
+                }
             });
         }
 
