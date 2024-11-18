@@ -918,7 +918,8 @@ export class TableRelationIteratorItemFtpl extends MainIteratorItemHandler<Model
         basePackage = projectInfo.basePackage + ".auto.pojo.form.master";
         let pojoCommonImports: string[] = [];
         pojoCommonImports.push(`import ${projectInfo.basePackage}.auto.enums.*;`);
-        pojoCommonImports.push(`import ${projectInfo.basePackage}.auto.pojo.common.*;`);
+        pojoCommonImports.push(`import ${projectInfo.basePackage}.auto.pojo.common.AttachmentFieldInfo;`);
+        pojoCommonImports.push(`import ${projectInfo.basePackage}.auto.pojo.common.AddressFieldInfo;`);
 
         let saveClassName = className + 'Save';
         await fs.writeFile(`${autoSourceApiBasePath}/pojo/form/master/${saveClassName}Form.java`,
@@ -1088,7 +1089,8 @@ export class TableRelationIteratorItemFtpl extends MainIteratorItemHandler<Model
 
         let relationQueryImports: string[] = [];
         relationQueryImports.push(`import ${projectInfo.basePackage}.auto.enums.*;`);
-        relationQueryImports.push(`import ${projectInfo.basePackage}.auto.pojo.common.*;`);
+        relationQueryImports.push(`import ${projectInfo.basePackage}.auto.pojo.common.AttachmentFieldInfo;`);
+        relationQueryImports.push(`import ${projectInfo.basePackage}.auto.pojo.common.AddressFieldInfo;`);
 
         let masterQueryName = className;
         await fs.writeFile(`${autoSourceApiBasePath}/pojo/query/master/${masterQueryName}Query.java`,
@@ -1287,7 +1289,8 @@ export class TableRelationIteratorItemFtpl extends MainIteratorItemHandler<Model
         let tableRelationVOImports: string[] = [];
         tableRelationVOImports.push(`import ${projectInfo.basePackage}.auto.annotation.TranslateField;`);
         tableRelationVOImports.push(`import ${projectInfo.basePackage}.auto.enums.*;`);
-        tableRelationVOImports.push(`import ${projectInfo.basePackage}.auto.pojo.common.*;`);
+        tableRelationVOImports.push(`import ${projectInfo.basePackage}.auto.pojo.common.AttachmentFieldInfo;`);
+        tableRelationVOImports.push(`import ${projectInfo.basePackage}.auto.pojo.common.AddressFieldInfo;`);
 
         let findByIdsClassName = className + 'FindByIds';
         await fs.writeFile(`${autoSourceApiBasePath}/pojo/vo/master/${findByIdsClassName}VO.java`,
