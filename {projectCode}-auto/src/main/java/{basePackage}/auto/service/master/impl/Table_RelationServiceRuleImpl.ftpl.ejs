@@ -366,7 +366,8 @@ if (table.children && table.children.length > 0) {
                 <%_ } -%>
             <%_ if (table.children && table.children.length > 0) {
             table.children.forEach(child => {
-                if (slaveAttachMetaRecord != null && slaveAttachMetaRecord[child.code] != null && slaveAttachMetaRecord[child.code].length > 0) {
+                const slaveName = child.masterRelationField.fieldName + child.code + child.relationField.fieldName;
+                if (slaveMultiMetaRecord != null && slaveMultiMetaRecord[child.code] != null && slaveMultiMetaRecord[child.code].length > 0) {
                     let slaveVO = className + 'PageListVO.' + className + 'PageList' + util.capFirst(child.code) + 'VO';
             -%>
 
@@ -375,7 +376,7 @@ if (table.children && table.children.length > 0) {
                     List<<%- slaveVO %>> <%- slaveName %> = result.get<%- util.capFirst(slaveName) %>();
                     if (CollUtil.isNotEmpty(<%- slaveName %>)) {
                         List<<%- defaultStringClassName %>> <%- slaveName %>List = <%- slaveName %>.stream().map(t -> String.valueOf(t.getId())).collect(Collectors.toList());
-                        <%_ slaveAttachMetaRecord[child.code].forEach(m => { -%>
+                        <%_ slaveMultiMetaRecord[child.code].forEach(m => { -%>
                         List<<%- m.poName %>> <%- m.propertyName %>MultiList = <%- m.multiMapper %>.selectByRefIds(<%- m.tableName %>, <%- m.columnName %>, <%- slaveName %>List);
                         if (CollUtil.isNotEmpty(<%- m.propertyName %>MultiList)) {
                             Map<String, List<<%- defaultStringClassName %>>> <%- m.propertyName %>RefMap = <%- m.propertyName %>MultiList.stream().collect(Collectors.groupingBy(t -> t.getRefId(), Collectors.mapping(<%- m.poName %>::get<%- util.capFirst(m.multiField) %>, Collectors.toList())));
@@ -388,7 +389,7 @@ if (table.children && table.children.length > 0) {
                     <%_ } else { -%>
                     <%- slaveVO %> <%- slaveName %> = result.get<%- util.capFirst(slaveName) %>();
                     if (<%- slaveName %> != null) {
-                        <%_ slaveAttachMetaRecord[child.code].forEach(m => { -%>
+                        <%_ slaveMultiMetaRecord[child.code].forEach(m => { -%>
                         List<<%- m.poName %>> <%- m.propertyName %>MultiList = <%- m.multiMapper %>.selectByRefId(<%- m.tableName %>, <%- m.columnName %>, String.valueOf(<%- slaveName %>.getId()));
                         if (CollUtil.isNotEmpty(<%- m.propertyName %>MultiList)) {
                             List<<%- defaultStringClassName %>> refIds = <%- m.propertyName %>MultiList.stream().map(<%- m.poName %>::get<%- util.capFirst(m.multiField) %>).collect(Collectors.toList());
@@ -648,7 +649,7 @@ if (table.children && table.children.length > 0) {
 <%_ if (table.children && table.children.length > 0) {
         table.children.forEach(child => {
             const slaveName = child.masterRelationField.fieldName + child.code + child.relationField.fieldName;
-            if (slaveAttachMetaRecord != null && slaveAttachMetaRecord[child.code] != null && slaveAttachMetaRecord[child.code].length > 0) {
+            if (slaveMultiMetaRecord != null && slaveMultiMetaRecord[child.code] != null && slaveMultiMetaRecord[child.code].length > 0) {
                 let slaveVO = className + 'ListOneVO.' + className + 'ListOne' + util.capFirst(child.code) + 'VO';
 -%>
 
@@ -657,7 +658,7 @@ if (table.children && table.children.length > 0) {
         List<<%- slaveVO %>> <%- slaveName %> = result.get<%- util.capFirst(slaveName) %>();
         if (CollUtil.isNotEmpty(<%- slaveName %>)) {
             List<<%- defaultStringClassName %>> <%- slaveName %>List = <%- slaveName %>.stream().map(t -> String.valueOf(t.getId())).collect(Collectors.toList());
-            <%_ slaveAttachMetaRecord[child.code].forEach(m => { -%>
+            <%_ slaveMultiMetaRecord[child.code].forEach(m => { -%>
             List<<%- m.poName %>> <%- m.propertyName %>MultiList = <%- m.multiMapper %>.selectByRefIds(<%- m.tableName %>, <%- m.columnName %>, <%- slaveName %>List);
             if (CollUtil.isNotEmpty(<%- m.propertyName %>MultiList)) {
                 Map<String, List<<%- defaultStringClassName %>>> <%- m.propertyName %>RefMap = <%- m.propertyName %>MultiList.stream().collect(Collectors.groupingBy(t -> t.getRefId(), Collectors.mapping(<%- m.poName %>::get<%- util.capFirst(m.multiField) %>, Collectors.toList())));
@@ -670,7 +671,7 @@ if (table.children && table.children.length > 0) {
         <%_ } else { -%>
         <%- slaveVO %> <%- slaveName %> = result.get<%- util.capFirst(slaveName) %>();
         if (<%- slaveName %> != null) {
-            <%_ slaveAttachMetaRecord[child.code].forEach(m => { -%>
+            <%_ slaveMultiMetaRecord[child.code].forEach(m => { -%>
             List<<%- m.poName %>> <%- m.propertyName %>MultiList = <%- m.multiMapper %>.selectByRefId(<%- m.tableName %>, <%- m.columnName %>, String.valueOf(<%- slaveName %>.getId()));
             if (CollUtil.isNotEmpty(<%- m.propertyName %>MultiList)) {
                 List<<%- defaultStringClassName %>> refIds = <%- m.propertyName %>MultiList.stream().map(<%- m.poName %>::get<%- util.capFirst(m.multiField) %>).collect(Collectors.toList());

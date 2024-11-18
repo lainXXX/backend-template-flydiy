@@ -1697,14 +1697,15 @@ table.children.forEach(child => {
 <%_ })} -%>
 <%_ if (table.children && table.children.length > 0) {
 table.children.forEach(child => {
-    if (slaveMultiMetaRecord != null && slaveMultiMetaRecord[child.code] != null && slaveMultiMetaRecord[child.code].length > 0 || slaveAttachMetaRecord != null && slaveAttachMetaRecord[child.code] != null && slaveAttachMetaRecord[child.code].length > 0) {
+    if ((slaveMultiMetaRecord != null && slaveMultiMetaRecord[child.code] != null && slaveMultiMetaRecord[child.code].length > 0) || (slaveAttachMetaRecord != null && slaveAttachMetaRecord[child.code] != null && slaveAttachMetaRecord[child.code].length > 0)) {
         let slaveVO = className + 'FindByIdVO.' + className + 'FindById' + util.capFirst(child.code) + 'VO';
         let slaveName = util.uncapFirst(child.masterRelationField.fieldName + child.code + child.relationField.fieldName); -%>
         <%_ if(child.relationType == 'RELATION_MS_SLAVE'){ -%>
         List<<%- slaveVO %>> <%- slaveName %> = result.get<%- util.capFirst(slaveName) %>();
         if (CollUtil.isNotEmpty(<%- slaveName %>)) {
             List<<%- defaultStringClassName %>> <%- slaveName %>List = <%- slaveName %>.stream().map(t -> String.valueOf(t.getId())).collect(Collectors.toList());
-            <%_ slaveMultiMetaRecord[child.code].forEach(m => { -%>
+            <%_ if (slaveMultiMetaRecord != null && slaveMultiMetaRecord[child.code] != null && slaveMultiMetaRecord[child.code].length > 0) {
+            slaveMultiMetaRecord[child.code].forEach(m => { -%>
 
             // 查询从表人员部门多选记录
             List<<%- m.poName %>> <%- m.propertyName %>MultiList = <%- m.multiMapper %>.selectByRefIds(<%- m.tableName %>, <%- m.columnName %>, <%- slaveName %>List);
@@ -1714,9 +1715,10 @@ table.children.forEach(child => {
                     <%- slaveName %>VO.set<%- util.capFirst(m.propertyName) %>(<%- m.propertyName %>RefMap.get(String.valueOf(<%- slaveName %>VO.getId())));
                 }
             }
-            <%_ }) -%>
+            <%_ })} -%>
 
-            <%_ slaveAttachMetaRecord[child.code].forEach(m => { -%>
+            <%_ if (slaveAttachMetaRecord != null && slaveAttachMetaRecord[child.code] != null && slaveAttachMetaRecord[child.code].length > 0) {
+            slaveAttachMetaRecord[child.code].forEach(m => { -%>
 
             // 查询从表附件
             List<<%- m.poName %>> <%- m.propertyName %>AttachmentList = multiFileRefMapper.selectByRefIds(<%- m.tableName %>, <%- m.columnName %>, <%- slaveName %>List);
@@ -1726,27 +1728,29 @@ table.children.forEach(child => {
                     <%- slaveName %>VO.set<%- util.capFirst(m.propertyName) %>(<%- m.propertyName %>RefMap.get(String.valueOf(<%- slaveName %>VO.getId())));
                 }
             }
-            <%_ }) -%>
+            <%_ })} -%>
         }
         <%_ } else { -%>
-        <%- slaveVO %> <%- slaveName %> = result.get<%- slaveName %>();
+        <%- slaveVO %> <%- slaveName %> = result.get<%- util.capFirst(slaveName) %>();
         if (<%- slaveName %> != null) {
-            <%_ slaveMultiMetaRecord[child.code].forEach(m => { -%>
+            <%_ if (slaveMultiMetaRecord != null && slaveMultiMetaRecord[child.code] != null && slaveMultiMetaRecord[child.code].length > 0) {
+            slaveMultiMetaRecord[child.code].forEach(m => { -%>
 
             List<<%- m.poName %>> <%- m.propertyName %>MultiList = <%- m.multiMapper %>.selectByRefId(<%- m.tableName %>, <%- m.columnName %>, String.valueOf(<%- slaveName %>.getId()));
             if (CollUtil.isNotEmpty(<%- m.propertyName %>MultiList)) {
                 List<<%- defaultStringClassName %>> refIds = <%- m.propertyName %>MultiList.stream().map(t -> String.valueOf(t.get<%- util.capFirst(m.multiField) %>())).collect(Collectors.toList());
                 <%- slaveName %>.set<%- util.capFirst(m.propertyName) %>(refIds);
             }
-            <%_ }) -%>
-            <%_ slaveAttachMetaRecord[child.code].forEach(m => { -%>
+            <%_ })} -%>
+            <%_ if (slaveAttachMetaRecord != null && slaveAttachMetaRecord[child.code] != null && slaveAttachMetaRecord[child.code].length > 0) {
+            slaveAttachMetaRecord[child.code].forEach(m => { -%>
 
             List<<%- m.poName %>> <%- m.propertyName %>AttachmentList = multiFileRefMapper.selectByRefId(<%- m.tableName %>, <%- m.columnName %>, String.valueOf(<%- slaveName %>.getId()));
             if (CollUtil.isNotEmpty(<%- m.propertyName %>AttachmentList)) {
                 List<<%- defaultAttachmentFieldInfoClassName %>> <%- m.propertyName %>AttachList = <%- m.propertyName %>AttachmentList.stream().map(AttachmentFieldInfoConvert::toVO).collect(Collectors.toList());
                 <%- slaveName %>.set<%- util.capFirst(m.propertyName) %>(<%- m.propertyName %>AttachList);
             }
-            <%_ }) -%>
+            <%_ })} -%>
         }
         <%_ } -%>
 <%_ }})} -%>
@@ -1851,7 +1855,8 @@ table.children.forEach(child => {
                 List<<%- slaveVO %>> <%- slaveName %> = result.get<%- util.capFirst(slaveName) %>();
                 if (CollUtil.isNotEmpty(<%- slaveName %>)) {
                     List<<%- defaultStringClassName %>> <%- slaveName %>List = <%- slaveName %>.stream().map(t -> String.valueOf(t.getId())).collect(Collectors.toList());
-                    <%_ slaveMultiMetaRecord[child.code].forEach(m => { -%>
+                    <%_ if (slaveMultiMetaRecord != null && slaveMultiMetaRecord[child.code] != null && slaveMultiMetaRecord[child.code].length > 0) {
+                    slaveMultiMetaRecord[child.code].forEach(m => { -%>
 
                     // 查询从表人员部门多选记录
                     List<<%- m.poName %>> <%- m.propertyName %>MultiList = <%- m.multiMapper %>.selectByRefIds(<%- m.tableName %>, <%- m.columnName %>, <%- slaveName %>List);
@@ -1861,9 +1866,10 @@ table.children.forEach(child => {
                             <%- slaveName %>VO.set<%- util.capFirst(m.propertyName) %>(<%- m.propertyName %>RefMap.get(String.valueOf(<%- slaveName %>VO.getId())));
                         }
                     }
-                    <%_ }) -%>
+                    <%_ })} -%>
 
-                    <%_ slaveAttachMetaRecord[child.code].forEach(m => { -%>
+                    <%_ if (slaveAttachMetaRecord != null && slaveAttachMetaRecord[child.code] != null && slaveAttachMetaRecord[child.code].length > 0) {
+                    slaveAttachMetaRecord[child.code].forEach(m => { -%>
 
                     // 查询从表附件
                     List<<%- m.poName %>> <%- m.propertyName %>AttachmentList = multiFileRefMapper.selectByRefIds(<%- m.tableName %>, <%- m.columnName %>, <%- slaveName %>List);
@@ -1873,27 +1879,29 @@ table.children.forEach(child => {
                             <%- slaveName %>VO.set<%- util.capFirst(m.propertyName) %>(<%- m.propertyName %>RefMap.get(String.valueOf(<%- slaveName %>VO.getId())));
                         }
                     }
-                    <%_ }) -%>
+                    <%_ })} -%>
                 }
                 <%_ } else { -%>
                 <%- slaveVO %> <%- slaveName %> = result.get<%- util.capFirst(slaveName) %>();
                 if (<%- slaveName %> != null) {
-                    <%_ slaveMultiMetaRecord[child.code].forEach(m => { -%>
+                    <%_ if (slaveMultiMetaRecord != null && slaveMultiMetaRecord[child.code] != null && slaveMultiMetaRecord[child.code].length > 0) {
+                    slaveMultiMetaRecord[child.code].forEach(m => { -%>
 
                     List<<%- m.poName %>> <%- m.propertyName %>MultiList = <%- m.multiMapper %>.selectByRefId(<%- m.tableName %>, <%- m.columnName %>, String.valueOf(<%- slaveName %>.getId()));
                     if (CollUtil.isNotEmpty(<%- m.propertyName %>MultiList)) {
                         List<<%- defaultStringClassName %>> refIds = <%- m.propertyName %>MultiList.stream().map(<%- m.poName %>::get<%- util.capFirst(m.multiField) %>).collect(Collectors.toList());
                         <%- slaveName %>.set<%- util.capFirst(m.propertyName) %>(refIds);
                     }
-                    <%_ }) -%>
-                    <%_ slaveAttachMetaRecord[child.code].forEach(m => { -%>
+                    <%_ })} -%>
+                    <%_ if (slaveAttachMetaRecord != null && slaveAttachMetaRecord[child.code] != null && slaveAttachMetaRecord[child.code].length > 0) {
+                    slaveAttachMetaRecord[child.code].forEach(m => { -%>
 
                     List<<%- m.poName %>> <%- m.propertyName %>AttachmentList = multiFileRefMapper.selectByRefId(<%- m.tableName %>, <%- m.columnName %>, String.valueOf(<%- slaveName %>.getId()));
                     if (CollUtil.isNotEmpty(<%- m.propertyName %>AttachmentList)) {
                         List<<%- defaultAttachmentFieldInfoClassName %>> <%- m.propertyName %>AttachList = <%- m.propertyName %>AttachmentList.stream().map(AttachmentFieldInfoConvert::toVO).collect(Collectors.toList());
                         <%- slaveName %>.set<%- util.capFirst(m.propertyName) %>(<%- m.propertyName %>AttachList);
                     }
-                    <%_ }) -%>
+                    <%_ })} -%>
                 }
                 <%_ } -%>
         <%_ }})} -%>
@@ -2039,7 +2047,8 @@ table.children.forEach(child => {
                     List<<%- slaveVO %>> <%- slaveName %> = result.get<%- util.capFirst(slaveName) %>();
                     if (CollUtil.isNotEmpty(<%- slaveName %>)) {
                         List<<%- defaultStringClassName %>> <%- slaveName %>List = <%- slaveName %>.stream().map(t -> String.valueOf(t.getId())).collect(Collectors.toList());
-                        <%_ slaveMultiMetaRecord[child.code].forEach(m => { -%>
+                        <%_ if (slaveMultiMetaRecord != null && slaveMultiMetaRecord[child.code] != null && slaveMultiMetaRecord[child.code].length > 0) {
+                        slaveMultiMetaRecord[child.code].forEach(m => { -%>
                         List<<%- m.poName %>> <%- m.propertyName %>MultiList = <%- m.multiMapper %>.selectByRefIds(<%- m.tableName %>, <%- m.columnName %>, <%- slaveName %>List);
                         if (CollUtil.isNotEmpty(<%- m.propertyName %>MultiList)) {
                             Map<String, List<<%- defaultStringClassName %>>> <%- m.propertyName %>RefMap = <%- m.propertyName %>MultiList.stream().collect(Collectors.groupingBy(t -> t.getRefId(), Collectors.mapping(<%- m.poName %>::get<%- util.capFirst(m.multiField) %>, Collectors.toList())));
@@ -2047,8 +2056,9 @@ table.children.forEach(child => {
                                 <%- slaveName %>VO.set<%- util.capFirst(m.propertyName) %>(<%- m.propertyName %>RefMap.get(String.valueOf(<%- slaveName %>VO.getId())));
                             }
                         }
-                        <%_ }) -%>
-                        <%_ slaveAttachMetaRecord[child.code].forEach(m => { -%>
+                        <%_ })} -%>
+                        <%_ if (slaveAttachMetaRecord != null && slaveAttachMetaRecord[child.code] != null && slaveAttachMetaRecord[child.code].length > 0) {
+                        slaveAttachMetaRecord[child.code].forEach(m => { -%>
 
                         // 查询从表附件
                         List<<%- m.poName %>> <%- m.propertyName %>AttachmentList = multiFileRefMapper.selectByRefIds(<%- m.tableName %>, <%- m.columnName %>, <%- slaveName %>List);
@@ -2058,26 +2068,28 @@ table.children.forEach(child => {
                                 <%- slaveName %>VO.set<%- util.capFirst(m.propertyName) %>(<%- m.propertyName %>RefMap.get(String.valueOf(<%- slaveName %>VO.getId())));
                             }
                         }
-                        <%_ }) -%>
+                        <%_ })} -%>
                     }
                     <%_ } else { -%>
                     <%- slaveVO %> <%- slaveName %> = result.get<%- util.capFirst(slaveName) %>();
                     if (<%- slaveName %> != null) {
-                        <%_ slaveMultiMetaRecord[child.code].forEach(m => { -%>
+                        <%_ if (slaveMultiMetaRecord != null && slaveMultiMetaRecord[child.code] != null && slaveMultiMetaRecord[child.code].length > 0) {
+                        slaveMultiMetaRecord[child.code].forEach(m => { -%>
                         List<<%- m.poName %>> <%- m.propertyName %>MultiList = <%- m.multiMapper %>.selectByRefId(<%- m.tableName %>, <%- m.columnName %>, String.valueOf(<%- slaveName %>.getId()));
                         if (CollUtil.isNotEmpty(<%- m.propertyName %>MultiList)) {
                             List<<%- defaultStringClassName %>> refIds = <%- m.propertyName %>MultiList.stream().map(<%- m.poName %>::get<%- util.capFirst(m.multiField) %>).collect(Collectors.toList());
                             <%- slaveName %>.set<%- util.capFirst(m.propertyName) %>(refIds);
                         }
-                        <%_ }) -%>
-                        <%_ slaveAttachMetaRecord[child.code].forEach(m => { -%>
+                        <%_ })} -%>
+                        <%_ if (slaveAttachMetaRecord != null && slaveAttachMetaRecord[child.code] != null && slaveAttachMetaRecord[child.code].length > 0) {
+                        slaveAttachMetaRecord[child.code].forEach(m => { -%>
 
                         List<<%- m.poName %>> <%- m.propertyName %>AttachmentList = multiFileRefMapper.selectByRefId(<%- m.tableName %>, <%- m.columnName %>, String.valueOf(<%- slaveName %>.getId()));
                         if (CollUtil.isNotEmpty(<%- m.propertyName %>AttachmentList)) {
                             List<<%- defaultAttachmentFieldInfoClassName %>> <%- m.propertyName %>AttachList = <%- m.propertyName %>AttachmentList.stream().map(AttachmentFieldInfoConvert::toVO).collect(Collectors.toList());
                             <%- slaveName %>.set<%- util.capFirst(m.propertyName) %>(<%- m.propertyName %>AttachList);
                         }
-                        <%_ }) -%>
+                        <%_ })} -%>
                     }
                     <%_ } -%>
             <%_ }})} -%>
@@ -2310,7 +2322,8 @@ table.children.forEach(child => {
         List<<%- slaveVO %>> <%- slaveName %> = result.get<%- util.capFirst(slaveName) %>();
         if (CollUtil.isNotEmpty(<%- slaveName %>)) {
             List<<%- defaultStringClassName %>> <%- slaveName %>List = <%- slaveName %>.stream().map(t -> String.valueOf(t.getId())).collect(Collectors.toList());
-            <%_ slaveMultiMetaRecord[child.code].forEach(m => { -%>
+            <%_ if (slaveMultiMetaRecord != null && slaveMultiMetaRecord[child.code] != null && slaveMultiMetaRecord[child.code].length > 0) {
+            slaveMultiMetaRecord[child.code].forEach(m => { -%>
 
             // 查询从表人员部门多选记录
             List<<%- m.poName %>> <%- m.propertyName %>MultiList = <%- m.multiMapper %>.selectByRefIds(<%- m.tableName %>, <%- m.columnName %>, <%- slaveName %>List);
@@ -2320,8 +2333,9 @@ table.children.forEach(child => {
                     <%- slaveName %>VO.set<%- util.capFirst(m.propertyName) %>(<%- m.propertyName %>RefMap.get(String.valueOf(<%- slaveName %>VO.getId())));
                 }
             }
-            <%_ }) -%>
-            <%_ slaveAttachMetaRecord[child.code].forEach(m => { -%>
+            <%_ })} -%>
+            <%_ if (slaveAttachMetaRecord != null && slaveAttachMetaRecord[child.code] != null && slaveAttachMetaRecord[child.code].length > 0) {
+            slaveAttachMetaRecord[child.code].forEach(m => { -%>
 
             // 查询从表附件
             List<<%- m.poName %>> <%- m.propertyName %>AttachmentList = multiFileRefMapper.selectByRefIds(<%- m.tableName %>, <%- m.columnName %>, <%- slaveName %>List);
@@ -2331,27 +2345,29 @@ table.children.forEach(child => {
                     <%- slaveName %>VO.set<%- util.capFirst(m.propertyName) %>(<%- m.propertyName %>RefMap.get(String.valueOf(<%- slaveName %>VO.getId())));
                 }
             }
-            <%_ }) -%>
+            <%_ })} -%>
         }
         <%_ } else { -%>
         <%- slaveVO %> <%- slaveName %> = result.get<%- util.capFirst(slaveName) %>();
         if (<%- slaveName %> != null) {
-            <%_ slaveMultiMetaRecord[child.code].forEach(m => { -%>
+            <%_ if (slaveMultiMetaRecord != null && slaveMultiMetaRecord[child.code] != null && slaveMultiMetaRecord[child.code].length > 0) {
+            slaveMultiMetaRecord[child.code].forEach(m => { -%>
 
             List<<%- m.poName %>> <%- m.propertyName %>MultiList = <%- m.multiMapper %>.selectByRefId(<%- m.tableName %>, <%- m.columnName %>, String.valueOf(<%- slaveName %>.getId()));
             if (CollUtil.isNotEmpty(<%- m.propertyName %>MultiList)) {
                 List<<%- defaultStringClassName %>> refIds = <%- m.propertyName %>MultiList.stream().map(<%- m.poName %>::get<%- util.capFirst(m.multiField) %>).collect(Collectors.toList());
                 <%- slaveName %>.set<%- util.capFirst(m.propertyName) %>(refIds);
             }
-            <%_ }) -%>
-            <%_ slaveAttachMetaRecord[child.code].forEach(m => { -%>
+            <%_ })} -%>
+            <%_ if (slaveAttachMetaRecord != null && slaveAttachMetaRecord[child.code] != null && slaveAttachMetaRecord[child.code].length > 0) {
+            slaveAttachMetaRecord[child.code].forEach(m => { -%>
 
             List<<%- m.poName %>> <%- m.propertyName %>AttachmentList = multiFileRefMapper.selectByRefId(<%- m.tableName %>, <%- m.columnName %>, String.valueOf(<%- slaveName %>.getId()));
             if (CollUtil.isNotEmpty(<%- m.propertyName %>AttachmentList)) {
                 List<<%- defaultAttachmentFieldInfoClassName %>> <%- m.propertyName %>AttachList = <%- m.propertyName %>AttachmentList.stream().map(AttachmentFieldInfoConvert::toVO).collect(Collectors.toList());
                 <%- slaveName %>.set<%- util.capFirst(m.propertyName) %>(<%- m.propertyName %>AttachList);
             }
-            <%_ }) -%>
+            <%_ })} -%>
         }
         <%_ } -%>
 <%_ }})} -%>
@@ -2471,7 +2487,8 @@ table.children.forEach(child => {
                 List<<%- slaveVO %>> <%- slaveName %> = result.get<%- util.capFirst(slaveName) %>();
                 if (CollUtil.isNotEmpty(<%- slaveName %>)) {
                     List<<%- defaultStringClassName %>> <%- slaveName %>List = <%- slaveName %>.stream().map(t -> String.valueOf(t.getId())).collect(Collectors.toList());
-                    <%_ slaveMultiMetaRecord[child.code].forEach(m => { -%>
+                    <%_ if (slaveMultiMetaRecord != null && slaveMultiMetaRecord[child.code] != null && slaveMultiMetaRecord[child.code].length > 0) {
+                    slaveMultiMetaRecord[child.code].forEach(m => { -%>
 
                     // 查询从表人员部门多选记录
                     List<<%- m.poName %>> <%- m.propertyName %>MultiList = <%- m.multiMapper %>.selectByRefIds(<%- m.tableName %>, <%- m.columnName %>, <%- slaveName %>List);
@@ -2481,8 +2498,9 @@ table.children.forEach(child => {
                             <%- slaveName %>VO.set<%- util.capFirst(m.propertyName) %>(<%- m.propertyName %>RefMap.get(String.valueOf(<%- slaveName %>VO.getId())));
                         }
                     }
-                    <%_ }) -%>
-                    <%_ slaveAttachMetaRecord[child.code].forEach(m => { -%>
+                    <%_ })} -%>
+                    <%_ if (slaveAttachMetaRecord != null && slaveAttachMetaRecord[child.code] != null && slaveAttachMetaRecord[child.code].length > 0) {
+                    slaveAttachMetaRecord[child.code].forEach(m => { -%>
 
                     // 查询从表附件
                     List<<%- m.poName %>> <%- m.propertyName %>AttachmentList = multiFileRefMapper.selectByRefIds(<%- m.tableName %>, <%- m.columnName %>, <%- slaveName %>List);
@@ -2492,26 +2510,28 @@ table.children.forEach(child => {
                             <%- slaveName %>VO.set<%- util.capFirst(m.propertyName) %>(<%- m.propertyName %>RefMap.get(String.valueOf(<%- slaveName %>VO.getId())));
                         }
                     }
-                    <%_ }) -%>
+                    <%_ })} -%>
                 }
                 <%_ } else { -%>
                 <%- slaveVO %> <%- slaveName %> = result.get<%- util.capFirst(slaveName) %>();
                 if (<%- slaveName %> != null) {
-                    <%_ slaveMultiMetaRecord[child.code].forEach(m => { -%>
+                    <%_ if (slaveMultiMetaRecord != null && slaveMultiMetaRecord[child.code] != null && slaveMultiMetaRecord[child.code].length > 0) {
+                    slaveMultiMetaRecord[child.code].forEach(m => { -%>
                     List<<%- m.poName %>> <%- m.propertyName %>MultiList = <%- m.multiMapper %>.selectByRefId(<%- m.tableName %>, <%- m.columnName %>, String.valueOf(<%- slaveName %>.getId()));
                     if (CollUtil.isNotEmpty(<%- m.propertyName %>MultiList)) {
                         List<<%- defaultStringClassName %>> refIds = <%- m.propertyName %>MultiList.stream().map(<%- m.poName %>::get<%- util.capFirst(m.multiField) %>).collect(Collectors.toList());
                         <%- slaveName %>.set<%- util.capFirst(m.propertyName) %>(refIds);
                     }
-                    <%_ }) -%>
-                    <%_ slaveAttachMetaRecord[child.code].forEach(m => { -%>
+                    <%_ })} -%>
+                    <%_ if (slaveAttachMetaRecord != null && slaveAttachMetaRecord[child.code] != null && slaveAttachMetaRecord[child.code].length > 0) {
+                    slaveAttachMetaRecord[child.code].forEach(m => { -%>
 
                     List<<%- m.poName %>> <%- m.propertyName %>AttachmentList = multiFileRefMapper.selectByRefId(<%- m.tableName %>, <%- m.columnName %>, String.valueOf(<%- slaveName %>.getId()));
                     if (CollUtil.isNotEmpty(<%- m.propertyName %>AttachmentList)) {
                         List<<%- defaultAttachmentFieldInfoClassName %>> <%- m.propertyName %>AttachList = <%- m.propertyName %>AttachmentList.stream().map(AttachmentFieldInfoConvert::toVO).collect(Collectors.toList());
                         <%- slaveName %>.set<%- util.capFirst(m.propertyName) %>(<%- m.propertyName %>AttachList);
                     }
-                    <%_ }) -%>
+                    <%_ })} -%>
                 }
                 <%_ } -%>
         <%_ }})} -%>
