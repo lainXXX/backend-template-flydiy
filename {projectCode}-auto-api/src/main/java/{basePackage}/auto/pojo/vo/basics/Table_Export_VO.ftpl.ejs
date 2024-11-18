@@ -91,7 +91,10 @@ public class <%- util.capFirst(className) %> extends VO implements Serializable 
     @JsonSerialize(using = LongJsonSerializer.class)
     <%_ } -%>
     @JsonProperty(value = "<%- field.fieldName %>")
+    <%_ if (field.fieldType == "OPTIONS_SINGLE_CHOICE") { -%>
+    private String <%- field.fieldName %>;
+    <%_ } else { -%>
     private <%- field.codeFieldType %> <%- field.fieldName %>;
-
+    <%_ } -%>
         <%_ })-%>
 }
