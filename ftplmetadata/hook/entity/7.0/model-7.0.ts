@@ -49,6 +49,7 @@ export class ModelColumn_7_0 {
     nullable: string;//能否为空
     defaultValue: string;//默认值
     dictCode: string;//字典编码
+    optionsCode: string;//字典编码
     refModelId: string;//引用模型ID
     refModelColumnId: string;//引用模型字段ID
     isSysColumn: string;//是否系统字段

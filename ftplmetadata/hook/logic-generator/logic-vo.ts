@@ -85,6 +85,8 @@ export class LogicParamBase<T> {
     name!: string;// 名称
     displayName!: string;// 显示名称
     dataDomainId!: string;// 数据域Id
+    fieldType: string;// V2版本字段类型
+    dataType: string;// V2版本数据域Id
     datatype!: string;
     isArray: boolean = false;// 是否主键
     remark: string = '';// 描述

@@ -186,6 +186,7 @@ export class InitLogicIterator extends MainIteratorHandler<string, LogicInfo_7_0
                 modelColumn70.nullable = modelField.nullable;
                 modelColumn70.defaultValue = modelField.defaultValue;
                 modelColumn70.dictCode = modelField.dictCode;
+                modelColumn70.optionsCode = modelField.optionsCode;
 
                 if (modelList != null && modelList.length > 0) {
                     const refModel = modelList.filter(model => model.code == modelField.refModelCode);
