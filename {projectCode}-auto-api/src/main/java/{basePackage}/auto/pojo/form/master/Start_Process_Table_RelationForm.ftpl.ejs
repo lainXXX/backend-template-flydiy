@@ -48,7 +48,12 @@ public class <%- util.capFirst(className) + SUFFIX_CLASS_NAME %> extends FORM im
             return;
         }
         let masterFieldType = field.codeFieldType;
-        masterFieldType = field.dataDomainId === 'FILE_ATTACHMENT' || field.fieldType === 'FILE_IMAGE' ? 'List<AttachmentFieldInfo>' : masterFieldType; -%>
+        if (field.fieldType === 'FILE_ATTACHMENT' || field.fieldType === 'FILE_IMAGE') {
+            masterFieldType = 'List<AttachmentFieldInfo>';
+        } else if (field.fieldType === 'LOCATION_ADDRESS') {
+            masterFieldType = 'AddressFieldInfo';
+        }
+-%>
     /**
      * <%- field.displayName %>
      */
@@ -122,7 +127,11 @@ public class <%- util.capFirst(className) + SUFFIX_CLASS_NAME %> extends FORM im
                 return
             }
             let slaveParamType = field.codeFieldType;
-            slaveParamType = field.fieldType === 'FILE_ATTACHMENT' || field.fieldType === 'FILE_IMAGE' ? 'List<AttachmentFieldInfo>' : slaveParamType;
+            if (field.fieldType === 'FILE_ATTACHMENT' || field.fieldType === 'FILE_IMAGE') {
+                slaveParamType = 'List<AttachmentFieldInfo>';
+            } else if (field.fieldType === 'LOCATION_ADDRESS') {
+                slaveParamType = 'AddressFieldInfo';
+            }
     -%>
         /**
          * <%- field.displayName %>
