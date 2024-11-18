@@ -822,11 +822,23 @@ export class InitLogicIteratorItem extends MainIteratorItemHandler<string, Logic
             result.propertyType = "List<String>";
         }  else if (paramV7.fieldType == 'DATETIME') {
             result.propertyType = "Date";
-        } else if (paramV7.fieldType == 'OPTIONS_SINGLE_CHOICE' || paramV7.fieldType == 'OPTIONS_MULTIPLE_CHOICE') {
+        } else if (paramV7.fieldType == 'OPTIONS_SINGLE_CHOICE') {
             // const modelColumn = modelColumns.find(m => m.id === paramV7.entityAttrId);
             const modelColumn = modelColumnMap[paramV7.entityAttrId];
             if (modelColumn != null) {
                 result.propertyType = util.capFirst(modelColumn.optionsCode) + "Enum";
+            } else {
+                if (paramV7.dataType == "VARCHAR") {
+                    result.propertyType = "String";
+                } else if (paramV7.dataType == "INT") {
+                    result.propertyType = "Integer";
+                }
+            }
+        } else if (paramV7.fieldType == 'OPTIONS_MULTIPLE_CHOICE') {
+            // const modelColumn = modelColumns.find(m => m.id === paramV7.entityAttrId);
+            const modelColumn = modelColumnMap[paramV7.entityAttrId];
+            if (modelColumn != null) {
+                result.propertyType = "String";
             } else {
                 if (paramV7.dataType == "VARCHAR") {
                     result.propertyType = "String";
@@ -906,11 +918,23 @@ export class InitLogicIteratorItem extends MainIteratorItemHandler<string, Logic
             result.propertyType = "List<String>";
         }  else if (paramV7.fieldType == 'DATETIME') {
             result.propertyType = "Date";
-        } else if (paramV7.fieldType == 'OPTIONS_SINGLE_CHOICE' || paramV7.fieldType == 'OPTIONS_MULTIPLE_CHOICE') {
+        } else if (paramV7.fieldType == 'OPTIONS_SINGLE_CHOICE') {
             // const modelColumn = modelColumns.find(m => m.id === paramV7.entityAttrId);
             const modelColumn = modelColumnMap[paramV7.entityAttrId];
             if (modelColumn != null) {
                 result.propertyType = util.capFirst(modelColumn.optionsCode) + "Enum";
+            } else {
+                if (paramV7.dataType == "VARCHAR") {
+                    result.propertyType = "String";
+                } else if (paramV7.dataType == "INT") {
+                    result.propertyType = "Integer";
+                }
+            }
+        } else if (paramV7.fieldType == 'OPTIONS_MULTIPLE_CHOICE') {
+            // const modelColumn = modelColumns.find(m => m.id === paramV7.entityAttrId);
+            const modelColumn = modelColumnMap[paramV7.entityAttrId];
+            if (modelColumn != null) {
+                result.propertyType = "String";
             } else {
                 if (paramV7.dataType == "VARCHAR") {
                     result.propertyType = "String";
