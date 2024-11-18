@@ -1048,8 +1048,7 @@ public class <%- className %>Convert {
 
             List<<%- util.capFirst(tableClassNamePrefix + child.code) %>QueryRule> <%- util.uncapFirst(tableClassNamePrefix + slaveName) %> = new ArrayList<>();
 
-            <%_ const table = fn.getTable(util.capFirst(child.code))
-            table.modelFields.forEach(item => {
+            <%_ child.modelFields.forEach(item => {
                 if (item.fieldType === 'RELATION_MS_SLAVE') {
                     return
                 }
@@ -1065,7 +1064,7 @@ public class <%- className %>Convert {
             <%- util.uncapFirst(tableClassNamePrefix + slaveName) %>.add(<%- util.uncapFirst(tableClassNamePrefix + child.code) %>QueryRule<%- num %>);
 
             <%_ num = num + 1
-            if (item.codeFieldType === 'String' || item.codeFieldType === 'Long' || item.codeFieldType === 'Date' || item.codeFieldType === 'Integer' || item.codeFieldType === 'List<String>' || item.codeFieldType === 'BigDecimal') {-%>
+            if (item.codeFieldType === 'String' || item.codeFieldType === 'Long' || item.codeFieldType === 'Date' || item.codeFieldType === 'Integer' || item.codeFieldType === 'BigDecimal') {-%>
             <%- util.capFirst(tableClassNamePrefix + child.code) %>QueryRule <%- util.uncapFirst(tableClassNamePrefix + child.code) %>QueryRule<%- num %> = new <%- util.capFirst(tableClassNamePrefix + child.code) %>QueryRule();
 
             <%- util.uncapFirst(tableClassNamePrefix + child.code) %>QueryRule<%- num %>.setColumnName("<%- item.columnName%>");
@@ -1115,7 +1114,7 @@ public class <%- className %>Convert {
 
             <%- util.uncapFirst(tableClassNamePrefix + masterClassName) %>QueryRuleList.add(<%- util.uncapFirst(tableClassNamePrefix + masterClassName) %>QueryRule<%- num %>);
             <%_ num = num + 1
-            if (item.codeFieldType === 'String' || item.codeFieldType === 'Long' || item.codeFieldType === 'Date' || item.codeFieldType === 'Integer' || item.codeFieldType === 'List<String>'|| item.codeFieldType === 'BigDecimal') { %>
+            if (item.codeFieldType === 'String' || item.codeFieldType === 'Long' || item.codeFieldType === 'Date' || item.codeFieldType === 'Integer' || item.codeFieldType === 'BigDecimal') { %>
             <%- util.capFirst(tableClassNamePrefix + masterClassName) %>QueryRule <%- util.uncapFirst(tableClassNamePrefix + masterClassName) %>QueryRule<%- num %> = new <%- util.capFirst(tableClassNamePrefix + masterClassName) %>QueryRule();
             <%- util.uncapFirst(tableClassNamePrefix + masterClassName) %>QueryRule<%- num %>.setColumnName("<%- item.columnName%>");
             <%- util.uncapFirst(tableClassNamePrefix + masterClassName) %>QueryRule<%- num %>.setSearchType(queryRulesMap.get("<%- util.capFirst(masterClassName) %>").get("<%- item.fieldName %>_List"));
