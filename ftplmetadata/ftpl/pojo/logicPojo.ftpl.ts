@@ -72,7 +72,7 @@ export class LogicPojoFtpl extends MainHandler {
         commonImports.push(`import ${projectInfo.basePackage}.auto.pojo.form.system.*;`);
         commonImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.system.*;`);
         commonImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.system.*;`);
-        commonImports.push(`import ${projectInfo.basePackage}.auto.pojo.common.AttachmentFieldInfo;`);
+        commonImports.push(`import ${projectInfo.basePackage}.auto.pojo.common.*;`);
 
         for (const api of apis) {
             const apiDefinitions: any[] = api.apiDefinitions;
