@@ -575,7 +575,7 @@ export class TableRelationIteratorItemFtpl extends MainIteratorItemHandler<Model
         if (hasAttachmentField) {
             tableRelationServiceImports.push(`import ${projectInfo.basePackage}.auto.dao.MultiFileRefMapper;`);
             tableRelationServiceImports.push(`import ${projectInfo.basePackage}.auto.pojo.po.MultiFileRefPO;`);
-            tableRelationServiceImports.push(`import ${projectInfo.basePackage}.auto.pojo.common.AttachmentFieldInfo;`);
+            tableRelationServiceImports.push(`import ${projectInfo.basePackage}.auto.pojo.common.*;`);
             tableRelationServiceImports.push(`import ${projectInfo.basePackage}.auto.convert.system.AttachmentFieldInfoConvert;`);
         }
 

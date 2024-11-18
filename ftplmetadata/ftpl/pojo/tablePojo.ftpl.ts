@@ -68,8 +68,7 @@ export class TablePojoFtpl extends MainHandler {
             // pojo需要导入的包
             let pojoImports: string[] = [];
             pojoImports.push(`import ${projectInfo.basePackage}.auto.enums.*;`);
-            pojoImports.push(`import ${projectInfo.basePackage}.auto.pojo.common.AttachmentFieldInfo;`);
-            pojoImports.push(`import ${projectInfo.basePackage}.auto.pojo.common.AddressFieldInfo;`);
+            pojoImports.push(`import ${projectInfo.basePackage}.auto.pojo.common.*;`);
             pojoImports.push(`import ${projectInfo.basePackage}.auto.extend.mybatis.typehandler.JacksonTypeHandler;`);
 
             // po
