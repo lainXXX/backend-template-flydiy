@@ -169,8 +169,7 @@ let optimisticLockType = null
 
 <%# 验证字段组合唯一性是否重复 -%>
 <%_ if (table.modelUniqueIndex && table.modelUniqueIndex.length > 0) { -%>
-
-// 验证字段组合唯一性是否重复
+        // 验证字段组合唯一性是否重复
 <%_ table.modelUniqueIndex.forEach((complexIndex, cidx) => {
     let pairStr = "";
     complexIndex.columns.forEach((col, idx) => {
@@ -1066,7 +1065,6 @@ table.children.forEach(child => {
                     multiFileRefMapper.deleteByRefIds(<%- m.tableName %>, <%- m.columnName %>, attachRefIds);
                     <%_ })} -%>
                 }
-
 <%_ });} -%>
             }
         }
@@ -1672,7 +1670,7 @@ table.children.forEach(child => {
         <%- util.capFirst(child.code) %>PO <%- util.uncapFirst(slaveName) %>PO = <%- util.uncapFirst(tableClassNamePrefix + child.code) %>Mapper.logicSelectById(record.get<%- util.capFirst(child.masterRelationField.fieldName) %>());
 
     <%_ } else { -%>
-        <%- util.capFirst(child.code) %>PO <%- util.uncapFirst(slaveName) %>PO = <%- util.uncapFirst(tableClassNamePrefix + child.code) %>Mapper.selectById(record.get<%- util.capFirst(child.relationField.refModelFieldName) %>());
+        <%- util.capFirst(child.code) %>PO <%- util.uncapFirst(slaveName) %>PO = <%- util.uncapFirst(tableClassNamePrefix + child.code) %>Mapper.selectById(record.get<%- util.capFirst(child.masterRelationField.fieldName) %>());
 
     <%_ } -%>
                 <%_ convertParamStr = convertParamStr + ", " + util.uncapFirst(slaveName) + "PO" -%>
@@ -2290,13 +2288,13 @@ table.children.forEach(child => {
         <%- util.capFirst(child.code) %>PO <%- util.uncapFirst(slaveName) %>PO = <%- util.uncapFirst(tableClassNamePrefix + child.code) %>Mapper.logicSelectById(record.get<%- util.capFirst(child.masterRelationField.fieldName) %>());
 
     <%_ } else { -%>
-        <%- util.capFirst(child.code) %>PO <%- util.uncapFirst(slaveName) %>PO = <%- util.uncapFirst(tableClassNamePrefix + child.code) %>Mapper.selectById(record.get<%- util.capFirst(child.relationField.refModelFieldName) %>());
+        <%- util.capFirst(child.code) %>PO <%- util.uncapFirst(slaveName) %>PO = <%- util.uncapFirst(tableClassNamePrefix + child.code) %>Mapper.selectById(record.get<%- util.capFirst(child.masterRelationField.fieldName) %>());
 
     <%_ }
         convertParamStr3 = convertParamStr3 + ", " + util.uncapFirst(slaveName) + "PO";
         }
 });} -%>
-        // 转换VOfindById(
+        // 转换VO
         <%- className %>ListOneVO result = <%- className %>Convert.toListOneVo(<%- convertParamStr3 %>);
 
 <%_ if (multiMeta.length > 0) {
@@ -2799,7 +2797,7 @@ table.children.forEach(child => {
                 }
                 pairStr = pairStr + 'Pair.of(' + slavePOClassName + '::get' + uniqueName + ', ' + uniqueValue + ')';
             });  -%>
-                DataCheckUtil.checkUniIndex(<%-util.uncapFirst(code)%>Mapper, <%- table.modelConfig.enableLogicDelete -%>, DataCheckUtil.of(<%-pairStr %>));
+                    DataCheckUtil.checkUniIndex(<%-util.uncapFirst(code)%>Mapper, <%- table.modelConfig.enableLogicDelete -%>, DataCheckUtil.of(<%-pairStr %>));
         <%_ });
     }  -%>
                     <%- code %>PO slavePO = <%- className %>Convert.toPo(slaveForm);
