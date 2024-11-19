@@ -264,8 +264,9 @@ fields.forEach(field =>{
         <%_ } else if (field.bizType === 'AUDIT_ORG_BY') { -%>
     @OrganizationBy
     @TableField(value = "<%- field.columnName %>", fill = FieldFill.INSERT)
-    <%_ } else if (field.fieldType == "DATETIME" && field.bizType === 'COMMON') { -%>
-    @CreationTimestamp
+    <%_ } else if (field.fieldType == "DATETIME" && field.bizType === 'COMMON' && field.defaultValue !== undefined && field.defaultValue !== '') { -%>
+    @CreatedDate
+    @TableField(value = "<%- field.columnName %>", fill = FieldFill.INSERT)
         <%_ } else if (field.bizType === 'DELETED') { -%>
     <%_ if (field.codeFieldType === "Long" && field.fieldType === 'TIMESTAMP') { -%>
                         <%_ if (databaseType === 'POSTGRESQL') { -%>

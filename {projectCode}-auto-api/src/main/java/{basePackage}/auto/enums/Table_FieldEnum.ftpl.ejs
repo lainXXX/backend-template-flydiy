@@ -26,19 +26,11 @@ import com.alibaba.fastjson2.annotation.JSONField;
 public enum <%- className %> implements <%- interfaceType %>, IEnum {
     <%_ if (option.optionDataList && option.optionDataList.length > 0) {
         option.optionDataList.forEach(em => { -%>
-<%_ if (enumType == 'number') { -%>
 
     /**
      * <%- em.name %>
      */
-    <%-util.toUpperCase(em.code) %>(<%- em.code %>, "<%- em.name %>"),
-<%_ } else { -%>
-
-    /**
-     * <%- em.name %>
-     */
-    <%-util.toUpperCase(em.code) %>("<%- em.code %>", "<%- em.name %>"),
-<%_ } -%>
+    <%- util.toUpperCase(className + '_' + em.code) %>("<%- em.code %>", "<%- em.name %>"),
         <%_ }) -%>
     <%_ } -%>
     ;
@@ -61,8 +53,8 @@ public enum <%- className %> implements <%- interfaceType %>, IEnum {
      * @param desc 枚举描述
      * @return 枚举
      */
-    public static <%-className %> getCodeByDesc(String desc) {
-        for (<%-className %> value : <%-className %>.values()) {
+    public static <%- className %> getCodeByDesc(String desc) {
+        for (<%- className %> value : <%- className %>.values()) {
             if (StrUtil.equals(desc, value.getDesc())) {
                 return value;
             }
