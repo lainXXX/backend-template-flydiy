@@ -169,8 +169,7 @@ let optimisticLockType = null
 
 <%# 验证字段组合唯一性是否重复 -%>
 <%_ if (table.modelUniqueIndex && table.modelUniqueIndex.length > 0) { -%>
-
-// 验证字段组合唯一性是否重复
+        // 验证字段组合唯一性是否重复
 <%_ table.modelUniqueIndex.forEach((complexIndex, cidx) => {
     let pairStr = "";
     complexIndex.columns.forEach((col, idx) => {
@@ -1066,7 +1065,6 @@ table.children.forEach(child => {
                     multiFileRefMapper.deleteByRefIds(<%- m.tableName %>, <%- m.columnName %>, attachRefIds);
                     <%_ })} -%>
                 }
-
 <%_ });} -%>
             }
         }
@@ -2799,7 +2797,7 @@ table.children.forEach(child => {
                 }
                 pairStr = pairStr + 'Pair.of(' + slavePOClassName + '::get' + uniqueName + ', ' + uniqueValue + ')';
             });  -%>
-                DataCheckUtil.checkUniIndex(<%-util.uncapFirst(code)%>Mapper, <%- table.modelConfig.enableLogicDelete -%>, DataCheckUtil.of(<%-pairStr %>));
+                    DataCheckUtil.checkUniIndex(<%-util.uncapFirst(code)%>Mapper, <%- table.modelConfig.enableLogicDelete -%>, DataCheckUtil.of(<%-pairStr %>));
         <%_ });
     }  -%>
                     <%- code %>PO slavePO = <%- className %>Convert.toPo(slaveForm);
