@@ -208,7 +208,7 @@ public class <%- util.capFirst(utilClassName) %> {
         -%>
         lambdaWrapper.leftJoin(<%- util.capFirst(child.code) %>PO.class, "<%- t %>", on -> on.eq(<%- util.capFirst(child.code) %>PO::<%- 'get' + util.capFirst(child.relationField.fieldName) %>, <%- util.capFirst(masterClassName) %>PO::<%- 'get' + util.capFirst(child.relationField.refModelFieldName != null ? child.relationField.refModelFieldName : child.masterRelationField.fieldName) %>).eq("<%- t %>.<%- logicColumnName -%>", <%- logicValue %>));
         <%_ } else { -%>
-        lambdaWrapper.leftJoin(<%- util.capFirst(child.code) %>PO.class, "<%- t %>", <%- util.capFirst(child.code) %>PO::<%- 'get' + util.capFirst(child.relationField.fieldName) %>, <%- util.capFirst(masterClassName) %>PO::<%- 'get' + util.capFirst(child.relationField.refModelFieldName) %>);
+        lambdaWrapper.leftJoin(<%- util.capFirst(child.code) %>PO.class, "<%- t %>", <%- util.capFirst(child.code) %>PO::<%- 'get' + util.capFirst(child.relationField.fieldName) %>, <%- util.capFirst(masterClassName) %>PO::<%- 'get' + util.capFirst(child.relationField.refModelFieldName != null ? child.relationField.refModelFieldName : child.masterRelationField.fieldName) %>);
         <%_ } -%>
 
         <%_ if (slaveFields != null && slaveFields.length > 0) { -%>

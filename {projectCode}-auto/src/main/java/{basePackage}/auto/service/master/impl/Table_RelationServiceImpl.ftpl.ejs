@@ -1670,7 +1670,7 @@ table.children.forEach(child => {
         <%- util.capFirst(child.code) %>PO <%- util.uncapFirst(slaveName) %>PO = <%- util.uncapFirst(tableClassNamePrefix + child.code) %>Mapper.logicSelectById(record.get<%- util.capFirst(child.masterRelationField.fieldName) %>());
 
     <%_ } else { -%>
-        <%- util.capFirst(child.code) %>PO <%- util.uncapFirst(slaveName) %>PO = <%- util.uncapFirst(tableClassNamePrefix + child.code) %>Mapper.selectById(record.get<%- util.capFirst(child.relationField.refModelFieldName) %>());
+        <%- util.capFirst(child.code) %>PO <%- util.uncapFirst(slaveName) %>PO = <%- util.uncapFirst(tableClassNamePrefix + child.code) %>Mapper.selectById(record.get<%- util.capFirst(child.masterRelationField.fieldName) %>());
 
     <%_ } -%>
                 <%_ convertParamStr = convertParamStr + ", " + util.uncapFirst(slaveName) + "PO" -%>
@@ -2288,13 +2288,13 @@ table.children.forEach(child => {
         <%- util.capFirst(child.code) %>PO <%- util.uncapFirst(slaveName) %>PO = <%- util.uncapFirst(tableClassNamePrefix + child.code) %>Mapper.logicSelectById(record.get<%- util.capFirst(child.masterRelationField.fieldName) %>());
 
     <%_ } else { -%>
-        <%- util.capFirst(child.code) %>PO <%- util.uncapFirst(slaveName) %>PO = <%- util.uncapFirst(tableClassNamePrefix + child.code) %>Mapper.selectById(record.get<%- util.capFirst(child.relationField.refModelFieldName) %>());
+        <%- util.capFirst(child.code) %>PO <%- util.uncapFirst(slaveName) %>PO = <%- util.uncapFirst(tableClassNamePrefix + child.code) %>Mapper.selectById(record.get<%- util.capFirst(child.masterRelationField.fieldName) %>());
 
     <%_ }
         convertParamStr3 = convertParamStr3 + ", " + util.uncapFirst(slaveName) + "PO";
         }
 });} -%>
-        // 转换VOfindById(
+        // 转换VO
         <%- className %>ListOneVO result = <%- className %>Convert.toListOneVo(<%- convertParamStr3 %>);
 
 <%_ if (multiMeta.length > 0) {
