@@ -136,20 +136,21 @@ public class <%- className %>PO extends SimpleTreePO<<%- className %>PO, <%- idT
 public class <%- className %>PO extends <%- inheritClass %><%- implementInterface %> {
 <%_ } -%>
     private static final long serialVersionUID = 1L;
+
     <%_ if(modelConfig && modelConfig.enableTreeStructure) { -%>
         <%_ if(idType == 'Long') { -%>
     /**
      * 根节点编号
      */
     public static final Long ROOT_ID = 0L;
+
         <%_ } else { -%>
     /**
      * 根节点编号
      */
     public static final String ROOT_ID = "0";
+
         <%_ } -%>
-
-
     <%_ } -%>
 <%_ let hasGenerateTable = false;
 let treeName = '';
@@ -172,27 +173,29 @@ fields.forEach(field =>{
      * 人员部门选项多选/附件 表名唯一标识：表名
      */
     public static final String TABLE_NAME = "<%- entityMetadata.name %>";
+
         <%_ }}
     if (field.fieldType === 'USER_MULTIPLE_CHOICE' || field.fieldType === 'DEPT_MULTIPLE_CHOICE' || field.fieldType === 'OPTIONS_MULTIPLE_CHOICE') { -%>
     /**
      * 人员部门选项多选字段唯一标识：<%- field.displayName %>
      */
     public static final String <%- util.toUpperCase(field.columnName) + '_NAME' %> = "<%- field.columnName %>";
+
     <%_ }
     if (field.fieldType === 'FILE_ATTACHMENT' || field.fieldType == "FILE_IMAGE") { -%>
     /**
      * 附件字段唯一标识：<%- field.displayName %>
      */
     public static final String <%- util.toUpperCase(field.columnName) + '_NAME' %> = "<%- field.columnName %>";
+
 <%_ }
     if (field.fieldType === 'LOCATION_ADDRESS') { -%>
     /**
     * 地址字段唯一标识：<%- field.displayName %>
     */
     public static final String <%- util.toUpperCase(field.columnName) + '_NAME' %> = "<%- field.columnName %>";
+
 <%_ }}) -%>
-
-
 <%_
     let primaryField = null
     fields.forEach(field =>{
@@ -264,10 +267,14 @@ fields.forEach(field =>{
         <%_ } else if (field.bizType === 'AUDIT_ORG_BY') { -%>
     @OrganizationBy
     @TableField(value = "<%- field.columnName %>", fill = FieldFill.INSERT)
-    <%_ } else if (field.fieldType == "DATETIME" && field.bizType === 'COMMON' && field.defaultValue !== undefined && field.defaultValue !== '') { -%>
+    <%_ } else if (field.fieldType == "DATETIME" && field.bizType === 'COMMON') { -%>
+            <%_ if (field.defaultValue !== undefined && field.defaultValue !== '') { -%>
     @CreatedDate
     @TableField(value = "<%- field.columnName %>", fill = FieldFill.INSERT)
-        <%_ } else if (field.bizType === 'DELETED') { -%>
+            <%_ } else { -%>
+    @TableField(value = "<%- field.columnName %>")
+            <%_ } -%>
+    <%_ } else if (field.bizType === 'DELETED') { -%>
     <%_ if (field.codeFieldType === "Long" && field.fieldType === 'TIMESTAMP') { -%>
                         <%_ if (databaseType === 'POSTGRESQL') { -%>
     @TableLogicField(value = "0", delval = "floor(extract(epoch from now())*1000)")
