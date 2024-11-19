@@ -79,11 +79,7 @@ public class <%- util.capFirst(className) %> extends VO implements Serializable 
     @JsonSerialize(using = LongJsonSerializer.class)
     <%_ } -%>
     <%_ if (field.fieldType == "OPTIONS_SINGLE_CHOICE") { -%>
-        <%_ if (field.dataType != 'VARCHAR') { -%>
-    @JsonSerialize(using = IntegerEnumSerializer.class)
-        <%_ } else { -%>
     @JsonSerialize(using = StringEnumSerializer.class)
-        <%_ } -%>
     <%_ } -%>
     @JsonProperty(value = "<%- field.fieldName %>")
     private <%- field.codeFieldType %> <%- util.toCamelCase(field.fieldName, false) %>;
