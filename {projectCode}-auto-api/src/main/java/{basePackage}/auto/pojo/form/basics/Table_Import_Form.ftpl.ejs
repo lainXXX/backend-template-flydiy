@@ -71,15 +71,7 @@ public class <%- util.capFirst(className) %> extends FORM implements Serializabl
      */
     @ApiModelProperty("<%- field.displayName %>")
         <%_ if (field.fieldType == "OPTIONS_SINGLE_CHOICE" || field.fieldType == "OPTIONS_MULTIPLE_CHOICE") { -%>
-            <%_ if (field.fieldType == "OPTIONS_MULTIPLE_CHOICE" && field.dataType == 'VARCHAR') { -%>
-    @JsonDeserialize(using = StringEnumArrayDeserializer.class)
-            <%_ } else if (field.fieldType == "OPTIONS_MULTIPLE_CHOICE") { -%>
-    @JsonDeserialize(using = IntegerEnumArrayDeserializer.class)
-            <%_ } else if (field.fieldType == "OPTIONS_SINGLE_CHOICE" && field.dataType != 'VARCHAR') { -%>
-    @JsonDeserialize(using = IntegerEnumDeserializer.class)
-            <%_ } else { -%>
     @JsonDeserialize(using = StringEnumDeserializer.class)
-            <%_ } -%>
         <%_ } -%>
         <%_ if (field.validateRule != null && field.validateRule != '') { -%>
     <%- field.validateRule %>

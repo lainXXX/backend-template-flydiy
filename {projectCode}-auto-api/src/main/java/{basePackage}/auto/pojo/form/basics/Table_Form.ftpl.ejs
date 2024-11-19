@@ -69,16 +69,8 @@ public class <%- util.capFirst(className) %> extends FORM implements Serializabl
      * <%- field.displayName %>
      */
     @ApiModelProperty("<%- field.displayName %>")
-        <%_ if (field.fieldType == "OPTIONS_SINGLE_CHOICE" || field.fieldType == "OPTIONS_MULTIPLE_CHOICE") { -%>
-            <%_ if (field.fieldType == "OPTIONS_MULTIPLE_CHOICE" && field.dataType == 'VARCHAR') { -%>
-    @JsonDeserialize(using = StringEnumArrayDeserializer.class)
-            <%_ } else if (field.fieldType == "OPTIONS_MULTIPLE_CHOICE") { -%>
-    @JsonDeserialize(using = IntegerEnumArrayDeserializer.class)
-            <%_ } else if (field.fieldType == "OPTIONS_SINGLE_CHOICE" && field.enumType != 'VARCHAR') { -%>
-    @JsonDeserialize(using = IntegerEnumDeserializer.class)
-            <%_ } else { -%>
+        <%_ if (field.fieldType == "OPTIONS_SINGLE_CHOICE") { -%>
     @JsonDeserialize(using = StringEnumDeserializer.class)
-            <%_ } -%>
         <%_ } -%>
         <%_ if (!field.nullable && paramType == 'String' && !field.isSys) { -%>
     @NotBlank(message = "<%- field.fieldName %>不能为空")

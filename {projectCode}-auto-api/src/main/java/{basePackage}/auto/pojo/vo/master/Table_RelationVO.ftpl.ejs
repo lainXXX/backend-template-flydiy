@@ -69,14 +69,10 @@ public class <%- util.capFirst(className) + SUFFIX_CLASS_NAME %> extends VO impl
     @JsonSerialize(using = LongJsonSerializer.class)
     <%_ } -%>
     <%_ if (field.fieldType === 'OPTIONS_SINGLE_CHOICE') { -%>
-        <%_ if (field.dataType === 'VARCHAR') { -%>
-    @JsonSerialize(using = IntegerEnumSerializer.class)
-        <%_ } else { -%>
     @JsonSerialize(using = StringEnumSerializer.class)
-        <%_ } -%>
     <%_ } -%>
     @ApiModelProperty("<%- field.fieldName %>")
-    <%_ if (field.fieldType === 'USER_MULTIPLE_CHOICE' || field.fieldType === 'DEPT_MULTIPLE_CHOICE') { -%>
+    <%_ if (field.fieldType === 'USER_MULTIPLE_CHOICE' || field.fieldType === 'DEPT_MULTIPLE_CHOICE' || field.fieldType === 'OPTIONS_MULTIPLE_CHOICE') { -%>
     private List<String> <%- field.fieldName %>;
     <%_ } else { -%>
     private <%- masterFieldType %> <%- field.fieldName %>;
@@ -147,14 +143,10 @@ public class <%- util.capFirst(className) + SUFFIX_CLASS_NAME %> extends VO impl
         @JsonSerialize(using = LongJsonSerializer.class)
         <%_ } -%>
         <%_ if (field.fieldType === 'OPTIONS_SINGLE_CHOICE') { -%>
-            <%_ if (field.dataType === 'VARCHAR') { -%>
-        @JsonSerialize(using = IntegerEnumSerializer.class)
-            <%_ } else { -%>
         @JsonSerialize(using = StringEnumSerializer.class)
-            <%_ } -%>
         <%_ } -%>
         @ApiModelProperty("<%- field.displayName %>")
-        <%_ if (field.fieldType === 'USER_MULTIPLE_CHOICE' || field.fieldType === 'DEPT_MULTIPLE_CHOICE') { -%>
+        <%_ if (field.fieldType === 'USER_MULTIPLE_CHOICE' || field.fieldType === 'DEPT_MULTIPLE_CHOICE' || field.fieldType === 'OPTIONS_MULTIPLE_CHOICE') { -%>
         private List<String> <%- field.fieldName %>;
         <%_ } else { -%>
         private <%- slaveFieldType %> <%- field.fieldName %>;
