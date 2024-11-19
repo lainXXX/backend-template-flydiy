@@ -147,6 +147,11 @@ export class InputParam_6_0 extends ApiParamBase<InputParam_6_0> {
     dataDomainId: string;
 
     /**
+     * 数据域id
+     */
+    fieldType: string;
+
+    /**
      * 表字段类型
      */
     columnType: string;
@@ -170,6 +175,11 @@ export class OutParam_6_0 extends ApiParamBase<OutParam_6_0> {
      * 数据域id
      */
     dataDomainId: string;
+
+    /**
+     * 数据域id
+     */
+    fieldType: string;
 
     /**
      * 表字段类型

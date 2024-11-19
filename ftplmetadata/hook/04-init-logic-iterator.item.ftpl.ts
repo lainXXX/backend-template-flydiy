@@ -815,6 +815,7 @@ export class InitLogicIteratorItem extends MainIteratorItemHandler<string, Logic
         result.parentId = paramV7.parentId;
         result.buildIn = paramV7.isBuildIn === '1';
         result.dataDomainId = paramV7.dataDomainId;
+        result.fieldType = paramV7.fieldType;
         // 兼容V2版本的OPTION类型
         if (paramV7.fieldType == 'LOCATION_ADDRESS') {
             result.propertyType = "AddressFieldInfo";
@@ -912,6 +913,7 @@ export class InitLogicIteratorItem extends MainIteratorItemHandler<string, Logic
         result.logicId = paramV7.logicId;
         result.parentId = paramV7.parentId;
         result.dataDomainId = paramV7.dataDomainId;
+        result.fieldType = paramV7.fieldType;
         if (paramV7.fieldType == 'LOCATION_ADDRESS') {
             result.propertyType = "AddressFieldInfo";
         } else if (paramV7.fieldType == 'TAG') {
