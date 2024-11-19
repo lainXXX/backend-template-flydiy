@@ -72,8 +72,10 @@ public class <%- util.capFirst(utilClassName) %> {
             }
             if (masterField.fieldType === 'OPTIONS_MULTIPLE_CHOICE') {
                 masterOptions.push(masterField) -%>
-        lambdaWrapper.leftJoin("t_multi_option_ref AS t<%- x %> ON t<%- x %>.ref_id = t.id AND t<%- x %>.table_name like \"<%- tableName %>%\" AND t<%- x %>.field_name like \"<%- masterField.columnName  %>%\" ");
+        if (CollUtil.isNotEmpty(query.get<%- util.capFirst(masterField.fieldName) %>())) {
+            lambdaWrapper.leftJoin("t_multi_option_ref AS t<%- x %> ON t<%- x %>.ref_id = t.id AND t<%- x %>.table_name like \"<%- tableName %>%\" AND t<%- x %>.field_name like \"<%- masterField.columnName  %>%\" ");
             lambdaWrapper.in("t<%- x %>.string_value", query.get<%- util.capFirst(masterField.fieldName) %>());
+        }
 
             <%_ x = x +1;
                 continue;
@@ -82,10 +84,13 @@ public class <%- util.capFirst(utilClassName) %> {
             <%_ if (masterField.bizType === 'DELETED') {
                     if (masterField.fieldType === 'NUMBER' || masterField.fieldType === 'TIMESTAMP') {-%>
         lambdaWrapper.eq("t.<%- masterField.columnName -%>", 0);
+
                 <%_ } else if (masterField.fieldType === 'BOOL'){ -%>
         lambdaWrapper.eq("t.<%- masterField.columnName -%>", false);
+
                 <%_ } else if (masterField.fieldType === 'TEXT'){ -%>
         lambdaWrapper.eq("t.<%- masterField.columnName -%>", "0");
+
                 <%_ } -%>
                 <%_ } else if (masterField.searchType == null || masterField.searchType == '' || masterField.searchType == undefined) { -%>
         lambdaWrapper.eq(ObjectUtil.isNotEmpty(query.get<%- util.capFirst(masterField.fieldName) %>()), "<%- 't.' + masterField.columnName -%>", query.get<%- util.capFirst(masterField.fieldName) %>());
