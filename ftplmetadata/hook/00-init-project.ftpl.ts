@@ -99,7 +99,7 @@ export class InitProject extends MainHandler {
         projectInfo.workId = project.workId;
         projectInfo.isSyncDict = true;
         if (project.templateCode === 'server-runtime' || project.templateCode === 'server-runtime-mda') {
-            projectInfo.templateCode === 'server-runtime';
+            projectInfo.templateCode = 'server-runtime';
         } else {
             projectInfo.templateCode = project.templateCode;
         }
