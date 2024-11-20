@@ -92,12 +92,12 @@ export class TableServiceIteratorItemFtpl extends MainIteratorItemHandler<Model_
         let treeClassName = null;
         // 是否有树形接口
         let enableTreeList = false;
-        // table.fields.forEach(field => {
-        //     if (field.enableTreeList === '1') {
-        //         enableTreeList = true;
-        //         treeClassName = util.capFirst(logicClassNamePrefix) + table.table.className;
-        //     }
-        // })
+        table.modelFields.forEach(field => {
+            if (field.fieldType === 'TREE') {
+                enableTreeList = true;
+                treeClassName = table.code;
+            }
+        })
 
         // 公共导包
         let commonImports: string[] = [];

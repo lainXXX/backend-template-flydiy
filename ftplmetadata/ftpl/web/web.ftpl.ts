@@ -47,7 +47,7 @@ export class WebFtpl extends MainHandler {
             getOutputObjectRealType: FN.getOutputObjectRealType,
             getUnPackageInputParams: FN.getUnPackageInputParams,
             getUnPackageOutputParams: FN.getUnPackageOutputParams,
-            getFieldByModelCodeAndId: FN.getFieldByModelCodeAndId
+            getFieldByModelCodeAndId: FN.getFieldByModelCodeAndId_V8
         }
     }
 
