@@ -95,7 +95,7 @@ export class TableServiceIteratorItemFtpl extends MainIteratorItemHandler<Model_
         table.modelFields.forEach(field => {
             if (field.fieldType === 'TREE') {
                 enableTreeList = true;
-                treeClassName = table.code;
+                treeClassName = table.code + 'TreeListLogicVO';
             }
         })
 
@@ -601,6 +601,10 @@ export class TableServiceIteratorItemFtpl extends MainIteratorItemHandler<Model_
         convertImprots.push(`import ${projectInfo.basePackage}.auto.pojo.form.basics.${className + "ImportExcel"}Form;`);
         convertImprots.push(`import ${projectInfo.basePackage}.auto.pojo.vo.basics.${className + "AdvanceExport"}VO;`);
         convertImprots.push(`import ${projectInfo.basePackage}.auto.pojo.vo.basics.${className + "Export"}VO;`);
+
+        if (enableTreeList) {
+            convertImprots.push(`import ${projectInfo.basePackage}.auto.pojo.vo.logic.${treeClassName};`);
+        }
 
         convertImprots.push(`import ${projectInfo.basePackage}.auto.pojo.form.basics.${className + "ProcessStart"}Form;`);
         convertImprots.push(`import ${projectInfo.basePackage}.auto.pojo.form.basics.${className + "ProcessTaskHandle"}Form;`);
