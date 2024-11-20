@@ -451,7 +451,7 @@ public class <%- className %>Convert {
     let findByIdsParamName = '';
     if (table.children != null && table.children.length > 0) {
     table.children.forEach(child => {
-        const slaveName = child.masterRelationField.fieldName + child.code + child.relationField.fieldName;
+        const slaveName = util.uncapFirst((child.masterRelationField.fieldName !== null ? child.masterRelationField.fieldName : child.relationField.refModelFieldName)) + util.capFirst(child.code) + util.capFirst(child.relationField.fieldName);
     -%>
         <%_ if(child.relationType == 'RELATION_MS_SLAVE') {
             findByIdsParamList.push(', List<' + util.capFirst(child.code) + 'PO> ' + util.uncapFirst(tableClassNamePrefix + slaveName) + 'POs')
@@ -483,7 +483,7 @@ public class <%- className %>Convert {
         <%_ })
         if (table.children != null && table.children.length > 0) {
          table.children.forEach(child => {
-                const slaveName = child.masterRelationField.fieldName + child.code + child.relationField.fieldName;
+                const slaveName = util.uncapFirst((child.masterRelationField.fieldName !== null ? child.masterRelationField.fieldName : child.relationField.refModelFieldName)) + util.capFirst(child.code) + util.capFirst(child.relationField.fieldName);
              if (child.relationType == 'RELATION_MS_SLAVE') { -%>
 
         List<<%- className %>FindByIds<%- util.capFirst(child.code) %>VO> <%- util.uncapFirst(tableRelationClassNamePrefix + slaveName) %> = new ArrayList<>();
@@ -541,7 +541,7 @@ public class <%- className %>Convert {
     let findByIdParamName = '';
     if (table.children != null && table.children.length > 0) {
     table.children.forEach(child => {
-        const slaveName = child.masterRelationField.fieldName + child.code + child.relationField.fieldName;
+        const slaveName = util.uncapFirst((child.masterRelationField.fieldName !== null ? child.masterRelationField.fieldName : child.relationField.refModelFieldName)) + util.capFirst(child.code) + util.capFirst(child.relationField.fieldName);
     -%>
         <%_ if(child.relationType == 'RELATION_MS_SLAVE') {
             findByIdParamList.push(', List<' + util.capFirst(child.code) + 'PO> ' + util.uncapFirst(tableClassNamePrefix + slaveName) + 'POs')
@@ -573,7 +573,7 @@ public class <%- className %>Convert {
         <%_ })
         if (table.children != null && table.children.length > 0) {
          table.children.forEach(child => {
-             const slaveName = child.masterRelationField.fieldName + child.code + child.relationField.fieldName;
+             const slaveName = util.uncapFirst((child.masterRelationField.fieldName !== null ? child.masterRelationField.fieldName : child.relationField.refModelFieldName)) + util.capFirst(child.code) + util.capFirst(child.relationField.fieldName);
              if(child.relationType == 'RELATION_MS_SLAVE'){ -%>
 
         List<<%- className %>FindById<%- util.capFirst(child.code) %>VO> <%- util.uncapFirst(tableRelationClassNamePrefix + slaveName) %> = new ArrayList<>();
@@ -634,7 +634,7 @@ public class <%- className %>Convert {
     let listParamName = '';
     if (table.children != null && table.children.length > 0) {
     table.children.forEach(child => {
-        const slaveName = child.masterRelationField.fieldName + child.code + child.relationField.fieldName;
+        const slaveName = util.uncapFirst((child.masterRelationField.fieldName !== null ? child.masterRelationField.fieldName : child.relationField.refModelFieldName)) + util.capFirst(child.code) + util.capFirst(child.relationField.fieldName);
     -%>
         <%_ if(child.relationType == 'RELATION_MS_SLAVE') {
             listParamList.push(', List<' + util.capFirst(child.code) + 'PO> ' + util.uncapFirst(tableClassNamePrefix + slaveName) + 'POs')
@@ -666,7 +666,7 @@ public class <%- className %>Convert {
         <%_ })
         if (table.children != null && table.children.length > 0) {
          table.children.forEach(child => {
-             const slaveName = child.masterRelationField.fieldName + child.code + child.relationField.fieldName;
+             const slaveName = util.uncapFirst((child.masterRelationField.fieldName !== null ? child.masterRelationField.fieldName : child.relationField.refModelFieldName)) + util.capFirst(child.code) + util.capFirst(child.relationField.fieldName);
              if(child.relationType == 'RELATION_MS_SLAVE'){ -%>
 
         List<<%- className %>List<%- util.capFirst(child.code) %>VO> <%- util.uncapFirst(tableRelationClassNamePrefix + slaveName) %> = new ArrayList<>();
@@ -727,7 +727,7 @@ public class <%- className %>Convert {
     let listOneParamName = '';
     if (table.children != null && table.children.length > 0) {
     table.children.forEach(child => {
-        const slaveName = child.masterRelationField.fieldName + child.code + child.relationField.fieldName;
+        const slaveName = util.uncapFirst((child.masterRelationField.fieldName !== null ? child.masterRelationField.fieldName : child.relationField.refModelFieldName)) + util.capFirst(child.code) + util.capFirst(child.relationField.fieldName);
     -%>
         <%_ if(child.relationType == 'RELATION_MS_SLAVE'){
             listOneParamList.push(', List<' +  util.capFirst(child.code) + 'PO> ' + util.uncapFirst(tableClassNamePrefix + slaveName) + 'POs')
@@ -758,7 +758,7 @@ public class <%- className %>Convert {
         <%_ })
         if (table.children != null && table.children.length > 0) {
          table.children.forEach(child => {
-             const slaveName = child.masterRelationField.fieldName + child.code + child.relationField.fieldName;
+             const slaveName = util.uncapFirst((child.masterRelationField.fieldName !== null ? child.masterRelationField.fieldName : child.relationField.refModelFieldName)) + util.capFirst(child.code) + util.capFirst(child.relationField.fieldName);
              if(child.relationType == 'RELATION_MS_SLAVE'){ -%>
 
         List<<%- className %>ListOne<%- util.capFirst(child.code) %>VO> <%- util.uncapFirst(tableRelationClassNamePrefix + slaveName) %> = new ArrayList<>();
@@ -819,7 +819,7 @@ public class <%- className %>Convert {
     let pageListParamName = '';
     if (table.children != null && table.children.length > 0) {
     table.children.forEach(child => {
-        const slaveName = child.masterRelationField.fieldName + child.code + child.relationField.fieldName;
+        const slaveName = util.uncapFirst((child.masterRelationField.fieldName !== null ? child.masterRelationField.fieldName : child.relationField.refModelFieldName)) + util.capFirst(child.code) + util.capFirst(child.relationField.fieldName);
     -%>
         <%_ if(child.relationType == 'RELATION_MS_SLAVE'){
                 pageListParamList.push(', List<' + util.capFirst(child.code) + 'PO> ' + util.uncapFirst(tableClassNamePrefix + slaveName) + 'POs')
@@ -852,7 +852,7 @@ public class <%- className %>Convert {
         <%_ })
         if (table.children != null && table.children.length > 0) {
          table.children.forEach(child => {
-             const slaveName = child.masterRelationField.fieldName + child.code + child.relationField.fieldName;
+             const slaveName = util.uncapFirst((child.masterRelationField.fieldName !== null ? child.masterRelationField.fieldName : child.relationField.refModelFieldName)) + util.capFirst(child.code) + util.capFirst(child.relationField.fieldName);
              if (child.relationType == 'RELATION_MS_SLAVE') { -%>
 
         List<<%- className %>PageList<%- util.capFirst(child.code) %>VO> <%- util.uncapFirst(tableRelationClassNamePrefix + slaveName) %> = new ArrayList<>();
@@ -977,7 +977,7 @@ public class <%- className %>Convert {
 
         <%_ if (table.children && table.children.length > 0) {
             table.children.forEach(child => {
-                const slaveName = child.masterRelationField.fieldName + child.code + child.relationField.fieldName;
+                const slaveName = util.uncapFirst((child.masterRelationField.fieldName !== null ? child.masterRelationField.fieldName : child.relationField.refModelFieldName)) + util.capFirst(child.code) + util.capFirst(child.relationField.fieldName);
         -%>
         List<<%- util.capFirst(tableClassNamePrefix + child.code) %>QueryRule> <%- util.uncapFirst(tableClassNamePrefix + slaveName) %>QueryRuleList = new ArrayList<>();
 
@@ -1040,7 +1040,7 @@ public class <%- className %>Convert {
 
     <%_ if (table.children && table.children.length > 0) {
     table.children.forEach(child => {
-        const slaveName = child.masterRelationField.fieldName + child.code + child.relationField.fieldName;
+        const slaveName = util.uncapFirst((child.masterRelationField.fieldName !== null ? child.masterRelationField.fieldName : child.relationField.refModelFieldName)) + util.capFirst(child.code) + util.capFirst(child.relationField.fieldName);
         if (child.relationType === 'LIST_TREE') {
             return;
         }-%>

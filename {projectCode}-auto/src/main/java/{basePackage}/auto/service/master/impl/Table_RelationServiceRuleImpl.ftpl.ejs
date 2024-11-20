@@ -159,7 +159,7 @@ if (table.children && table.children.length > 0) {
         if (child.modelConfig && child.modelConfig.enableLogicDelete) {
             childEnableLogicDelete = true;
         }
-        const slaveName = child.masterRelationField.fieldName + child.code + child.relationField.fieldName;
+        const slaveName = util.uncapFirst((child.masterRelationField.fieldName !== null ? child.masterRelationField.fieldName : child.relationField.refModelFieldName)) + util.capFirst(child.code) + util.capFirst(child.relationField.fieldName);
         const refField = child.relationField;
         if (child.relationType === 'RELATION_MS_SLAVE') {
             if (distinctAttr.indexOf('masterIds') < 0) { -%>
@@ -181,7 +181,7 @@ if (table.children && table.children.length > 0) {
 <%_ let convertParamStr2 = "record"
     if (table.children && table.children.length > 0) {
     table.children.forEach(child => {
-        const slaveName = child.masterRelationField.fieldName + child.code + child.relationField.fieldName;
+        const slaveName = util.uncapFirst((child.masterRelationField.fieldName !== null ? child.masterRelationField.fieldName : child.relationField.refModelFieldName)) + util.capFirst(child.code) + util.capFirst(child.relationField.fieldName);
     if (child.relationType === 'RELATION_MS_SLAVE') { -%>
                         List<<%- util.capFirst(child.code) + 'PO' %>> <%- util.uncapFirst(slaveName) %>POs = <%- util.uncapFirst(slaveName) %>POsMap.get(record.get<%- util.capFirst(child.relationField.refModelFieldName) %>());
     
@@ -206,7 +206,7 @@ if (table.children && table.children.length > 0) {
                 table.children.forEach(child => {
                     if (slaveMultiMetaRecord != null && slaveMultiMetaRecord[child.code] != null && slaveMultiMetaRecord[child.code].length > 0) {
                         let slaveVO = className + 'PageListVO.' + className + 'PageList' + util.capFirst(child.code) + 'VO';
-                        const slaveName = child.masterRelationField.fieldName + child.code + child.relationField.fieldName; -%>
+                        const slaveName = util.uncapFirst((child.masterRelationField.fieldName !== null ? child.masterRelationField.fieldName : child.relationField.refModelFieldName)) + util.capFirst(child.code) + util.capFirst(child.relationField.fieldName); -%>
 
                     // 查询从表人员部门多选记录
                     <%_ if(child.relationType === 'RELATION_MS_SLAVE') { -%>
@@ -323,7 +323,7 @@ if (table.children && table.children.length > 0) {
             childEnableLogicDelete = true;
         }
         const refField = child.relationField;
-        const slaveName = child.masterRelationField.fieldName + child.code + child.relationField.fieldName;
+        const slaveName = util.uncapFirst((child.masterRelationField.fieldName !== null ? child.masterRelationField.fieldName : child.relationField.refModelFieldName)) + util.capFirst(child.code) + util.capFirst(child.relationField.fieldName);
         if (child.relationType === 'RELATION_MS_SLAVE') {
             if (distinctMaxAttr.indexOf('masterIds') < 0) { -%>
                     List<<%- idType %>> masterIds = masterRecords.stream().map(<%- masterClassPOName %>::getId).collect(Collectors.toList());
@@ -343,7 +343,7 @@ if (table.children && table.children.length > 0) {
 <%_ let convertMaxParamStr2 = "record"
 if (table.children && table.children.length > 0) {
     table.children.forEach(child => {
-        const slaveName = child.masterRelationField.fieldName + child.code + child.relationField.fieldName;
+        const slaveName = util.uncapFirst((child.masterRelationField.fieldName !== null ? child.masterRelationField.fieldName : child.relationField.refModelFieldName)) + util.capFirst(child.code) + util.capFirst(child.relationField.fieldName);
         if (child.relationType === 'RELATION_MS_SLAVE') { -%>
                     List<<%- util.capFirst(child.code) + 'PO' %>> <%- util.uncapFirst(slaveName) %>POs = <%- util.uncapFirst(slaveName) %>POsMap.get(record.get<%- util.capFirst(child.relationField.refModelFieldName) %>());
 
@@ -366,7 +366,7 @@ if (table.children && table.children.length > 0) {
                 <%_ } -%>
             <%_ if (table.children && table.children.length > 0) {
             table.children.forEach(child => {
-                const slaveName = child.masterRelationField.fieldName + child.code + child.relationField.fieldName;
+                const slaveName = util.uncapFirst((child.masterRelationField.fieldName !== null ? child.masterRelationField.fieldName : child.relationField.refModelFieldName)) + util.capFirst(child.code) + util.capFirst(child.relationField.fieldName);
                 if (slaveMultiMetaRecord != null && slaveMultiMetaRecord[child.code] != null && slaveMultiMetaRecord[child.code].length > 0) {
                     let slaveVO = className + 'PageListVO.' + className + 'PageList' + util.capFirst(child.code) + 'VO';
             -%>
@@ -552,7 +552,7 @@ if (table.children && table.children.length > 0) {
 
         <%_ if (table.children && table.children.length > 0) {
                 table.children.forEach(child => {
-                    const slaveName = child.masterRelationField.fieldName + child.code + child.relationField.fieldName;
+                    const slaveName = util.uncapFirst((child.masterRelationField.fieldName !== null ? child.masterRelationField.fieldName : child.relationField.refModelFieldName)) + util.capFirst(child.code) + util.capFirst(child.relationField.fieldName);
                     if (child.relationType !== 'RELATION_MS_SLAVE') {
                         return true
                     }
@@ -617,7 +617,7 @@ if (table.children && table.children.length > 0) {
 <%_ let convertParamStr3 = "record";
 if (table.children && table.children.length > 0) {
     table.children.forEach(child => {
-        const slaveName = child.masterRelationField.fieldName + child.code + child.relationField.fieldName;
+        const slaveName = util.uncapFirst((child.masterRelationField.fieldName !== null ? child.masterRelationField.fieldName : child.relationField.refModelFieldName)) + util.capFirst(child.code) + util.capFirst(child.relationField.fieldName);
         if (child.relationType === 'RELATION_MS_SLAVE') { -%>
         // 一对多
         List<<%- util.capFirst(child.code) + 'PO' %>> <%- util.uncapFirst(slaveName) %>POs = this.get<%- child.code %>By<%- util.capFirst(child.relationField.fieldName) %>(record.get<%- util.capFirst(child.relationField.refModelFieldName) %>());
@@ -648,7 +648,7 @@ if (table.children && table.children.length > 0) {
     <%_ } -%>
 <%_ if (table.children && table.children.length > 0) {
         table.children.forEach(child => {
-            const slaveName = child.masterRelationField.fieldName + child.code + child.relationField.fieldName;
+            const slaveName = util.uncapFirst((child.masterRelationField.fieldName !== null ? child.masterRelationField.fieldName : child.relationField.refModelFieldName)) + util.capFirst(child.code) + util.capFirst(child.relationField.fieldName);
             if (slaveMultiMetaRecord != null && slaveMultiMetaRecord[child.code] != null && slaveMultiMetaRecord[child.code].length > 0) {
                 let slaveVO = className + 'ListOneVO.' + className + 'ListOne' + util.capFirst(child.code) + 'VO';
 -%>
@@ -744,7 +744,7 @@ if (table.children && table.children.length > 0) {
 <%_ let distinctAttr1 = [];
 if (table.children && table.children.length > 0) {
     table.children.forEach(child => {
-        const slaveName = child.masterRelationField.fieldName + child.code + child.relationField.fieldName;
+        const slaveName = util.uncapFirst((child.masterRelationField.fieldName !== null ? child.masterRelationField.fieldName : child.relationField.refModelFieldName)) + util.capFirst(child.code) + util.capFirst(child.relationField.fieldName);
         let childEnableLogicDelete = false;
         if (child.modelConfig && child.modelConfig.enableLogicDelete) {
             childEnableLogicDelete = true;
@@ -768,7 +768,7 @@ if (table.children && table.children.length > 0) {
 <%_ let convertParamStr4 = "record";
 if (table.children && table.children.length > 0) {
     table.children.forEach(child => {
-        const slaveName = child.masterRelationField.fieldName + child.code + child.relationField.fieldName;
+        const slaveName = util.uncapFirst((child.masterRelationField.fieldName !== null ? child.masterRelationField.fieldName : child.relationField.refModelFieldName)) + util.capFirst(child.code) + util.capFirst(child.relationField.fieldName);
         if (child.relationType === 'RELATION_MS_SLAVE') { -%>
                 List<<%- util.capFirst(child.code) + 'PO' %>> <%- util.uncapFirst(slaveName) %>POs = <%- util.uncapFirst(slaveName) %>POsMap.get(record.get<%- util.capFirst(child.relationField.refModelFieldName) %>());
 
@@ -792,7 +792,7 @@ if (table.children && table.children.length > 0) {
     <%_ } -%>
 <%_ if (table.children && table.children.length > 0) {
     table.children.forEach(child => {
-        const slaveName = child.masterRelationField.fieldName + child.code + child.relationField.fieldName;
+        const slaveName = util.uncapFirst((child.masterRelationField.fieldName !== null ? child.masterRelationField.fieldName : child.relationField.refModelFieldName)) + util.capFirst(child.code) + util.capFirst(child.relationField.fieldName);
         if (slaveMultiMetaRecord != null && slaveMultiMetaRecord[child.code] != null && slaveMultiMetaRecord[child.code].length > 0) {
             let slaveVO = className + 'ListVO.' + className + 'List' + util.capFirst(child.code) + 'VO';
 -%>
@@ -898,7 +898,7 @@ if (table.children && table.children.length > 0) {
 
         <%_ if (table.children && table.children.length > 0) {
             table.children.forEach(child => {
-                const slaveName = child.masterRelationField.fieldName + child.code + child.relationField.fieldName;
+                const slaveName = util.uncapFirst((child.masterRelationField.fieldName !== null ? child.masterRelationField.fieldName : child.relationField.refModelFieldName)) + util.capFirst(child.code) + util.capFirst(child.relationField.fieldName);
                 const masterField = child.masterRelationField;
                 if (child.relationType == 'RELATION_MS_SLAVE') {
         -%>
@@ -932,7 +932,7 @@ if (table.children && table.children.length > 0) {
 <%# 级联查找及级联删除关联表数据 -%>
 <%_ if (table.children && table.children.length > 0) {
     table.children.forEach(child => {
-        const slaveName = child.masterRelationField.fieldName + child.code + child.relationField.fieldName;
+        const slaveName = util.uncapFirst((child.masterRelationField.fieldName !== null ? child.masterRelationField.fieldName : child.relationField.refModelFieldName)) + util.capFirst(child.code) + util.capFirst(child.relationField.fieldName);
         const deleteMethodName = child.modelConfig && child.modelConfig.enableLogicDelete
             ? `logicDeleteBy${util.capFirst(slaveName)}`
             : `deleteBy${util.capFirst(slaveName)}`;
