@@ -1,6 +1,4 @@
 <%_
-const masterClassName = tableRelation.base.masterClassName;
-const masterTableInfo = fn.getTable(masterClassName);
 const SUFFIX_CLASS_NAME = 'Query';
 -%>
 package <%- basePackage %>;
@@ -18,6 +16,7 @@ import java.util.*;
 import java.math.BigDecimal;
 import lombok.Data;
 import lombok.AllArgsConstructor;
+import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
 <%_ if (relationQueryImports != null && relationQueryImports.length > 0) {
     relationQueryImports.forEach(vImport => { -%>
@@ -45,65 +44,73 @@ public class <%- util.capFirst(className) + SUFFIX_CLASS_NAME %> extends QUERY i
     private static final long serialVersionUID = 1L;
 
 <%# 添加Query对象的属性 -%>
-<%_ masterTableInfo.fields.forEach(field => {
-    let masterParamType = field.propertyType == 'Enum' ? (masterClassName + util.capFirst(field.propertyName) + 'Enum') : field.propertyType;
-     masterParamType = field.dataDomainId === 'FILE_ATTACHMENT' ? 'List<AttachmentFieldInfo>' : masterParamType;-%>
+<%_ tableRelation.modelFields.forEach(field => {
+    if (field.fieldType === 'RELATION_MS_SLAVE') {
+        return;
+    }
+
+    let masterParamType = field.codeFieldType;
+    masterParamType = field.fieldType === 'FILE_ATTACHMENT' || field.fieldType === 'FILE_IMAGE' ? 'List<AttachmentFieldInfo>' : masterParamType;-%>
     /**
-     * <%- field.columnDisplayName %>
+     * <%- field.displayName %>
      */
-    <%_ if (field.propertyType === 'Long') { -%>
+    <%_ if (field.codeFieldType === 'Long') { -%>
     @JsonDeserialize(using = LongJsonDeserializer.class)
     <%_ } -%>
-    <%_ if (field.propertyType == 'Enum' && field.columnConfig.enum) { -%>
-        <%_ if (field.columnConfig.enum.type == 'String') { -%>
+    <%_ if (field.fieldType === 'ENUM_SINGLE_CHOICE' && field.modelFieldConfig.enumConfig) { -%>
+        <%_ if (field.modelFieldConfig.enumConfig.type === 'String') { -%>
     @JsonDeserialize(using = StringEnumDeserializer.class)
-        <%_ } -%>
-        <%_ if (field.columnConfig.enum.type == 'Integer') { -%>
+        <%_ } else { -%>
     @JsonDeserialize(using = IntegerEnumDeserializer.class)
         <%_ } -%>
     <%_ } -%>
-    @ApiModelProperty("<%- field.columnDisplayName %>")
-    <%_ if (field.dataDomainId === 'USER_MULTIPLE_CHOICE' || field.dataDomainId === 'DEPT_MULTIPLE_CHOICE') { -%>
-    private List<String> <%- field.propertyName %> = new ArrayList<>();
+    @ApiModelProperty("<%- field.displayName %>")
+    <%_ if (field.fieldType === 'USER_MULTIPLE_CHOICE' || field.fieldType === 'DEPT_MULTIPLE_CHOICE') { -%>
+    private List<String> <%- field.fieldName %> = new ArrayList<>();
     <%_ } else { -%>
-    private <%- masterParamType %> <%- field.propertyName %>;
+    private <%- masterParamType %> <%- field.fieldName %>;
     <%_ } -%>
 
     <%_ if (masterParamType === 'String' || masterParamType === 'Long' || masterParamType === 'Date' || masterParamType === 'Integer' || masterParamType === 'BigDecimal') { -%>
     /**
-     * <%- field.columnDisplayName %>集合(内置参数)
+     * <%- field.displayName %>集合(内置参数)
      */
-    @ApiModelProperty(value ="<%- field.columnDisplayName %>集合(内置参数)", hidden = true)
     @JsonIgnore
-    private List<<%- masterParamType %>> <%- field.propertyName %>_List = new ArrayList<>();
+    @ApiModelProperty(value ="<%- field.displayName %>集合(内置参数)", hidden = true)
+    private List<<%- masterParamType %>> <%- field.fieldName %>_List = new ArrayList<>();
 
-    <%_ } else if (field.dataDomainId === 'USER_MULTIPLE_CHOICE' || field.dataDomainId === 'DEPT_MULTIPLE_CHOICE') { -%>
+    <%_ } else if (field.fieldType === 'USER_MULTIPLE_CHOICE' || field.fieldType === 'DEPT_MULTIPLE_CHOICE') { -%>
     /**
-     * <%- field.columnDisplayName %>集合(内置参数)
+     * <%- field.displayName %>集合(内置参数)
      */
-    @ApiModelProperty(value ="<%- field.columnDisplayName %>集合(内置参数)", hidden = true)
     @JsonIgnore
-    private List<String> <%- field.propertyName %>_List = new ArrayList<>();
+    @ApiModelProperty(value ="<%- field.displayName %>集合(内置参数)", hidden = true)
+    private List<String> <%- field.fieldName %>_List = new ArrayList<>();
 
-    <%_ } else if (field.dataDomainId === 'FILE_ATTACHMENT') { -%>
+    <%_ } else if (field.fieldType === 'FILE_ATTACHMENT' || field.fieldType === 'FILE_IMAGE') { -%>
     /**
-     * <%- field.columnDisplayName %>集合(内置参数)
+     * <%- field.displayName %>集合(内置参数)
      */
-    @ApiModelProperty(value ="<%- field.columnDisplayName %>集合(内置参数)", hidden = true)
     @JsonIgnore
-    private List<AttachmentFieldInfo> <%- field.propertyName %>_List = new ArrayList<>();
+    @ApiModelProperty(value ="<%- field.displayName %>集合(内置参数)", hidden = true)
+    private List<AttachmentFieldInfo> <%- field.fieldName %>_List = new ArrayList<>();
 
     <%_ }  -%>
 <%_ }); -%>
-<%_ tableRelation.children.forEach(children => {
-    const slaveTableInfo = fn.getTable(children.slaveClassName);
-    let relationClassName = util.capFirst(className) + util.capFirst(children.slaveClassName) + SUFFIX_CLASS_NAME;
+<%_ if (tableRelation.children && tableRelation.children.length > 0) {
+        tableRelation.children.forEach(children => {
+            const slaveClassName = children.code;
+            const slaveName = util.uncapFirst((children.masterRelationField.fieldName !== null ? children.masterRelationField.fieldName : children.relationField.refModelFieldName)) + util.capFirst(children.code) + util.capFirst(children.relationField.fieldName);
+            let relationClassName = util.capFirst(className) + util.capFirst(slaveClassName) + SUFFIX_CLASS_NAME;
 -%>
-    @ApiModelProperty("<%- slaveTableInfo.table.tableDisplayName %>")
+    /**
+     * <%- children.displayName %>
+     */
     @Valid
-    private <%- relationClassName %> <%- util.uncapFirst(children.slaveName) %> = new <%- relationClassName %>();
+    @ApiModelProperty("<%- children.displayName %>")
+    private <%- relationClassName %> <%- util.uncapFirst(slaveName) %> = new <%- relationClassName %>();
 
-<%_ }); -%>
+<%_ });} -%>
     /**
      * 最大删除数量(内置参数)
      */
@@ -111,70 +118,75 @@ public class <%- util.capFirst(className) + SUFFIX_CLASS_NAME %> extends QUERY i
     private Long _maxOutput_;
 
 <%#添加Quer子对象的类型及其属性 -%>
-<%_ fn.distinctVO(tableRelation.children).forEach(children => {
-    const slaveTableInfo = fn.getTable(children.slaveClassName);
-    let relationClassName = util.capFirst(className) + util.capFirst(children.slaveClassName) + SUFFIX_CLASS_NAME;
+<%_ if (tableRelation.children && tableRelation.children.length > 0) {
+        tableRelation.children.forEach(children => {
+            const slaveClassName = children.code;
+            let relationClassName = util.capFirst(className) + util.capFirst(children.code) + SUFFIX_CLASS_NAME;
 -%>
     @Data
     @NoArgsConstructor
-    <%_ if (slaveTableInfo.fields != null && slaveTableInfo.fields.length > 0) { -%>
+    <%_ if (children.modelFields != null && children.modelFields.length > 0) { -%>
     @AllArgsConstructor
     <%_ } -%>
+    @EqualsAndHashCode(callSuper = true)
     public static class <%- relationClassName %> extends QUERY {
 
-        <%_ slaveTableInfo.fields.forEach(field => {
-            let slaveParamType = field.propertyType == 'Enum' ? (slaveTableInfo.table.className + util.capFirst(field.propertyName) + 'Enum') : field.propertyType;
-             slaveParamType = field.dataDomainId === 'FILE_ATTACHMENT' ? 'List<AttachmentFieldInfo>' : slaveParamType;-%>
+        <%_ children.modelFields.forEach(field => {
+                if (field.fieldType === 'RELATION_MS_SLAVE') {
+                    return;
+                }
+                let slaveParamType = field.codeFieldType;
+                slaveParamType = field.fieldType === 'FILE_ATTACHMENT' || field.fieldType === 'FILE_IMAGE' ? 'List<AttachmentFieldInfo>' : slaveParamType;
+        -%>
         /**
-         * <%- field.columnDisplayName %>
+         * <%- field.displayName %>
          */
-        <%_ if (field.propertyType === 'Long') { -%>
+        <%_ if (field.codeFieldType === 'Long') { -%>
         @JsonDeserialize(using = LongJsonDeserializer.class)
         <%_ } -%>
-        <%_ if (field.propertyType == 'Enum' && field.columnConfig.enum) { -%>
-            <%_ if (field.columnConfig.enum.type == 'String') { -%>
+        <%_ if (field.fieldType === 'Enum' && field.modelFieldConfig.enumConfig) { -%>
+            <%_ if (field.modelFieldConfig.enumConfig.type === 'Integer') { -%>
+        @JsonDeserialize(using = IntegerEnumDeserializer.class)
+            <%_ } else { -%>
         @JsonDeserialize(using = StringEnumDeserializer.class)
             <%_ } -%>
-            <%_ if (field.columnConfig.enum.type == 'Integer') { -%>
-        @JsonDeserialize(using = IntegerEnumDeserializer.class)
-            <%_ } -%>
         <%_ } -%>
-        @ApiModelProperty("<%- field.columnDisplayName %>")
-        <%_ if (field.dataDomainId === 'USER_MULTIPLE_CHOICE' || field.dataDomainId === 'DEPT_MULTIPLE_CHOICE') { -%>
-        private List<String> <%- field.propertyName %> = new ArrayList<>();
+        @ApiModelProperty("<%- field.displayName %>")
+        <%_ if (field.fieldType === 'USER_MULTIPLE_CHOICE' || field.fieldType === 'DEPT_MULTIPLE_CHOICE') { -%>
+        private List<String> <%- field.fieldName %> = new ArrayList<>();
         <%_ } else { -%>
-        private <%- slaveParamType %> <%- field.propertyName %>;
+        private <%- slaveParamType %> <%- field.fieldName %>;
         <%_ } -%>
         <%_ if (slaveParamType === 'String' || slaveParamType === 'Long' || slaveParamType === 'Date' || slaveParamType === 'Integer' || slaveParamType === 'BigDecimal') { -%>
 
         /**
-         * <%- field.columnDisplayName %>集合(内置参数)
+         * <%- field.displayName %>集合(内置参数)
          */
-        @ApiModelProperty(value ="<%- field.columnDisplayName %>集合(内置参数)", hidden = true)
         @JsonIgnore
-        private List<<%- slaveParamType %>> <%- field.propertyName %>_List = new ArrayList<>();
+        @ApiModelProperty(value ="<%- field.displayName %>集合(内置参数)", hidden = true)
+        private List<<%- slaveParamType %>> <%- field.fieldName %>_List = new ArrayList<>();
         <%_ } -%>
-        <%_ if (field.dataDomainId === 'USER_MULTIPLE_CHOICE' || field.dataDomainId === 'DEPT_MULTIPLE_CHOICE') {  -%>
+        <%_ if (field.fieldType === 'USER_MULTIPLE_CHOICE' || field.fieldType === 'DEPT_MULTIPLE_CHOICE') {  -%>
 
         /**
-         * <%- field.columnDisplayName %>集合(内置参数)
+         * <%- field.displayName %>集合(内置参数)
          */
-        @ApiModelProperty(value ="<%- field.columnDisplayName %>集合(内置参数)", hidden = true)
         @JsonIgnore
-        private List<String> <%- field.propertyName %>_List = new ArrayList<>();
+        @ApiModelProperty(value ="<%- field.displayName %>集合(内置参数)", hidden = true)
+        private List<String> <%- field.fieldName %>_List = new ArrayList<>();
         <%_ }  -%>
-        <%_ if (field.dataDomainId === 'FILE_ATTACHMENT') {  -%>
+        <%_ if (field.fieldType === 'FILE_ATTACHMENT' || field.fieldType === 'FILE_IMAGE') {  -%>
 
         /**
-         * <%- field.columnDisplayName %>集合(内置参数)
+         * <%- field.displayName %>集合(内置参数)
          */
-        @ApiModelProperty(value ="<%- field.columnDisplayName %>集合(内置参数)", hidden = true)
         @JsonIgnore
-        private List<AttachmentFieldInfo> <%- field.propertyName %>_List = new ArrayList<>();
+        @ApiModelProperty(value ="<%- field.displayName %>集合(内置参数)", hidden = true)
+        private List<AttachmentFieldInfo> <%- field.fieldName %>_List = new ArrayList<>();
         <%_ }  -%>
 
         <%_ }); -%>
     }
 
-<%_ }); -%>
+<%_ });} -%>
 }

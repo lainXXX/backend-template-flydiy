@@ -67,12 +67,12 @@ public class <%- util.capFirst(className) %> extends QUERY implements Serializab
     <%_ if (field.codeFieldType === 'Long') { -%>
     @JsonDeserialize(using = LongJsonDeserializer.class)
     <%_ } -%>
-    <%_ if (field.fieldType == "ENUM_SINGLE_CHOICE" || field.fieldType == "ENUM_MULTIPLE_CHOICE") { -%>
-        <%_ if (field.fieldType == "ENUM_MULTIPLE_CHOICE" && field.enumType == 'String') { -%>
+    <%_ if (field.fieldType == "OPTIONS_SINGLE_CHOICE" || field.fieldType == "OPTIONS_MULTIPLE_CHOICE") { -%>
+        <%_ if (field.fieldType == "OPTIONS_MULTIPLE_CHOICE" && field.dataType == 'VARCHAR') { -%>
     @JsonDeserialize(using = StringEnumArrayDeserializer.class)
-        <%_ } else if (field.fieldType == "ENUM_MULTIPLE_CHOICE" && field.enumType == 'Integer') { -%>
+        <%_ } else if (field.fieldType == "OPTIONS_MULTIPLE_CHOICE") { -%>
     @JsonDeserialize(using = IntegerEnumArrayDeserializer.class)
-        <%_ } else if (field.fieldType == "ENUM_SINGLE_CHOICE" && field.enumType == 'Integer') { -%>
+        <%_ } else if (field.fieldType == "OPTIONS_SINGLE_CHOICE" && field.dataType != 'VARCHAR') { -%>
     @JsonDeserialize(using = IntegerEnumDeserializer.class)
         <%_ } else { -%>
     @JsonDeserialize(using = StringEnumDeserializer.class)

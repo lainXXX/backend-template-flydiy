@@ -81,6 +81,13 @@ export class UtilFtpl extends MainHandler {
                 sequenceRuleUtilImports: sequenceRuleUtilImports
             }));
 
+        // 生成自定义随机数工具类
+        await fs.writeFile(`${autoSourceBasePath}/util/CustomRandomUtil.java`, await ejs.render(
+            await fs.getFtplEjs(`/${autoEjsBasePath}/util/CustomRandomUtil.ftpl.ejs`),
+            {
+                basePackage: basePackage
+            }));
+
         // 生成Header工具类
         await fs.writeFile(`${autoSourceBasePath}/util/HeaderUtil.java`, await ejs.render(
             await fs.getFtplEjs(`/${autoEjsBasePath}/util/HeaderUtil.ftpl.ejs`),

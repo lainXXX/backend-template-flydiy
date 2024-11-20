@@ -1,0 +1,75 @@
+package <%- basePackage %>;
+
+import java.util.Random;
+
+/**
+ * 自定义随机数工具
+ *
+ * @author 飞速低代码平台
+ */
+public class CustomRandomUtil {
+    private static final Random RANDOM = new Random();
+    private static final String NUMERIC = "0123456789";
+    private static final String LOWERCASE = "abcdefghijklmnopqrstuvwxyz";
+    private static final String UPPERCASE = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+
+    /**
+     * 生成纯数字随机字符串
+     */
+    public static String randomNumbers(int length) {
+        return generateRandomString(NUMERIC, length);
+    }
+
+    /**
+     * 生成小写字母随机字符串
+     */
+    public static String randomLowerCase(int length) {
+        return generateRandomString(LOWERCASE, length);
+    }
+
+    /**
+     * 生成大写字母随机字符串
+     */
+    public static String randomUpperCase(int length) {
+        return generateRandomString(UPPERCASE, length);
+    }
+
+    /**
+     * 生成大小写字母混合的随机字符串
+     */
+    public static String randomMixedCase(int length) {
+        return generateRandomString(LOWERCASE + UPPERCASE, length);
+    }
+
+    /**
+     * 生成数字 + 小写字母混合的随机字符串
+     */
+    public static String randomNumbersAndLowerCase(int length) {
+        return generateRandomString(NUMERIC + LOWERCASE, length);
+    }
+
+    /**
+     * 生成数字 + 大写字母混合的随机字符串
+     */
+    public static String randomNumbersAndUpperCase(int length) {
+        return generateRandomString(NUMERIC + UPPERCASE, length);
+    }
+
+    /**
+     * 生成数字 + 大小写字母混合的随机字符串
+     */
+    public static String randomNumbersAndMixedCase(int length) {
+        return generateRandomString(NUMERIC + LOWERCASE + UPPERCASE, length);
+    }
+
+    /**
+     * 通用方法，用于生成指定字符集和长度的随机字符串
+     */
+    private static String generateRandomString(String characters, int length) {
+        StringBuilder result = new StringBuilder(length);
+        for (int i = 0; i < length; i++) {
+            result.append(characters.charAt(RANDOM.nextInt(characters.length())));
+        }
+        return result.toString();
+    }
+}

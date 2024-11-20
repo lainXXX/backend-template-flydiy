@@ -8,7 +8,7 @@ import {
     Model_Field_Type_Mapping_V2,
     Model_Field_V2,
     Model_V2,
-    ModelIndex_V2, Required_Rule_V2, ColumnConfigFile, ColumnConfigImage, ColumnConfigDatetime
+    ModelIndex_V2, Required_Rule_V2, ColumnConfigFile, ColumnConfigImage, ColumnConfigDatetime, ColumnConfigAddress
 } from "./entity/8.0/model-8.0";
 import {util} from "@flydiy/sandbox";
 
@@ -134,6 +134,7 @@ export class InitModelIterator extends MainIteratorHandler<Model_V2, any, ModelO
         fieldMetadata.primaryKeyPolicy = modelField.primaryKeyPolicy;
         fieldMetadata.isSys = modelField.isSys == "1" ? true : false;
         fieldMetadata.dictCode = modelField.dictCode;
+        fieldMetadata.optionsCode = modelField.optionsCode;
         fieldMetadata.refWorkId = modelField.refWorkId;
         fieldMetadata.refProjectId = modelField.refProjectId;
         fieldMetadata.refModelCode = modelField.refModelCode;
@@ -191,6 +192,15 @@ export class InitModelIterator extends MainIteratorHandler<Model_V2, any, ModelO
             columnConfigFile.fileExt = fileConfig.fileExt;
 
             modelFieldConfigMetadata.fileConfig = columnConfigFile;
+        }
+
+        // 地址
+        if (modelField.fieldType === 'LOCATION_ADDRESS' && columnConfig && columnConfig.addressConfig) {
+            const columnConfigAddress: ColumnConfigAddress = new ColumnConfigAddress();
+            const fileConfig = columnConfig.addressConfig;
+            columnConfigAddress.type = fileConfig.type;
+
+            modelFieldConfigMetadata.addressConfig = columnConfigAddress;
         }
 
         // 图片
@@ -256,40 +266,26 @@ export class InitModelIterator extends MainIteratorHandler<Model_V2, any, ModelO
             }
         } else if (field.fieldType == "DEPT_MULTIPLE_CHOICE" || field.fieldType == "USER_MULTIPLE_CHOICE") {
             codeFieldType = "List<String>";
-        } else if (field.fieldType == "LOCATION_ADDRESS" || field.fieldType == "LOCATION_MAP"
+        } else if (field.fieldType == "LOCATION_MAP"
             || field.fieldType == "SIGNATURE" || field.fieldType == "USER_SINGLE_CHOICE"
             || field.fieldType == "DEPT_SINGLE_CHOICE") {
             codeFieldType = "String";
         } else if (field.fieldType == "FILE_ATTACHMENT" || field.fieldType == "FILE_IMAGE") {
             codeFieldType = "List<AttachmentFieldInfo>";
-        } else if (field.fieldType == "OBJECT") {
-            codeFieldType = "JsonNode";
-        } else if (field.fieldType == "ENUM_SINGLE_CHOICE") {
-            const modelFieldConfig = field.modelFieldConfig;
-            if (modelFieldConfig != null) {
-                const columnConfigEnum = modelFieldConfig.enumConfig;
-                if (columnConfigEnum != null && columnConfigEnum.code != null) {
-                    codeFieldType = util.capFirst(model.code) + util.capFirst(field.fieldName) + "Enum";
-                } else {
-                    if (field.dataType == "VARCHAR") {
-                        codeFieldType = "String";
-                    } else if (field.dataType == "INT") {
-                        codeFieldType = "Integer";
-                    }
+        } else if (field.fieldType == "LOCATION_ADDRESS") {
+            codeFieldType = "AddressFieldInfo";
+        } else if (field.fieldType == "OPTIONS_SINGLE_CHOICE") {
+            if (field.optionsCode != null) {
+                codeFieldType = util.capFirst(field.optionsCode) + "Enum";
+            } else {
+                if (field.dataType == "VARCHAR") {
+                    codeFieldType = "String";
+                } else if (field.dataType == "INT") {
+                    codeFieldType = "Integer";
                 }
             }
-        } else if (field.fieldType == "ENUM_MULTIPLE_CHOICE") {
-            const modelFieldConfig = field.modelFieldConfig;
-            if (modelFieldConfig != null) {
-                const columnConfigEnum = modelFieldConfig.enumConfig;
-                if (columnConfigEnum != null && columnConfigEnum.code != null) {
-                    codeFieldType = "List<" + util.capFirst(model.code) + util.capFirst(field.fieldName) + "Enum>";
-                } else {
-                    if (field.dataType == "VARCHAR") {
-                        codeFieldType = "List<String>";
-                    }
-                }
-            }
+        } else if (field.fieldType == "OPTIONS_MULTIPLE_CHOICE") {
+            codeFieldType = "List<String>";
         } else if (field.fieldType == "RELATION_MS_SLAVE") {
             // 主从-从为虚拟字段，需要根据refCount去判断是单个对象还是集合
             codeFieldType = util.capFirst(field.refModelCode);

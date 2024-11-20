@@ -1,6 +1,6 @@
 <%_
 const fields = entityMetadata.modelFields;
-const index = entityMetadata.modelIndex;
+const index = entityMetadata.modelOrdinaryIndex;
 const modelConfig = entityMetadata.modelConfig;
 const databaseType = projectInfo.databaseType;
 const primaryKeyField = fn.getPrimaryKey(entityMetadata.code) ;
@@ -9,6 +9,7 @@ const encryptionPackage = projectInfo.basePackage
 package <%- basePackage %>;
 
 <%_ if (modelConfig.enableTreeStructure) {-%>
+import cn.flydiy.cloud.data.mybatis.annotation.TreeName;
 import cn.flydiy.cloud.data.mybatis.pojo.po.SimpleTreePO;
 <%_ } else { -%>
 import cn.flydiy.cloud.data.mybatis.pojo.po.BasePO;
@@ -97,7 +98,7 @@ if (entityMetadata.extendJson && entityMetadata.extendJson.annotation && entityM
 @javax.persistence.Table(indexes = {
     <%_ index.forEach ((item, size) => {
         const columnList = item.columns && item.columns.length > 0
-                ? item.columns.map(column => column.fieldName).join(",")
+                ? item.columns.map(column => column.columnName).join(",")
                 : ""; -%>
         <%_ if (size == index.length - 1) { -%>
             @Index(name = "<%- item.name %>", columnList = "<%- columnList %>", unique = <%- item.isUnique %>)
@@ -135,37 +136,66 @@ public class <%- className %>PO extends SimpleTreePO<<%- className %>PO, <%- idT
 public class <%- className %>PO extends <%- inheritClass %><%- implementInterface %> {
 <%_ } -%>
     private static final long serialVersionUID = 1L;
-    <%_ if(modelConfig && modelConfig.enableTreeStructure) { -%>
 
+    <%_ if(modelConfig && modelConfig.enableTreeStructure) { -%>
+        <%_ if(idType == 'Long') { -%>
     /**
      * 根节点编号
      */
     public static final Long ROOT_ID = 0L;
 
+        <%_ } else { -%>
+    /**
+     * 根节点编号
+     */
+    public static final String ROOT_ID = "0";
+
+        <%_ } -%>
     <%_ } -%>
 <%_ let hasGenerateTable = false;
+let treeName = '';
+if (modelConfig && modelConfig.enableTreeStructure) {
+    fields.forEach(field =>{
+        if (field.fieldType == 'TREE') {
+            let refModelDisplayFieldNames = field.refModelDisplayFieldNames;
+            if (refModelDisplayFieldNames && refModelDisplayFieldNames.length > 0) {
+                treeName = refModelDisplayFieldNames[0];
+            }
+        }
+    })}
 fields.forEach(field =>{
-    if (field.fieldType === 'USER_MULTIPLE_CHOICE' || field.fieldType === 'DEPT_MULTIPLE_CHOICE' || field.fieldType === 'FILE_ATTACHMENT' || field.fieldType === 'FILE_IMAGE') {
+    if (field.fieldType === 'USER_MULTIPLE_CHOICE' || field.fieldType === 'DEPT_MULTIPLE_CHOICE'
+        || field.fieldType === 'FILE_ATTACHMENT' || field.fieldType === 'FILE_IMAGE' || field.fieldType === 'OPTIONS_MULTIPLE_CHOICE'
+        || field.fieldType === 'LOCATION_ADDRESS') {
         if (!hasGenerateTable) {
             hasGenerateTable = true; -%>
     /**
-     * 人员部门多选/附件 表名唯一标识：表名
+     * 人员部门选项多选/附件 表名唯一标识：表名
      */
     public static final String TABLE_NAME = "<%- entityMetadata.name %>";
+
         <%_ }}
-    if (field.fieldType === 'USER_MULTIPLE_CHOICE' || field.fieldType === 'DEPT_MULTIPLE_CHOICE') { -%>
+    if (field.fieldType === 'USER_MULTIPLE_CHOICE' || field.fieldType === 'DEPT_MULTIPLE_CHOICE' || field.fieldType === 'OPTIONS_MULTIPLE_CHOICE') { -%>
     /**
-     * 人员部门多选字段唯一标识：<%- field.displayName %>
+     * 人员部门选项多选字段唯一标识：<%- field.displayName %>
      */
     public static final String <%- util.toUpperCase(field.columnName) + '_NAME' %> = "<%- field.columnName %>";
+
     <%_ }
     if (field.fieldType === 'FILE_ATTACHMENT' || field.fieldType == "FILE_IMAGE") { -%>
     /**
      * 附件字段唯一标识：<%- field.displayName %>
      */
     public static final String <%- util.toUpperCase(field.columnName) + '_NAME' %> = "<%- field.columnName %>";
-<%_ }}) -%>
 
+<%_ }
+    if (field.fieldType === 'LOCATION_ADDRESS') { -%>
+    /**
+    * 地址字段唯一标识：<%- field.displayName %>
+    */
+    public static final String <%- util.toUpperCase(field.columnName) + '_NAME' %> = "<%- field.columnName %>";
+
+<%_ }}) -%>
 <%_
     let primaryField = null
     fields.forEach(field =>{
@@ -199,7 +229,7 @@ fields.forEach(field =>{
      <%_
      if (!annotationCover && field.fieldType !== 'USER_MULTIPLE_CHOICE' && field.fieldType !== 'DEPT_MULTIPLE_CHOICE'
              && field.fieldType !== 'FILE_ATTACHMENT' && field.fieldType !== 'FILE_IMAGE' && field.fieldType !== 'TAG'
-            && field.fieldType !== 'ENUM_MULTIPLE_CHOICE' && field.fieldType !== 'DICT_MULTIPLE_CHOICE') {
+            && field.fieldType !== 'OPTIONS_MULTIPLE_CHOICE' && field.fieldType !== 'DICT_MULTIPLE_CHOICE' && field.fieldType !== 'LOCATION_ADDRESS') {
          if (field.isPrimaryKey) { -%>
     @Id
             <%_ primaryField = field
@@ -238,8 +268,13 @@ fields.forEach(field =>{
     @OrganizationBy
     @TableField(value = "<%- field.columnName %>", fill = FieldFill.INSERT)
     <%_ } else if (field.fieldType == "DATETIME" && field.bizType === 'COMMON') { -%>
-    @CreationTimestamp
-        <%_ } else if (field.bizType === 'DELETED') { -%>
+            <%_ if (field.defaultValue !== undefined && field.defaultValue !== '') { -%>
+    @CreatedDate
+    @TableField(value = "<%- field.columnName %>", fill = FieldFill.INSERT)
+            <%_ } else { -%>
+    @TableField(value = "<%- field.columnName %>")
+            <%_ } -%>
+    <%_ } else if (field.bizType === 'DELETED') { -%>
     <%_ if (field.codeFieldType === "Long" && field.fieldType === 'TIMESTAMP') { -%>
                         <%_ if (databaseType === 'POSTGRESQL') { -%>
     @TableLogicField(value = "0", delval = "floor(extract(epoch from now())*1000)")
@@ -269,7 +304,7 @@ fields.forEach(field =>{
         }
         if (field.extendJson && field.extendJson.encryptionConf && field.extendJson.encryptionConf.type) {
             let encryptionConfJson = field.extendJson.encryptionConf;
-            if (encryptionConfJson.type === 'nomal'){
+            if (encryptionConfJson.type === 'normal'){
                 typeHandler = ', typeHandler = '+ encryptionPackage + '.auto.common.mybatis.type.encrypt.'+ util.capFirst(field.extendJson.encryptionConf.value) + 'EncryptTypeHandler.class'
             }else if (encryptionConfJson.type === 'custom'){
                 typeHandler = ', typeHandler = ' + field.extendJson.encryptionConf.value + '.class'
@@ -312,27 +347,24 @@ fields.forEach(field =>{
         <%_ } -%>
     <%- fn.getColumn(field) %>
     <%_ } -%>
-    <%_ if (field.fieldType == "ENUM_SINGLE_CHOICE") { -%>
+    <%_ if (field.fieldType == "OPTIONS_SINGLE_CHOICE") { -%>
     @Enumerated(EnumType.STRING)
     private <%- field.codeFieldType %> <%- field.fieldName %>;
-    <%_ } else if (field.fieldType === 'USER_MULTIPLE_CHOICE' || field.fieldType === 'DEPT_MULTIPLE_CHOICE' || field.fieldType === 'TAG') { -%>
+    <%_ } else if (field.fieldType === 'USER_MULTIPLE_CHOICE' || field.fieldType === 'DEPT_MULTIPLE_CHOICE' || field.fieldType === 'TAG' || field.fieldType === 'OPTIONS_MULTIPLE_CHOICE') { -%>
     @Transient
     @TableField(exist = false)
-    private <%- field.codeFieldType %> <%- field.fieldName %>;
-    <%_ } else if (field.fieldType === 'ENUM_MULTIPLE_CHOICE') {-%>
-    @TableField(value = "<%- field.columnName %>", typeHandler = ModelEngineEnumListTypeHandler.class)
-    @Convert(converter = StringListConverter.class)
-    <%- fn.getColumn(field) %>
-    private <%- field.codeFieldType %> <%- field.fieldName %>;
-    <%_ } else if (field.fieldType === 'DICT_MULTIPLE_CHOICE') {-%>
-    @TableField(value = "<%- field.columnName %>", typeHandler = StringListTypeHandler.class)
-    @Convert(converter = StringListConverter.class)
-    <%- fn.getColumn(field) %>
     private <%- field.codeFieldType %> <%- field.fieldName %>;
     <%_ } else if (field.fieldType === 'FILE_ATTACHMENT' || field.fieldType === 'FILE_IMAGE') { -%>
     @Transient
     @TableField(exist = false)
     private List<AttachmentFieldInfo> <%- field.fieldName %>;
+    <%_ } else if (field.fieldType === 'LOCATION_ADDRESS') { -%>
+    @Transient
+    @TableField(exist = false)
+    private AddressFieldInfo <%- field.fieldName %>;
+    <%_ } else if (field.fieldName == treeName) { -%>
+    @TreeName
+    private <%- field.codeFieldType %> <%- field.fieldName %>;
     <%_ } else { -%>
     private <%- field.codeFieldType %> <%- field.fieldName %>;
     <%_ } -%>
@@ -360,21 +392,21 @@ fields.forEach(field =>{
             }
         })-%>
     @Override
-    public Long getRootId() {
+    public <%- idType %> getRootId() {
         return ROOT_ID;
     }
 
     @Override
-    public void setParentId(Long parentId) {
+    public void setParentId(<%- idType %> parentId) {
     <%_ if (fieldName != null) { -%>
-        this.<%- fieldName %> = parentId;
+        this.<%- fieldName %> = <%- fieldName %>;
     <%_ } -%>
     }
 
     @Override
-    public Long getParentId() {
+    public <%- idType %> getParentId() {
     <%_ if (fieldName != null) { -%>
-        return this.<%- fieldName %> = parentId;
+        return this.<%- fieldName %>;
     <%_ } else { -%>
         return null;
     <%_ } -%>

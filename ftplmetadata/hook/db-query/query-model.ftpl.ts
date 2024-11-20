@@ -271,6 +271,7 @@ export class QueryModelFtpl extends DatabaseMetadataHandler {
             "t1.primary_key_policy AS primaryKeyPolicy, " +
             "t1.is_sys AS isSys, " +
             "t1.dict_code AS dictCode, " +
+            "t1.options_code AS optionsCode, " +
             "t1.model_field_config AS modelFieldConfig, " +
             "t1.code_config AS codeConfig, " +
             "t1.ref_work_id AS refWorkId, " +
@@ -461,6 +462,8 @@ export class QueryModelFtpl extends DatabaseMetadataHandler {
             "t1.id AS id, " +
             "t1.model_id AS modelId, " +
             "t1.field_id AS fieldId, " +
+            "t1.rule_type AS ruleType, " +
+            "t1.simple_rule AS simpleRule, " +
             "t1.sequence_rule AS sequenceRule, " +
             "t1.rule_demo AS ruleDemo, " +
             "t1.description AS description, " +

@@ -1,11 +1,16 @@
 ///////////////////////////// 8.0 模型驱动 /////////////////////////////
 
-import {ModelFieldConfig} from "./model-8.0";
+import {Model_Index_8_0, ModelFieldConfig} from "./model-8.0";
 
 /**
  * 模型
  */
 export class Model {
+
+    /**
+     * 模型id
+     */
+    modelId: string;
 
     /**
      * 模型名称
@@ -46,12 +51,22 @@ export class Model {
      * 模型字段路径
      */
     modelFieldPath: ModelFieldPath;
+
+    /**
+     * 模型索引
+     */
+    modelUniqueIndexes: Model_Index[];
 }
 
 /**
  * 模型字段
  */
 export class ModelField {
+
+    /**
+     * 字段id
+     */
+    fieldId: string;
 
     /**
      * 业务类型
@@ -181,4 +196,39 @@ export class ModelFieldPath {
     org: string[];
 
     auditor: string[];
+}
+
+/**
+ * 模型索引
+ */
+export class Model_Index {
+
+    /**
+     * 索引名称
+     */
+    name: string;
+
+    /**
+     * 索引相关字段
+     */
+    columns: Model_Index_Column[];
+
+}
+
+export class Model_Index_Column {
+
+    /**
+     * 字段编码
+     */
+    fieldName: string;
+
+    /**
+     * 字段名称
+     */
+    columnName: string;
+
+    /**
+     * 排序方向
+     */
+    direction: string;
 }

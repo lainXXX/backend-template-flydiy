@@ -110,6 +110,31 @@ export class SystemPojoFtpl extends MainHandler {
                     util: util
                 }));
 
+        // address field
+        await fs.writeFile(`${autoSourceBasePath}/pojo/po/AutoAddressRefPO.java`,
+            await ejs.render(
+                await fs.getFtplEjs(`/${autoEjsBasePath}/pojo/po/AutoAddressRefPO.ftpl.ejs`),
+                {
+                    projectInfo: projectInfo,
+                    baseDependence: baseDependence,
+                    basePackage: basePackage,
+                    util: util
+                }));
+
+        // dept multi
+        await fs.writeFile(`${autoSourceBasePath}/pojo/po/MultiOptionRefPO.java`,
+            await ejs.render(
+                await fs.getFtplEjs(`/${autoEjsBasePath}/pojo/po/OptionsMultiplePO.ftpl.ejs`),
+                {
+                    projectInfo: projectInfo,
+                    baseDependence: baseDependence,
+                    basePackage: basePackage,
+                    className: "MultiOptionRefPO",
+                    tableName: "t_multi_option_ref",
+                    tableComment: "选项多选表",
+                    util: util,
+                }));
+
         if (projectInfo.isSyncDict) {
             // dict type
             if (projectInfo.templateCode !== 'server-runtime') {
@@ -325,6 +350,10 @@ export class SystemPojoFtpl extends MainHandler {
         await fs.writeFile(`${autoSourceApiBasePath}/pojo/common/AttachmentFieldInfo.java`,
             await ejs.render(
                 await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/common/AttachmentFieldInfo.ftpl.ejs`),
+                {basePackage: basePackage}));
+        await fs.writeFile(`${autoSourceApiBasePath}/pojo/common/AddressFieldInfo.java`,
+            await ejs.render(
+                await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/common/AddressFieldInfo.ftpl.ejs`),
                 {basePackage: basePackage}));
     }
 }

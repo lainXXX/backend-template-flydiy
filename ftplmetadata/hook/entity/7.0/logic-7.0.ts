@@ -21,7 +21,6 @@ export class LogicInfo_7_0 {
     cron: string;//定时任务表达式
     urlPrefix: string;//swagger导入逻辑须带请求前缀
     sonModelIds: string;//子模型ids
-    moduleType: string;//模型类型
 
     /**
      * 逻辑图形数据
@@ -51,6 +50,8 @@ export class LogicParamBase<T> {
     name!: string;// 名称
     displayName!: string;// 显示名称
     dataDomainId!: string;// 数据域Id
+    fieldType: string;// V2版本字段类型
+    dataType: string;// V2版本数据域Id
     isArray: string = 'false';// 是否主键
     remark: string = '';// 描述
     sort: number = 0;// 排序

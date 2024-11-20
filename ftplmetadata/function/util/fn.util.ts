@@ -34,7 +34,7 @@ export class FN {
      */
     static checkTableExistsEnum_V8 = function (table: any) {
         for (let fd of table.modelFields) {
-            if (fd.fieldType == 'ENUM_SINGLE_CHOICE' || fd.fieldType == 'ENUM_MULTIPLE_CHOICE') {
+            if (fd.fieldType == 'OPTIONS_SINGLE_CHOICE') {
                 return true;
             }
         }
@@ -455,6 +455,18 @@ export class FN {
     static getLogicField = (fieldList: Field_6_0[]) => {
         for (let field of fieldList) {
             if (field.logic) {
+                return field;
+            }
+        }
+    };
+
+    /**
+     * 获取逻辑删除字段
+     * @param field
+     */
+    static getLogicField_V8 = (fieldList: Model_Field_8_0[]) => {
+        for (let field of fieldList) {
+            if (field.bizType === 'DELETED') {
                 return field;
             }
         }

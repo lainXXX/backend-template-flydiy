@@ -76,6 +76,11 @@ export class QueryProjectInfoFtpl extends DatabaseMetadataHandler {
                 projectId
             ]
         );
+        if (project != null && project.length > 0) {
+            if (project[0].templateCode === 'server-runtime' || project[0].templateCode === 'server-runtime-mda') {
+                project[0].templateCode = 'server-runtime';
+            }
+        }
 
         this.out.project = project;
 

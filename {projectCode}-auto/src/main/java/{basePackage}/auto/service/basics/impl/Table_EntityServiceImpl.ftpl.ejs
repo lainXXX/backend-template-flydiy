@@ -133,6 +133,11 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- pojoPOClass
     private MultiFileRefMapper multiFileRefMapper;
 
 <%_ } -%>
+<%_ if (hasOptionsMulti) { -%>
+    @Resource
+    private MultiOptionRefMapper multiOptionRefMapper;
+
+<%_ } -%>
     @Resource
     private FlowCenterFeignClient flowCenterFeignClient;
 
@@ -187,20 +192,20 @@ if (modelConfig && modelConfig.enableTreeStructure) {
 
 <%# 验证字段组合唯一性是否重复 -%>
 <%_ table = fn.getCurrentTable();
-if (table.modelIndex && table.modelIndex.isUnique) { -%>
+if (table.modelUniqueIndex) { -%>
 
-// 验证字段组合唯一性是否重复
-<%_ table.modelIndex.forEach((complexIndex, cidx) => {
+<%_ table.modelUniqueIndex.forEach((complexIndex, cidx) => {
     let pairStr = "";
     complexIndex.columns.forEach((col, idx) => {
-        const uniqueName = util.capFirst(col.name);
+        const uniqueName = util.capFirst(col.fieldName);
         const uniqueValue = 'record.get' + uniqueName + '()'
         if(pairStr) {
             pairStr = pairStr + ',';
         }
         pairStr = pairStr + 'Pair.of(' + pojoPOClassName + '::get' + uniqueName + ', ' + uniqueValue + ')';
     });  -%>
-    DataCheckUtil.checkUniIndex(mapper, <%- modelConfig.enableLogicDelete -%>, DataCheckUtil.of(<%-pairStr %>));
+        // 验证字段组合唯一性是否重复
+        DataCheckUtil.checkUniIndex(mapper, <%- modelConfig.enableLogicDelete -%>, DataCheckUtil.of(<%-pairStr %>));
 <%_ });
 } -%>
 <%# 验证是否除主键外需要保存的字段，没有则不处理数据库操作 -%>
@@ -210,7 +215,11 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
         record = RuntimeDataSocpeFieldFilterUtil.beforeWrite(record);
         <%_ }  -%>
         <%_ if (modelConfig && modelConfig.enableTreeStructure) { -%>
+            <%_ if (modelConfig && modelConfig.enableLogicDelete) { -%>
+        logicSave(record);
+            <%_ } else { -%>
         save(record);
+            <%_ } -%>
         <%_ } else { -%>
         mapper.insert(record);
         <%_ } -%>
@@ -277,24 +286,24 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
 <%_ existSavedField = true; -%>
 <%# 验证字段组合唯一性是否重复 -%>
 <%_ table = fn.getCurrentTable();
-if (table.modelIndex && table.modelIndex.isUnique) { -%>
-// 验证字段组合唯一性是否重复
-<%_ table.modelIndex.forEach((complexIndex, cidx) => {
+if (table.modelUniqueIndex) { -%>
+<%_ table.modelUniqueIndex.forEach((complexIndex, cidx) => {
     let pairStr = "";
     complexIndex.columns.forEach((col, idx) => {
-        const uniqueName = util.capFirst(col.name);
+        const uniqueName = util.capFirst(col.fieldName);
         const uniqueValue = 'record.get' + uniqueName + '()'
         if(pairStr) {
             pairStr = pairStr + ',';
         }
         pairStr = pairStr + 'Pair.of(' + pojoPOClassName + '::get' + uniqueName + ', ' + uniqueValue + ')';
     });  -%>
-    DataCheckUtil.checkUniIndex(mapper, <%- modelConfig.enableLogicDelete -%>, DataCheckUtil.of(<%-pairStr %>), DataCheckUtil.of(Pair.of(<%- pojoPOClassName %>::getId,record.getId())));
+        // 验证字段组合唯一性是否重复
+        DataCheckUtil.checkUniIndex(mapper, <%- modelConfig.enableLogicDelete -%>, DataCheckUtil.of(<%-pairStr %>), DataCheckUtil.of(Pair.of(<%- pojoPOClassName %>::getId,record.getId())));
 <%_ });
 } -%>
 
     <%_ if(existSavedField) { -%><%# 验证是否除主键外需要保存的字段，没有则不处理数据库操作 -%>
-        <%_ if (table.enableOptimisticLock) { -%>
+        <%_ if (modelConfig && modelConfig.enableOptimisticLock) { -%>
         // 检查乐观锁
         checkOptimisticLock(form.getId(), form.get<%- util.capFirst(optimisticLockName) %>());
         <%_ } -%>
@@ -604,16 +613,16 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
     }
 
 <%_ table = fn.getCurrentTable()
-    if (table.modelIndex && table.modelIndex.isUnique) { -%>
+    if (table.modelUniqueIndex) { -%>
     @Override
     public Long listCountByUnique(<%- className %>Query query) {
 
         // 验证字段组合唯一性是否重复
         LambdaQueryWrapper<<%- pojoPOClassName %>> queryWrapper = Wrappers.<<%- pojoPOClassName %>>lambdaQuery();
 
-    <%_ table.modelIndex.forEach((complexIndex, cidx) => {
+    <%_ table.modelUniqueIndex.forEach((complexIndex, cidx) => {
         complexIndex.columns.forEach((col, idx) => {
-            const uniqueName = util.capFirst(col.name)
+            const uniqueName = util.capFirst(col.fieldName)
             const uniqueGet = 'get' + uniqueName
             const uniqueValue = 'query.get' + uniqueName + '()' -%>
         queryWrapper.eq(ObjectUtil.isNotEmpty(<%- uniqueValue %>), <%- pojoPOClassName %>::<%- uniqueGet %>, <%- uniqueValue %>);
@@ -652,12 +661,12 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
         <%_ existSavedField = true; -%>
 <%# 验证字段组合唯一性是否重复 -%>
 <%_ table = fn.getCurrentTable()
-if (table.modelIndex && table.modelIndex.isUnique) { -%>
+if (table.modelUniqueIndex) { -%>
     // 验证字段组合唯一性是否重复
-    <%_ table.modelIndex.forEach((complexIndex, cidx) => {
+    <%_ table.modelUniqueIndex.forEach((complexIndex, cidx) => {
     let pairStr = "";
     complexIndex.columns.forEach((col, idx) => {
-        const uniqueName = util.capFirst(col.name)
+        const uniqueName = util.capFirst(col.fieldName)
         const uniqueValue = 'record.get' + uniqueName + '()'
         if(pairStr) {
             pairStr = pairStr + ',';
@@ -706,7 +715,7 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
             }));
         <%_ } -%>
         } else {
-            <%_ if (table.enableOptimisticLock) { -%>
+            <%_ if (modelConfig && modelConfig.enableOptimisticLock) { -%>
             // 检查乐观锁
             checkOptimisticLock(form.getId(), form.get<%- util.capFirst(optimisticLockName) %>());
             <%_ } -%>
@@ -976,10 +985,10 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
             <%_ }) -%>
         <%_ } -%>
         <%_ table = fn.getCurrentTable()
-        if (table.modelIndex && table.modelIndex.isUnique) {
+        if (table.modelUniqueIndex) {
         let indexColumnSize = 0; -%>
         // 验证字段组合唯一性是否重复
-        <%_ table.modelIndex.forEach((complexIndex, cidx) => {
+        <%_ table.modelUniqueIndex.forEach((complexIndex, cidx) => {
         let pairStr = "";
         let uniqueName = "";
         let uniqueNameLower = "";
@@ -988,9 +997,9 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
         let errorMessage = "";
         indexColumnSize = complexIndex.columns.length;
         complexIndex.columns.forEach((col, idx) => {
-            columnDisplayName = col.name.replace(/_/g, '-')
-            uniqueName = util.capFirst(col.name)
-            uniqueNameLower = util.uncapFirst(col.name)
+            columnDisplayName = col.fieldName.replace(/_/g, '-')
+            uniqueName = util.capFirst(col.fieldName)
+            uniqueNameLower = util.uncapFirst(col.fieldName)
             uniqueValue = 'importExcelForm.get' + uniqueName + '()'
             if(pairStr) {
                 pairStr = pairStr + ', ';
@@ -1111,7 +1120,7 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
             // 移除不存在的数据
             forms.removeAll(notExistData);
 
-            <%_ if (table.enableOptimisticLock) { -%>
+            <%_ if (modelConfig && modelConfig.enableOptimisticLock) { -%>
             // 检查乐观锁
             List<<%- importFormClassName %>> checkOptimisticLockFailureData = new ArrayList<>();
 
@@ -1174,7 +1183,7 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
             // 移除不存在的数据
             forms.removeAll(notExistData);
 
-            <%_ if (table.enableOptimisticLock) { -%>
+            <%_ if (modelConfig && modelConfig.enableOptimisticLock) { -%>
             // 检查乐观锁
             List<<%- importFormClassName %>> excelFormList = forms.stream()
                     .filter(importExcelForm ->
@@ -1627,7 +1636,7 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
                 DataCheckUtil.setWrapperOrderField(queryWrapper, field, type.equals("orderByAsc"));
             });
         }
-        <%_ if (table.table.logicEnable) { -%>
+        <%_ if (table.modelConfig.enableLogicDelete) { -%>
             IPage<<%- pojoPOClassName %>> pageResult = mapper.logicSelectPage(page, queryWrapper);
         <%_ } else { -%>
             IPage<<%- pojoPOClassName %>> pageResult = mapper.selectPage(page, queryWrapper);
@@ -2052,7 +2061,7 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
         for (int i = 1; i <= pageIndexMax; i++) {
             queryWrapper.selectAll(<%- className %>PO.class, "t");
             IPage<<%- pojoPOClassName %>> page = new Page<>(i, 10000L);
-            <%_ if (table.table.logicEnable) { -%>
+            <%_ if (table.modelConfig.enableLogicDelete) { -%>
             IPage<<%- pojoPOClassName %>> pageResult = mapper.logicSelectPage(page, queryWrapper);
             <%_ } else { -%>
             IPage<<%- pojoPOClassName %>> pageResult = mapper.selectPage(page, queryWrapper);
@@ -2147,7 +2156,7 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
         queryWrapper.selectAll(<%- className %>PO.class, "t");
         for (int i = 1; i <= pageIndexMax; i++) {
             IPage<<%- pojoPOClassName %>> page = new Page<>(i, 10000L);
-            <%_ if (table.table.logicEnable) { -%>
+            <%_ if (table.modelConfig.enableLogicDelete) { -%>
             IPage<<%- pojoPOClassName %>> pageResult = mapper.logicSelectPage(page, queryWrapper);
             <%_ } else { -%>
             IPage<<%- pojoPOClassName %>> pageResult = mapper.selectPage(page, queryWrapper);
@@ -3294,7 +3303,7 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
         int pageIndexMax = NumberUtil.ceilDiv(count.intValue(), 10000);
         for (int i = 1; i <= pageIndexMax; i++) {
             IPage<<%- pojoPOClassName %>> page = new Page<>(i, 10000L);
-            <%_ if (table.table.logicEnable) { -%>
+            <%_ if (table.modelConfig.enableLogicDelete) { -%>
             IPage<<%- pojoPOClassName %>> pageResult = mapper.logicSelectPage(page, queryWrapper);
             <%_ } else { -%>
             IPage<<%- pojoPOClassName %>> pageResult = mapper.selectPage(page, queryWrapper);
@@ -3367,7 +3376,7 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
         int pageIndexMax = NumberUtil.ceilDiv(count.intValue(), 10000);
         for (int i = 1; i <= pageIndexMax; i++) {
             IPage<<%- pojoPOClassName %>> page = new Page<>(i, 10000L);
-            <%_ if (table.table.logicEnable) { -%>
+            <%_ if (table.modelConfig.enableLogicDelete) { -%>
             IPage<<%- pojoPOClassName %>> pageResult = mapper.logicSelectPage(page, queryWrapper);
             <%_ } else { -%>
             IPage<<%- pojoPOClassName %>> pageResult = mapper.selectPage(page, queryWrapper);
@@ -5365,7 +5374,7 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
     <%_ } -%>
 <%_ } -%>
 
-<%_ if (table.enableOptimisticLock) { -%>
+<%_ if (modelConfig && modelConfig.enableOptimisticLock) { -%>
     private void checkOptimisticLock(<%- idType %> id, <%- optimisticLockType %> <%- optimisticLockName %>) {
         // 检查乐观锁版本号是否一致
         <%- pojoPOClassName %> record = mapper.selectById(id);

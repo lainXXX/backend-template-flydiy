@@ -72,6 +72,8 @@ export class QueryLogicInputParamFtpl extends DatabaseMetadataHandler {
             "t0.search_rule AS searchRule, " +
             "t0.update_rule AS updateRule, " +
             "t0.data_domain_id AS dataDomainId, " +
+            "t0.field_type AS fieldType, " +
+            "t0.data_type AS dataType, " +
             "t0.sort AS sort, " +
             "tmp.db_datatype, " +
             "tmp.code_field_type AS codeFieldType " +

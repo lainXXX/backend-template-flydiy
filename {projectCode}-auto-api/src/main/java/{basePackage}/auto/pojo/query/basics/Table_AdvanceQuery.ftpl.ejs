@@ -41,7 +41,7 @@ public class <%- util.capFirst(className) %> extends BaseCriteria {
 
     <%_ if (fields != null && fields.length > 0) { -%>
         <%_ fields.forEach(field => {
-            if (field.fieldType === 'RELATION_MS_SLAVE' || field.fieldType === 'USER_MULTIPLE_CHOICE' || field.fieldType === 'DEPT_MULTIPLE_CHOICE' || field.fieldType === 'FILE_ATTACHMENT' || field.fieldType == 'OBJECT' || field.fieldType === 'FILE_IMAGE') { return; } -%>
+            if (field.fieldType === 'RELATION_MS_SLAVE' || field.fieldType === 'USER_MULTIPLE_CHOICE' || field.fieldType === 'OPTIONS_MULTIPLE_CHOICE' || field.fieldType === 'DEPT_MULTIPLE_CHOICE' || field.fieldType === 'FILE_ATTACHMENT' || field.fieldType == 'OBJECT' || field.fieldType === 'FILE_IMAGE' || field.fieldType === 'LOCATION_ADDRESS') { return; } -%>
     /**
      * <%- field.displayName %>
      */
@@ -49,8 +49,7 @@ public class <%- util.capFirst(className) %> extends BaseCriteria {
                 <%_ if (util.capFirst(field.codeFieldType) == 'Java.time.Instant') { -%>
     private InstantFilter <%- util.uncapFirst(field.fieldName) %>;
 
-                <%_ } else if (field.fieldType == "ENUM_SINGLE_CHOICE" || field.fieldType == "ENUM_MULTIPLE_CHOICE"
-                        || field.fieldType == 'ARRAY' || field.fieldType == 'TAG' || field.fieldType == "DICT_MULTIPLE_CHOICE") { -%>
+                <%_ } else if (field.fieldType == "OPTIONS_SINGLE_CHOICE" || field.fieldType == 'ARRAY' || field.fieldType == 'TAG') { -%>
     private StringFilter <%- util.uncapFirst(field.fieldName) %>;
 
                 <%_ } else { -%>

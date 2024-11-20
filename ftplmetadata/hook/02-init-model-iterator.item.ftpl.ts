@@ -31,7 +31,8 @@ export class InitModelIteratorItem extends MainIteratorItemHandler<Model_V2, any
         const sysModelFieldList: Model_Field_V2[] = options.sysModelFieldList;
         const modelFieldRecord: Record<string, Model_Field_8_0[]> = options.modelFieldRecord;
         const modelMetadata: Model_8_0 = new Model_8_0();
-        const modelIndexMetadataList: Model_Index_8_0[] = [];
+        const modelOrdinaryIndexMetadataList: Model_Index_8_0[] = [];
+        const modelUniqueIndexMetadataList: Model_Index_8_0[] = [];
         const modelConfigMetadata: Model_Config_8_0 = new Model_Config_8_0();
 
         // 模型信息
@@ -90,22 +91,28 @@ export class InitModelIteratorItem extends MainIteratorItemHandler<Model_V2, any
                         }
                         const modelIndexColumnMetadata: Model_Index_Column = new Model_Index_Column();
                         modelIndexColumnMetadata.fieldId = indexFieldList[0].id;
-                        modelIndexColumnMetadata.fieldName = indexFieldList[0].columnName;
+                        modelIndexColumnMetadata.columnName = indexFieldList[0].columnName;
+                        modelIndexColumnMetadata.fieldName = modelIndexColumn.fieldName;
                         modelIndexColumnMetadata.direction = modelIndexColumn.direction;
                         indexColumnMetadata.push(modelIndexColumnMetadata);
                     }
                     indexMetadata.columns = indexColumnMetadata;
-                    modelIndexMetadataList.push(indexMetadata);
+                    if (indexMetadata.isUnique) {
+                        modelUniqueIndexMetadataList.push(indexMetadata);
+                    } else {
+                        modelOrdinaryIndexMetadataList.push(indexMetadata);
+                    }
                 }
             }
-            modelMetadata.modelIndex = modelIndexMetadataList;
+            modelMetadata.modelOrdinaryIndex = modelOrdinaryIndexMetadataList;
+            modelMetadata.modelUniqueIndex = modelUniqueIndexMetadataList;
         }
 
         // 模型关联关系构造
         if (currentModelFieldList != null && currentModelFieldList.length > 0) {
             const parentModelCodeList: string[] = [];
             parentModelCodeList.push(modelMetadata.code)
-            this.buildRelation(modelMetadata, parentModelCodeList, currentModelFieldList, modelFieldRecord, modelList);
+            this.buildRelation(modelMetadata, parentModelCodeList, currentModelFieldList, modelFieldRecord, modelList, modelIndexList, modelConfigList);
         }
         return {
             "tables": modelMetadata
@@ -128,6 +135,8 @@ export class InitModelIteratorItem extends MainIteratorItemHandler<Model_V2, any
         currentModelFieldList: Model_Field_8_0[],
         modelFieldRecord: Record<string, Model_Field_8_0[]>,
         modelList: Model_V2[],
+        modelIndexList: ModelIndex_V2[],
+        modelConfigList: Model_Config_V2[],
         depth: number = 0,
         maxDepth: number = 4
     ) {
@@ -166,12 +175,76 @@ export class InitModelIteratorItem extends MainIteratorItemHandler<Model_V2, any
                             if (refFieldList && refFieldList.length > 0) {
                                 child.relationField = refFieldList[0];
                             }
+                            const modelConfigMetadata: Model_Config_8_0 = new Model_Config_8_0();
+
+                            // 模型配置信息
+                            if (modelConfigList != null && modelConfigList.length > 0) {
+                                for (let modelConfig of modelConfigList) {
+                                    if (modelConfig.modelId == child.id) {
+                                        modelConfigMetadata.id = modelConfig.id;
+                                        modelConfigMetadata.modelId = modelConfig.modelId;
+                                        modelConfigMetadata.enableLogicDelete = modelConfig.enableLogicDelete == "1" ? true : false;
+                                        modelConfigMetadata.enableTenant = modelConfig.enableTenant == "1" ? true : false;
+                                        modelConfigMetadata.enableOptimisticLock = modelConfig.enableOptimisticLock == "1" ? true : false;
+                                        modelConfigMetadata.enableTreeStructure = modelConfig.enableTreeStructure == "1" ? true : false;
+                                        modelConfigMetadata.enableIndex = modelConfig.enableIndex == "1" ? true : false;
+                                        modelConfigMetadata.enableWorkflow = modelConfig.enableWorkflow == "1" ? true : false;
+                                        modelConfigMetadata.fuzzyMatchColumns = modelConfig.fuzzyMatchFieldNames;
+                                        modelConfigMetadata.extendJson = modelConfig.extendJson;
+                                        child.modelConfig = modelConfigMetadata;
+                                    }
+                                }
+                            }
+
+                            const modelOrdinaryIndexMetadataList: Model_Index_8_0[] = [];
+                            const modelUniqueIndexMetadataList: Model_Index_8_0[] = [];
+
+                            if (modelIndexList != null && modelIndexList.length > 0) {
+
+                                for (let modelIndex of modelIndexList) {
+                                    if (modelIndex.modelId == model.id) {
+                                        const indexMetadata: Model_Index_8_0 = new Model_Index_8_0();
+                                        indexMetadata.id = modelIndex.id;
+                                        indexMetadata.modelId = modelIndex.modelId;
+                                        indexMetadata.name = modelIndex.name;
+                                        indexMetadata.isUnique = modelIndex.isUnique == "1" ? true : false;
+                                        const modelIndexColumns = modelIndex.columns;
+                                        if (modelIndexColumns == undefined || modelIndexColumns.length == 0) {
+                                            continue;
+                                        }
+                                        const indexColumnMetadata: Model_Index_Column[] = [];
+                                        for (let modelIndexColumn of modelIndexColumns) {
+
+                                            const indexFieldList = currentModelFieldList.filter(currentModelField => currentModelField.fieldName === modelIndexColumn.fieldName);
+
+                                            if (indexFieldList == undefined || indexFieldList.length == 0) {
+                                                continue;
+                                            }
+                                            const modelIndexColumnMetadata: Model_Index_Column = new Model_Index_Column();
+                                            modelIndexColumnMetadata.fieldId = indexFieldList[0].id;
+                                            modelIndexColumnMetadata.columnName = indexFieldList[0].columnName;
+                                            modelIndexColumnMetadata.fieldName = modelIndexColumn.fieldName;
+                                            modelIndexColumnMetadata.direction = modelIndexColumn.direction;
+                                            indexColumnMetadata.push(modelIndexColumnMetadata);
+                                        }
+                                        indexMetadata.columns = indexColumnMetadata;
+                                        if (indexMetadata.isUnique) {
+                                            modelUniqueIndexMetadataList.push(indexMetadata);
+                                        } else {
+                                            modelOrdinaryIndexMetadataList.push(indexMetadata);
+                                        }
+                                    }
+                                }
+                                child.modelOrdinaryIndex = modelOrdinaryIndexMetadataList;
+                                child.modelUniqueIndex = modelUniqueIndexMetadataList;
+                            }
+
                             // 递归构建子模型的关系
                             if (depth < maxDepth) {
                                 const childModelFieldList: Model_Field_8_0[] = modelFieldRecord[child.id];
                                 if (childModelFieldList && childModelFieldList.length > 0) {
                                     parentModelCodeList.push(child.code);
-                                    this.buildRelation(child, parentModelCodeList, childModelFieldList, modelFieldRecord, modelList, depth + 1, maxDepth);
+                                    this.buildRelation(child, parentModelCodeList, childModelFieldList, modelFieldRecord, modelList, modelIndexList, modelConfigList, depth + 1, maxDepth);
                                 }
                             }
                         }

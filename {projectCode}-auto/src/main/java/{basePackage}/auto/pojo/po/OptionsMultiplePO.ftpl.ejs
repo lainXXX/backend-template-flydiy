@@ -1,0 +1,133 @@
+package <%- basePackage %>;
+
+import cn.flydiy.cloud.data.mybatis.pojo.po.BasePO;
+import com.baomidou.mybatisplus.annotation.*;
+import lombok.Data;
+import lombok.EqualsAndHashCode;
+import org.hibernate.annotations.Comment;
+import org.hibernate.annotations.Table;
+
+import javax.persistence.*;
+import java.util.Date;
+
+/**
+ * <%- className %>对象
+ *
+ * @author 飞速低代码平台
+ */
+@Data
+@EqualsAndHashCode(callSuper = true)
+@Entity(name = "<%- tableName %>")
+@Table(appliesTo = "<%- tableName %>", comment = "<%- tableComment %>")
+@TableName("<%- tableName %>")
+public class <%- className %> extends BasePO<String> {
+    private static final long serialVersionUID = 1L;
+
+    /**
+     * 主键
+     */
+    @Id
+    @Comment("id")
+    @Column(name = "id", nullable = false, length = 32)
+    @TableId(type = IdType.ASSIGN_UUID, value = "id")
+    private String id;
+
+    /**
+     * 关联表名
+     */
+    @TableField(value = "table_name")
+    @Comment("关联表名")
+    @Column(name = "table_name", nullable = true, length = 64)
+    private String tableName;
+
+    /**
+     * 关联字段名
+     */
+    @TableField(value = "field_name")
+    @Comment("关联字段名")
+    @Column(name = "field_name", nullable = false, length = 64)
+    private String fieldName;
+
+    /**
+     * 字符值
+     */
+    @TableField(value = "string_value")
+    @Comment("字符值")
+    @Column(name = "string_value", nullable = true, length = 128)
+    private String stringValue;
+
+    /**
+     * 数值值
+     */
+    @TableField(value = "num_value")
+    @Comment("数值值")
+    @Column(name = "num_value", nullable = true, precision = 32)
+    private Integer numValue;
+
+    /**
+     * 关联ID
+     */
+    @TableField(value = "ref_id")
+    @Comment("关联ID")
+    @Column(name = "ref_id", nullable = true, length = 64)
+    private String refId;
+
+    /**
+     * 租户ID
+     */
+    @TableField(value = "tenant_id")
+    @Comment("租户ID")
+    @Column(name = "tenant_id", nullable = true, length = 64)
+    private String tenantId;
+
+    /**
+     * 备注信息
+     */
+    @TableField(value = "remarks")
+    @Comment("备注信息")
+    @Column(name = "remarks", nullable = true, length = 500)
+    private String remarks;
+
+    /**
+     * 创建人
+     */
+    @TableField(value = "created_by", fill = FieldFill.INSERT)
+    @Comment("创建人")
+    @Column(name = "created_by", nullable = false, length = 64)
+    private String createdBy;
+
+    /**
+     * 创建时间
+     */
+    @Temporal(TemporalType.TIMESTAMP)
+    @TableField(value = "created_date", fill = FieldFill.INSERT)
+    @Comment("创建时间")
+    @Column(name = "created_date", nullable = false, length = 0)
+    private Date createdDate;
+
+    /**
+     * 最后更新人
+     */
+    @TableField(value = "last_modified_by", fill = FieldFill.INSERT_UPDATE)
+    @Comment("最后更新人")
+    @Column(name = "last_modified_by", nullable = false, length = 64)
+    private String lastModifiedBy;
+
+    /**
+     * 最后更新时间
+     */
+    @Temporal(TemporalType.TIMESTAMP)
+    @TableField(value = "last_modified_date", fill = FieldFill.INSERT_UPDATE)
+    @Comment("最后更新时间")
+    @Column(name = "last_modified_date", nullable = false, length = 0)
+    private Date lastModifiedDate;
+
+    public <%- className %>() {
+        super(null);
+    }
+
+    public <%- className %>(String id) {
+        super(id);
+    }
+
+}

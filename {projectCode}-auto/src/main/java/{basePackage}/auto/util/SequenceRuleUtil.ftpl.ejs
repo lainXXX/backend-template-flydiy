@@ -6,10 +6,11 @@ import cn.flydiy.cloud.common.lang.StringUtils;
 import cn.flydiy.cloud.common.utils.SecurityUtils;
 import cn.flydiy.cloud.core.utils.SpringContext;
 import cn.hutool.core.date.DateUtil;
-import cn.hutool.core.util.RandomUtil;
+import cn.hutool.core.util.NumberUtil;
 import cn.hutool.extra.spring.SpringUtil;
 import cn.flydiy.cloud.runtime.mda.bean.SequenceRule;
 import cn.flydiy.cloud.runtime.mda.share.MdaStore;
+import cn.flydiy.cloud.runtime.mda.bean.SequenceRule;
 <%_ sequenceRuleUtilImports.forEach(sequenceRuleUtilImport => { -%>
 <%- sequenceRuleUtilImport %>
 <%_ }) -%>
@@ -26,6 +27,7 @@ import javax.annotation.PostConstruct;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.function.Function;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -72,7 +74,7 @@ public class SequenceRuleUtil {
     /**
      * 序列号规则的正则表达式
      */
-    private static final String PATTERN = "\\{\\{([\\w]+):([\\w]+):?([\\w]+)?}}";
+    private static final String PATTERN = "\\{\\{([\\w]+):([\\w]+)(?::([\\w]+))?(?::([\\w]+))?}}";
 
     private static final Pattern COMPILE = Pattern.compile(PATTERN);
 
@@ -175,23 +177,34 @@ public class SequenceRuleUtil {
             // 解析出的序列号规则片段
             String sequencePart = "";
             // 循环对规则片段进行处理
-            String rule = matcher.group(0); // {{STRING:code}}获取的是序列号规则内容：{{STRING:code}}
+            String rule = matcher.group(0); // {{STRING:code}} 获取的是序列号规则内容：{{STRING:code}}
             String type = matcher.group(1); // {{STRING:code}} 中获取的是序列号规则类型：STRING
             switch (type) {
 
                 case "INCSEQ": {
 
-                    String len = matcher.group(2); // {{INCSEQ:6}}获取的是自增序列号的长度：6
+                    // 获取自增序列号规则中的长度和步长
+                    String len = matcher.group(2); // {{INCSEQ:6}} 获取的是自增序列号的长度：6
+                    String step = matcher.group(3); // {{INCSEQ:6:1}} 获取的是自增序列号的步长：1
+
+                    // 如果未指定长度，使用默认值
                     if (StringUtils.isBlank(len)) {
                         len = DEFAULT_SEQUENCE_LENGTH;
                     }
-                    if (Integer.parseInt(len) < 1) {
+                    // 解析长度并进行有效性检查
+                    int sequenceLength = Integer.parseInt(len);
+                    if (sequenceLength < 1) {
                         log.warn("自增序列规则:{}的长度小于1，已忽略此规则！projectCode:{},table:{},col:{}", rule, projectCode, tableName, columnName);
                         continue;
                     }
+
+                    // 解析步长，如果未指定，使用默认步长
+                    int sequenceStep = StringUtils.isNotBlank(step) ? Integer.parseInt(step) : Integer.parseInt(String.valueOf(DEFAULT_INC_START_SEQUENCE));
                     // 解析自增序列号
-                    sequencePart = parseSeq(sequenceInfo, rule + "_" + incseqIndex, type, Integer.parseInt(len));
-                    sequenceValue = StringUtils.replace(sequenceValue, rule, sequencePart);//sequencePart替换sequenceValue中的rule
+                    sequencePart = parseSeq(sequenceInfo, rule + "_" + incseqIndex, type, sequenceLength, sequenceStep, String.valueOf(DEFAULT_INC_START_SEQUENCE));
+                    // 替换序列规则中的占位符
+                    sequenceValue = StringUtils.replace(sequenceValue, rule, sequencePart);
+                    // 增加索引
                     incseqIndex++;
                 }
 
@@ -199,17 +212,29 @@ public class SequenceRuleUtil {
 
                 case "DECSEQ": {
 
-                    String len = matcher.group(2); // {{DECSEQ:6}}获取的是自减序列号的长度：6
+                    String len = matcher.group(2); // {{DECSEQ:6}} 获取的是自减序列号的长度：6
+                    String step = matcher.group(3); // {{DECSEQ:6:1:999999}} 获取的是自减序列号的步长：1
+                    String initialValue = matcher.group(4); // {{DECSEQ:6:1:999999}} 获取的是自减序列号的初始值：999999
+
+                    // 默认长度配置
                     if (StringUtils.isBlank(len)) {
                         len = DEFAULT_SEQUENCE_LENGTH;
                     }
-                    if (Integer.parseInt(len) < 1) {
+
+                    // 长度有效性检查
+                    int sequenceLength = Integer.parseInt(len);
+                    if (sequenceLength < 1) {
                         log.warn("自减序列规则:{}的长度小于1，已忽略此规则！projectCode:{},table:{},col:{}", rule, projectCode, tableName, columnName);
                         continue;
                     }
+
+                    // 步长处理：如果步长为空，使用默认值
+                    int sequenceStep = StringUtils.isNotBlank(step) ? Integer.parseInt(step) : SequenceRuleUtil.DEFAULT_STEP;
                     // 解析自减序列号
-                    sequencePart = parseSeq(sequenceInfo, rule + "_" + decseqIndex, type, Integer.parseInt(len));
-                    sequenceValue = StringUtils.replace(sequenceValue, rule, sequencePart);//sequencePart替换sequenceValue中的rule
+                    sequencePart = parseSeq(sequenceInfo, rule + "_" + decseqIndex, type, sequenceLength, sequenceStep, initialValue);
+                    // 替换序列号规则中的占位符
+                    sequenceValue = StringUtils.replace(sequenceValue, rule, sequencePart);
+                    // 增加索引
                     decseqIndex++;
                 }
 
@@ -235,24 +260,56 @@ public class SequenceRuleUtil {
                     if ("s".equals(unit)) {
                         timestamp = timestamp / 1000;
                     }
-                    sequenceValue = StringUtils.replace(sequenceValue, rule, Long.toString(timestamp));//timestamp替换sequenceValue中的rule
+                    sequenceValue = StringUtils.replace(sequenceValue, rule, Long.toString(timestamp));// timestamp替换sequenceValue中的rule
                 }
 
                 break;
 
                 case "RANDOM": {
+                    // 获取随机序列号的长度和类型
+                    String len = matcher.group(2); // {{RANDOM:6}} 获取的是随机序列号的长度：6
+                    String randomType = matcher.group(3); // {{RANDOM:6:NUMERIC_MIXED}} 获取的是随机序列号的规则类型：NUMERIC_MIXED
 
-                    String len = matcher.group(2); // {{RANDOM:6}}获取的是随机序列号的长度：6
+                    // 如果未指定长度，使用默认值
                     if (StringUtils.isBlank(len)) {
                         len = DEFAULT_SEQUENCE_LENGTH;
                     }
 
-                    if (Integer.parseInt(len) < 1) {
-                        log.warn("随机规则:{}的长度小于1，已忽略此规则！projectCode:{},table:{},col:{}", rule, projectCode, tableName, columnName);
+                    // 解析长度并进行有效性检查
+                    int sequenceLength = Integer.parseInt(len);
+                    if (sequenceLength < 1) {
+                        log.warn("随机规则:{}的长度小于1，已忽略此规则！projectCode:{}, table:{}, col:{}", rule, projectCode, tableName, columnName);
                         continue;
                     }
-                    sequencePart = RandomUtil.randomString(Integer.parseInt(len));
-                    sequenceValue = StringUtils.replace(sequenceValue, rule, sequencePart);//sequencePart替换sequenceValue中的rule
+
+                    // 如果randomType为空，则使用默认规则
+                    if (StringUtils.isBlank(randomType)) {
+                        randomType = "NUMERIC_MIXED"; // 设置为默认的随机规则（数字 + 大小写字母）
+                        log.warn("随机规则类型为空，使用默认规则：NUMERIC_MIXED，projectCode:{}, table:{}, col:{}", projectCode, tableName, columnName);
+                    }
+
+                    // 创建一个映射表，将规则类型映射到生成方法（使用 Lambda）
+                    Map<String, Function<Integer, String>> randomTypeMap = new HashMap<>();
+                    randomTypeMap.put("NUMERIC", CustomRandomUtil::randomNumbers); // 生成纯数字
+                    randomTypeMap.put("LOWERCASE", CustomRandomUtil::randomLowerCase); // 生成小写字母
+                    randomTypeMap.put("UPPERCASE", CustomRandomUtil::randomUpperCase); // 生成大写字母
+                    randomTypeMap.put("MIXED", CustomRandomUtil::randomMixedCase); // 生成混合大小写字母
+                    randomTypeMap.put("NUMERIC_LOWERCASE", CustomRandomUtil::randomNumbersAndLowerCase); // 数字 + 小写字母
+                    randomTypeMap.put("NUMERIC_UPPERCASE", CustomRandomUtil::randomNumbersAndUpperCase); // 数字 + 大写字母
+                    randomTypeMap.put("NUMERIC_MIXED", CustomRandomUtil::randomNumbersAndMixedCase); // 数字 + 大小写字母
+
+                    // 如果指定了随机类型，则根据映射表调用相应的生成方法
+                    Function<Integer, String> randomFunction = randomTypeMap.get(randomType);
+                    if (randomFunction != null) {
+                        sequencePart = randomFunction.apply(sequenceLength);
+                    } else {
+                        // 默认规则：数字 + 大小写字母
+                        log.warn("未知的随机规则:{}，使用默认规则生成！projectCode:{}, table:{}, col:{}", randomType, projectCode, tableName, columnName);
+                        sequencePart = CustomRandomUtil.randomNumbersAndMixedCase(sequenceLength);
+                    }
+
+                    // 替换sequenceValue中的rule为生成的随机数
+                    sequenceValue = StringUtils.replace(sequenceValue, rule, sequencePart);
                 }
 
                 break;
@@ -286,11 +343,13 @@ public class SequenceRuleUtil {
      *
      * @param sequenceInfo 序列号规则
      * @param rule         单片规则
-     * @param type         类序列号型
+     * @param type         序列号类型
      * @param len          序列号长度
+     * @param step         序列号步长
+     * @param initialValue 序列号初始值
      * @return 序列号
      */
-    private static String parseSeq(AppSequenceInfoPO sequenceInfo, String rule, String type, int len) {
+    private static String parseSeq(AppSequenceInfoPO sequenceInfo, String rule, String type, int len, int step, String initialValue) {
         // 手动管理事务
         DataSourceTransactionManager transactionManager = SpringContext.getBean(DataSourceTransactionManager.class);
         DefaultTransactionDefinition transactionDefinition = new DefaultTransactionDefinition();
@@ -309,26 +368,40 @@ public class SequenceRuleUtil {
                     .eq(AppSequenceInfoPO::getRule, rule)
                     .eq(AppSequenceInfoPO::getType, type)
                     .one();
-            // 序列号为自增时的初始数据
-            long startValue = DEFAULT_INC_START_SEQUENCE;//起始值
-            long sequenceLimit = Long.parseLong(StringUtils.rightPad("9", len, "9"));//结束值
-            // 序列号为自减时的初始数据
+            // 根据序列号长度计算最大允许值
+            long maxAllowedValue = Long.parseLong(StringUtils.rightPad("9", len, "9"));
+            long startValue;
             if (DomainSequenceRuleEnum.DECSEQ.getValue().equals(type)) {
-                startValue = Long.parseLong(StringUtils.rightPad("9", len, "9"));//起始值
-                sequenceLimit = DEFAULT_DEC_END_SEQUENCE;//结束值
+                // 自减规则
+                startValue = maxAllowedValue; // 默认的最大起始值
+
+                // 如果用户提供了限制值，且为有效数字
+                if (StringUtils.isNotBlank(initialValue) && NumberUtil.isNumber(initialValue)) {
+                    long parsedLimit = Long.parseLong(initialValue);
+                    // 如果限制值小于等于最大允许值，则使用限制值作为起始值；否则使用最大允许值
+                    startValue = Math.min(parsedLimit, maxAllowedValue);
+                }
+                // 设置序列号自减规则的结束值
+                maxAllowedValue = DEFAULT_DEC_END_SEQUENCE;
+            } else {
+                // 自增规则
+                startValue = Long.parseLong(initialValue);;
             }
+            // 初始化 nextSequence 或从数据库读取当前值
             nextSequence = startValue;
             if (sequenceInfoPO != null) {
                 // 更新当前序列值
                 updateSequenceInfo(sequenceInfoMapper, sequenceInfoPO, type);
+                // 获取更新后的当前序列值
                 nextSequence = Long.parseLong(sequenceInfoPO.getCurrentValue());
             } else {
                 // 保存序列信息
-                saveSequenceInfo(sequenceInfoMapper, startValue, sequenceLimit, nextSequence, sequenceInfo, rule, type, len);
+                saveSequenceInfo(sequenceInfoMapper, startValue, maxAllowedValue, nextSequence, sequenceInfo, rule, type, len, step);
             }
             commit = true;
         } catch (Exception e) {
-            log.error("序列号生成异常！！projectId:{},table:{},col:{},rule:{},type:{},异常信息:{}", sequenceInfo.getProjectCode(), sequenceInfo.getTableName(), sequenceInfo.getColumnName(), sequenceInfo.getRule(), type, e);
+            log.error("序列号生成异常！！projectId:{}, table:{}, col:{}, rule:{}, type:{}, 异常信息:{}",
+                    sequenceInfo.getProjectCode(), sequenceInfo.getTableName(), sequenceInfo.getColumnName(), sequenceInfo.getRule(), type, e.getMessage());
         } finally {
             if (commit) {
                 transactionManager.commit(transaction);
@@ -393,9 +466,10 @@ public class SequenceRuleUtil {
      * @param rule               字段类型规则内容
      * @param type               类序列号型
      * @param len                长度
+     * @param step               步长
      */
     private static void saveSequenceInfo(AppSequenceInfoMapper sequenceInfoMapper, long startValue, long sequenceLimit,
-                                         long nextSequence, AppSequenceInfoPO sequenceInfo, String rule, String type, int len) {
+                                         long nextSequence, AppSequenceInfoPO sequenceInfo, String rule, String type, int len, int step) {
         AppSequenceInfoPO sequenceInfoPO = new AppSequenceInfoPO();
         sequenceInfoPO.setWorkId(sequenceInfo.getWorkId());
         sequenceInfoPO.setProjectCode(sequenceInfo.getProjectCode());
@@ -404,7 +478,7 @@ public class SequenceRuleUtil {
         sequenceInfoPO.setRule(rule);
         sequenceInfoPO.setType(type);
         sequenceInfoPO.setStartValue(String.valueOf(startValue));
-        sequenceInfoPO.setStep(SequenceRuleUtil.DEFAULT_STEP);
+        sequenceInfoPO.setStep(Math.max(step, SequenceRuleUtil.DEFAULT_STEP));
         sequenceInfoPO.setLimitValue(sequenceLimit);
         sequenceInfoPO.setLen(len);
         sequenceInfoPO.setCurrentValue(String.valueOf(nextSequence));

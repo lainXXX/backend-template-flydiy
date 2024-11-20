@@ -809,14 +809,45 @@ export class InitLogicIteratorItem extends MainIteratorItemHandler<string, Logic
 
     // 将V7版本的入参转换为V6
     private inParamConvertV7ToV6(paramV7: LogicInputParam_7_0, modelMap: ModelMap, modelColumnMap: ModelColumnMap): InputParam_6_0 {
-        debugger
         const result = new InputParam_6_0();
         result.id = paramV7.id;
         result.logicId = paramV7.logicId;
         result.parentId = paramV7.parentId;
         result.buildIn = paramV7.isBuildIn === '1';
         result.dataDomainId = paramV7.dataDomainId;
-        if (paramV7.dataDomainId == 'OBJECT') {
+        result.fieldType = paramV7.fieldType;
+        // 兼容V2版本的OPTION类型
+        if (paramV7.fieldType == 'LOCATION_ADDRESS') {
+            result.propertyType = "AddressFieldInfo";
+        } else if (paramV7.fieldType == 'TAG') {
+            result.propertyType = "List<String>";
+        }  else if (paramV7.fieldType == 'DATETIME') {
+            result.propertyType = "Date";
+        } else if (paramV7.fieldType == 'OPTIONS_SINGLE_CHOICE') {
+            // const modelColumn = modelColumns.find(m => m.id === paramV7.entityAttrId);
+            const modelColumn = modelColumnMap[paramV7.entityAttrId];
+            if (modelColumn != null) {
+                result.propertyType = util.capFirst(modelColumn.optionsCode) + "Enum";
+            } else {
+                if (paramV7.dataType == "VARCHAR") {
+                    result.propertyType = "String";
+                } else if (paramV7.dataType == "INT") {
+                    result.propertyType = "Integer";
+                }
+            }
+        } else if (paramV7.fieldType == 'OPTIONS_MULTIPLE_CHOICE') {
+            // const modelColumn = modelColumns.find(m => m.id === paramV7.entityAttrId);
+            const modelColumn = modelColumnMap[paramV7.entityAttrId];
+            if (modelColumn != null) {
+                result.propertyType = "String";
+            } else {
+                if (paramV7.dataType == "VARCHAR") {
+                    result.propertyType = "String";
+                } else if (paramV7.dataType == "INT") {
+                    result.propertyType = "Integer";
+                }
+            }
+        } else if (paramV7.dataDomainId == 'OBJECT') {
             result.propertyType = 'Object';
             result.refModelCode = this.fn.getModelCodeByLogicRefId(paramV7.entityAttrId);
         } else if (paramV7.dataDomainId == 'ENUM') {
@@ -824,7 +855,7 @@ export class InitLogicIteratorItem extends MainIteratorItemHandler<string, Logic
             // const modelColumn = modelColumns.find(m => m.id === paramV7.entityAttrId);
             const modelColumn = modelColumnMap[paramV7.entityAttrId];
 
-            if (modelColumn != null && modelColumn != undefined) {
+            if (modelColumn != null) {
                 const columnConfig = modelColumn.columnConfig;
                 if (columnConfig && columnConfig.enum && columnConfig.enum.code && columnConfig.enum.type) {
                     result.enumType = columnConfig.enum.type
@@ -836,13 +867,13 @@ export class InitLogicIteratorItem extends MainIteratorItemHandler<string, Logic
         } else if (paramV7.dataDomainId == 'DICT' || paramV7.dataDomainId == 'DICT_NUM') {
             // const modelColumn = modelColumns.find(m => m.id === paramV7.entityAttrId);
             const modelColumn = modelColumnMap[paramV7.entityAttrId];
-            if (modelColumn != null && modelColumn != undefined) {
+            if (modelColumn != null) {
                 result.dictCode = modelColumn.dictCode;
             }
             result.propertyType = paramV7.codeFieldType;
         } else if (paramV7.dataDomainId == 'DATETIME') {
             const modelColumn = modelColumnMap[paramV7.entityAttrId];
-            if (modelColumn != null && modelColumn != undefined) {
+            if (modelColumn != null) {
                 result.columnType = modelColumn.dataType;
             }
             result.propertyType = paramV7.codeFieldType;
@@ -882,7 +913,38 @@ export class InitLogicIteratorItem extends MainIteratorItemHandler<string, Logic
         result.logicId = paramV7.logicId;
         result.parentId = paramV7.parentId;
         result.dataDomainId = paramV7.dataDomainId;
-        if (paramV7.dataDomainId == 'OBJECT') {
+        result.fieldType = paramV7.fieldType;
+        if (paramV7.fieldType == 'LOCATION_ADDRESS') {
+            result.propertyType = "AddressFieldInfo";
+        } else if (paramV7.fieldType == 'TAG') {
+            result.propertyType = "List<String>";
+        }  else if (paramV7.fieldType == 'DATETIME') {
+            result.propertyType = "Date";
+        } else if (paramV7.fieldType == 'OPTIONS_SINGLE_CHOICE') {
+            // const modelColumn = modelColumns.find(m => m.id === paramV7.entityAttrId);
+            const modelColumn = modelColumnMap[paramV7.entityAttrId];
+            if (modelColumn != null) {
+                result.propertyType = util.capFirst(modelColumn.optionsCode) + "Enum";
+            } else {
+                if (paramV7.dataType == "VARCHAR") {
+                    result.propertyType = "String";
+                } else if (paramV7.dataType == "INT") {
+                    result.propertyType = "Integer";
+                }
+            }
+        } else if (paramV7.fieldType == 'OPTIONS_MULTIPLE_CHOICE') {
+            // const modelColumn = modelColumns.find(m => m.id === paramV7.entityAttrId);
+            const modelColumn = modelColumnMap[paramV7.entityAttrId];
+            if (modelColumn != null) {
+                result.propertyType = "String";
+            } else {
+                if (paramV7.dataType == "VARCHAR") {
+                    result.propertyType = "String";
+                } else if (paramV7.dataType == "INT") {
+                    result.propertyType = "Integer";
+                }
+            }
+        } else if (paramV7.dataDomainId == 'OBJECT') {
             result.propertyType = 'Object';
             result.refModelCode = this.fn.getModelCodeByLogicRefId(paramV7.entityAttrId);
         } else if (paramV7.dataDomainId == 'ENUM') {
@@ -970,6 +1032,8 @@ export class InitLogicIteratorItem extends MainIteratorItemHandler<string, Logic
         result.name = paramV7.name;
         result.displayName = paramV7.displayName;
         result.dataDomainId = paramV7.dataDomainId;
+        result.fieldType = paramV7.fieldType;
+        result.dataType = paramV7.dataType;
         result.isArray = paramV7.isArray === '1';
         result.sort = paramV7.sort;
         // result.datatype = paramV7.datatype; 数据域Id   暂未找到数据来源  前端生成代码暂未使用
@@ -988,6 +1052,8 @@ export class InitLogicIteratorItem extends MainIteratorItemHandler<string, Logic
         result.name = paramV7.name;
         result.displayName = paramV7.displayName;
         result.dataDomainId = paramV7.dataDomainId;
+        result.fieldType = paramV7.fieldType;
+        result.dataType = paramV7.dataType;
         result.isArray = paramV7.isArray === '1';
         result.sort = paramV7.sort;
         // result.datatype = paramV7.datatype; 数据域Id   暂未找到数据来源  前端生成代码暂未使用
@@ -1008,6 +1074,8 @@ export class InitLogicIteratorItem extends MainIteratorItemHandler<string, Logic
         result.name = paramV7.name;
         result.displayName = paramV7.displayName;
         result.dataDomainId = paramV7.dataDomainId;
+        result.fieldType = paramV7.fieldType;
+        result.dataType = paramV7.dataType;
         result.isArray = paramV7.isArray === '1';
         result.description = paramV7.description;
         result.sort = paramV7.sort;
