@@ -495,6 +495,9 @@ public class <%- className %>Convert {
                 <%- className %>FindByIds<%- util.capFirst(child.code) %>VO subTarget = new <%- className %>FindByIds<%- util.capFirst(child.code) %>VO();
 
                 <%_ child.modelFields.forEach(field => {
+                    if (field.fieldType === 'RELATION_MS_SLAVE') {
+                        return
+                    }
                     const columnConfig = field.columnConfig;
                     if (columnConfig && columnConfig.translate && columnConfig.translate.modelColumn) {
                         return;
