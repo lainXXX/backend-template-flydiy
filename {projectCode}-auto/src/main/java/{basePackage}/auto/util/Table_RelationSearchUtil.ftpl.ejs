@@ -166,7 +166,7 @@ public class <%- util.capFirst(utilClassName) %> {
 
         <%_ if (children != null && children.length > 0) { -%>
             <%_ children.forEach(child => {
-                const slaveName = child.masterRelationField.fieldName + child.code + child.relationField.fieldName;
+                const slaveName = util.uncapFirst((child.masterRelationField.fieldName !== null ? child.masterRelationField.fieldName : child.relationField.refModelFieldName)) + util.capFirst(child.code) + util.capFirst(child.relationField.fieldName);
             -%>
         if (ObjectIsNotNullUtil.isAllFieldNotNull(query.<%- 'get' + util.capFirst(slaveName) %>())) {
             <%- 'construct' + util.capFirst(child.code) + 'Wrapper' %>(query.<%- 'get' + util.capFirst(slaveName) %>(), lambdaWrapper);
