@@ -98,7 +98,11 @@ export class InitProject extends MainHandler {
         projectInfo.dbAccount = project.code;
         projectInfo.workId = project.workId;
         projectInfo.isSyncDict = true;
-        projectInfo.templateCode = project.templateCode;
+        if (project.templateCode === 'server-runtime' || project.templateCode === 'server-runtime-mda') {
+            projectInfo.templateCode === 'server-runtime';
+        } else {
+            projectInfo.templateCode = project.templateCode;
+        }
         projectInfo.frameworkVersion = project.frameworkVersion;
         projectInfo.parentFrameworkVersion = project.parentFrameworkVersion;
         projectInfo.modelVersionType = project.modelVersionType;
