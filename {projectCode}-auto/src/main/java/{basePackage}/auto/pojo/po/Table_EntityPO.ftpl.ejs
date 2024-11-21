@@ -15,6 +15,9 @@ import cn.flydiy.cloud.data.mybatis.pojo.po.SimpleTreePO;
 import cn.flydiy.cloud.data.mybatis.pojo.po.BasePO;
 <%_ } -%>
 import com.baomidou.mybatisplus.annotation.*;
+<%_ if (modelConfig.enableOptimisticLock) { -%>
+import com.baomidou.mybatisplus.annotation.Version;
+<%_ } -%>
 import com.fasterxml.jackson.databind.JsonNode;
 import org.springframework.data.annotation.CreatedBy;
 import org.springframework.data.annotation.CreatedDate;
@@ -287,6 +290,9 @@ fields.forEach(field =>{
     @TableLogicField(value = "0", delval = "1")
                <%_ } -%>
     @TableField(value = "<%- field.columnName %>", fill = FieldFill.INSERT)
+    <%_ } else if (field.bizType === 'VERSION') { -%>
+    @Version
+    @TableField(value = "<%- field.columnName %>")
             <%_ } else { -%>
         <%_
         if (field.extendJson != undefined && field.extendJson != null) {
