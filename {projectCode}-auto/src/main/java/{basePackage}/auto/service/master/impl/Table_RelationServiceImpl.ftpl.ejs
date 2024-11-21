@@ -64,7 +64,11 @@ import cn.flydiy.cloud.base.request.PageQuery;
 import cn.flydiy.cloud.base.response.data.PageData;
 import cn.flydiy.cloud.base.context.User;
 import cn.flydiy.cloud.common.utils.SecurityUtils;
+<%_ if (modelConfig && modelConfig.enableTreeStructure) {-%>
+import cn.flydiy.cloud.data.mybatis.service.impl.SimpleTreeServiceImpl;
+<%_ } else { -%>
 import cn.flydiy.cloud.data.mybatis.service.impl.CrudServiceImpl;
+<%_ } -%>
 import cn.flydiy.cloud.base.exception.plugin.ValidatorException;
 import cn.flydiy.cloud.base.exception.plugin.enums.ValidatorExceptionEnum;
 import cn.flydiy.cloud.data.mybatis.wrapper.MPJLambdaWrapper;
@@ -91,7 +95,11 @@ import java.util.stream.Collectors;
  * @author 飞速低代码平台
  */
 @Service
+<%_ if (modelConfig && modelConfig.enableTreeStructure) {-%>
+public class <%- className %>ServiceImpl extends SimpleTreeServiceImpl<<%- masterClassPOName %>, <%- idType %>, <%- util.capFirst(table.code) %>Mapper> implements <%- className %>Service {
+<%_ } else { -%>
 public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- masterClassPOName %>, <%- idType %>, <%- util.capFirst(table.code) %>Mapper> implements <%- className %>Service {
+<%_ } -%>
 
 <%_ if (children && children.length > 0) {
 children.forEach(child => { -%>
@@ -197,7 +205,11 @@ let optimisticLockType = null
 <%_ if (projectInfo.templateCode === 'server-runtime') { -%>
         masterRecord = RuntimeDataSocpeFieldFilterUtil.beforeWrite(masterRecord);
 <%_ }  -%>
-        mapper.insert(masterRecord);
+<%_ if (modelConfig && modelConfig.enableLogicDelete) { -%>
+        logicSave(masterRecord);
+<%_ } else { -%>
+        save(masterRecord);
+<%_ } -%>
 <%_ if (multiMeta.length > 0) { -%>
         // 保存主表人员部门多选记录
     <%_ multiMeta.forEach(m => { -%>
@@ -354,9 +366,9 @@ table.children.forEach(child => {
         <%_ } -%>
 <%_   } -%>
 <%_ if (modelConfig && modelConfig.enableLogicDelete) { -%>
-        int updateFlag = mapper.logicUpdateById(masterRecord);
+        Boolean updateFlag = logicUpdateById(masterRecord);
 <%_ } else { -%>
-        int updateFlag = mapper.updateById(masterRecord);
+        Boolean updateFlag = updateById(masterRecord);
 <%_ } -%>
         <%_ if (multiMeta.length > 0) {
             multiMeta.forEach(m => { -%>
@@ -643,7 +655,7 @@ table.children.forEach(child => {
         // 执行预留后置事件
         <%- classNameLower %>Plugin.afterOnUpdate(records, "update", context);
 
-        return updateFlag > 0;
+        return updateFlag;
     }
 
     @Override
