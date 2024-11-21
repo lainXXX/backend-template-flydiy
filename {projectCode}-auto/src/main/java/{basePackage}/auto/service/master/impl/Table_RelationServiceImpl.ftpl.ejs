@@ -1578,11 +1578,15 @@ table.children.forEach(child => {
 
 <%_ if (table.children && table.children.length > 0) {
 table.children.forEach(child => {
+    let slaveField = child.relationField.fieldName
+    if (child.relationType === "RELATION_MS_MASTER") {
+        slaveField = child.masterRelationField.refModelFieldName
+    }
     const slaveName = util.uncapFirst(child.relationField.refModelFieldName) + util.capFirst(child.code) + util.capFirst(child.relationField.fieldName);
     if (slaveMultiMetaRecord != null && slaveMultiMetaRecord[child.code] != null && slaveMultiMetaRecord[child.code].length > 0) { -%>
         // 删除从表人员部门多选记录
         <%_ slaveMultiMetaRecord[child.code].forEach(m => { -%>
-        LambdaQueryWrapper<<%- util.capFirst(child.code) + 'PO' %>> <%- util.uncapFirst(m.varName) %>Wrapper = Wrappers.<<%- util.capFirst(child.code) + 'PO' %>>lambdaQuery().in(<%- util.capFirst(child.code) %>PO::get<%- util.capFirst(child.relationField.fieldName) %>, ids);
+        LambdaQueryWrapper<<%- util.capFirst(child.code) + 'PO' %>> <%- util.uncapFirst(m.varName) %>Wrapper = Wrappers.<<%- util.capFirst(child.code) + 'PO' %>>lambdaQuery().in(<%- util.capFirst(child.code) %>PO::get<%- util.capFirst(slaveField) %>, ids);
             <%_ if (child.modelConfig && child.modelConfig.enableLogicDelete) { -%>
         List<<%- util.capFirst(child.code) + 'PO' %>> <%- util.uncapFirst(m.varName) %>POList = <%- util.uncapFirst(tableClassNamePrefix + child.code) %>Mapper.logicSelectList(<%- util.uncapFirst(m.varName) %>Wrapper);
             <%_ } else { -%>
@@ -1597,7 +1601,7 @@ table.children.forEach(child => {
     <%_ if (slaveAttachMetaRecord != null && slaveAttachMetaRecord[child.code] != null && slaveAttachMetaRecord[child.code].length > 0) { -%>
         // 删除从表附件记录
         <%_ slaveAttachMetaRecord[child.code].forEach(m => { -%>
-        LambdaQueryWrapper<<%- util.capFirst(child.code) + 'PO' %>> <%- util.uncapFirst(m.varName) %>Wrapper = Wrappers.<<%- util.capFirst(child.code) + 'PO' %>>lambdaQuery().in(<%- util.capFirst(child.code) %>PO::get<%- util.capFirst(child.relationField.fieldName) %>, ids);
+        LambdaQueryWrapper<<%- util.capFirst(child.code) + 'PO' %>> <%- util.uncapFirst(m.varName) %>Wrapper = Wrappers.<<%- util.capFirst(child.code) + 'PO' %>>lambdaQuery().in(<%- util.capFirst(child.code) %>PO::get<%- util.capFirst(slaveField) %>, ids);
             <%_ if (child.modelConfig && child.modelConfig.enableLogicDelete) { -%>
         List<<%- util.capFirst(child.code) + 'PO' %>> <%- util.uncapFirst(m.varName) %>POList = <%- util.uncapFirst(tableClassNamePrefix + child.code) %>Mapper.logicSelectList(<%- util.uncapFirst(m.varName) %>Wrapper);
             <%_ } else { -%>
@@ -1806,9 +1810,16 @@ table.children.forEach(child => {
         } -%>
 
             Map<<%- refField.codeFieldType %>, List<<%- util.capFirst(child.code) + 'PO' %>>> <%- util.uncapFirst(util.uncapFirst(slaveName)) %>POsMap = MasterRefUtil.<<%- refField.codeFieldType %>, <%- util.capFirst(child.code) %>PO>getListRefMap(masterIds, <%- util.uncapFirst(tableClassNamePrefix + child.code) %>Mapper, <%- util.capFirst(child.code) %>PO::get<%- util.capFirst(child.relationField.fieldName) %>, <%- childEnableLogicDelete %>);
-        <%_ } else { -%>
+        <%_ } else {
+            let slaveField = child.relationField.fieldName
+            let slaveFieldType = refField.codeFieldType
+            if (child.relationType === "RELATION_MS_MASTER") {
+                slaveField = child.masterRelationField.refModelFieldName
+                slaveFieldType = child.masterRelationField.codeFieldType
+            }
+        -%>
 
-            Map<<%- refField.codeFieldType %>, <%- util.capFirst(child.code) %>PO> <%- util.uncapFirst(util.uncapFirst(slaveName)) %>POMap = MasterRefUtil.getObjectRefMap(masterRecords, <%- util.capFirst(masterClassName) %>PO::get<%- util.capFirst(child.masterRelationField.fieldName) %>, <%- util.uncapFirst(tableClassNamePrefix + child.code) %>Mapper, <%- util.capFirst(child.code) %>PO::get<%- util.capFirst(child.relationField.fieldName) %>, <%- childEnableLogicDelete %>);
+            Map<<%- slaveFieldType %>, <%- util.capFirst(child.code) %>PO> <%- util.uncapFirst(util.uncapFirst(slaveName)) %>POMap = MasterRefUtil.getObjectRefMap(masterRecords, <%- util.capFirst(masterClassName) %>PO::get<%- util.capFirst(child.masterRelationField.fieldName) %>, <%- util.uncapFirst(tableClassNamePrefix + child.code) %>Mapper, <%- util.capFirst(child.code) %>PO::get<%- util.capFirst(slaveField) %>, <%- childEnableLogicDelete %>);
         <%_ }
         });} -%>
 
@@ -1995,9 +2006,15 @@ table.children.forEach(child => {
                 Map<<%- refField.codeFieldType %>, List<<%- util.capFirst(child.code) + 'PO' %>>> <%- util.uncapFirst(slaveName) %>POsMap = MasterRefUtil.<<%- refField.codeFieldType %>, <%- util.capFirst(child.code) %>PO>getListRefMap(masterIds, <%- util.uncapFirst(tableClassNamePrefix + child.code) %>Mapper, <%- util.capFirst(child.code) %>PO::get<%- util.capFirst(child.relationField.fieldName) %>, <%- childEnableLogicDelete %>);
 
 <%_ } else {
-                let slaveName = util.uncapFirst(child.relationField.refModelFieldName) + util.capFirst(child.code) + util.capFirst(child.relationField.fieldName);
+    let slaveField = child.relationField.fieldName
+    let slaveFieldType = refField.codeFieldType
+    if (child.relationType === "RELATION_MS_MASTER") {
+        slaveField = child.masterRelationField.refModelFieldName
+        slaveFieldType = child.masterRelationField.codeFieldType
+    }
+    let slaveName = util.uncapFirst(child.relationField.refModelFieldName) + util.capFirst(child.code) + util.capFirst(child.relationField.fieldName);
             -%>
-                Map<<%- refField.codeFieldType %>, <%- util.capFirst(child.code) %>PO> <%- util.uncapFirst(slaveName) %>POMap = MasterRefUtil.getObjectRefMap(masterRecords, <%- util.capFirst(masterClassName) %>PO::get<%- util.capFirst(child.masterRelationField.fieldName) %>, <%- util.uncapFirst(tableClassNamePrefix + child.code) %>Mapper, <%- util.capFirst(child.code) %>PO::get<%- util.capFirst(child.relationField.fieldName) %>, <%- childEnableLogicDelete %>);
+                Map<<%- slaveFieldType %>, <%- util.capFirst(child.code) %>PO> <%- util.uncapFirst(slaveName) %>POMap = MasterRefUtil.getObjectRefMap(masterRecords, <%- util.capFirst(masterClassName) %>PO::get<%- util.capFirst(child.masterRelationField.fieldName) %>, <%- util.uncapFirst(tableClassNamePrefix + child.code) %>Mapper, <%- util.capFirst(child.code) %>PO::get<%- util.capFirst(slaveField) %>, <%- childEnableLogicDelete %>);
 
 <%_ }
 });} -%>
@@ -2191,10 +2208,14 @@ table.children.forEach(child => {
 
     <%_ if (table.children && table.children.length > 0) {
     table.children.forEach(child => {
+        let slaveField = child.relationField.fieldName
+        if (child.relationType === "RELATION_MS_MASTER") {
+            slaveField = child.masterRelationField.refModelFieldName
+        }
     if (slaveMultiMetaRecord != null && slaveMultiMetaRecord[child.code] != null && slaveMultiMetaRecord[child.code].length > 0) { -%>
         // 删除从表人员部门多选记录
         <%_ slaveMultiMetaRecord[child.code].forEach(m => { -%>
-        LambdaQueryWrapper<<%- util.capFirst(child.code) + 'PO' %>> <%- util.uncapFirst(m.varName) %>Wrapper = Wrappers.<<%- util.capFirst(child.code) + 'PO' %>>lambdaQuery().in(<%- util.capFirst(child.code) %>PO::get<%- util.capFirst(child.relationField.fieldName) %>, ids);
+        LambdaQueryWrapper<<%- util.capFirst(child.code) + 'PO' %>> <%- util.uncapFirst(m.varName) %>Wrapper = Wrappers.<<%- util.capFirst(child.code) + 'PO' %>>lambdaQuery().in(<%- util.capFirst(child.code) %>PO::get<%- util.capFirst(slaveField) %>, ids);
             <%_ if (child.modelConfig && child.modelConfig.enableLogicDelete) { -%>
         List<<%- util.capFirst(child.code) + 'PO' %>> <%- util.uncapFirst(m.varName) %>POList = <%- util.uncapFirst(tableClassNamePrefix + child.code) %>Mapper.logicSelectList(<%- util.uncapFirst(m.varName) %>Wrapper);
             <%_ } else { -%>
@@ -2208,7 +2229,7 @@ table.children.forEach(child => {
     <%_ if (slaveAttachMetaRecord != null && slaveAttachMetaRecord[child.code] != null && slaveAttachMetaRecord[child.code].length > 0) { -%>
         // 删除从表附件
         <%_ slaveAttachMetaRecord[child.code].forEach(m => { -%>
-        LambdaQueryWrapper<<%- util.capFirst(child.code) + 'PO' %>> <%- util.uncapFirst(m.varName) %>Wrapper = Wrappers.<<%- util.capFirst(child.code) + 'PO' %>>lambdaQuery().in(<%- util.capFirst(child.code) %>PO::get<%- util.capFirst(child.relationField.fieldName) %>, ids);
+        LambdaQueryWrapper<<%- util.capFirst(child.code) + 'PO' %>> <%- util.uncapFirst(m.varName) %>Wrapper = Wrappers.<<%- util.capFirst(child.code) + 'PO' %>>lambdaQuery().in(<%- util.capFirst(child.code) %>PO::get<%- util.capFirst(slaveField) %>, ids);
             <%_ if (child.modelConfig && child.modelConfig.enableLogicDelete) { -%>
         List<<%- util.capFirst(child.code) + 'PO' %>> <%- util.uncapFirst(m.varName) %>POList = <%- util.uncapFirst(tableClassNamePrefix + child.code) %>Mapper.logicSelectList(<%- util.uncapFirst(m.varName) %>Wrapper);
             <%_ } else { -%>
@@ -2440,8 +2461,15 @@ table.children.forEach(child => {
         <%_ distinctAttr1.push('masterIds');
         } -%>
             Map<<%- refField.codeFieldType %>, List<<%- util.capFirst(child.code) + 'PO' %>>> <%- util.uncapFirst(util.uncapFirst(slaveName)) %>POsMap = MasterRefUtil.<<%- refField.codeFieldType %>, <%- util.capFirst(child.code) %>PO>getListRefMap(masterIds, <%- util.uncapFirst(tableClassNamePrefix + child.code) %>Mapper, <%- util.capFirst(child.code) %>PO::get<%- util.capFirst(child.relationField.fieldName) %>, <%- childEnableLogicDelete %>);
-<%_ } else { -%>
-            Map<<%- refField.codeFieldType %>, <%- util.capFirst(child.code) %>PO> <%- util.uncapFirst(util.uncapFirst(slaveName)) %>POMap = MasterRefUtil.getObjectRefMap(masterRecords, <%- util.capFirst(masterClassName) %>PO::get<%- util.capFirst(child.masterRelationField.fieldName) %>, <%- util.uncapFirst(tableClassNamePrefix + child.code) %>Mapper, <%- util.capFirst(child.code) %>PO::get<%- util.capFirst(child.relationField.fieldName) %>, <%- childEnableLogicDelete %>);
+<%_ } else {
+    let slaveField = child.relationField.fieldName
+    let slaveFieldType = refField.codeFieldType
+    if (child.relationType === "RELATION_MS_MASTER") {
+        slaveField = child.masterRelationField.refModelFieldName
+        slaveFieldType = child.masterRelationField.codeFieldType
+    }
+-%>
+            Map<<%- slaveFieldType %>, <%- util.capFirst(child.code) %>PO> <%- util.uncapFirst(util.uncapFirst(slaveName)) %>POMap = MasterRefUtil.getObjectRefMap(masterRecords, <%- util.capFirst(masterClassName) %>PO::get<%- util.capFirst(child.masterRelationField.fieldName) %>, <%- util.uncapFirst(tableClassNamePrefix + child.code) %>Mapper, <%- util.capFirst(child.code) %>PO::get<%- util.capFirst(slaveField) %>, <%- childEnableLogicDelete %>);
 <%_ }
 });} -%>
             for (<%- masterClassPOName %> record : masterRecords) {
@@ -2659,10 +2687,14 @@ table.children.forEach(child => {
     <%_   } -%>
 <%_ if (table.children && table.children.length > 0) {
 table.children.forEach(child => {
+    let slaveField = child.relationField.fieldName
+    if (child.relationType === "RELATION_MS_MASTER") {
+        slaveField = child.masterRelationField.refModelFieldName
+    }
     if (slaveMultiMetaRecord != null && slaveMultiMetaRecord[child.code] != null && slaveMultiMetaRecord[child.code].length > 0) { -%>
         // 删除从表人员部门多选数据
     <%_ slaveMultiMetaRecord[child.code].forEach(m => { -%>
-        LambdaQueryWrapper<<%- util.capFirst(child.code) + 'PO' %>> <%- util.uncapFirst(m.varName) %>Wrapper = Wrappers.<<%- util.capFirst(child.code) + 'PO' %>>lambdaQuery().eq(<%- util.capFirst(child.code) %>PO::get<%- util.capFirst(child.relationField.fieldName) %>, id);
+        LambdaQueryWrapper<<%- util.capFirst(child.code) + 'PO' %>> <%- util.uncapFirst(m.varName) %>Wrapper = Wrappers.<<%- util.capFirst(child.code) + 'PO' %>>lambdaQuery().eq(<%- util.capFirst(child.code) %>PO::get<%- util.capFirst(slaveField) %>, id);
         <%_ if (child.modelConfig && child.modelConfig.enableLogicDelete) { -%>
         List<<%- util.capFirst(child.code) + 'PO' %>> <%- util.uncapFirst(m.varName) %>POList = <%- util.uncapFirst(tableClassNamePrefix + child.code) %>Mapper.logicSelectList(<%- util.uncapFirst(m.varName) %>Wrapper);
         <%_ } else { -%>
@@ -2676,7 +2708,7 @@ table.children.forEach(child => {
     <%_ if (slaveAttachMetaRecord != null && slaveAttachMetaRecord[child.code] != null && slaveAttachMetaRecord[child.code].length > 0) { -%>
         // 删除从表附件
     <%_ slaveAttachMetaRecord[child.code].forEach(m => { -%>
-        LambdaQueryWrapper<<%- util.capFirst(child.code) + 'PO' %>> <%- util.uncapFirst(m.varName) %>Wrapper = Wrappers.<<%- util.capFirst(child.code) + 'PO' %>>lambdaQuery().eq(<%- util.capFirst(child.code) %>PO::get<%- util.capFirst(child.relationField.fieldName) %>, id);
+        LambdaQueryWrapper<<%- util.capFirst(child.code) + 'PO' %>> <%- util.uncapFirst(m.varName) %>Wrapper = Wrappers.<<%- util.capFirst(child.code) + 'PO' %>>lambdaQuery().eq(<%- util.capFirst(child.code) %>PO::get<%- util.capFirst(slaveField) %>, id);
         <%_ if (child.modelConfig && child.modelConfig.enableLogicDelete) { -%>
         List<<%- util.capFirst(child.code) + 'PO' %>> <%- util.uncapFirst(m.varName) %>POList = <%- util.uncapFirst(tableClassNamePrefix + child.code) %>Mapper.logicSelectList(<%- util.uncapFirst(m.varName) %>Wrapper);
         <%_ } else { -%>
@@ -4185,6 +4217,10 @@ table.children.forEach(child => {
 table.children.forEach(child => {
     const updateMethodName = child.modelConfig && child.modelConfig.enableLogicDelete ? 'logicUpdate' : 'update';
     const slaveIdType = fn.getPrimaryKey(child.code).codeFieldType;
+    let slaveField = child.relationField.fieldName
+    if (child.relationType === "RELATION_MS_MASTER") {
+        slaveField = child.masterRelationField.refModelFieldName
+    }
 -%>
     /**
      * 根据id级联更新关联表数据
@@ -4192,7 +4228,7 @@ table.children.forEach(child => {
     private int update<%- child.code %>ById(<%- slaveIdType %> id) {
         LambdaUpdateWrapper<<%- util.capFirst(child.code) + 'PO' %>> wrapper = Wrappers.<<%- util.capFirst(child.code) + 'PO' %>>lambdaUpdate()
                 .eq(<%- util.capFirst(child.code) %>PO::getId, id)
-                .set(<%- util.capFirst(child.code) %>PO::get<%- util.capFirst(child.relationField.fieldName) %>, null);
+                .set(<%- util.capFirst(child.code) %>PO::get<%- util.capFirst(slaveField) %>, null);
         return <%- util.uncapFirst(tableClassNamePrefix + child.code) %>Mapper.<%- updateMethodName %>(null, wrapper);
     }
 
@@ -4202,7 +4238,7 @@ table.children.forEach(child => {
     private int update<%- child.code %>ById(List<<%- slaveIdType %>> ids) {
         LambdaUpdateWrapper<<%- util.capFirst(child.code) + 'PO' %>> wrapper = Wrappers.<<%- util.capFirst(child.code) + 'PO' %>>lambdaUpdate()
                 .in(<%- util.capFirst(child.code) %>PO::getId, ids)
-                .set(<%- util.capFirst(child.code) %>PO::get<%- util.capFirst(child.relationField.fieldName) %>, null);
+                .set(<%- util.capFirst(child.code) %>PO::get<%- util.capFirst(slaveField) %>, null);
         return <%- util.uncapFirst(tableClassNamePrefix + child.code) %>Mapper.<%- updateMethodName %>(null, wrapper);
     }
 

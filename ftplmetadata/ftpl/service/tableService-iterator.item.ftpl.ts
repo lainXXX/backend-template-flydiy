@@ -93,7 +93,7 @@ export class TableServiceIteratorItemFtpl extends MainIteratorItemHandler<Model_
         // 是否有树形接口
         let enableTreeList = false;
         table.modelFields.forEach(field => {
-            if (field.fieldType === 'TREE') {
+            if (field.fieldType === 'TREE' && hasTreeList) {
                 enableTreeList = true;
                 treeClassName = table.code + 'TreeListLogicVO';
             }
@@ -602,7 +602,7 @@ export class TableServiceIteratorItemFtpl extends MainIteratorItemHandler<Model_
         convertImprots.push(`import ${projectInfo.basePackage}.auto.pojo.vo.basics.${className + "AdvanceExport"}VO;`);
         convertImprots.push(`import ${projectInfo.basePackage}.auto.pojo.vo.basics.${className + "Export"}VO;`);
 
-        if (enableTreeList) {
+        if (enableTreeList && hasTreeList) {
             convertImprots.push(`import ${projectInfo.basePackage}.auto.pojo.vo.logic.${treeClassName};`);
         }
 

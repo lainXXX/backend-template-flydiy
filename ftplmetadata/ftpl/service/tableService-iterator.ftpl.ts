@@ -93,8 +93,16 @@ export class TableServiceIteratorFtpl extends MainIteratorHandler<Model_8_0, Tab
             }
             const associationModels = tables;
 
+            const hasTreeListMapping = {}
+            this.in.logicInfos.forEach((api)=>{
+                if (api.apiType === 'TREE_LIST') {
+                    //是否有创建树形逻辑接口
+                    hasTreeListMapping[api.referenceId] = true
+                }
+            })
+
             const ext: TableServiceExt = {
-                hasTreeList: false,
+                hasTreeList: !!hasTreeListMapping[table.id],
                 primaryKey: this.fn.getPrimaryKey(table.code),
                 checkTableExistsEnum: FN.checkTableExistsEnum_V8(table),
                 associationModels: associationModels,
