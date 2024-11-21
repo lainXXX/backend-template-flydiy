@@ -108,20 +108,9 @@ inputParams.forEach(inputParam => {
 <%_ } else if (inputParam.propertyType === 'Long' && !inputParam.array) { -%>
     @JsonDeserialize(using = LongJsonDeserializer.class)
 <%_ } -%>
-    <%_ if (inputParam.enumField) { -%>
-        <%_ if (inputParam.array && inputParam.enumType === 'String') { -%>
-    @JsonDeserialize(using = StringEnumArrayDeserializer.class)
-        <%_ } -%>
-        <%_ if (inputParam.array && inputParam.enumType === 'Integer') { -%>
-    @JsonDeserialize(using = IntegerEnumArrayDeserializer.class)
-        <%_ } -%>
-        <%_ if (!inputParam.array && inputParam.enumType === 'String') { -%>
+<%_ if (inputParam.fieldType == "OPTIONS_SINGLE_CHOICE") { -%>
     @JsonDeserialize(using = StringEnumDeserializer.class)
-        <%_ } -%>
-        <%_ if (!inputParam.array && inputParam.enumType === 'Integer') { -%>
-    @JsonDeserialize(using = IntegerEnumDeserializer.class)
-        <%_ } -%>
-    <%_ } -%>
+<%_ } -%>
 <%_ // 添加入参的子对象属性
     if (inputParam.propertyType === 'Object') {
         if (inputParam.notNull) {
@@ -272,19 +261,8 @@ if (inputParam.propertyType === 'Object') {
     <%_ } else if (children.propertyType === 'Long') { -%>
         @JsonDeserialize(using = LongJsonDeserializer.class)
     <%_ }-%>
-        <%_ if (children.enumField) { -%>
-            <%_ if (children.array && children.enumType == 'String') { -%>
-        @JsonDeserialize(using = StringEnumArrayDeserializer.class)
-            <%_ } -%>
-            <%_ if (children.array && children.enumType == 'Integer') { -%>
-        @JsonDeserialize(using = IntegerEnumArrayDeserializer.class)
-            <%_ } -%>
-            <%_ if (!children.array && children.enumType == 'String') { -%>
+        <%_ if (children.fieldType == "OPTIONS_SINGLE_CHOICE") { -%>
         @JsonDeserialize(using = StringEnumDeserializer.class)
-            <%_ } -%>
-            <%_ if (!children.array && children.enumType == 'Integer') { -%>
-        @JsonDeserialize(using = IntegerEnumDeserializer.class)
-            <%_ } -%>
         <%_ } -%>
         @JsonProperty(value = "<%- children.propertyName %>")
         <%_   if (children.array && children.dataDomainId !== 'STAFF_MULTIPLE' && children.dataDomainId !== 'DEPT_MULTIPLE' && children.dataDomainId !== 'ATTACHMENT') { -%>
@@ -351,20 +329,9 @@ if (inputParam.propertyType === 'Object') {
         <%_ } else if (sonChildren.propertyType === 'Long') { -%>
             @JsonDeserialize(using = LongJsonDeserializer.class)
         <%_ }-%>
-        <%_ if (sonChildren.enumField) { -%>
-        <%_ if (sonChildren.array && sonChildren.enumType == 'String') { -%>
-            @JsonDeserialize(using = StringEnumArrayDeserializer.class)
-        <%_ } -%>
-        <%_ if (sonChildren.array && sonChildren.enumType == 'Integer') { -%>
-            @JsonDeserialize(using = IntegerEnumArrayDeserializer.class)
-        <%_ } -%>
-        <%_ if (!sonChildren.array && sonChildren.enumType == 'String') { -%>
+            <%_ if (sonChildren.fieldType == "OPTIONS_SINGLE_CHOICE") { -%>
             @JsonDeserialize(using = StringEnumDeserializer.class)
-        <%_ } -%>
-        <%_ if (!sonChildren.array && sonChildren.enumType == 'Integer') { -%>
-            @JsonDeserialize(using = IntegerEnumDeserializer.class)
-        <%_ } -%>
-        <%_ } -%>
+            <%_ } -%>
             @JsonProperty(value = "<%- sonChildren.propertyName %>")
         <%_ if (sonChildren.dataDomainId === 'OBJECT') { -%>
             <%_  if (sonChildren.array && sonChildren.dataDomainId !== 'STAFF_MULTIPLE' && sonChildren.dataDomainId !== 'DEPT_MULTIPLE' && sonChildren.dataDomainId !== 'ATTACHMENT') { -%>

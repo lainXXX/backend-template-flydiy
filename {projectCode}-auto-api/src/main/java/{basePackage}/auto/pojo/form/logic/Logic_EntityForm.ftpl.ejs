@@ -97,16 +97,8 @@ public class <%- util.capFirst(className) %> extends FORM implements Serializabl
     <%_ } else { -%>
     @Excel(name = "<%- inputParam.propertyDisplayName.replace(/_/g, '-') %>")
     <%_ } -%>
-    <%_ if (inputParam.enumField || inputParam.propertyType == 'Enum') { -%>
-        <%_ if (inputParam.array && inputParam.enumType == 'String') { -%>
-    @JsonDeserialize(using = StringEnumArrayDeserializer.class)
-        <%_ } else if (inputParam.array && inputParam.enumType == 'Integer') { -%>
-    @JsonDeserialize(using = IntegerEnumArrayDeserializer.class)
-        <%_ } else if (!inputParam.array && inputParam.enumType == 'Integer') { -%>
-    @JsonDeserialize(using = IntegerEnumDeserializer.class)
-        <%_ } else { -%>
+    <%_ if (inputParam.fieldType == "OPTIONS_SINGLE_CHOICE") { -%>
     @JsonDeserialize(using = StringEnumDeserializer.class)
-        <%_ } -%>
     <%_ } -%>
     @JsonProperty(value = "<%- inputParam.propertyName %>")
 <%_ if (inputParam.dataDomainId === 'STAFF_MULTIPLE' || inputParam.dataDomainId === 'DEPT_MULTIPLE') { -%>
@@ -160,16 +152,8 @@ public class <%- util.capFirst(className) %> extends FORM implements Serializabl
     <%_ } else if (inputParam.propertyType === 'Long') { -%>
     @JsonDeserialize(using = LongJsonDeserializer.class)
     <%_ } -%>
-    <%_ if (inputParam.enumField) { -%>
-        <%_ if (inputParam.array && inputParam.enumType == 'String') { -%>
-    @JsonDeserialize(using = StringEnumArrayDeserializer.class)
-        <%_ } else if (inputParam.array && inputParam.enumType == 'Integer') { -%>
-    @JsonDeserialize(using = IntegerEnumArrayDeserializer.class)
-        <%_ } else if (!inputParam.array && inputParam.enumType == 'Integer') { -%>
-    @JsonDeserialize(using = IntegerEnumDeserializer.class)
-        <%_ } else { -%>
+    <%_ if (inputParam.fieldType == "OPTIONS_SINGLE_CHOICE") { -%>
     @JsonDeserialize(using = StringEnumDeserializer.class)
-        <%_ } -%>
     <%_ } -%>
     <%_ // 添加入参的子对象及其非空规则
         if (inputParam.propertyType === 'Object') {
@@ -342,16 +326,8 @@ inputParams.forEach(inputParam => {
         <%_ } else if (children.propertyType === 'Long') { -%>
         @JsonDeserialize(using = LongJsonDeserializer.class)
         <%_ } -%>
-        <%_ if (children.enumField) { -%>
-            <%_ if (children.array && children.enumType == 'String') { -%>
-        @JsonDeserialize(using = StringEnumArrayDeserializer.class)
-            <%_ } else if (children.array && children.enumType == 'Integer') { -%>
-        @JsonDeserialize(using = IntegerEnumArrayDeserializer.class)
-            <%_ } else if (!children.array && children.enumType == 'Integer') { -%>
-        @JsonDeserialize(using = IntegerEnumDeserializer.class)
-            <%_ } else { -%>
+        <%_ if (children.fieldType == "OPTIONS_SINGLE_CHOICE") { -%>
         @JsonDeserialize(using = StringEnumDeserializer.class)
-            <%_ } -%>
         <%_ } -%>
         <%_ if ( children.relatedPropertyName != undefined && children.relatedPropertyName != null ) { -%>
         @Meta(rawModel = "<%- children.refModelCode %>",rawField = "<%- children.relatedPropertyName %>")
@@ -416,16 +392,8 @@ inputParams.forEach(inputParam => {
             <%_ } else if (sonChildren.propertyType === 'Long') { -%>
                 @JsonDeserialize(using = LongJsonDeserializer.class)
             <%_ } -%>
-            <%_ if (sonChildren.enumField) { -%>
-            <%_ if (sonChildren.array && sonChildren.enumType == 'String') { -%>
-                @JsonDeserialize(using = StringEnumArrayDeserializer.class)
-            <%_ } else if (sonChildren.array && sonChildren.enumType == 'Integer') { -%>
-                @JsonDeserialize(using = IntegerEnumArrayDeserializer.class)
-            <%_ } else if (!sonChildren.array && sonChildren.enumType == 'Integer') { -%>
-                @JsonDeserialize(using = IntegerEnumDeserializer.class)
-            <%_ } else { -%>
+            <%_ if (sonChildren.fieldType == "OPTIONS_SINGLE_CHOICE") { -%>
                 @JsonDeserialize(using = StringEnumDeserializer.class)
-            <%_ } -%>
             <%_ } -%>
             <%_ if ( sonChildren.relatedPropertyName != undefined && sonChildren.relatedPropertyName != null ) { -%>
                 @Meta(rawModel = "<%- sonChildren.refModelCode %>",rawField = "<%- sonChildren.relatedPropertyName %>")
