@@ -169,9 +169,15 @@ if (table.children && table.children.length > 0) {
             } -%>
                 Map<<%- refField.codeFieldType %>, List<<%- util.capFirst(child.code) + 'PO' %>>> <%- util.uncapFirst(util.uncapFirst(slaveName)) %>POsMap = MasterRefUtil.<<%- refField.codeFieldType %>, <%- util.capFirst(child.code) %>PO>getListRefMap(masterIds, <%- util.uncapFirst(tableClassNamePrefix + child.code) %>Mapper, <%- util.capFirst(child.code) %>PO::get<%- util.capFirst(child.relationField.fieldName) %>, <%- childEnableLogicDelete %>);
 
-        <%_ } else { -%>
-
-                Map<<%- refField.codeFieldType %>, <%- util.capFirst(child.code) %>PO> <%- util.uncapFirst(util.uncapFirst(slaveName)) %>POMap = MasterRefUtil.getObjectRefMap(masterRecords, <%- util.capFirst(masterClassName) %>PO::get<%- util.capFirst(child.masterRelationField.fieldName) %>, <%- util.uncapFirst(tableClassNamePrefix + child.code) %>Mapper, <%- util.capFirst(child.code) %>PO::get<%- util.capFirst(child.relationField.fieldName) %>, <%- childEnableLogicDelete %>);
+        <%_ } else {
+            let slaveField = child.relationField.fieldName
+            let slaveFieldType = refField.codeFieldType
+            if (child.relationType === "RELATION_MS_MASTER") {
+                slaveField = child.masterRelationField.refModelFieldName
+                slaveFieldType = child.masterRelationField.codeFieldType
+            }
+        -%>
+                Map<<%- slaveFieldType %>, <%- util.capFirst(child.code) %>PO> <%- util.uncapFirst(util.uncapFirst(slaveName)) %>POMap = MasterRefUtil.getObjectRefMap(masterRecords, <%- util.capFirst(masterClassName) %>PO::get<%- util.capFirst(child.masterRelationField.fieldName) %>, <%- util.uncapFirst(tableClassNamePrefix + child.code) %>Mapper, <%- util.capFirst(child.code) %>PO::get<%- util.capFirst(slaveField) %>, <%- childEnableLogicDelete %>);
 
 <%_ }
 });} -%>
@@ -331,9 +337,15 @@ if (table.children && table.children.length > 0) {
             <%_ distinctMaxAttr.push('masterIds');
             } -%>
                 Map<<%- refField.codeFieldType %>, List<<%- util.capFirst(child.code) + 'PO' %>>> <%- util.uncapFirst(slaveName) %>POsMap = MasterRefUtil.<<%- refField.codeFieldType %>, <%- util.capFirst(child.code) %>PO>getListRefMap(masterIds, <%- util.uncapFirst(tableClassNamePrefix + child.code) %>Mapper, <%- util.capFirst(child.code) %>PO::get<%- util.capFirst(child.relationField.fieldName) %>, <%- childEnableLogicDelete %>);
-        <%_ } else { -%>
-
-                Map<<%- refField.codeFieldType %>, <%- util.capFirst(child.code) %>PO> <%- util.uncapFirst(slaveName) %>POMap = MasterRefUtil.getObjectRefMap(masterRecords, <%- util.capFirst(masterClassName) %>PO::get<%- util.capFirst(child.masterRelationField.fieldName) %>, <%- util.uncapFirst(tableClassNamePrefix + child.code) %>Mapper, <%- util.capFirst(child.code) %>PO::get<%- util.capFirst(child.relationField.fieldName) %>, <%- childEnableLogicDelete %>);
+        <%_ } else {
+            let slaveField = child.relationField.fieldName
+            let slaveFieldType = refField.codeFieldType
+            if (child.relationType === "RELATION_MS_MASTER") {
+                slaveField = child.masterRelationField.refModelFieldName
+                slaveFieldType = child.masterRelationField.codeFieldType
+            }
+        -%>
+                Map<<%- slaveFieldType %>, <%- util.capFirst(child.code) %>PO> <%- util.uncapFirst(slaveName) %>POMap = MasterRefUtil.getObjectRefMap(masterRecords, <%- util.capFirst(masterClassName) %>PO::get<%- util.capFirst(child.masterRelationField.fieldName) %>, <%- util.uncapFirst(tableClassNamePrefix + child.code) %>Mapper, <%- util.capFirst(child.code) %>PO::get<%- util.capFirst(slaveField) %>, <%- childEnableLogicDelete %>);
 
 <%_ }
 });} -%>
@@ -758,8 +770,15 @@ if (table.children && table.children.length > 0) {
         } -%>
             Map<<%- refField.codeFieldType %>, List<<%- util.capFirst(child.code) + 'PO' %>>> <%- util.uncapFirst(util.uncapFirst(slaveName)) %>POsMap = MasterRefUtil.<<%- refField.codeFieldType %>, <%- util.capFirst(child.code) %>PO>getListRefMap(masterIds, <%- util.uncapFirst(tableClassNamePrefix + child.code) %>Mapper, <%- util.capFirst(child.code) %>PO::get<%- util.capFirst(child.relationField.fieldName) %>, <%- childEnableLogicDelete %>);
 
-<%_ } else { -%>
-            Map<<%- refField.codeFieldType %>, <%- util.capFirst(child.code) %>PO> <%- util.uncapFirst(util.uncapFirst(slaveName)) %>POMap = MasterRefUtil.getObjectRefMap(masterRecords, <%- util.capFirst(masterClassName) %>PO::get<%- util.capFirst(child.masterRelationField.fieldName) %>, <%- util.uncapFirst(tableClassNamePrefix + child.code) %>Mapper, <%- util.capFirst(child.code) %>PO::get<%- util.capFirst(child.relationField.fieldName) %>, <%- childEnableLogicDelete %>);
+<%_ } else {
+    let slaveField = child.relationField.fieldName
+    let slaveFieldType = refField.codeFieldType
+    if (child.relationType === "RELATION_MS_MASTER") {
+        slaveField = child.masterRelationField.refModelFieldName
+        slaveFieldType = child.masterRelationField.codeFieldType
+    }
+-%>
+            Map<<%- slaveFieldType %>, <%- util.capFirst(child.code) %>PO> <%- util.uncapFirst(util.uncapFirst(slaveName)) %>POMap = MasterRefUtil.getObjectRefMap(masterRecords, <%- util.capFirst(masterClassName) %>PO::get<%- util.capFirst(child.masterRelationField.fieldName) %>, <%- util.uncapFirst(tableClassNamePrefix + child.code) %>Mapper, <%- util.capFirst(child.code) %>PO::get<%- util.capFirst(slaveField) %>, <%- childEnableLogicDelete %>);
 
 <%_ }
 });} -%>
@@ -1014,6 +1033,10 @@ if (table.children && table.children.length > 0) {
     table.children.forEach(child => {
         const updateMethodName = child.modelConfig && child.modelConfig.enableLogicDelete ? 'logicUpdate' : 'update';
         const slaveIdType = fn.getPrimaryKey(child.code).codeFieldType;
+        let slaveField = child.relationField.fieldName
+        if (child.relationType === "RELATION_MS_MASTER") {
+            slaveField = child.masterRelationField.refModelFieldName
+        }
 -%>
     /*
      * 根据id级联更新关联表数据
@@ -1021,7 +1044,7 @@ if (table.children && table.children.length > 0) {
     private int update<%- child.code %>ById(<%- slaveIdType %> id) {
         LambdaUpdateWrapper<<%- util.capFirst(child.code) + 'PO' %>> wrapper = Wrappers.<<%- util.capFirst(child.code) + 'PO' %>>lambdaUpdate()
                 .eq(<%- util.capFirst(child.code) %>PO::getId, id)
-                .set(<%- util.capFirst(child.code) %>PO::get<%- util.capFirst(child.relationField.fieldName) %>, null);
+                .set(<%- util.capFirst(child.code) %>PO::get<%- util.capFirst(slaveField) %>, null);
         return <%- util.uncapFirst(tableClassNamePrefix + child.code) %>Mapper.<%- updateMethodName %>(null, wrapper);
     }
 
@@ -1031,7 +1054,7 @@ if (table.children && table.children.length > 0) {
     private int update<%- child.code %>ById(List<<%- slaveIdType %>> ids) {
         LambdaUpdateWrapper<<%- util.capFirst(child.code) + 'PO' %>> wrapper = Wrappers.<<%- util.capFirst(child.code) + 'PO' %>>lambdaUpdate()
                 .in(<%- util.capFirst(child.code) %>PO::getId, ids)
-                .set(<%- util.capFirst(child.code) %>PO::get<%- util.capFirst(child.relationField.fieldName) %>, null);
+                .set(<%- util.capFirst(child.code) %>PO::get<%- util.capFirst(slaveField) %>, null);
         return <%- util.uncapFirst(tableClassNamePrefix + child.code) %>Mapper.<%- updateMethodName %>(null, wrapper);
     }
 
