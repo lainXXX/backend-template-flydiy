@@ -92,12 +92,12 @@ export class TableServiceIteratorItemFtpl extends MainIteratorItemHandler<Model_
         let treeClassName = null;
         // 是否有树形接口
         let enableTreeList = false;
-        // table.fields.forEach(field => {
-        //     if (field.enableTreeList === '1') {
-        //         enableTreeList = true;
-        //         treeClassName = util.capFirst(logicClassNamePrefix) + table.table.className;
-        //     }
-        // })
+        table.modelFields.forEach(field => {
+            if (field.fieldType === 'TREE') {
+                enableTreeList = true;
+                treeClassName = table.code + 'TreeListLogicVO';
+            }
+        })
 
         // 公共导包
         let commonImports: string[] = [];
@@ -601,6 +601,10 @@ export class TableServiceIteratorItemFtpl extends MainIteratorItemHandler<Model_
         convertImprots.push(`import ${projectInfo.basePackage}.auto.pojo.form.basics.${className + "ImportExcel"}Form;`);
         convertImprots.push(`import ${projectInfo.basePackage}.auto.pojo.vo.basics.${className + "AdvanceExport"}VO;`);
         convertImprots.push(`import ${projectInfo.basePackage}.auto.pojo.vo.basics.${className + "Export"}VO;`);
+
+        if (enableTreeList) {
+            convertImprots.push(`import ${projectInfo.basePackage}.auto.pojo.vo.logic.${treeClassName};`);
+        }
 
         convertImprots.push(`import ${projectInfo.basePackage}.auto.pojo.form.basics.${className + "ProcessStart"}Form;`);
         convertImprots.push(`import ${projectInfo.basePackage}.auto.pojo.form.basics.${className + "ProcessTaskHandle"}Form;`);

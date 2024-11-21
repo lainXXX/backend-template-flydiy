@@ -134,12 +134,8 @@ if (base.apiType === 'EXPORT' || base.apiType === 'DOWNLOAD_TEMPLATE' || base.ap
     <%_ if (outParam.propertyType === 'Long') { -%>
     @JsonSerialize(using = LongJsonSerializer.class)
     <%_ } -%>
-    <%_ if (outParam.enumField || outParam.propertyType == 'Enum') { -%>
-        <%_ if (outParam.enumType == 'Integer') { -%>
-    @JsonSerialize(using = IntegerEnumSerializer.class)
-        <%_ } else { -%>
+    <%_ if (outParam.fieldType == "OPTIONS_SINGLE_CHOICE") { -%>
     @JsonSerialize(using = StringEnumSerializer.class)
-        <%_ } -%>
     <%_ } -%>
     <%_
         // 添加入参的子对象及其非空规则
@@ -252,12 +248,8 @@ outParams.forEach(outParam => {
         <%_ if (children.propertyType === 'Long') { -%>
         @JsonSerialize(using = LongJsonSerializer.class)
         <%_ }-%>
-        <%_ if (children.enumField || children.propertyType == 'Enum') { -%>
-            <%_ if (children.enumType == 'Integer') { -%>
-        @JsonSerialize(using = IntegerEnumSerializer.class)
-            <%_ } else { -%>
+        <%_ if (children.fieldType == "OPTIONS_SINGLE_CHOICE") { -%>
         @JsonSerialize(using = StringEnumSerializer.class)
-            <%_ } -%>
         <%_ } -%>
         <%_if(util.toCamelCase(children.propertyName, false) === 'children' && base.apiType === 'TREE_LIST') {-%>
         private List<<%- outParam.realTypeName + SUFFIX_CLASS_NAME %>> <%- children.propertyName %>;
@@ -315,12 +307,8 @@ outParams.forEach(outParam => {
             <%_ if (sonChildren.propertyType === 'Long') { -%>
             @JsonSerialize(using = LongJsonSerializer.class)
             <%_ }-%>
-            <%_ if (sonChildren.enumField || sonChildren.propertyType == 'Enum') { -%>
-            <%_ if (sonChildren.enumType == 'Integer') { -%>
-            @JsonSerialize(using = IntegerEnumSerializer.class)
-            <%_ } else { -%>
+            <%_ if (sonChildren.fieldType == "OPTIONS_SINGLE_CHOICE") { -%>
             @JsonSerialize(using = StringEnumSerializer.class)
-            <%_ } -%>
             <%_ } -%>
             <%_ if (sonChildren.dataDomainId === 'OBJECT') { -%>
             <%_  if (sonChildren.array && sonChildren.dataDomainId !== 'STAFF_MULTIPLE' && sonChildren.dataDomainId !== 'DEPT_MULTIPLE' && sonChildren.dataDomainId !== 'ATTACHMENT') { -%>

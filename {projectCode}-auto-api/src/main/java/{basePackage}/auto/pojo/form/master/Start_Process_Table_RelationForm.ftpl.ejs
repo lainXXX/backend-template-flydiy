@@ -79,7 +79,7 @@ public class <%- util.capFirst(className) + SUFFIX_CLASS_NAME %> extends FORM im
 <%_ if (tableRelation.children && tableRelation.children.length > 0) {
         tableRelation.children.forEach(children => {
             const slaveClassName = children.code;
-            const slaveName = util.uncapFirst((children.masterRelationField.fieldName !== null ? children.masterRelationField.fieldName : children.relationField.refModelFieldName)) + util.capFirst(children.code) + util.capFirst(children.relationField.fieldName);
+            const slaveName = util.uncapFirst(children.relationField.refModelFieldName) + util.capFirst(children.code) + util.capFirst(children.relationField.fieldName);
             const isOneToMany = children.relationType === 'RELATION_MS_SLAVE';
             let relationClassName = util.capFirst(className) + util.capFirst(slaveClassName) + SUFFIX_CLASS_NAME;
             if (isOneToMany) {
