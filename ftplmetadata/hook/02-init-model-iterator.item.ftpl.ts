@@ -161,7 +161,14 @@ export class InitModelIteratorItem extends MainIteratorItemHandler<Model_V2, any
                     if (modelFieldRecord != null) {
                         const refModelFieldList = modelFieldRecord[refModel.id];
                         if (refModelFieldList && refModelFieldList.length > 0) {
-                            const refFieldList = refModelFieldList.filter(fieldItem => fieldItem.fieldName == currentModelField.refModelFieldName);
+
+                            let refFieldList = [];
+                            if (currentModelField.fieldType === ModelFieldBizTypeEnum.RELATION_MS_MASTER) {
+                                refFieldList = refModelFieldList.filter(fieldItem => fieldItem.fieldType == ModelFieldBizTypeEnum.RELATION_MS_SLAVE && fieldItem.refModelFieldName == currentModelField.fieldName);
+                            } else {
+                                refFieldList = refModelFieldList.filter(fieldItem => fieldItem.fieldName == currentModelField.refModelFieldName);
+                            }
+
                             // 填充子模型信息
                             child.id = refModel.id;
                             child.code = refModel.code;
