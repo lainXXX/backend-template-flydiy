@@ -7,13 +7,18 @@ const defaultObjectClassName = 'Object';
 const processTasksVOClassName = className + 'ProcessTasksVO';
 
 const masterClassName = util.capFirst(table.code)
+const modelConfig = table.modelConfig;
 -%>
 package <%- basePackage %>;
 
 import java.util.Map;
 import cn.flydiy.cloud.base.request.PageQuery;
 import cn.flydiy.cloud.base.response.data.PageData;
+<%_ if (modelConfig && modelConfig.enableTreeStructure) {-%>
+import cn.flydiy.cloud.data.mybatis.service.SimpleTreeService;
+<%_ } else { -%>
 import cn.flydiy.cloud.data.mybatis.service.CrudService;
+<%_ } -%>
 import cn.flydiy.cloud.plugin.flowcenter.pojo.vo.ProcessHandlerParamsVo;
 import org.springframework.web.multipart.MultipartFile;
 import javax.servlet.http.HttpServletResponse;
@@ -30,7 +35,11 @@ import java.util.List;
  *
  * @author 飞速低代码平台
  */
+<%_ if (modelConfig && modelConfig.enableTreeStructure) {-%>
+public interface <%- className %>Service extends SimpleTreeService<<%- masterClassName %>PO, <%- idType %>, <%- util.capFirst(table.code) %>Mapper> {
+<%_ } else { -%>
 public interface <%- className %>Service extends CrudService<<%- masterClassName %>PO, <%- idType %>, <%- util.capFirst(table.code) %>Mapper> {
+<%_ } -%>
 
     /**
      * 导出
