@@ -307,6 +307,7 @@ export class QueryModelFtpl extends DatabaseMetadataHandler {
             "\tcolumn_name as name, \n" +
             "\tdisplay_name as displayName, \n" +
             "\tfield_type as dataDomainId, \n" +
+            "\tnullable as nullable, \n" +
             "\tCASE biz_type WHEN 'AUDIT_ORG_BY' THEN 'ORG_BY' WHEN 'AUDIT_OWNED_BY' THEN 'OWNED_BY' ELSE biz_type END as bizType, \n" +
             "\tis_primary_key as isPrimaryKey, \n" +
             "\tis_sys as isSysColumn, \n" +
