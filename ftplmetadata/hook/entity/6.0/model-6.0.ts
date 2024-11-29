@@ -65,8 +65,8 @@ export class Field_6_0 {
     dataPrecision: number; //精度
     columnType: string; // 数据类型
     defaultValue: string // 默认值
-    propertyName: string; //数据类型
-    propertyType: string; //字段名称
+    propertyName: string; //字段名称
+    propertyType: string; //数据类型
     unique: boolean; //是否唯一
     dataMaxLength: number; //数据长度
     logic: boolean; //是否逻辑删除

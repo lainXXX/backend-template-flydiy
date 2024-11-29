@@ -90,11 +90,9 @@ public class <%- util.capFirst(className) %> extends FORM implements Serializabl
         <%_ if (inputParam.validateRule != null && inputParam.validateRule != '') { -%>
     <%- inputParam.validateRule %>
         <%_ } -%>
-        <%_ if (inputParam.notNull && paramType == 'String' && !inputParam.array) { -%>
-    @NotBlank(message = "<%- inputParam.propertyName %>不能为空")
-        <%_ } else if (inputParam.notNull && inputParam.array) { -%>
+        <%_ if (!inputParam.buildIn && inputParam.notNull && (inputParam.propertyType === 'String' || inputParam.array)) { -%>
     @NotEmpty(message = "<%- inputParam.propertyName %>不能为空")
-        <%_ } else if (inputParam.notNull && !inputParam.array) { -%>
+        <%_ } else if (!inputParam.buildIn && inputParam.notNull) { -%>
     @NotNull(message = "<%- inputParam.propertyName %>不能为空")
         <%_ } -%>
         <%_ if (inputParam.propertyType === 'Long') { -%>

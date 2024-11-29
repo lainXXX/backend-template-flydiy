@@ -62,13 +62,6 @@ public class <%- util.capFirst(className) %> extends QUERY implements Serializab
         <%_ if (inputParam.validateRule !== null && inputParam.validateRule !== '') { -%>
     <%- inputParam.validateRule %>
         <%_ } -%>
-        <%_ if (inputParam.notNull && paramType == 'String' && !inputParam.array) { -%>
-    @NotBlank(message = "<%- inputParam.propertyName %>不能为空")
-        <%_ } else if (inputParam.notNull && inputParam.array) { -%>
-    @NotEmpty(message = "<%- inputParam.propertyName %>不能为空")
-        <%_ } else if (inputParam.notNull && !inputParam.array) { -%>
-    @NotNull(message = "<%- inputParam.propertyName %>不能为空")
-        <%_ } -%>
         <%_ if (inputParam.propertyType === 'Long') { -%>
     @JsonDeserialize(using = LongJsonDeserializer.class)
         <%_ } -%>

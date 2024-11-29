@@ -113,6 +113,7 @@ export class LogicPojoFtpl extends MainHandler {
                     // 设置入参类型的命名
                     let inParamType = '';
                     const inParam = apiDefinition.inputParams.find(m => m.propertyType === DATA_DOMAIN_OBJECT);
+                    // debugger
                     if (inParam) {
                         // 入参对象的命名
                         inParamType = util.capFirst(logicClassNamePrefix) + this.fn.getInputObjectRealType(base.apiType, base.className, base.methodName);
