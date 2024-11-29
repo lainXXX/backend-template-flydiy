@@ -30,7 +30,11 @@ public enum <%- className %> implements <%- interfaceType %>, IEnum {
     /**
      * <%- em.name %>
      */
+    <%_ if(enumType === 'Integer') {%>
+    <%- util.toUpperCase(className + '_' + em.code) %>(<%- em.code %>, "<%- em.name %>"),
+    <% } else {-%>
     <%- util.toUpperCase(className + '_' + em.code) %>("<%- em.code %>", "<%- em.name %>"),
+    <%_ } -%>
         <%_ }) -%>
     <%_ } -%>
     ;
