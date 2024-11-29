@@ -405,7 +405,7 @@ export class FN {
      */
     static getColumn = (projectInfo, field: Model_Field_8_0) => {
 
-        let columnDefinition = '@Column(name = ' + '"' + field.columnName + '"';
+        let columnDefinition = '@Column(name = ' + '"`' + field.columnName + '`"';
 
         // 页面没配置则默认为true
         if (field.nullable != undefined && field.nullable != null) {
