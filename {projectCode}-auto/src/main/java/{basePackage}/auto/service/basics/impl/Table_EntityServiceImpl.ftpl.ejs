@@ -1882,7 +1882,11 @@ if (table.table.indexJson) { -%>
         }
 
         // 查询数据
+        <%_ if (table.table.logicEnable) { -%>
+        List<<%- pojoPOClassName %>> records = mapper.logicSelectList(queryWrapper);
+        <%_ } else { -%>
         List<<%- pojoPOClassName %>> records = mapper.selectList(queryWrapper);
+        <%_ } -%>
 
         if (CollUtil.isEmpty(records)) {
         // 创建空集合
