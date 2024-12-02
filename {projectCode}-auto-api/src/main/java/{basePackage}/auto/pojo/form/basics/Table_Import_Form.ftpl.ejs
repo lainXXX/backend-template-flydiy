@@ -128,11 +128,9 @@ public class <%- util.capFirst(className) %> extends FORM implements Serializabl
         <%_ if (inputParam.validateRule != null && inputParam.validateRule != '') { -%>
     <%- inputParam.validateRule %>
         <%_ } -%>
-        <%_ if (inputParam.notNull && inputParam.propertyType == 'String' && !inputParam.array) { -%>
-    @NotBlank(message = "<%- inputParam.propertyName %>不能为空")
-        <%_ } else if (inputParam.notNull && inputParam.array) { -%>
+        <%_ if (!inputParam.buildIn && inputParam.notNull && (inputParam.propertyType === 'String' || inputParam.array)) { -%>
     @NotEmpty(message = "<%- inputParam.propertyName %>不能为空")
-        <%_ } else if (inputParam.notNull && !inputParam.array) { -%>
+        <%_ } else if (!inputParam.buildIn && inputParam.notNull) { -%>
     @NotNull(message = "<%- inputParam.propertyName %>不能为空")
         <%_ } -%>
         <%_ if (inputParam.propertyType === 'Long') { -%>
@@ -211,11 +209,11 @@ public class <%- util.capFirst(className) %> extends FORM implements Serializabl
             <%_ if (children.validateRule != null && children.validateRule != '') { -%>
         <%- children.validateRule %>
             <%_ } -%>
-            <%_ if (children.notNull && children.propertyType == 'String') { -%>
-        @NotBlank(message = "<%- children.propertyName %>不能为空")
-            <%_ } else if (children.notNull) { -%>
-        @NotNull
-            <%_ } -%>
+        <%_ if (!children.buildIn && children.notNull && (children.propertyType === 'String' || children.array)) { -%>
+        @NotEmpty(message = "<%- children.propertyName %>不能为空")
+        <%_ } else if (!children.buildIn && children.notNull) { -%>
+        @NotNull(message = "<%- children.propertyName %>不能为空")
+        <%_ } -%>
             <%_ if (children.propertyType === 'Long') { -%>
         @JsonDeserialize(using = LongJsonDeserializer.class)
             <%_ } -%>

@@ -337,16 +337,15 @@ if (table.table.indexJson) { -%>
 
         <%_ } -%>
         // 更新主表
-<%_ if (projectInfo.templateCode === 'server-runtime') { -%>
-        masterRecord = RuntimeDataSocpeFieldFilterUtil.beforeWrite(masterRecord);
-<%_ }  -%>
-<%_ if (masterTableInfo.table.extendJson && masterTableInfo.table.extendJson.enableAuditLog) {-%>
         <%_ if (masterTableInfo.table.logicEnable) { -%>
         <%- masterClassPOName %> <%- className %>RawPo = mapper.logicSelectById(masterRecord.getId());
         <%_ } else { -%>
         <%- masterClassPOName %> <%- className %>RawPo = mapper.selectById(masterRecord.getId());
         <%_ } -%>
-<%_   } -%>
+<%_ if (projectInfo.templateCode === 'server-runtime') { -%>
+        // 数据过滤
+        masterRecord = RuntimeDataSocpeFieldFilterUtil.beforeUpdate(masterRecord, <%- className %>RawPo);
+<%_ }  -%>
 <%_ if (masterTableInfo.table.logicEnable) { -%>
         int updateFlag = mapper.logicUpdateById(masterRecord);
 <%_ } else { -%>
@@ -465,11 +464,11 @@ if (table.table.indexJson) { -%>
 <%_ } -%>
 
                 // 如果没有ID，则执行新增操作，否则更新
-<%_ if (projectInfo.templateCode === 'server-runtime') { -%>
-                slavePO = RuntimeDataSocpeFieldFilterUtil.beforeWrite(slavePO);
-<%_ }  -%>
-
                 if (slavePO.getId() == null) {
+<%_ if (projectInfo.templateCode === 'server-runtime') { -%>
+                    // 数据过滤
+                    slavePO = RuntimeDataSocpeFieldFilterUtil.beforeWrite(slavePO);
+<%_ }  -%>
                     <%- util.uncapFirst(children.slaveClassName) %>SavePOs.add(slavePO);
                     <%_ if (children.multiMeta.length > 0) { -%>
                     // 保存从表人员部门多选记录
@@ -486,13 +485,15 @@ if (table.table.indexJson) { -%>
                     }
                     <%_ })} -%>
                 } else {
-                <%_ if (slaveTableInfo.table.extendJson && slaveTableInfo.table.extendJson.enableAuditLog) {-%>
                 <%_ if (slaveTableInfo.table.logicEnable) { -%>
                     <%- slaveClassName %>PO rawPo = <%- util.uncapFirst(tableClassNamePrefix + children.slaveClassName) %>Mapper.logicSelectById(slavePO.getId());
                 <%_ } else { -%>
                     <%- slaveClassName %>PO rawPo = <%- util.uncapFirst(tableClassNamePrefix + children.slaveClassName) %>Mapper.selectById(slavePO.getId());
                 <%_ } -%>
-                <%_ } -%>
+<%_ if (projectInfo.templateCode === 'server-runtime') { -%>
+                    // 数据过滤
+                    slavePO = RuntimeDataSocpeFieldFilterUtil.beforeUpdate(slavePO, rawPo);
+<%_ }  -%>
                     <%- util.uncapFirst(children.slaveClassName) %>UpdatePOs.add(slavePO);
                     <%_ if (children.multiMeta.length > 0) {
 
@@ -796,16 +797,15 @@ if (b) { -%>
             <%_ } -%>
 
             // 更新主表
-<%_ if (projectInfo.templateCode === 'server-runtime') { -%>
-            masterRecord = RuntimeDataSocpeFieldFilterUtil.beforeWrite(masterRecord);
-<%_ }  -%>
-        <%_ if (masterTableInfo.table.extendJson && masterTableInfo.table.extendJson.enableAuditLog) {-%>
         <%_ if (masterTableInfo.table.logicEnable) { -%>
             <%- masterClassPOName %> <%- className %>RawPo = mapper.logicSelectById(masterRecord.getId());
         <%_ } else { -%>
             <%- masterClassPOName %> <%- className %>RawPo = mapper.selectById(masterRecord.getId());
         <%_ } -%>
-        <%_   } -%>
+<%_ if (projectInfo.templateCode === 'server-runtime') { -%>
+            // 数据过滤
+            masterRecord = RuntimeDataSocpeFieldFilterUtil.beforeUpdate(masterRecord, <%- className %>RawPo);
+<%_ }  -%>
 <%_ if (masterTableInfo.table.logicEnable) { -%>
             int updateFlag = mapper.logicUpdateById(masterRecord);
 
@@ -930,11 +930,11 @@ if (b) { -%>
 
     <%_ } -%>
                     // 如果没有ID，则执行新增操作，否则更新
-<%_ if (projectInfo.templateCode === 'server-runtime') { -%>
-                    slavePO = RuntimeDataSocpeFieldFilterUtil.beforeWrite(slavePO);
-<%_ } -%>
-
                     if (slavePO.getId() == null) {
+<%_ if (projectInfo.templateCode === 'server-runtime') { -%>
+                        // 数据过滤
+                        slavePO = RuntimeDataSocpeFieldFilterUtil.beforeWrite(slavePO);
+<%_ } -%>
                         <%- util.uncapFirst(children.slaveClassName) %>SavePOs.add(slavePO);
                     <%_ if (children.multiMeta.length > 0) { -%>
 
@@ -953,13 +953,15 @@ if (b) { -%>
                         }
                     <%_ })} -%>
                     } else {
-                    <%_ if (slaveTableInfo.table.extendJson && slaveTableInfo.table.extendJson.enableAuditLog) {-%>
                     <%_ if (slaveTableInfo.table.logicEnable) { -%>
                         <%- slaveClassName %>PO rawPo = <%- util.uncapFirst(tableClassNamePrefix + children.slaveClassName) %>Mapper.logicSelectById(slavePO.getId());
                     <%_ } else { -%>
                         <%- slaveClassName %>PO rawPo = <%- util.uncapFirst(tableClassNamePrefix + children.slaveClassName) %>Mapper.selectById(slavePO.getId());
                     <%_ } -%>
-                    <%_   } -%>
+<%_ if (projectInfo.templateCode === 'server-runtime') { -%>
+                        // 数据过滤
+                        slavePO = RuntimeDataSocpeFieldFilterUtil.beforeUpdate(slavePO, rawPo);
+<%_ } -%>
                         <%- util.uncapFirst(children.slaveClassName) %>UpdatePOs.add(slavePO);
                         <%_ if (children.multiMeta.length > 0) {
 
@@ -1242,9 +1244,15 @@ if (b) { -%>
         forms.forEach(form -> {
 
             <%- masterClassPOName %> masterRecord = <%- util.capFirst(classNameLower) %>Convert.toPo(form);
-            <%_ if (projectInfo.templateCode === 'server-runtime') { -%>
-            masterRecord = RuntimeDataSocpeFieldFilterUtil.beforeWrite(masterRecord);
-            <%_ }  -%>
+        <%_ if (masterTableInfo.table.logicEnable) { -%>
+            <%- masterClassPOName %> <%- className %>RawPo = mapper.logicSelectById(masterRecord.getId());
+        <%_ } else { -%>
+            <%- masterClassPOName %> <%- className %>RawPo = mapper.selectById(masterRecord.getId());
+        <%_ } -%>
+        <%_ if (projectInfo.templateCode === 'server-runtime') { -%>
+            // 数据过滤
+            masterRecord = RuntimeDataSocpeFieldFilterUtil.beforeUpdate(masterRecord, <%- className %>RawPo);
+        <%_ }  -%>
             <%_ if (masterTableInfo.table.logicEnable) { -%>
             mapper.logicUpdateById(masterRecord);
 
@@ -1349,11 +1357,11 @@ if (b) { -%>
 
     <%_ } -%>
                     // 如果没有ID，则执行新增操作，否则更新
-<%_ if (projectInfo.templateCode === 'server-runtime') { -%>
-                    slavePO = RuntimeDataSocpeFieldFilterUtil.beforeWrite(slavePO);
-
-<%_ }  -%>
                     if (slavePO.getId() == null) {
+<%_ if (projectInfo.templateCode === 'server-runtime') { -%>
+                        // 数据过滤
+                        slavePO = RuntimeDataSocpeFieldFilterUtil.beforeWrite(slavePO);
+<%_ }  -%>
                         <%- util.uncapFirst(children.slaveClassName) %>SavePOs.add(slavePO);
                     <%_ if (children.multiMeta.length > 0) { -%>
                         // 保存从表人员部门多选记录
@@ -1370,6 +1378,15 @@ if (b) { -%>
                         }
                     <%_ })} -%>
                     } else {
+                        <%_ if (slaveTableInfo.table.logicEnable) { -%>
+                        <%- slaveClassName %>PO rawPo = <%- util.uncapFirst(tableClassNamePrefix + children.slaveClassName) %>Mapper.logicSelectById(slavePO.getId());
+                        <%_ } else { -%>
+                        <%- slaveClassName %>PO rawPo = <%- util.uncapFirst(tableClassNamePrefix + children.slaveClassName) %>Mapper.selectById(slavePO.getId());
+                    <%_ } -%>
+<%_ if (projectInfo.templateCode === 'server-runtime') { -%>
+                        // 数据过滤
+                        slavePO = RuntimeDataSocpeFieldFilterUtil.beforeUpdate(slavePO, rawPo);
+<%_ } -%>
                         <%- util.uncapFirst(children.slaveClassName) %>UpdatePOs.add(slavePO);
                         <%_ if (children.multiMeta.length > 0) {
 
@@ -2996,7 +3013,7 @@ if (table.table.indexJson) { -%>
             <%_ })
             }  -%>
             // 更新主表
-            masterRecord = RuntimeDataSocpeFieldFilterUtil.beforeWrite(masterRecord);
+            masterRecord = RuntimeDataSocpeFieldFilterUtil.beforeUpdate(masterRecord, rawRecord);
 
             <%_ if (masterTableInfo.table.extendJson && masterTableInfo.table.extendJson.enableAuditLog) {-%>
                     <%_ if (masterTableInfo.table.logicEnable) { -%>
@@ -3117,9 +3134,8 @@ if (table.table.indexJson) { -%>
 
                     <%_ } -%>
                     // 如果没有ID，则执行新增操作，否则更新
-                    slavePO = RuntimeDataSocpeFieldFilterUtil.beforeWrite(slavePO);
-
                     if (slavePO.getId() == null) {
+                        slavePO = RuntimeDataSocpeFieldFilterUtil.beforeWrite(slavePO);
                         <%- util.uncapFirst(tableClassNamePrefix + children.slaveClassName) %>Mapper.insert(slavePO);
 
                         // 备份一份从ID后续透传到流程里面
@@ -3151,13 +3167,12 @@ if (table.table.indexJson) { -%>
                         }));
                         <%_ } -%>
                     } else {
-                        <%_ if (slaveTableInfo.table.extendJson && slaveTableInfo.table.extendJson.enableAuditLog) {-%>
                         <%_ if (slaveTableInfo.table.logicEnable) { -%>
                         <%- slaveClassName %>PO rawPo = <%- util.uncapFirst(tableClassNamePrefix + children.slaveClassName) %>Mapper.logicSelectById(slavePO.getId());
                         <%_ } else { -%>
                         <%- slaveClassName %>PO rawPo = <%- util.uncapFirst(tableClassNamePrefix + children.slaveClassName) %>Mapper.selectById(slavePO.getId());
                         <%_ } -%>
-                        <%_ } -%>
+                        slavePO = RuntimeDataSocpeFieldFilterUtil.beforeUpdate(slavePO, rawPo);
                         <%_ if (slaveTableInfo.table.logicEnable) { -%>
                         <%- util.uncapFirst(tableClassNamePrefix + children.slaveClassName) %>Mapper.logicUpdateById(slavePO);
 
@@ -3436,7 +3451,7 @@ if (table.table.indexJson) { -%>
 
         <%_ } -%>
         // 更新主表
-        masterRecord = RuntimeDataSocpeFieldFilterUtil.beforeWrite(masterRecord);
+        masterRecord = RuntimeDataSocpeFieldFilterUtil.beforeUpdate(masterRecord, rawRecord);
 
     <%_ if (masterTableInfo.table.extendJson && masterTableInfo.table.extendJson.enableAuditLog) {-%>
         <%_ if (masterTableInfo.table.logicEnable) { -%>
@@ -3558,9 +3573,8 @@ if (table.table.indexJson) { -%>
     <%_ } -%>
 
                 // 如果没有ID，则执行新增操作，否则更新
-                slavePO = RuntimeDataSocpeFieldFilterUtil.beforeWrite(slavePO);
-
                 if (slavePO.getId() == null) {
+                    slavePO = RuntimeDataSocpeFieldFilterUtil.beforeWrite(slavePO);
                     <%- util.uncapFirst(tableClassNamePrefix + children.slaveClassName) %>Mapper.insert(slavePO);
 
                     // 备份一份从ID后续透传到流程里面
@@ -3592,13 +3606,12 @@ if (table.table.indexJson) { -%>
                     }));
                     <%_ } -%>
                 } else {
-                    <%_ if (slaveTableInfo.table.extendJson && slaveTableInfo.table.extendJson.enableAuditLog) {-%>
                     <%_ if (slaveTableInfo.table.logicEnable) { -%>
                     <%- slaveClassName %>PO rawPo = <%- util.uncapFirst(tableClassNamePrefix + children.slaveClassName) %>Mapper.logicSelectById(slavePO.getId());
                     <%_ } else { -%>
                     <%- slaveClassName %>PO rawPo = <%- util.uncapFirst(tableClassNamePrefix + children.slaveClassName) %>Mapper.selectById(slavePO.getId());
                     <%_ } -%>
-                    <%_ } -%>
+                    slavePO = RuntimeDataSocpeFieldFilterUtil.beforeUpdate(slavePO, rawPo);
                     <%_ if (slaveTableInfo.table.logicEnable) { -%>
                     <%- util.uncapFirst(tableClassNamePrefix + children.slaveClassName) %>Mapper.logicUpdateById(slavePO);
                     <%_ } else { -%>

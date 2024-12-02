@@ -6,6 +6,7 @@ import cn.flydiy.cloud.base.exception.sys.enums.WebExceptionEnum;
 import cn.flydiy.cloud.common.utils.DataScopeContext;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.map.MapUtil;
+import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.ReflectUtil;
 import cn.hutool.core.util.StrUtil;
 import cn.hutool.json.JSONArray;
@@ -33,7 +34,7 @@ import java.util.Map;
 public class RuntimeDataSocpeFieldFilterUtil {
 
     /**
-     * 新增或更新前进行字段过滤
+     * 新增前进行字段过滤
      *
      * @param rawPo 原始数据模型对象
      * @return 过滤字段后的数据模型对象
@@ -138,6 +139,95 @@ public class RuntimeDataSocpeFieldFilterUtil {
             }
         }
         return rawPos;
+    }
+
+    /**
+     * 更新前进行字段过滤
+     *
+     * @param rawPo 原始数据模型对象
+     * @param dbPo 数据库数据
+     * @return 过滤字段后的数据模型对象
+     */
+    public static <T extends PO> T beforeUpdate(T rawPo, T dbPo) {
+        // 用来记录没有权限修改的字段错误信息
+        List<String> permissionErrors = new ArrayList<>();
+        Map<String, JSONObject> dataScopeMap = getDataScope();
+        if (dataScopeMap != null) {
+            TableInfo tableInfo = TableInfoHelper.getTableInfo(rawPo.getClass());
+            if (tableInfo != null) {
+                List<TableFieldInfo> fieldList = tableInfo.getFieldList();
+                if (CollUtil.isNotEmpty(fieldList)) {
+                    JSONObject dataScope = dataScopeMap.get(tableInfo.getTableName());
+                    Map<String, TableFieldInfo> tableFieldInfoMap = getTableFieldInfoMap(tableInfo);
+                    if (tableFieldInfoMap != null && dataScope != null) {
+                        JSONArray update = dataScope.getJSONArray("update");
+                        List<String> updateList = new ArrayList<>();
+                        if (update != null) {
+                            updateList = update.toList(String.class);
+                        }
+                        JSONArray fieldNotUpdate = dataScope.getJSONArray("fieldNotUpdate");
+                        List<String> fieldNotUpdateList = new ArrayList<>();
+                        if (fieldNotUpdate != null) {
+                            fieldNotUpdateList = fieldNotUpdate.toList(String.class);
+                        }
+                        PO newPo = ReflectUtil.newInstance(rawPo.getClass());
+                        if (CollUtil.isNotEmpty(fieldNotUpdateList)) {
+                            for (String column : fieldNotUpdateList) {
+                                TableFieldInfo tableFieldInfo = tableFieldInfoMap.get(column);
+
+                                if (tableFieldInfo != null) {
+                                    Object rawValue;
+                                    Object dbValue;
+                                    try {
+                                        rawValue = PropertyUtils.getProperty(rawPo, tableFieldInfo.getProperty());
+                                        dbValue = PropertyUtils.getProperty(dbPo, tableFieldInfo.getProperty());
+                                    } catch (Exception e) {
+                                        // 如果出现错误，就原封不动返回
+                                        log.error(e.getMessage(), e);
+                                        return rawPo;
+                                    }
+                                    // 如果没有权限修改该字段且字段值不同，则记录异常
+                                    if (!ObjectUtil.equals(rawValue, dbValue)) {
+                                        String errorMessage = String.format("没有%s更改权限，请联系管理员授权", tableFieldInfo.getColumn());
+                                        permissionErrors.add(errorMessage);
+                                    }
+                                }
+                            }
+                        }
+                        if (CollUtil.isNotEmpty(updateList)) {
+                            for (String column : updateList) {
+                                TableFieldInfo tableFieldInfo = tableFieldInfoMap.get(column);
+                                try {
+                                    if (tableFieldInfo != null) {
+                                        Object value = PropertyUtils.getProperty(rawPo, tableFieldInfo.getProperty());
+                                        BeanUtil.setProperty(newPo, tableFieldInfo.getProperty(), value);
+                                    } else if (StrUtil.equals(column, tableInfo.getKeyProperty())) {
+                                        Object value = PropertyUtils.getProperty(rawPo, tableInfo.getKeyProperty());
+                                        // 防止将空id(将要进行修改操作)经过BeanUtil中的方法赋值默认值0
+                                        if (value != null) {
+                                            BeanUtil.setProperty(newPo, tableInfo.getKeyProperty(), value);
+                                        }
+                                    }
+                                } catch (Exception e) {
+                                    // 如果出现错误，就原封不动返回
+                                    log.error(e.getMessage(), e);
+                                    return rawPo;
+                                }
+                            }
+                        } else {
+                            newPo = rawPo;
+                        }
+                        if (!permissionErrors.isEmpty()) {
+                            // 返回错误信息
+                            throw new WebException(ValidatorExceptionEnum.PARAMETER_ERROR, String.join(", ", permissionErrors));
+                        }
+                        BeanUtil.copyProperties(newPo, rawPo);
+                        return rawPo;
+                    }
+                }
+            }
+        }
+        return rawPo;
     }
 
     /**

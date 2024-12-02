@@ -146,18 +146,16 @@ public class <%- util.capFirst(className) %> extends FORM implements Serializabl
         if (inputParam.validateRule != null && inputParam.validateRule !== '') {
     -%>
     <%- inputParam.validateRule %>
-    <%_ }
-        // 添加入参的非空规则
-        if (inputParam.notNull && inputParam.propertyType === 'String' && !inputParam.array) {
-    -%>
-    @NotBlank(message = "<%- inputParam.propertyName %>不能为空")
-    <%_ } else if (inputParam.notNull && inputParam.array) { -%>
-    @NotEmpty(message = "<%- inputParam.propertyName %>不能为空")
-    <%_ } else if (inputParam.notNull && !inputParam.array) { -%>
-    @NotNull(message = "<%- inputParam.propertyName %>不能为空")
-    <%_ } else if (inputParam.propertyType === 'Long') { -%>
-    @JsonDeserialize(using = LongJsonDeserializer.class)
     <%_ } -%>
+    <%_ // 添加入参的非空校验
+    if (!inputParam.buildIn && inputParam.notNull && (inputParam.propertyType === 'String' || inputParam.array)) { -%>
+    @NotEmpty(message = "<%- inputParam.propertyName %>不能为空")
+        <%_ } else if (!inputParam.buildIn && inputParam.notNull) { -%>
+    @NotNull(message = "<%- inputParam.propertyName %>不能为空")
+        <%_ } -%>
+    <%_ if (inputParam.propertyType === 'Long') { -%>
+    @JsonDeserialize(using = LongJsonDeserializer.class)
+        <%_ } -%>
     <%_ if (inputParam.enumField) { -%>
         <%_ if (inputParam.array && inputParam.enumType == 'String') { -%>
     @JsonDeserialize(using = StringEnumArrayDeserializer.class)
@@ -286,7 +284,7 @@ inputParams.forEach(inputParam => {
     public static class <%- logicClassNamePrefix + inputParam.realTypeName + SUFFIX_CLASS_NAME %> extends FORM {
     <%_
         const childrens = inputParam.children;
-        childrens.forEach(children => {-%>
+        childrens.forEach(children => { -%>
         /**
          * <%- children.propertyDisplayName %>
          */
@@ -332,9 +330,9 @@ inputParams.forEach(inputParam => {
         <%_ }
             if (children.validateRule != null && children.validateRule !== '') { -%>
         <%- children.validateRule %>
-        <%_ }
-            if (children.notNull && children.propertyType === 'String') { -%>
-        @NotBlank(message = "<%- children.propertyName %>不能为空")
+        <%_ } -%>
+            <%_ if (children.notNull && (children.propertyType === 'String' || children.array)) { -%>
+        @NotEmpty(message = "<%- children.propertyName %>不能为空")
         <%_ } else if (children.notNull) { -%>
         @NotNull
         <%_ } else if (children.propertyType === 'Long') { -%>
@@ -407,8 +405,8 @@ inputParams.forEach(inputParam => {
             if (sonChildren.validateRule != null && sonChildren.validateRule !== '') { -%>
                 <%- sonChildren.validateRule %>
             <%_ }
-            if (sonChildren.notNull && sonChildren.propertyType === 'String') { -%>
-                @NotBlank(message = "<%- sonChildren.propertyName %>不能为空")
+            if (sonChildren.notNull && (sonChildren.propertyType === 'String' || sonChildren.array)) { -%>
+                @NotEmpty(message = "<%- sonChildren.propertyName %>不能为空")
             <%_ } else if (sonChildren.notNull) { -%>
                 @NotNull
             <%_ } else if (sonChildren.propertyType === 'Long') { -%>

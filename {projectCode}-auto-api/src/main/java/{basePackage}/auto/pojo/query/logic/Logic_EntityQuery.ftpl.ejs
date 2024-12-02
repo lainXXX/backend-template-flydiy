@@ -96,16 +96,8 @@ inputParams.forEach(inputParam => {
     if (inputParam.validateRule !== null && inputParam.validateRule !== '') {
 -%>
     <%_ inputParam.validateRule -%>
-<%_ }
-    // 添加入参的非空规则
-    if (inputParam.notNull && inputParam.propertyType === 'String' && !inputParam.array) {
--%>
-    @NotBlank(message = "<%- inputParam.propertyName %>不能为空")
-<%_ } else if (inputParam.notNull && inputParam.array) { -%>
-    @NotEmpty(message = "<%- inputParam.propertyName %>不能为空")
-<%_ } else if (inputParam.notNull && !inputParam.array) { -%>
-    @NotNull(message = "<%- inputParam.propertyName %>不能为空")
-<%_ } else if (inputParam.propertyType === 'Long' && !inputParam.array) { -%>
+<%_ } -%>
+<%_ if (inputParam.propertyType === 'Long' && !inputParam.array) { -%>
     @JsonDeserialize(using = LongJsonDeserializer.class)
 <%_ } -%>
     <%_ if (inputParam.enumField) { -%>
@@ -265,6 +257,7 @@ if (inputParam.propertyType === 'Object') {
             if (children.validateRule != null && children.validateRule !== '') { -%>
         <%_ children.validateRule -%>
     <%_ }
+            // TODO 这里要改一下
             if (children.notNull && children.propertyType === 'String') { -%>
         @NotBlank(message = "<%- children.propertyName %>不能为空")
     <%_ } else if (children.notNull) { -%>
@@ -344,6 +337,7 @@ if (inputParam.propertyType === 'Object') {
         if (sonChildren.validateRule != null && sonChildren.validateRule !== '') { -%>
         <%_ sonChildren.validateRule -%>
         <%_ }
+        // TODO 这里要改一下
         if (sonChildren.notNull && sonChildren.propertyType === 'String') { -%>
             @NotBlank(message = "<%- sonChildren.propertyName %>不能为空")
         <%_ } else if (sonChildren.notNull) { -%>

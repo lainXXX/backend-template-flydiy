@@ -62,6 +62,12 @@ public class <%- util.capFirst(className) + SUFFIX_CLASS_NAME %> extends FORM im
         <%_ } -%>
     <%_ } -%>
     @ApiModelProperty("<%- field.columnDisplayName %>")
+    <%_ if (!field.isSysColumn && field.notNull && (field.propertyType === 'String' || field.dataDomainId === 'STAFF_MULTIPLE'
+            || field.dataDomainId === 'DEPT_MULTIPLE' || field.dataDomainId === 'ATTACHMENT')) { -%>
+    @NotEmpty(message = "<%- field.propertyName %>不能为空")
+    <%_ } else if (!field.isSysColumn && field.notNull) { -%>
+    @NotNull(message = "<%- field.propertyName %>不能为空")
+    <%_ } -%>
     <%_ if (field.dataDomainId === 'STAFF_MULTIPLE' || field.dataDomainId === 'DEPT_MULTIPLE') { -%>
     private List<String> <%- field.propertyName %> = new ArrayList<>();
     <%_ } else { -%>
@@ -126,6 +132,12 @@ public class <%- util.capFirst(className) + SUFFIX_CLASS_NAME %> extends FORM im
             <%_ } -%>
         <%_ } -%>
         @ApiModelProperty("<%- field.columnDisplayName %>")
+        <%_ if (!field.isSysColumn && field.notNull && (field.propertyType === 'String' || field.dataDomainId === 'STAFF_MULTIPLE'
+            || field.dataDomainId === 'DEPT_MULTIPLE' || field.dataDomainId === 'ATTACHMENT')) { -%>
+        @NotEmpty(message = "<%- field.propertyName %>不能为空")
+        <%_ } else if (!field.isSysColumn && field.notNull) { -%>
+        @NotNull(message = "<%- field.propertyName %>不能为空")
+        <%_ } -%>
         <%_ if (field.dataDomainId === 'STAFF_MULTIPLE' || field.dataDomainId === 'DEPT_MULTIPLE') { -%>
         private List<String> <%- field.propertyName %> = new ArrayList<>();
         <%_ } else { -%>

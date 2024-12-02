@@ -660,15 +660,15 @@ export class InitModelIteratorItem extends MainIteratorItemHandler<Model_7_0, an
         downloadTemplate.outParams = [];
         for (const field of fields) {
             const inputParam60 = new InputParam_6_0();
-            inputParam60.buildIn = false;
+            inputParam60.buildIn = field.isSysColumn;
             inputParam60.propertyDisplayName = field.columnDisplayName;
             inputParam60.searchRule = "equals";
             inputParam60.relatedPropertyName = field.propertyName;
             inputParam60.validateRule = '';
             inputParam60.requestType = 'BODY';
-            inputParam60.array = false;
+            inputParam60.array = field.propertyType.includes('List') || field.propertyType.includes('[]');
             inputParam60.children = [];
-            inputParam60.notNull = false;
+            inputParam60.notNull = field.notNull;
             inputParam60.dataDomainId = field.dataDomainId;
             inputParam60.propertyName = field.propertyName;
             inputParam60.propertyType = field.propertyType;
@@ -708,15 +708,15 @@ export class InitModelIteratorItem extends MainIteratorItemHandler<Model_7_0, an
         downloadTemplate.outParams = [];
         for (const field of fields) {
             const inputParam60 = new InputParam_6_0();
-            inputParam60.buildIn = false;
+            inputParam60.buildIn = field.isSysColumn;
             inputParam60.propertyDisplayName = field.columnDisplayName;
             inputParam60.searchRule = "equals";
             inputParam60.relatedPropertyName = field.propertyName;
             inputParam60.validateRule = '';
             inputParam60.requestType = 'BODY';
-            inputParam60.array = false;
+            inputParam60.array = field.propertyType.includes('List') || field.propertyType.includes('[]');
             inputParam60.children = [];
-            inputParam60.notNull = false;
+            inputParam60.notNull = field.notNull;
             inputParam60.dataDomainId = field.dataDomainId;
             inputParam60.propertyName = field.propertyName;
             inputParam60.propertyType = field.propertyType;
@@ -1061,15 +1061,15 @@ export class InitModelIteratorItem extends MainIteratorItemHandler<Model_7_0, an
         downloadTemplate.inputParams = [];
         for (const field of fields) {
             const inputParam60 = new InputParam_6_0();
-            inputParam60.buildIn = false;
+            inputParam60.buildIn = field.isSysColumn;
             inputParam60.propertyDisplayName = field.columnDisplayName;
             inputParam60.searchRule = "equals";
             inputParam60.relatedPropertyName = field.propertyName;
             inputParam60.validateRule = '';
             inputParam60.requestType = 'BODY';
-            inputParam60.array = false;
+            inputParam60.array = field.propertyType.includes('List') || field.propertyType.includes('[]');
             inputParam60.children = [];
-            inputParam60.notNull = false;
+            inputParam60.notNull = field.notNull;
             inputParam60.dataDomainId = field.dataDomainId;
             inputParam60.propertyName = field.propertyName;
             inputParam60.propertyType = field.propertyType;
@@ -1111,7 +1111,7 @@ export class InitModelIteratorItem extends MainIteratorItemHandler<Model_7_0, an
         downloadTemplate.outParams = [];
         for (const field of fields) {
             const inputParam60 = new InputParam_6_0();
-            inputParam60.buildIn = false;
+            inputParam60.buildIn = field.isSysColumn;
             inputParam60.propertyDisplayName = field.columnDisplayName;
             inputParam60.searchRule = "equals";
             inputParam60.relatedPropertyName = field.propertyName;
@@ -1271,7 +1271,7 @@ export class InitModelIteratorItem extends MainIteratorItemHandler<Model_7_0, an
         downloadTemplate.outParams = [];
         for (const field of fields) {
             const inputParam60 = new InputParam_6_0();
-            inputParam60.buildIn = false;
+            inputParam60.buildIn = field.isSysColumn;
             inputParam60.propertyDisplayName = field.columnDisplayName;
             inputParam60.searchRule = "equals";
             inputParam60.relatedPropertyName = field.propertyName;
@@ -1279,7 +1279,7 @@ export class InitModelIteratorItem extends MainIteratorItemHandler<Model_7_0, an
             inputParam60.requestType = 'BODY';
             inputParam60.array = false;
             inputParam60.children = [];
-            inputParam60.notNull = false;
+            inputParam60.notNull = field.notNull;
             inputParam60.propertyName = field.propertyName;
             inputParam60.propertyType = field.propertyType;
             downloadTemplate.inputParams.push(inputParam60);
@@ -1316,15 +1316,15 @@ export class InitModelIteratorItem extends MainIteratorItemHandler<Model_7_0, an
         downloadTemplate.outParams = [];
         for (const field of fields) {
             const inputParam60 = new InputParam_6_0();
-            inputParam60.buildIn = false;
+            inputParam60.buildIn = field.isSysColumn;
             inputParam60.propertyDisplayName = field.columnDisplayName;
             inputParam60.searchRule = "equals";
             inputParam60.relatedPropertyName = field.propertyName;
             inputParam60.validateRule = '';
             inputParam60.requestType = 'BODY';
-            inputParam60.array = false;
+            inputParam60.array = field.propertyType.includes('List') || field.propertyType.includes('[]');
             inputParam60.children = [];
-            inputParam60.notNull = false;
+            inputParam60.notNull = field.notNull;
             inputParam60.propertyName = field.propertyName;
             inputParam60.propertyType = field.propertyType;
             inputParam60.dataDomainId = field.dataDomainId;
@@ -1362,15 +1362,15 @@ export class InitModelIteratorItem extends MainIteratorItemHandler<Model_7_0, an
         downloadTemplate.outParams = [];
         for (const field of fields) {
             const inputParam60 = new InputParam_6_0();
-            inputParam60.buildIn = false;
+            inputParam60.buildIn = field.isSysColumn;
             inputParam60.propertyDisplayName = field.columnDisplayName;
             inputParam60.searchRule = "equals";
             inputParam60.relatedPropertyName = field.propertyName;
             inputParam60.validateRule = '';
             inputParam60.requestType = 'BODY';
-            inputParam60.array = false;
+            inputParam60.array = field.propertyType.includes('List') || field.propertyType.includes('[]');
             inputParam60.children = [];
-            inputParam60.notNull = false;
+            inputParam60.notNull = field.notNull;
             inputParam60.propertyName = field.propertyName;
             inputParam60.propertyType = field.propertyType;
             inputParam60.dataDomainId = field.dataDomainId;
@@ -1408,15 +1408,15 @@ export class InitModelIteratorItem extends MainIteratorItemHandler<Model_7_0, an
         downloadTemplate.outParams = [];
         for (const field of fields) {
             const inputParam60 = new InputParam_6_0();
-            inputParam60.buildIn = false;
+            inputParam60.buildIn = field.isSysColumn;
             inputParam60.propertyDisplayName = field.columnDisplayName;
             inputParam60.searchRule = "equals";
             inputParam60.relatedPropertyName = field.propertyName;
             inputParam60.validateRule = '';
             inputParam60.requestType = 'BODY';
-            inputParam60.array = false;
+            inputParam60.array = field.propertyType.includes('List') || field.propertyType.includes('[]');
             inputParam60.children = [];
-            inputParam60.notNull = false;
+            inputParam60.notNull = field.notNull;
             inputParam60.propertyName = field.propertyName;
             inputParam60.propertyType = field.propertyType;
             inputParam60.dataDomainId = field.dataDomainId;
@@ -1979,15 +1979,15 @@ export class InitModelIteratorItem extends MainIteratorItemHandler<Model_7_0, an
 
         for (const field of fields) {
             const inputParam60 = new InputParam_6_0();
-            inputParam60.buildIn = false;
+            inputParam60.buildIn = field.isSysColumn;
             inputParam60.propertyDisplayName = field.columnDisplayName;
             inputParam60.searchRule = "equals";
             inputParam60.relatedPropertyName = field.propertyName;
             inputParam60.validateRule = '';
             inputParam60.requestType = 'BODY';
-            inputParam60.array = false;
+            inputParam60.array = field.propertyType.includes('List') || field.propertyType.includes('[]');
             inputParam60.children = [];
-            inputParam60.notNull = false;
+            inputParam60.notNull = field.notNull;
             inputParam60.dataDomainId = field.dataDomainId;
             inputParam60.propertyName = field.propertyName;
             inputParam60.propertyType = field.propertyType;
@@ -2028,15 +2028,15 @@ export class InitModelIteratorItem extends MainIteratorItemHandler<Model_7_0, an
 
         for (const field of fields) {
             const inputParam60 = new InputParam_6_0();
-            inputParam60.buildIn = false;
+            inputParam60.buildIn = field.isSysColumn;
             inputParam60.propertyDisplayName = field.columnDisplayName;
             inputParam60.searchRule = "equals";
             inputParam60.relatedPropertyName = field.propertyName;
             inputParam60.validateRule = '';
             inputParam60.requestType = 'BODY';
-            inputParam60.array = false;
+            inputParam60.array = field.propertyType.includes('List') || field.propertyType.includes('[]');
             inputParam60.children = [];
-            inputParam60.notNull = false;
+            inputParam60.notNull = field.notNull;
             inputParam60.dataDomainId = field.dataDomainId;
             inputParam60.propertyName = field.propertyName;
             inputParam60.propertyType = field.propertyType;

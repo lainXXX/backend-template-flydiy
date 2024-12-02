@@ -364,7 +364,6 @@ export class FN {
         }
     };
 
-
     /**
      * 连接器入参处理
      */
@@ -393,11 +392,9 @@ export class FN {
 
         let columnDefinition = '@Column(name = ' + '"' + field.columnName + '"';
 
-        // 页面没配置则默认为true
-        if (field.notNull != undefined && field.notNull != null) {
+        // 页面没配置则默认为true(仅系统字段)
+        if (field.isSysColumn && field.notNull != undefined && field.notNull != null) {
             columnDefinition = columnDefinition + ', nullable = ' + !field.notNull;
-        } else {
-            columnDefinition = columnDefinition + ', nullable = true';
         }
 
         if (field.dataMaxLength != undefined && field.dataMaxLength != null) {
