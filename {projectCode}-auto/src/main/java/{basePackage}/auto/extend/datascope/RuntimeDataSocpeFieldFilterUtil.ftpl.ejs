@@ -6,6 +6,7 @@ import cn.flydiy.cloud.base.exception.sys.enums.WebExceptionEnum;
 import cn.flydiy.cloud.common.utils.DataScopeContext;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.map.MapUtil;
+import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.ReflectUtil;
 import cn.hutool.core.util.StrUtil;
 import cn.hutool.json.JSONArray;
@@ -148,6 +149,8 @@ public class RuntimeDataSocpeFieldFilterUtil {
      * @return 过滤字段后的数据模型对象
      */
     public static <T extends PO> T beforeUpdate(T rawPo, T dbPo) {
+        // 用来记录没有权限修改的字段错误信息
+        List<String> permissionErrors = new ArrayList<>();
         Map<String, JSONObject> dataScopeMap = getDataScope();
         if (dataScopeMap != null) {
             TableInfo tableInfo = TableInfoHelper.getTableInfo(rawPo.getClass());
@@ -164,10 +167,33 @@ public class RuntimeDataSocpeFieldFilterUtil {
                         }
                         JSONArray fieldNotUpdate = dataScope.getJSONArray("fieldNotUpdate");
                         List<String> fieldNotUpdateList = new ArrayList<>();
-                        if (update != null) {
-                            fieldNotUpdateList = update.toList(String.class);
+                        if (fieldNotUpdate != null) {
+                            fieldNotUpdateList = fieldNotUpdate.toList(String.class);
                         }
                         PO newPo = ReflectUtil.newInstance(rawPo.getClass());
+                        if (CollUtil.isNotEmpty(fieldNotUpdateList)) {
+                            for (String column : fieldNotUpdateList) {
+                                TableFieldInfo tableFieldInfo = tableFieldInfoMap.get(column);
+
+                                if (tableFieldInfo != null) {
+                                    Object rawValue;
+                                    Object dbValue;
+                                    try {
+                                        rawValue = PropertyUtils.getProperty(rawPo, tableFieldInfo.getProperty());
+                                        dbValue = PropertyUtils.getProperty(dbPo, tableFieldInfo.getProperty());
+                                    } catch (Exception e) {
+                                        // 如果出现错误，就原封不动返回
+                                        log.error(e.getMessage(), e);
+                                        return rawPo;
+                                    }
+                                    // 如果没有权限修改该字段且字段值不同，则记录异常
+                                    if (!ObjectUtil.equals(rawValue, dbValue)) {
+                                        String errorMessage = String.format("没有%s更改权限，请联系管理员授权", tableFieldInfo.getColumn());
+                                        permissionErrors.add(errorMessage);
+                                    }
+                                }
+                            }
+                        }
                         if (CollUtil.isNotEmpty(updateList)) {
                             for (String column : updateList) {
                                 TableFieldInfo tableFieldInfo = tableFieldInfoMap.get(column);
@@ -191,28 +217,9 @@ public class RuntimeDataSocpeFieldFilterUtil {
                         } else {
                             newPo = rawPo;
                         }
-                        if (CollUtil.isNotEmpty(fieldNotUpdateList)) {
-                            for (String column : fieldNotUpdateList) {
-                                TableFieldInfo tableFieldInfo = tableFieldInfoMap.get(column);
-
-                                if (tableFieldInfo != null) {
-                                    Object rawValue;
-                                    Object dbValue;
-                                    try {
-                                        rawValue = PropertyUtils.getProperty(rawPo, tableFieldInfo.getProperty());
-                                        dbValue = PropertyUtils.getProperty(dbPo, tableFieldInfo.getProperty());
-                                    } catch (Exception e) {
-                                        // 如果出现错误，就原封不动返回
-                                        log.error(e.getMessage(), e);
-                                        return rawPo;
-                                    }
-                                    // 如果没有权限修改该字段且字段值不同，则抛出异常
-                                    if (!ObjectUtil.equals(rawValue, dbValue)) {
-                                        String errorMessage = String.format("没有%s更改权限，请联系管理员授权", tableFieldInfo.getColumn());
-                                        throw new WebException(ValidatorExceptionEnum.PARAMETER_ERROR, errorMessage);
-                                    }
-                                }
-                            }
+                        if (!permissionErrors.isEmpty()) {
+                            // 返回错误信息
+                            throw new WebException(ValidatorExceptionEnum.PARAMETER_ERROR, String.join(", ", permissionErrors));
                         }
                         BeanUtil.copyProperties(newPo, rawPo);
                         return rawPo;
