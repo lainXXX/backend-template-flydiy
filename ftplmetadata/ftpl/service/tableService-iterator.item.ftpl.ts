@@ -507,13 +507,21 @@ export class TableServiceIteratorItemFtpl extends MainIteratorItemHandler<Model_
             serviceRuleImplImprots.push(`import ${projectInfo.basePackage}.auto.dao.MultiDeptRefMapper;`);
             serviceRuleImplImprots.push(`import ${projectInfo.basePackage}.auto.pojo.po.MultiDeptRefPO;`);
         }
-        if (hasAttachmentField) {
-            serviceRuleImplImprots.push(`import ${projectInfo.basePackage}.auto.dao.MultiFileRefMapper;`);
-            serviceRuleImplImprots.push(`import ${projectInfo.basePackage}.auto.pojo.po.MultiFileRefPO;`);
-        }
         if (hasOptionsMulti) {
             serviceRuleImplImprots.push(`import ${projectInfo.basePackage}.auto.dao.MultiOptionRefMapper;`);
             serviceRuleImplImprots.push(`import ${projectInfo.basePackage}.auto.pojo.po.MultiOptionRefPO;`);
+        }
+        if (hasAttachmentField) {
+            serviceRuleImplImprots.push(`import ${projectInfo.basePackage}.auto.dao.MultiFileRefMapper;`);
+            serviceRuleImplImprots.push(`import ${projectInfo.basePackage}.auto.pojo.po.MultiFileRefPO;`);
+            serviceRuleImplImprots.push(`import ${projectInfo.basePackage}.auto.pojo.common.AttachmentFieldInfo;`);
+            serviceRuleImplImprots.push(`import ${projectInfo.basePackage}.auto.convert.system.AttachmentFieldInfoConvert;`);
+        }
+        if (hasAddressField) {
+            serviceRuleImplImprots.push(`import ${projectInfo.basePackage}.auto.dao.AutoAddressRefMapper;`);
+            serviceRuleImplImprots.push(`import ${projectInfo.basePackage}.auto.pojo.po.AutoAddressRefPO;`);
+            serviceRuleImplImprots.push(`import ${projectInfo.basePackage}.auto.pojo.common.AddressFieldInfo;`);
+            serviceRuleImplImprots.push(`import ${projectInfo.basePackage}.auto.convert.system.AddressFieldInfoConvert;`);
         }
 
         await fs.writeFile(`${autoSourceBasePath}/service/basics/impl/${className}ServiceRuleImpl.java`, await ejs.render(
