@@ -188,7 +188,7 @@ public class RuntimeDataSocpeFieldFilterUtil {
                                     }
                                     // 如果没有权限修改该字段且字段值不同，则记录异常
                                     if (!ObjectUtil.equals(rawValue, dbValue)) {
-                                        String errorMessage = String.format("没有%s更改权限，请联系管理员授权", tableFieldInfo.getColumn());
+                                        String errorMessage = String.format(tableFieldInfo.getColumn());
                                         permissionErrors.add(errorMessage);
                                     }
                                 }
@@ -219,7 +219,7 @@ public class RuntimeDataSocpeFieldFilterUtil {
                         }
                         if (!permissionErrors.isEmpty()) {
                             // 返回错误信息
-                            throw new WebException(WebExceptionEnum.RENDERTORESPONSE_ERROR, String.join(", ", permissionErrors));
+                            throw new WebException(WebExceptionEnum.RENDERTORESPONSE_ERROR, "没有"+String.join(", ", permissionErrors)+"更改权限，请联系管理员授权");
                         }
                         BeanUtil.copyProperties(newPo, rawPo);
                         return rawPo;
