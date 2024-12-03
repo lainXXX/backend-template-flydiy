@@ -100,8 +100,13 @@ if (base.apiType === 'EXPORT' || base.apiType === 'DOWNLOAD_TEMPLATE' || base.ap
     <%_ if (outParam.propertyType === 'Long') { -%>
     @JsonSerialize(using = LongJsonSerializer.class)
     <%_ }-%>
+        <%_ if (outParam.dataDomainId === 'ATTACHMENT' || outParam.fieldType === 'FILE_IMAGE') { -%>
+    private List<AttachmentFieldInfo> <%- outParam.propertyName %>;
+
+        <%_ } else {-%>
     private <%- fieldType %> <%- outParam.propertyName %>;
 
+        <%_ }-%>
     <%_ }
     }); -%>
     <%_
