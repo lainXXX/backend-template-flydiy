@@ -8,6 +8,8 @@ const methodVOClassName = className + 'ExportVO';
 const pojoPOClassName = poClassName + 'PO';
 const exportVOClassName = className + 'ExportVO';
 const queryRuleClassName = className + 'QueryRule';
+const defaultAttachmentFieldInfoClassName = 'AttachmentFieldInfo';
+const defaultMultiFileRefPOClassName = 'MultiFileRefPO';
 const modelConfig = table.modelConfig;
 -%>
 package <%- basePackage %>;
@@ -60,6 +62,11 @@ public class <%- className %>ServiceRuleImpl extends CrudServiceImpl<<%- pojoPOC
 <%_ if (enableDeptMulti) { -%>
     @Resource
     private MultiDeptRefMapper multiDeptRefMapper;
+
+<%_ } -%>
+<%_ if (hasAttachmentField) { -%>
+@Resource
+private MultiFileRefMapper multiFileRefMapper;
 
 <%_ } -%>
 <%_ if (hasOptionsMulti) { -%>
@@ -119,16 +126,28 @@ public class <%- className %>ServiceRuleImpl extends CrudServiceImpl<<%- pojoPOC
                 // 返回VO对象
                 return result;
             }).collect(Collectors.toList());
-
+            <%_ if (multiMeta.length > 0 || attachMeta.length > 0) { -%>
+            List<<%- defaultStringClassName %>> refIds = records.stream().map(t -> String.valueOf(t.getId())).collect(Collectors.toList());
+            <%_ } -%>
             <%_ if (multiMeta.length > 0) { -%>
             // 查询人员部门多选记录
-            List<<%- defaultStringClassName %>> refIds = records.stream().map(t -> String.valueOf(t.getId())).collect(Collectors.toList());
             <%_ multiMeta.forEach(m => { -%>
             List<<%- m.poName %>> <%- m.propertyName %>POList = <%- m.multiMapper %>.selectByRefIds(<%- m.tableName %>, <%- m.columnName %>, refIds);
             Map<String, List<<%- defaultStringClassName %>>> <%- m.propertyName %>RefMap = <%- m.propertyName %>POList.stream().collect(Collectors.groupingBy(t -> t.getRefId(), Collectors.mapping(<%- m.poName %>::get<%- util.capFirst(m.multiField) %>, Collectors.toList())));
             for (<%- voClassName %> result : results) {
                 List<<%- defaultStringClassName %>> multiIds = <%- m.propertyName %>RefMap.get(String.valueOf(result.getId()));
                 result.set<%- util.capFirst(m.propertyName) %>(multiIds);
+            }
+            <%_ })} -%>
+
+            <%_ if (attachMeta.length > 0) { -%>
+            // 查询附件
+            <%_ attachMeta.forEach(m => { -%>
+            List<<%- m.poName %>> <%- m.propertyName %>POList = multiFileRefMapper.selectByRefIds(<%- m.tableName %>, <%- m.columnName %>, refIds);
+            Map<String, List<<%- defaultMultiFileRefPOClassName %>>> <%- m.propertyName %>RefMap = <%- m.propertyName %>POList.stream().collect(Collectors.groupingBy(t -> t.getRefId()));
+            for (<%- className + 'VO' %> result : results) {
+                List<<%- defaultMultiFileRefPOClassName %>> attachFieldInfoPOList = <%- m.propertyName %>RefMap.get(String.valueOf(result.getId()));
+                result.set<%- util.capFirst(m.propertyName) %>(AttachmentFieldInfoConvert.toVOs(attachFieldInfoPOList));
             }
             <%_ })} -%>
 
@@ -211,6 +230,18 @@ public class <%- className %>ServiceRuleImpl extends CrudServiceImpl<<%- pojoPOC
                 result.set<%- util.capFirst(m.propertyName) %>(multiIds);
             }
             <%_ })} -%>
+
+            <%_ if (attachMeta.length > 0) { -%>
+            // 查询附件
+            <%_ attachMeta.forEach(m => { -%>
+            List<<%- m.poName %>> <%- m.propertyName %>POList = multiFileRefMapper.selectByRefIds(<%- m.tableName %>, <%- m.columnName %>, refIds);
+            Map<String, List<<%- defaultMultiFileRefPOClassName %>>> <%- m.propertyName %>RefMap = <%- m.propertyName %>POList.stream().collect(Collectors.groupingBy(t -> t.getRefId()));
+            for (<%- className + 'VO' %> result : results) {
+                List<<%- defaultMultiFileRefPOClassName %>> attachFieldInfoPOList = <%- m.propertyName %>RefMap.get(String.valueOf(result.getId()));
+                result.set<%- util.capFirst(m.propertyName) %>(AttachmentFieldInfoConvert.toVOs(attachFieldInfoPOList));
+            }
+            <%_ })} -%>
+
             // 执行预留后置事件（全部）
             <%- classNameLower %>Plugin.<%- 'afterOnPageListQueryList' %>(results, "pageList", context);
             // 设置结果集
@@ -389,13 +420,21 @@ public class <%- className %>ServiceRuleImpl extends CrudServiceImpl<<%- pojoPOC
 
         // 转换VO
         <%- voClassName %> result = <%- className %>Convert.toVo(record);
-        <%_ if (multiMeta.length > 0) { -%>
 
+        <%_ if (multiMeta.length > 0) { -%>
         // 查询人员部门多选记录
         <%_ multiMeta.forEach(m => { -%>
         List<<%- m.poName %>> <%- m.propertyName %>POList = <%- m.multiMapper %>.selectByRefId(<%- m.tableName %>, <%- m.columnName %>, String.valueOf(record.getId()));
         List<<%- defaultStringClassName %>> <%- m.propertyName %>MultiIds = <%- m.propertyName %>POList.stream().map(<%- m.poName %>::get<%- util.capFirst(m.multiField) %>).collect(Collectors.toList());
         result.set<%- util.capFirst(m.propertyName) %>(<%- m.propertyName %>MultiIds);
+        <%_ })} -%>
+
+        <%_ if (attachMeta.length > 0) { -%>
+        // 查询附件
+        <%_ attachMeta.forEach(m => { -%>
+        List<<%- defaultMultiFileRefPOClassName %>> <%- m.propertyName %>POList = multiFileRefMapper.selectByRefId(<%- m.tableName %>, <%- m.columnName %>, String.valueOf(record.getId()));
+        List<<%- defaultAttachmentFieldInfoClassName %>> <%- m.propertyName %>Attachments = <%- m.propertyName %>POList.stream().map(AttachmentFieldInfoConvert::toVO).collect(Collectors.toList());
+        result.set<%- util.capFirst(m.propertyName) %>(<%- m.propertyName %>Attachments);
         <%_ })} -%>
 
         // 执行预留后置事件
@@ -456,10 +495,11 @@ public class <%- className %>ServiceRuleImpl extends CrudServiceImpl<<%- pojoPOC
             // 返回VO对象
             return result;
         }).collect(Collectors.toList());
-
+        <%_ if (multiMeta.length > 0 || attachMeta.length > 0) { -%>
+        List<<%- defaultStringClassName %>> refIds = records.stream().map(t -> String.valueOf(t.getId())).collect(Collectors.toList());
+        <%_ } -%>
         <%_ if (multiMeta.length > 0) { -%>
         // 查询人员部门多选记录
-        List<<%- defaultStringClassName %>> refIds = records.stream().map(t -> String.valueOf(t.getId())).collect(Collectors.toList());
         <%_ multiMeta.forEach(m => { -%>
         List<<%- m.poName %>> <%- m.propertyName %>POList = <%- m.multiMapper %>.selectByRefIds(<%- m.tableName %>, <%- m.columnName %>, refIds);
         if (CollUtil.isNotEmpty(<%- m.propertyName %>POList)) {
@@ -468,6 +508,16 @@ public class <%- className %>ServiceRuleImpl extends CrudServiceImpl<<%- pojoPOC
                 List<<%- defaultStringClassName %>> multiIds = <%- m.propertyName %>RefMap.get(String.valueOf(result.getId()));
                 result.set<%- util.capFirst(m.propertyName) %>(multiIds);
             }
+        }
+        <%_ })} -%>
+        <%_ if (attachMeta.length > 0) { -%>
+        // 查询附件
+        <%_ attachMeta.forEach(m => { -%>
+        List<<%- m.poName %>> <%- m.propertyName %>POList = multiFileRefMapper.selectByRefIds(<%- m.tableName %>, <%- m.columnName %>, refIds);
+        Map<String, List<<%- defaultMultiFileRefPOClassName %>>> <%- m.propertyName %>RefMap = <%- m.propertyName %>POList.stream().collect(Collectors.groupingBy(t -> t.getRefId()));
+        for (<%- className + 'VO' %> result : results) {
+            List<<%- defaultMultiFileRefPOClassName %>> attachFieldInfoPOList = <%- m.propertyName %>RefMap.get(String.valueOf(result.getId()));
+            result.set<%- util.capFirst(m.propertyName) %>(AttachmentFieldInfoConvert.toVOs(attachFieldInfoPOList));
         }
         <%_ })} -%>
 
