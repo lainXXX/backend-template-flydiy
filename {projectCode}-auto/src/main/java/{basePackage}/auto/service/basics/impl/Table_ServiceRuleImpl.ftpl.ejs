@@ -65,8 +65,8 @@ public class <%- className %>ServiceRuleImpl extends CrudServiceImpl<<%- pojoPOC
 
 <%_ } -%>
 <%_ if (hasAttachmentField) { -%>
-@Resource
-private MultiFileRefMapper multiFileRefMapper;
+    @Resource
+    private MultiFileRefMapper multiFileRefMapper;
 
 <%_ } -%>
 <%_ if (hasOptionsMulti) { -%>
@@ -219,9 +219,11 @@ private MultiFileRefMapper multiFileRefMapper;
                 // 返回VO对象
                 return result;
             }).collect(Collectors.toList());
+            <%_ if (multiMeta.length > 0 || attachMeta.length > 0) { -%>
+            List<<%- defaultStringClassName %>> refIds = records.stream().map(t -> String.valueOf(t.getId())).collect(Collectors.toList());
+            <%_ } -%>
             <%_ if (multiMeta.length > 0) { -%>
             // 查询人员部门多选记录
-            List<<%- defaultStringClassName %>> refIds = records.stream().map(t -> String.valueOf(t.getId())).collect(Collectors.toList());
             <%_ multiMeta.forEach(m => { -%>
             List<<%- m.poName %>> <%- m.propertyName %>POList = <%- m.multiMapper %>.selectByRefIds(<%- m.tableName %>, <%- m.columnName %>, refIds);
             Map<String, List<<%- defaultStringClassName %>>> <%- m.propertyName %>RefMap = <%- m.propertyName %>POList.stream().collect(Collectors.groupingBy(t -> t.getRefId(), Collectors.mapping(<%- m.poName %>::get<%- util.capFirst(m.multiField) %>, Collectors.toList())));
