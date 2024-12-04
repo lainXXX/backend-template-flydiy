@@ -408,10 +408,8 @@ export class FN {
         let columnDefinition = '@Column(name = ' + '"`' + field.columnName + '`"';
 
         // 页面没配置则默认为true
-        if (field.nullable != undefined && field.nullable != null) {
+        if (field.isSys && field.nullable != undefined && field.nullable != null) {
             columnDefinition = columnDefinition + ', nullable = ' + field.nullable;
-        } else {
-            columnDefinition = columnDefinition + ', nullable = true';
         }
 
         if (field.length != undefined && field.length != null) {
