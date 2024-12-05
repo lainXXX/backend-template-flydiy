@@ -239,44 +239,39 @@ fields.forEach(field =>{
              if (field.primaryKeyPolicy === 'IDENTITY') {
                  if (databaseType === 'ORACLE') {
        -%>
-    @TableId(type = IdType.INPUT, value = "<%- field.columnName %>")
+    @TableId(type = IdType.INPUT, value = "`<%- field.columnName %>`")
                 <%_ } else { -%>
-    @TableId(type = IdType.AUTO, value = "<%- field.columnName %>")
+    @TableId(type = IdType.AUTO, value = "`<%- field.columnName %>`")
     @GeneratedValue(strategy = GenerationType.IDENTITY)
                 <%_ } -%>
             <%_ } else if (field.primaryKeyPolicy === 'UUID') { -%>
-    @TableId(type = IdType.ASSIGN_UUID, value = "<%- field.columnName %>")
+    @TableId(type = IdType.ASSIGN_UUID, value = "`<%- field.columnName %>`")
             <%_ } else if (field.primaryKeyPolicy === 'SNOWFLAKE') { -%>
-    @TableId(type = IdType.ASSIGN_ID, value = "<%- field.columnName %>")
+    @TableId(type = IdType.ASSIGN_ID, value = "`<%- field.columnName %>`")
             <%_ } else { -%>
-    @TableId(type = IdType.INPUT, value = "<%- field.columnName %>")
+    @TableId(type = IdType.INPUT, value = "`<%- field.columnName %>`")
             <%_ } -%>
         <%_ } else { -%>
         <%_ if (field.bizType === 'AUDIT_CREATED_BY') { -%>
     @CreatedBy
-    @TableField(value = "<%- field.columnName %>", fill = FieldFill.INSERT)
+    @TableField(value = "`<%- field.columnName %>`", fill = FieldFill.INSERT)
         <%_ } else if (field.bizType === 'AUDIT_CREATED_DATE') { -%>
     @CreatedDate
-    @TableField(value = "<%- field.columnName %>", fill = FieldFill.INSERT)
+    @TableField(value = "`<%- field.columnName %>`", fill = FieldFill.INSERT)
         <%_ } else if (field.bizType === 'AUDIT_LAST_MODIFIED_BY') { -%>
     @LastModifiedBy
-    @TableField(value = "<%- field.columnName %>", fill = FieldFill.INSERT_UPDATE)
+    @TableField(value = "`<%- field.columnName %>`", fill = FieldFill.INSERT_UPDATE)
         <%_ } else if (field.bizType === 'AUDIT_LAST_MODIFIED_DATE') { -%>
     @LastModifiedDate
-    @TableField(value = "<%- field.columnName %>", fill = FieldFill.INSERT_UPDATE)
+    @TableField(value = "`<%- field.columnName %>`", fill = FieldFill.INSERT_UPDATE)
         <%_ } else if (field.bizType === 'AUDIT_OWNED_BY') { -%>
     @OwnedBy
-    @TableField(value = "<%- field.columnName %>", fill = FieldFill.INSERT)
+    @TableField(value = "`<%- field.columnName %>`", fill = FieldFill.INSERT)
         <%_ } else if (field.bizType === 'AUDIT_ORG_BY') { -%>
     @OrganizationBy
-    @TableField(value = "<%- field.columnName %>", fill = FieldFill.INSERT)
+    @TableField(value = "`<%- field.columnName %>`", fill = FieldFill.INSERT)
     <%_ } else if (field.fieldType == "DATETIME" && field.bizType === 'COMMON') { -%>
-            <%_ if (field.defaultValue !== undefined && field.defaultValue !== '') { -%>
-    @CreatedDate
-    @TableField(value = "<%- field.columnName %>", fill = FieldFill.INSERT)
-            <%_ } else { -%>
-    @TableField(value = "<%- field.columnName %>")
-            <%_ } -%>
+    @TableField(value = "`<%- field.columnName %>`")
     <%_ } else if (field.bizType === 'DELETED') { -%>
     <%_ if (field.codeFieldType === "Long" && field.fieldType === 'TIMESTAMP') { -%>
                         <%_ if (databaseType === 'POSTGRESQL') { -%>
@@ -289,10 +284,10 @@ fields.forEach(field =>{
                 <%_ } else { -%>
     @TableLogicField(value = "0", delval = "1")
                <%_ } -%>
-    @TableField(value = "<%- field.columnName %>", fill = FieldFill.INSERT)
+    @TableField(value = "`<%- field.columnName %>`", fill = FieldFill.INSERT)
     <%_ } else if (field.bizType === 'VERSION') { -%>
     @Version
-    @TableField(value = "<%- field.columnName %>")
+    @TableField(value = "`<%- field.columnName %>`")
             <%_ } else { -%>
         <%_
         if (field.extendJson != undefined && field.extendJson != null) {
@@ -318,7 +313,7 @@ fields.forEach(field =>{
         }
 
         -%>
-    @TableField(value = "<%- field.columnName %>"<%- fill %><%- typeHandler %>)
+    @TableField(value = "`<%- field.columnName %>`"<%- fill %><%- typeHandler %>)
         <%_ }
          }
         -%>

@@ -87,7 +87,7 @@ if (base.apiType === 'EXPORT' || base.apiType === 'DOWNLOAD_TEMPLATE' || base.ap
                     <%_ } else { -%>
     @Excel(name = "<%- util.toCamelCase(outParam.propertyDisplayName, false) %>", exportFormat = "yyyy-MM-dd HH:mm:ss", width = 15)
                     <%_ } -%>
-    <%_ } else if (outParam.dataDomainId === 'STAFF_MULTIPLE' || outParam.dataDomainId === 'DEPT_MULTIPLE' || outParam.dataDomainId === 'ATTACHMENT') { -%>
+    <%_ } else if (outParam.dataDomainId === 'STAFF_MULTIPLE' || outParam.dataDomainId === 'DEPT_MULTIPLE' || outParam.dataDomainId === 'ATTACHMENT' || outParam.fieldType === 'FILE_IMAGE') { -%>
     <%_ } else if (outParam.dictCode != null && outParam.dictCode != '') { -%>
     @Excel(name = "<%- util.toCamelCase(outParam.propertyDisplayName, false) %>", dict = "<%- outParam.dictCode %>", addressList = true, width = 15)
     <%_ } else if ((outParam.enumField || outParam.propertyType == 'Enum') && replaceContext.length > 0) { -%>
@@ -100,8 +100,13 @@ if (base.apiType === 'EXPORT' || base.apiType === 'DOWNLOAD_TEMPLATE' || base.ap
     <%_ if (outParam.propertyType === 'Long') { -%>
     @JsonSerialize(using = LongJsonSerializer.class)
     <%_ }-%>
+        <%_ if (outParam.dataDomainId === 'ATTACHMENT' || outParam.fieldType === 'FILE_IMAGE') { -%>
+    private List<AttachmentFieldInfo> <%- outParam.propertyName %>;
+
+        <%_ } else {-%>
     private <%- fieldType %> <%- outParam.propertyName %>;
 
+        <%_ }-%>
     <%_ }
     }); -%>
     <%_
@@ -124,7 +129,7 @@ if (base.apiType === 'EXPORT' || base.apiType === 'DOWNLOAD_TEMPLATE' || base.ap
     @ApiModelProperty("<%- outParam.propertyDisplayName -%>")
     <%_ if (outParam.propertyType == 'Date') { -%>
     @Excel(name = "<%- outParam.propertyDisplayName %>", exportFormat = "yyyy-MM-dd HH:mm:ss", width = 15)
-    <%_ } else if (outParam.dataDomainId === 'STAFF_MULTIPLE' || outParam.dataDomainId === 'DEPT_MULTIPLE' || outParam.dataDomainId === 'ATTACHMENT') { -%>
+    <%_ } else if (outParam.dataDomainId === 'STAFF_MULTIPLE' || outParam.dataDomainId === 'DEPT_MULTIPLE' || outParam.dataDomainId === 'ATTACHMENT' || outParam.fieldType === 'FILE_IMAGE') { -%>
     <%_ } else if (outParam.dictCode != null && outParam.dictCode != '') { -%>
     @Excel(name = "<%- outParam.propertyDisplayName %>", dict = "<%- outParam.dictCode %>", addressList = true, width = 15)
     <%_ } else { -%>
@@ -140,7 +145,7 @@ if (base.apiType === 'EXPORT' || base.apiType === 'DOWNLOAD_TEMPLATE' || base.ap
     <%_
         // 添加入参的子对象及其非空规则
         if (outParam.propertyType === 'Object') {
-            if (outParam.array && outParam.dataDomainId !== 'STAFF_MULTIPLE' && outParam.dataDomainId !== 'DEPT_MULTIPLE' && outParam.dataDomainId !== 'ATTACHMENT') {
+            if (outParam.array && outParam.dataDomainId !== 'STAFF_MULTIPLE' && outParam.dataDomainId !== 'DEPT_MULTIPLE' && outParam.dataDomainId !== 'ATTACHMENT' && outParam.fieldType !== 'FILE_IMAGE') {
                 let listType = `List<${logicClassNamePrefix + outParam.realTypeName + SUFFIX_CLASS_NAME}>`;
                 if (util.toCamelCase(outParam.propertyName, false) === 'children' && base.apiType === 'TREE_LIST') { -%>
     private List<<%- util.capFirst(className) %>> <%- outParam.propertyName %>;
@@ -154,7 +159,7 @@ if (base.apiType === 'EXPORT' || base.apiType === 'DOWNLOAD_TEMPLATE' || base.ap
 
     <%_ } -%>
                 <%_ }-%>
-        <%_ } else if (outParam.dataDomainId == 'ATTACHMENT') { -%>
+        <%_ } else if (outParam.dataDomainId === 'ATTACHMENT' || outParam.fieldType === 'FILE_IMAGE') { -%>
     private List<AttachmentFieldInfo> <%- outParam.propertyName %>;
         <%_ } else { -%>
     <%_ if (outParam.children == null || outParam.children.length === 0) {-%>
@@ -166,10 +171,10 @@ if (base.apiType === 'EXPORT' || base.apiType === 'DOWNLOAD_TEMPLATE' || base.ap
     <%_ } -%>
         <%_ } -%>
     <%_ } else { -%>
-            <%_ if (outParam.array && outParam.dataDomainId !== 'STAFF_MULTIPLE' && outParam.dataDomainId !== 'DEPT_MULTIPLE' && outParam.dataDomainId !== 'ATTACHMENT') {-%>
+            <%_ if (outParam.array && outParam.dataDomainId !== 'STAFF_MULTIPLE' && outParam.dataDomainId !== 'DEPT_MULTIPLE' && outParam.dataDomainId !== 'ATTACHMENT' && outParam.fieldType !== 'FILE_IMAGE') {-%>
     private List<<%- outParam.propertyType %>> <%- outParam.propertyName %> = new ArrayList<>();
 
-            <%_ } else if (outParam.dataDomainId == 'ATTACHMENT') { -%>
+            <%_ } else if (outParam.dataDomainId === 'ATTACHMENT' || outParam.fieldType === 'FILE_IMAGE') { -%>
     private List<AttachmentFieldInfo> <%- outParam.propertyName %>;
             <%_ } else {-%>
     private <%- outParam.propertyType %> <%- outParam.propertyName %>;
@@ -223,7 +228,7 @@ outParams.forEach(outParam => {
          * <%- children.propertyDisplayName %>
          */
         <%_ if (children.propertyType === 'Object') {
-        if (children.array && children.dataDomainId !== 'STAFF_MULTIPLE' && children.dataDomainId !== 'DEPT_MULTIPLE' && children.dataDomainId !== 'ATTACHMENT') {
+        if (children.array && children.dataDomainId !== 'STAFF_MULTIPLE' && children.dataDomainId !== 'DEPT_MULTIPLE' && children.dataDomainId !== 'ATTACHMENT' && children.fieldType !== 'FILE_IMAGE') {
             let listType = `List<${logicClassNamePrefix + children.realTypeName + SUFFIX_CLASS_NAME}>`;-%>
         <%_ if (children.children == null || children.children.length === 0) {-%>
         private List<<%- 'Object' %>> <%- children.propertyName %> = new ArrayList<>();
@@ -257,7 +262,7 @@ outParams.forEach(outParam => {
         <%_ } else { -%>
             <%_ if (children.array && children.dataDomainId !== 'STAFF_MULTIPLE' && children.dataDomainId !== 'DEPT_MULTIPLE' && children.dataDomainId !== 'ATTACHMENT') {-%>
         private List<<%- children.propertyType %>> <%- children.propertyName %> = new ArrayList<>();
-            <%_ } else if (children.dataDomainId == 'ATTACHMENT') { -%>
+            <%_ } else if (children.dataDomainId === 'ATTACHMENT' || children.fieldType === 'FILE_IMAGE') { -%>
         private List<AttachmentFieldInfo> <%- children.propertyName %>;
             <%_ }  else { -%>
         private <%- children.propertyType %> <%- children.propertyName %>;
@@ -311,17 +316,17 @@ outParams.forEach(outParam => {
             @JsonSerialize(using = StringEnumSerializer.class)
             <%_ } -%>
             <%_ if (sonChildren.dataDomainId === 'OBJECT') { -%>
-            <%_  if (sonChildren.array && sonChildren.dataDomainId !== 'STAFF_MULTIPLE' && sonChildren.dataDomainId !== 'DEPT_MULTIPLE' && sonChildren.dataDomainId !== 'ATTACHMENT') { -%>
+            <%_  if (sonChildren.array && sonChildren.dataDomainId !== 'STAFF_MULTIPLE' && sonChildren.dataDomainId !== 'DEPT_MULTIPLE' && sonChildren.dataDomainId !== 'ATTACHMENT' && sonChildren.fieldType !== 'FILE_IMAGE') { -%>
             private List<Object> <%- sonChildren.propertyName %>;
-            <%_ } else if (sonChildren.dataDomainId == 'ATTACHMENT') { -%>
+            <%_ } else if (sonChildren.dataDomainId === 'ATTACHMENT' || sonChildren.fieldType === 'FILE_IMAGE') { -%>
             private List<AttachmentFieldInfo> <%- sonChildren.propertyName %>;
              <%_ } else { -%>
             private Object <%- sonChildren.propertyName %>;
             <%_ } _%>
             <%_ } else { -%>
-                <%_ if (sonChildren.array && sonChildren.dataDomainId !== 'STAFF_MULTIPLE' && sonChildren.dataDomainId !== 'DEPT_MULTIPLE' && sonChildren.dataDomainId !== 'ATTACHMENT') {-%>
+                <%_ if (sonChildren.array && sonChildren.dataDomainId !== 'STAFF_MULTIPLE' && sonChildren.dataDomainId !== 'DEPT_MULTIPLE' && sonChildren.dataDomainId !== 'ATTACHMENT' && sonChildren.fieldType !== 'FILE_IMAGE') {-%>
             private List<<%- sonChildren.propertyType %>> <%- sonChildren.propertyName %> = new ArrayList<>();
-                <%_ } else if (sonChildren.dataDomainId == 'ATTACHMENT') { -%>
+                <%_ } else if (sonChildren.dataDomainId === 'ATTACHMENT' || sonChildren.fieldType === 'FILE_IMAGE') { -%>
             private List<AttachmentFieldInfo> <%- sonChildren.propertyName %>;
                 <%_ } else { -%>
             private <%- sonChildren.propertyType %> <%- sonChildren.propertyName %>;

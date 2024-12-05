@@ -164,7 +164,16 @@ export class InitModelIteratorItem extends MainIteratorItemHandler<Model_V2, any
 
                             let refFieldList = [];
                             if (currentModelField.fieldType === ModelFieldBizTypeEnum.RELATION_MS_MASTER) {
-                                refFieldList = refModelFieldList.filter(fieldItem => fieldItem.fieldType == ModelFieldBizTypeEnum.RELATION_MS_SLAVE && fieldItem.refModelFieldName == currentModelField.fieldName);
+                                const refField = new Model_Field_8_0();
+                                let realRefFieldList = refModelFieldList.filter(fieldItem => fieldItem.fieldName == currentModelField.refModelFieldName);
+                                if (realRefFieldList && realRefFieldList.length > 0) {
+                                    refField.refModelFieldName = currentModelField.fieldName;
+                                    refField.fieldName = realRefFieldList[0].fieldName;
+                                    refField.codeFieldType = realRefFieldList[0].codeFieldType;
+                                }
+
+                                refFieldList.push(refField);
+
                             } else if (currentModelField.fieldType === ModelFieldBizTypeEnum.RELATION_SINGLE_REF) {
                                 const refField = new Model_Field_8_0();
                                 refField.fieldName = currentModelField.refModelFieldName;

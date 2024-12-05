@@ -1841,8 +1841,8 @@ if (table.modelUniqueIndex) { -%>
         List<<%- defaultStringClassName %>> <%- m.propertyName %>MultiIds = <%- m.propertyName %>POList.stream().map(<%- m.poName %>::get<%- util.capFirst(m.multiField) %>).collect(Collectors.toList());
         result.set<%- util.capFirst(m.propertyName) %>(<%- m.propertyName %>MultiIds);
         <%_ })} -%>
-        <%_ if (attachMeta.length > 0) { -%>
 
+        <%_ if (attachMeta.length > 0) { -%>
         // 查询附件
         <%_ attachMeta.forEach(m => { -%>
         List<<%- defaultMultiFileRefPOClassName %>> <%- m.propertyName %>POList = multiFileRefMapper.selectByRefId(<%- m.tableName %>, <%- m.columnName %>, String.valueOf(record.getId()));
