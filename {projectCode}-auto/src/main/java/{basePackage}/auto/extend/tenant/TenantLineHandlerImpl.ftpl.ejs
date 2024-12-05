@@ -28,10 +28,12 @@ public class TenantLineHandlerImpl implements TenantLineHandler {
     @Value("#{'${mybatis-plus-ext.inner-interceptor.tenant.lowcode-line-handle.props.overriding-ignore-tables:}'.split(',')}")
     private List<String> overridingIgnoreTables;
 
+    <%_ if (projectInfo.templateCode !== 'server-runtime') { -%>
     private static final Set<String> DEFAULT_IGNORE_TABLES = CollUtil.newHashSet(
         "t_dict_data", "t_dict_type"
     );
 
+    <%_ } -%>
     @Override
     public Expression getTenantId() {
         // 从上下文取
@@ -44,6 +46,7 @@ public class TenantLineHandlerImpl implements TenantLineHandler {
 
     @Override
     public boolean ignoreTable(String tableName) {
+        <%_ if (projectInfo.templateCode !== 'server-runtime') { -%>
         Set<String> rs = CollUtil.newHashSet(DEFAULT_IGNORE_TABLES);
         if (CollUtil.isNotEmpty(extensionIgnoreTables) && StrUtil.isNotEmpty(extensionIgnoreTables.get(0))) {
             rs.addAll(extensionIgnoreTables);
@@ -54,6 +57,9 @@ public class TenantLineHandlerImpl implements TenantLineHandler {
         }
 
         return rs.contains(tableName);
+        <%_ } else { -%>
+        return false;
+        <%_ } -%>
     }
 
 }
