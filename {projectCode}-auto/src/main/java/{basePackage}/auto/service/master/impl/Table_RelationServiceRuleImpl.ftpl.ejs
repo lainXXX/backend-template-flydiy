@@ -11,6 +11,8 @@ const masterTableInfo = table
 const masterClassPOName = masterClassName + 'PO';
 const masterCapPOClassName = util.capFirst(masterClassName) + 'PO';
 const masterCapExportVOClassName = util.capFirst(masterClassName) + 'ExportVO';
+const defaultAttachmentFieldInfoClassName = 'AttachmentFieldInfo';
+const defaultMultiFileRefPOClassName = 'MultiFileRefPO';
 const children = table.children;
 -%>
 package <%- basePackage %>;
@@ -98,6 +100,11 @@ children.forEach(child => { -%>
     private MultiOptionRefMapper multiOptionRefMapper;
 
     <%_ } -%>
+    <%_ if (hasAttachmentField) { -%>
+    @Resource
+    private MultiFileRefMapper multiFileRefMapper;
+
+    <%_ } -%>
     @Override
     public PageData<<%- pageListVOClassName %>> pageList(<%- className %>QueryRule query, PageQuery pageQuery) {
 
@@ -164,7 +171,7 @@ if (table.children && table.children.length > 0) {
         if (child.relationType === 'RELATION_MS_SLAVE') {
             if (distinctAttr.indexOf('masterIds') < 0) { -%>
                     List<<%- idType %>> masterIds = masterRecords.stream().map(<%- masterClassPOName %>::getId).collect(Collectors.toList());
-    
+
             <%_ distinctAttr.push('masterIds');
             } -%>
                 Map<<%- refField.codeFieldType %>, List<<%- util.capFirst(child.code) + 'PO' %>>> <%- util.uncapFirst(util.uncapFirst(slaveName)) %>POsMap = MasterRefUtil.<<%- refField.codeFieldType %>, <%- util.capFirst(child.code) %>PO>getListRefMap(masterIds, <%- util.uncapFirst(tableClassNamePrefix + child.code) %>Mapper, <%- util.capFirst(child.code) %>PO::get<%- util.capFirst(child.relationField.fieldName) %>, <%- childEnableLogicDelete %>);
@@ -190,7 +197,7 @@ if (table.children && table.children.length > 0) {
         const slaveName = util.uncapFirst(child.relationField.refModelFieldName) + util.capFirst(child.code) + util.capFirst(child.relationField.fieldName);
     if (child.relationType === 'RELATION_MS_SLAVE') { -%>
                         List<<%- util.capFirst(child.code) + 'PO' %>> <%- util.uncapFirst(slaveName) %>POs = <%- util.uncapFirst(slaveName) %>POsMap.get(record.get<%- util.capFirst(child.relationField.refModelFieldName) %>());
-    
+
         <%_ convertParamStr2 = convertParamStr2 + ", " + util.uncapFirst(slaveName) + "POs"
         } else { -%>
                     <%- util.capFirst(child.code) %>PO <%- util.uncapFirst(slaveName) %>PO = <%- util.uncapFirst(slaveName) %>POMap.get(record.get<%- util.capFirst(child.masterRelationField.fieldName) %>());
@@ -208,6 +215,13 @@ if (table.children && table.children.length > 0) {
                     result.set<%- util.capFirst(m.propertyName) %>(<%- m.propertyName %>MultiIds);
                     <%_ }) -%>
                 <%_ } -%>
+                <%_ if (attachMeta.length > 0) {
+                attachMeta.forEach(m => { -%>
+                    // 查询主表附件
+                    List<<%- m.poName %>> <%- util.uncapFirst(m.varName) %>POList = multiFileRefMapper.selectByRefId(<%- m.tableName %>, <%- m.columnName %>, String.valueOf(record.getId()));
+                    List<<%- defaultAttachmentFieldInfoClassName %>> <%- m.propertyName %>Attachments = <%- util.uncapFirst(m.varName) %>POList.stream().map(AttachmentFieldInfoConvert::toVO).collect(Collectors.toList());
+                    result.set<%- util.capFirst(m.propertyName) %>(<%- m.propertyName %>Attachments);
+                <%_ })} -%>
             <%_ if (table.children && table.children.length > 0) {
                 table.children.forEach(child => {
                     if (slaveMultiMetaRecord != null && slaveMultiMetaRecord[child.code] != null && slaveMultiMetaRecord[child.code].length > 0) {
@@ -333,7 +347,7 @@ if (table.children && table.children.length > 0) {
         if (child.relationType === 'RELATION_MS_SLAVE') {
             if (distinctMaxAttr.indexOf('masterIds') < 0) { -%>
                     List<<%- idType %>> masterIds = masterRecords.stream().map(<%- masterClassPOName %>::getId).collect(Collectors.toList());
-    
+
             <%_ distinctMaxAttr.push('masterIds');
             } -%>
                 Map<<%- refField.codeFieldType %>, List<<%- util.capFirst(child.code) + 'PO' %>>> <%- util.uncapFirst(slaveName) %>POsMap = MasterRefUtil.<<%- refField.codeFieldType %>, <%- util.capFirst(child.code) %>PO>getListRefMap(masterIds, <%- util.uncapFirst(tableClassNamePrefix + child.code) %>Mapper, <%- util.capFirst(child.code) %>PO::get<%- util.capFirst(child.relationField.fieldName) %>, <%- childEnableLogicDelete %>);
@@ -376,6 +390,13 @@ if (table.children && table.children.length > 0) {
                     result.set<%- util.capFirst(m.propertyName) %>(<%- m.propertyName %>MultiIds);
                     <%_ }) -%>
                 <%_ } -%>
+                <%_ if (attachMeta.length > 0) {
+                attachMeta.forEach(m => { -%>
+                    // 查询主表附件
+                    List<<%- m.poName %>> <%- util.uncapFirst(m.varName) %>POList = multiFileRefMapper.selectByRefId(<%- m.tableName %>, <%- m.columnName %>, String.valueOf(record.getId()));
+                    List<<%- defaultAttachmentFieldInfoClassName %>> <%- m.propertyName %>Attachments = <%- util.uncapFirst(m.varName) %>POList.stream().map(AttachmentFieldInfoConvert::toVO).collect(Collectors.toList());
+                    result.set<%- util.capFirst(m.propertyName) %>(<%- m.propertyName %>Attachments);
+                <%_ })} -%>
             <%_ if (table.children && table.children.length > 0) {
             table.children.forEach(child => {
                 const slaveName = util.uncapFirst(child.relationField.refModelFieldName) + util.capFirst(child.code) + util.capFirst(child.relationField.fieldName);
@@ -658,6 +679,13 @@ if (table.children && table.children.length > 0) {
         result.set<%- util.capFirst(m.propertyName) %>(<%- m.propertyName %>MultiIds);
         <%_ }) -%>
     <%_ } -%>
+    <%_ if (attachMeta.length > 0) {
+    attachMeta.forEach(m => { -%>
+        // 查询主表附件
+        List<<%- m.poName %>> <%- util.uncapFirst(m.varName) %>POList = multiFileRefMapper.selectByRefId(<%- m.tableName %>, <%- m.columnName %>, String.valueOf(record.getId()));
+        List<<%- defaultAttachmentFieldInfoClassName %>> <%- m.propertyName %>Attachments = <%- util.uncapFirst(m.varName) %>POList.stream().map(AttachmentFieldInfoConvert::toVO).collect(Collectors.toList());
+        result.set<%- util.capFirst(m.propertyName) %>(<%- m.propertyName %>Attachments);
+    <%_ })} -%>
 <%_ if (table.children && table.children.length > 0) {
         table.children.forEach(child => {
             const slaveName = util.uncapFirst(child.relationField.refModelFieldName) + util.capFirst(child.code) + util.capFirst(child.relationField.fieldName);
@@ -809,6 +837,13 @@ if (table.children && table.children.length > 0) {
         result.set<%- util.capFirst(m.propertyName) %>(<%- m.propertyName %>MultiIds);
         <%_ }) -%>
     <%_ } -%>
+    <%_ if (attachMeta.length > 0) {
+    attachMeta.forEach(m => { -%>
+        // 查询主表附件
+        List<<%- m.poName %>> <%- util.uncapFirst(m.varName) %>POList = multiFileRefMapper.selectByRefId(<%- m.tableName %>, <%- m.columnName %>, String.valueOf(record.getId()));
+        List<<%- defaultAttachmentFieldInfoClassName %>> <%- m.propertyName %>Attachments = <%- util.uncapFirst(m.varName) %>POList.stream().map(AttachmentFieldInfoConvert::toVO).collect(Collectors.toList());
+        result.set<%- util.capFirst(m.propertyName) %>(<%- m.propertyName %>Attachments);
+    <%_ })} -%>
 <%_ if (table.children && table.children.length > 0) {
     table.children.forEach(child => {
         const slaveName = util.uncapFirst(child.relationField.refModelFieldName) + util.capFirst(child.code) + util.capFirst(child.relationField.fieldName);
