@@ -282,15 +282,14 @@ if (table.table.indexJson) { -%>
         checkOptimisticLock(form.getId(), form.get<%- util.capFirst(optimisticLockName) %>());
         <%_ } -%>
         // 更新数据库
-        <%_ if (table.table.extendJson && table.table.extendJson.enableAuditLog) {
-        if (table.table.logicEnable) { -%>
+        <%_ if (table.table.logicEnable) { -%>
         <%- className + 'PO' %> rawPo = mapper.logicSelectById(record.getId());
         <%_ } else { -%>
         <%- className + 'PO' %> rawPo = mapper.selectById(record.getId());
-        <%_ }
-        } -%>
+        <%_ } -%>
     <%_ if (projectInfo.templateCode === 'server-runtime') { -%>
-        record = RuntimeDataSocpeFieldFilterUtil.beforeWrite(record);
+        // 数据过滤
+        record = RuntimeDataSocpeFieldFilterUtil.beforeUpdate(record, rawPo);
     <%_ }  -%>
         <%_ if (table.table.logicEnable) { -%>
         updateFlag = mapper.logicUpdateById(record);
@@ -458,13 +457,15 @@ if (table.table.indexJson) { -%>
             // 检查乐观锁
             checkOptimisticLock(form.getId(), form.get<%- util.capFirst(optimisticLockName) %>());
             <%_ } -%>
-        <%_ if (table.table.extendJson && table.table.extendJson.enableAuditLog) {
-        if (table.table.logicEnable) { -%>
+        <%_ if (table.table.logicEnable) { -%>
             <%- className + 'PO' %> rawPo = mapper.logicSelectById(record.getId());
         <%_ } else { -%>
             <%- className + 'PO' %> rawPo = mapper.selectById(record.getId());
-        <%_ }
-        } -%>
+        <%_ } -%>
+            <%_ if (projectInfo.templateCode === 'server-runtime') { -%>
+            // 数据过滤
+            record = RuntimeDataSocpeFieldFilterUtil.beforeUpdate(record, rawPo);
+            <%_ } -%>
             // 更新数据库
             <%_ if (table.table.logicEnable) { -%>
             int updateFlag = mapper.logicUpdateById(record);
@@ -1022,10 +1023,20 @@ if (table.table.indexJson) { -%>
         // 执行预留前置事件（全部）
         <%- classNameLower %>Plugin.beforeOnUpdate(records, "<%- methodName %>", context);
 
+        // 批量过滤数据
+        <%_ if (projectInfo.templateCode === 'server-runtime') { -%>
+        for (Map.Entry<String, <%- pojoPOClassName %>> entry : recordMap.entrySet()) {
+        <%_ if (table.table.logicEnable) { -%>
+        <%- className + 'PO' %> rawPo = mapper.logicSelectById(entry.getValue().getId());
+        <%_ } else { -%>
+        <%- className + 'PO' %> rawPo = mapper.selectById(entry.getValue().getId());
+        <%_ } -%>
+        <%- pojoPOClassName %> newRecord = RuntimeDataSocpeFieldFilterUtil.beforeUpdate(entry.getValue(), rawPo);
+        recordMap.put(entry.getKey(), newRecord);
+        }
+        <%_ }  -%>
+
         // 批量更新数据库
-    <%_ if (projectInfo.templateCode === 'server-runtime') { -%>
-        records = RuntimeDataSocpeFieldFilterUtil.beforeWrite(records);
-    <%_ }  -%>
         <%_ if (table.table.logicEnable) { -%>
         logicUpdateBatchById(records);
         <%_ } else { -%>
