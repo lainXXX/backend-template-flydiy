@@ -1271,68 +1271,72 @@ export class TableServiceIteratorItemFtpl extends MainIteratorItemHandler<Model_
                 }));
 
         // V8版本相关POJO类
-        if (projectInfo.modelVersionType == "1") {
+        if (projectInfo.modelVersionType == "NEW") {
+
+            let apiType = "";
+            let apiClassName ="";
+
             // Criteria
-            basePackage = projectInfo.basePackage + ".auto.pojo.criteria";
-            className = util.capFirst(entityName) + "QueryByModeCriteria";
-            await fs.writeFile(`${autoSourceApiBasePath}/pojo/criteria/${className}.java`,
-                await ejs.render(
-                    await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/criteria/Table_AdvanceByMode_Query.ftpl.ejs`),
-                    {
-                        basePackage: basePackage,
-                        className: className,
-                        util: util,
-                        table: table
-                    }
-                )
-            )
-            let apiType = "Delete";
-            let apiClassName = util.capFirst(entityName) + "DeleteByModeCriteria";
-            await fs.writeFile(`${autoSourceApiBasePath}/pojo/criteria/${apiClassName}.java`,
-                await ejs.render(
-                    await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/criteria/Table_AdvanceByMode_ApiQuery.ftpl.ejs`),
-                    {
-                        basePackage: basePackage,
-                        extendClassName: className,
-                        apiClassName: apiClassName,
-                        util: util,
-                        apiType: apiType,
-                        table: table
-                    }
-                )
-            )
+            // basePackage = projectInfo.basePackage + ".auto.pojo.criteria";
+            // className = util.capFirst(entityName) + "QueryByModeCriteria";
+            // await fs.writeFile(`${autoSourceApiBasePath}/pojo/criteria/${className}.java`,
+            //     await ejs.render(
+            //         await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/criteria/Table_AdvanceByMode_Query.ftpl.ejs`),
+            //         {
+            //             basePackage: basePackage,
+            //             className: className,
+            //             util: util,
+            //             table: table
+            //         }
+            //     )
+            // )
+            // apiType = "Delete";
+            // apiClassName = util.capFirst(entityName) + "DeleteByModeCriteria";
+            // await fs.writeFile(`${autoSourceApiBasePath}/pojo/criteria/${apiClassName}.java`,
+            //     await ejs.render(
+            //         await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/criteria/Table_AdvanceByMode_ApiQuery.ftpl.ejs`),
+            //         {
+            //             basePackage: basePackage,
+            //             extendClassName: className,
+            //             apiClassName: apiClassName,
+            //             util: util,
+            //             apiType: apiType,
+            //             table: table
+            //         }
+            //     )
+            // )
 
-            apiType = "PageList";
-            apiClassName = util.capFirst(entityName) + "PageListByModeCriteria";
-            await fs.writeFile(`${autoSourceApiBasePath}/pojo/criteria/${apiClassName}.java`,
-                await ejs.render(
-                    await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/criteria/Table_AdvanceByMode_ApiQuery.ftpl.ejs`),
-                    {
-                        basePackage: basePackage,
-                        extendClassName: className,
-                        apiClassName: apiClassName,
-                        util: util,
-                        apiType: apiType,
-                        table: table
-                    }
-                )
-            )
+            // apiType = "PageList";
+            // apiClassName = util.capFirst(entityName) + "PageListByModeCriteria";
+            // await fs.writeFile(`${autoSourceApiBasePath}/pojo/criteria/${apiClassName}.java`,
+            //     await ejs.render(
+            //         await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/criteria/Table_AdvanceByMode_ApiQuery.ftpl.ejs`),
+            //         {
+            //             basePackage: basePackage,
+            //             extendClassName: className,
+            //             apiClassName: apiClassName,
+            //             util: util,
+            //             apiType: apiType,
+            //             table: table
+            //         }
+            //     )
+            // )
 
-            apiType = "List";
-            apiClassName = util.capFirst(entityName) + "ListByModeCriteria";
-            await fs.writeFile(`${autoSourceApiBasePath}/pojo/criteria/${apiClassName}.java`,
-                await ejs.render(
-                    await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/criteria/Table_AdvanceByMode_ApiQuery.ftpl.ejs`),
-                    {
-                        basePackage: basePackage,
-                        extendClassName: className,
-                        apiClassName: apiClassName,
-                        util: util,
-                        apiType: apiType,
-                        table: table
-                    }
-                )
-            )
+            // apiType = "List";
+            // apiClassName = util.capFirst(entityName) + "ListByModeCriteria";
+            // await fs.writeFile(`${autoSourceApiBasePath}/pojo/criteria/${apiClassName}.java`,
+            //     await ejs.render(
+            //         await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/criteria/Table_AdvanceByMode_ApiQuery.ftpl.ejs`),
+            //         {
+            //             basePackage: basePackage,
+            //             extendClassName: className,
+            //             apiClassName: apiClassName,
+            //             util: util,
+            //             apiType: apiType,
+            //             table: table
+            //         }
+            //     )
+            // )
 
             // VO对象
             let tableByModeVOImports: string[] = [];
