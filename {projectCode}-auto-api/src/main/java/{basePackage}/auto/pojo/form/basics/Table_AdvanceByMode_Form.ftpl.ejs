@@ -99,10 +99,10 @@ public class <%- util.capFirst(apiClassName) %> extends FORM {
     <%_ } -%>
     <%_ if (firstChildren != null && firstChildren.length > 0) { -%>
         <%_ firstChildren.forEach(firstChild => {
-            optionArray.push(util.capFirst(table.code) + "_" + util.capFirst(firstChild.code))
             if (firstChild.relationType == 'RELATION_SINGLE_REF' || firstChild.relationType == "RELATION_MS_MASTER") {
                 return;
             }
+            optionArray.push(util.capFirst(table.code) + "_" + util.capFirst(firstChild.code))
         -%>
     /**
      * <%- firstChild.displayName %>
@@ -148,10 +148,10 @@ public class <%- util.capFirst(apiClassName) %> extends FORM {
         <%_ } -%>
             <%_ if (firstChild.children != null && firstChild.children.length > 0) { -%>
                 <%_ firstChild.children.forEach(secondChild => {
-                    optionArray.push(util.capFirst(table.code) + "_" + util.capFirst(firstChild.code) + "_" + util.capFirst(secondChild.code))
                     if (secondChild.relationType == 'RELATION_SINGLE_REF' || secondChild.relationType == "RELATION_MS_MASTER") {
                         return;
                     }
+                    optionArray.push(util.capFirst(table.code) + "_" + util.capFirst(firstChild.code) + "_" + util.capFirst(secondChild.code))
                 -%>
         /**
          * <%- secondChild.displayName %>
