@@ -422,13 +422,12 @@ if (table.table.indexJson) { -%>
         <%_ if(idType == 'String'){ -%>
     if (StrUtil.isBlank(form.getId())) {
     <%_ }else { -%>
-    <%_ if (projectInfo.templateCode === 'server-runtime') { -%>
-        // 数据过滤
-        record = RuntimeDataSocpeFieldFilterUtil.beforeWrite(record);
-    <%_ }  -%>
-
         if (null == form.getId()) {
             <%_ } -%>
+            <%_ if (projectInfo.templateCode === 'server-runtime') { -%>
+            // 数据过滤
+            record = RuntimeDataSocpeFieldFilterUtil.beforeWrite(record);
+            <%_ }  -%>
             // 写入数据库
             mapper.insert(record);
         <%_ if (multiMeta.length > 0) {
