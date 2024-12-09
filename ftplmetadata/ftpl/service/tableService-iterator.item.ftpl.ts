@@ -566,11 +566,7 @@ export class TableServiceIteratorItemFtpl extends MainIteratorItemHandler<Model_
         entityPluginImprots.push(`import ${projectInfo.basePackage}.auto.pojo.criteria.${className + "AdvanceList"}Criteria;`);
         entityPluginImprots.push(`import ${projectInfo.basePackage}.auto.pojo.criteria.${className + "AdvanceListCount"}Criteria;`);
         entityPluginImprots.push(`import ${projectInfo.basePackage}.auto.pojo.criteria.${className + "AdvanceExport"}Criteria;`);
-        if (projectInfo.modelVersionType == "1") {
-            entityPluginImprots.push(`import ${projectInfo.basePackage}.auto.pojo.criteria.${className + "ListByMode"}Criteria;`);
-            entityPluginImprots.push(`import ${projectInfo.basePackage}.auto.pojo.criteria.${className + "DeleteByMode"}Criteria;`);
-            entityPluginImprots.push(`import ${projectInfo.basePackage}.auto.pojo.criteria.${className + "PageListByMode"}Criteria;`);
-            entityPluginImprots.push(`import ${projectInfo.basePackage}.auto.pojo.criteria.${className + "QueryByMode"}Criteria;`);
+        if (projectInfo.modelVersionType == "NEW") {
             entityPluginImprots.push(`import ${projectInfo.basePackage}.auto.pojo.form.basics.${className + "SaveByMode"}Form;`);
             entityPluginImprots.push(`import ${projectInfo.basePackage}.auto.pojo.form.basics.${className + "UpdateByMode"}Form;`);
             entityPluginImprots.push(`import ${projectInfo.basePackage}.auto.pojo.form.basics.${className + "Flow"}Form;`);
