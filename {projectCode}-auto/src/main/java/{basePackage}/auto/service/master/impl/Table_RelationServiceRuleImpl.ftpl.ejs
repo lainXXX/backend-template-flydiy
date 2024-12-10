@@ -611,25 +611,18 @@ if (table.children && table.children.length > 0) {
             multiFileRefMapper.deleteByRefIds(<%- m.tableName %>, <%- m.columnName %>, <%- m.propertyName %>RefIds);
         }
     <%_ })} -%>
-    <%_ if (child.relationType === 'RELATION_MS_SLAVE') { -%>
 
-        // 级联更新关联表数据
-        this.update<%- child.code %>By<%- util.capFirst(child.relationField.refModelFieldName) %>(records.stream().map(<%- masterClassPOName %>::get<%- util.capFirst(child.relationField.refModelFieldName) %>).collect(Collectors.toList()));
-
-    <%_ } else { -%>
         // 级联删除关联表数据
     <%_ if (child.modelConfig && child.modelConfig.enableLogicDelete) {
         let slaveName = util.uncapFirst(child.relationField.refModelFieldName) + util.capFirst(child.code) + util.capFirst(child.relationField.fieldName);
     -%>
-
         this.logicDeleteBy<%- util.capFirst(slaveName) %>(records.stream().map(<%- masterClassPOName %>::get<%- util.capFirst(child.relationField.refModelFieldName) %>).collect(Collectors.toList()));
+
     <%_ } else { -%>
-
         this.deleteBy<%- util.capFirst(slaveName) %>(records.stream().map(<%- masterClassPOName %>::get<%- util.capFirst(child.relationField.refModelFieldName) %>).collect(Collectors.toList()));
-    <%_ }
-    }
-    });} -%>
 
+    <%_ }
+    });} -%>
         return Long.valueOf(records.size());
     }
 
@@ -731,25 +724,17 @@ if (table.children && table.children.length > 0) {
             multiFileRefMapper.deleteByRefIds(<%- m.tableName %>, <%- m.columnName %>, <%- m.propertyName %>RefIds);
         }
     <%_ })} -%>
-    <%_ if (child.relationType === 'RELATION_MS_SLAVE') { -%>
-
-        // 级联更新关联表数据
-        this.update<%- child.code %>By<%- util.capFirst(child.relationField.refModelFieldName) %>(records.stream().map(<%- masterClassPOName %>::get<%- util.capFirst(child.relationField.refModelFieldName) %>).collect(Collectors.toList()));
-
-    <%_ } else { -%>
         // 级联删除关联表数据
     <%_ if (child.modelConfig && child.modelConfig.enableLogicDelete) {
         let slaveName = util.uncapFirst(child.relationField.refModelFieldName) + util.capFirst(child.code) + util.capFirst(child.relationField.fieldName);
     -%>
-
         this.logicDeleteBy<%- util.capFirst(slaveName) %>(records.stream().map(<%- masterClassPOName %>::get<%- util.capFirst(child.relationField.refModelFieldName) %>).collect(Collectors.toList()));
+
     <%_ } else { -%>
-
         this.deleteBy<%- util.capFirst(slaveName) %>(records.stream().map(<%- masterClassPOName %>::get<%- util.capFirst(child.relationField.refModelFieldName) %>).collect(Collectors.toList()));
-    <%_ }
-    }
-    });} -%>
 
+    <%_ }
+    });} -%>
         return Long.valueOf(records.size());
     }
 
@@ -1163,8 +1148,8 @@ if (table.children && table.children.length > 0) {
 
         excelTemplate.exportExcel(response, "<%- table.displayName %>", mapList);
     }
+
 <%_ } -%>
-<%# 级联查找及级联删除关联表数据 -%>
 <%_ if (table.children && table.children.length > 0) {
     table.children.forEach(child => {
         const slaveName = util.uncapFirst(child.relationField.refModelFieldName) + util.capFirst(child.code) + util.capFirst(child.relationField.fieldName);
@@ -1176,7 +1161,7 @@ if (table.children && table.children.length > 0) {
             const field = child.relationField;
             const fieldType = field ? field.codeFieldType : idType;
 -%>
-    /*
+    /**
      * 级联查找关联表数据
      */
     private List<<%- util.capFirst(child.code) + 'PO' %>> get<%- child.code %>By<%- util.capFirst(child.relationField.fieldName) %>(<%- fieldType %> id) {
@@ -1190,9 +1175,8 @@ if (table.children && table.children.length > 0) {
         <%_ } -%>
     }
 
-<%# 引用关系：级联更新关联id为空 -%>
 <%_ if (child.relationType === 'RELATION_MS_SLAVE') { -%>
-    /*
+    /**
      * 根据关联字段级联更新关联表数据
      */
     private int update<%- child.code %>By<%- util.capFirst(child.relationField.fieldName) %>(<%- fieldType %> <%- child.relationField.fieldName %>) {
@@ -1202,7 +1186,7 @@ if (table.children && table.children.length > 0) {
         return <%- util.uncapFirst(tableClassNamePrefix + child.code) %>Mapper.<%- updateMethodName %>(null, wrapper);
     }
 
-    /*
+    /**
      * 根据关联字段级联更新关联表数据
      */
     private int update<%- child.code %>By<%- util.capFirst(child.relationField.fieldName) %>(List<<%- fieldType %>> <%- child.relationField.fieldName %>s) {
@@ -1212,8 +1196,7 @@ if (table.children && table.children.length > 0) {
         return <%- util.uncapFirst(tableClassNamePrefix + child.code) %>Mapper.<%- updateMethodName %>(null, wrapper);
     }
 
-<%_ } else { -%>
-    /*
+    /**
      * 级联删除关联表数据
      */
     private int <%- deleteMethodName %>(<%- fieldType %> id) {
@@ -1227,7 +1210,7 @@ if (table.children && table.children.length > 0) {
         <%_ } -%>
     }
 
-    /*
+    /**
      * 级联删除关联表数据
      */
     private int <%- deleteMethodName %>(List<<%- fieldType %>> ids) {
@@ -1254,7 +1237,7 @@ if (table.children && table.children.length > 0) {
             slaveField = child.masterRelationField.refModelFieldName
         }
 -%>
-    /*
+    /**
      * 根据id级联更新关联表数据
      */
     private int update<%- child.code %>ById(<%- slaveIdType %> id) {
@@ -1264,7 +1247,7 @@ if (table.children && table.children.length > 0) {
         return <%- util.uncapFirst(tableClassNamePrefix + child.code) %>Mapper.<%- updateMethodName %>(null, wrapper);
     }
 
-    /*
+    /**
      * 根据id级联更新关联表数据
      */
     private int update<%- child.code %>ById(List<<%- slaveIdType %>> ids) {
