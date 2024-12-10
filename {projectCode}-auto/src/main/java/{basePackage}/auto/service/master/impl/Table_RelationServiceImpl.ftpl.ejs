@@ -2217,7 +2217,6 @@ table.children.forEach(child => {
         <%_ attachMeta.forEach(m => { -%>
         multiFileRefMapper.deleteByRefIds(<%- m.tableName %>, <%- m.columnName %>, refIds);
         <%_ })} -%>
-
     <%_ if (table.children && table.children.length > 0) {
     table.children.forEach(child => {
         let slaveField = child.relationField.fieldName
@@ -2227,12 +2226,16 @@ table.children.forEach(child => {
     if (slaveMultiMetaRecord != null && slaveMultiMetaRecord[child.code] != null && slaveMultiMetaRecord[child.code].length > 0) { -%>
         // 删除从表人员部门多选记录
         <%_ slaveMultiMetaRecord[child.code].forEach(m => { -%>
+
         LambdaQueryWrapper<<%- util.capFirst(child.code) + 'PO' %>> <%- util.uncapFirst(m.varName) %>Wrapper = Wrappers.<<%- util.capFirst(child.code) + 'PO' %>>lambdaQuery().in(<%- util.capFirst(child.code) %>PO::get<%- util.capFirst(slaveField) %>, ids);
             <%_ if (child.modelConfig && child.modelConfig.enableLogicDelete) { -%>
+
         List<<%- util.capFirst(child.code) + 'PO' %>> <%- util.uncapFirst(m.varName) %>POList = <%- util.uncapFirst(tableClassNamePrefix + child.code) %>Mapper.logicSelectList(<%- util.uncapFirst(m.varName) %>Wrapper);
             <%_ } else { -%>
+
         List<<%- util.capFirst(child.code) + 'PO' %>> <%- util.uncapFirst(m.varName) %>POList = <%- util.uncapFirst(tableClassNamePrefix + child.code) %>Mapper.selectList(<%- util.uncapFirst(m.varName) %>Wrapper);
             <%_ } -%>
+
         if (CollUtil.isNotEmpty(<%- util.uncapFirst(m.varName) %>POList)) {
             List<<%- defaultStringClassName %>> <%- m.propertyName %>RefIds = <%- util.uncapFirst(m.varName) %>POList.stream().map(t -> String.valueOf(t.getId())).collect(Collectors.toList());
             <%- m.multiMapper %>.deleteByRefIds(<%- m.tableName %>, <%- m.columnName %>, <%- m.propertyName %>RefIds);
@@ -2241,12 +2244,16 @@ table.children.forEach(child => {
     <%_ if (slaveAttachMetaRecord != null && slaveAttachMetaRecord[child.code] != null && slaveAttachMetaRecord[child.code].length > 0) { -%>
         // 删除从表附件
         <%_ slaveAttachMetaRecord[child.code].forEach(m => { -%>
+
         LambdaQueryWrapper<<%- util.capFirst(child.code) + 'PO' %>> <%- util.uncapFirst(m.varName) %>Wrapper = Wrappers.<<%- util.capFirst(child.code) + 'PO' %>>lambdaQuery().in(<%- util.capFirst(child.code) %>PO::get<%- util.capFirst(slaveField) %>, ids);
             <%_ if (child.modelConfig && child.modelConfig.enableLogicDelete) { -%>
+
         List<<%- util.capFirst(child.code) + 'PO' %>> <%- util.uncapFirst(m.varName) %>POList = <%- util.uncapFirst(tableClassNamePrefix + child.code) %>Mapper.logicSelectList(<%- util.uncapFirst(m.varName) %>Wrapper);
             <%_ } else { -%>
+
         List<<%- util.capFirst(child.code) + 'PO' %>> <%- util.uncapFirst(m.varName) %>POList = <%- util.uncapFirst(tableClassNamePrefix + child.code) %>Mapper.selectList(<%- util.uncapFirst(m.varName) %>Wrapper);
             <%_ } -%>
+
         if (CollUtil.isNotEmpty(<%- util.uncapFirst(m.varName) %>POList)) {
             List<<%- defaultStringClassName %>> <%- m.propertyName %>RefIds = <%- util.uncapFirst(m.varName) %>POList.stream().map(t -> String.valueOf(t.getId())).collect(Collectors.toList());
             multiFileRefMapper.deleteByRefIds(<%- m.tableName %>, <%- m.columnName %>, <%- m.propertyName %>RefIds);
@@ -2256,6 +2263,7 @@ table.children.forEach(child => {
             return true
         } -%>
     <%_ if (child.relationType === 'RELATION_MS_SLAVE') { -%>
+
         // 级联更新关联表数据
         this.update<%- child.code %>By<%- util.capFirst(child.relationField.refModelFieldName) %>(records.stream().map(<%- masterClassPOName %>::get<%- util.capFirst(child.relationField.refModelFieldName) %>).collect(Collectors.toList()));
 
@@ -2264,11 +2272,11 @@ table.children.forEach(child => {
     <%_ if (child.modelConfig && child.modelConfig.enableLogicDelete) {
         let slaveName = util.uncapFirst(child.relationField.refModelFieldName) + util.capFirst(child.code) + util.capFirst(child.relationField.fieldName);
     -%>
+
         this.logicDeleteBy<%- util.capFirst(slaveName) %>(records.stream().map(<%- masterClassPOName %>::get<%- util.capFirst(child.relationField.refModelFieldName) %>).collect(Collectors.toList()));
-
     <%_ } else { -%>
-        this.deleteBy<%- util.capFirst(slaveName) %>(records.stream().map(<%- masterClassPOName %>::get<%- util.capFirst(child.relationField.refModelFieldName) %>).collect(Collectors.toList()));
 
+        this.deleteBy<%- util.capFirst(slaveName) %>(records.stream().map(<%- masterClassPOName %>::get<%- util.capFirst(child.relationField.refModelFieldName) %>).collect(Collectors.toList()));
     <%_ }
     }
     });} -%>
@@ -2517,7 +2525,6 @@ table.children.forEach(child => {
         <%_ })} -%>
         <%_ if (table.children && table.children.length > 0) {
         table.children.forEach(child => {
-            if ((slaveMultiMetaRecord != null && slaveMultiMetaRecord[child.code] != null && slaveMultiMetaRecord[child.code].length > 0) || (slaveAttachMetaRecord != null && slaveAttachMetaRecord[child.code] != null && slaveAttachMetaRecord[child.code].length > 0)) {
                 let slaveVO = className + 'ListVO.' + className + 'List' + util.capFirst(child.code) + 'VO';
                 let slaveName = util.uncapFirst(child.relationField.refModelFieldName) + util.capFirst(child.code) + util.capFirst(child.relationField.fieldName); -%>
 
@@ -2572,7 +2579,7 @@ table.children.forEach(child => {
                     <%_ })} -%>
                 }
                 <%_ } -%>
-        <%_ }})} -%>
+        <%_ })} -%>
                 // 执行预留后置事件
                 <%- classNameLower %>Plugin.afterOnQuery(result, "list", context);
 
