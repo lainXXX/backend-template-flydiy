@@ -568,6 +568,9 @@ if (table.children && table.children.length > 0) {
     <%_ })} -%>
     <%_ if (table.children && table.children.length > 0) {
     table.children.forEach(child => {
+        if (child.relationType !== 'RELATION_MS_SLAVE') {
+            return true
+        }
         let slaveField = child.relationField.fieldName
         if (child.relationType === "RELATION_MS_MASTER") {
             slaveField = child.masterRelationField.refModelFieldName
@@ -608,9 +611,6 @@ if (table.children && table.children.length > 0) {
             multiFileRefMapper.deleteByRefIds(<%- m.tableName %>, <%- m.columnName %>, <%- m.propertyName %>RefIds);
         }
     <%_ })} -%>
-        <%_ if (child.relationType !== 'RELATION_MS_SLAVE') {
-            return true
-        } -%>
     <%_ if (child.relationType === 'RELATION_MS_SLAVE') { -%>
 
         // 级联更新关联表数据
@@ -688,6 +688,9 @@ if (table.children && table.children.length > 0) {
     <%_ })} -%>
     <%_ if (table.children && table.children.length > 0) {
     table.children.forEach(child => {
+        if (child.relationType !== 'RELATION_MS_SLAVE') {
+            return true
+        }
         let slaveField = child.relationField.fieldName
         if (child.relationType === "RELATION_MS_MASTER") {
             slaveField = child.masterRelationField.refModelFieldName
@@ -728,9 +731,6 @@ if (table.children && table.children.length > 0) {
             multiFileRefMapper.deleteByRefIds(<%- m.tableName %>, <%- m.columnName %>, <%- m.propertyName %>RefIds);
         }
     <%_ })} -%>
-        <%_ if (child.relationType !== 'RELATION_MS_SLAVE') {
-            return true
-        } -%>
     <%_ if (child.relationType === 'RELATION_MS_SLAVE') { -%>
 
         // 级联更新关联表数据
