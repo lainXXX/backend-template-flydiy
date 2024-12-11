@@ -1432,51 +1432,34 @@ export class TableServiceIteratorItemFtpl extends MainIteratorItemHandler<Model_
             )
 
             // Form对象
-            basePackage = projectInfo.basePackage + ".auto.pojo.form.basics";
+            basePackage = projectInfo.basePackage + ".auto.pojo.form.mda";
             let tableByModeFormImports: string[] = [];
             tableByModeFormImports.push(`import ${projectInfo.basePackage}.auto.pojo.common.AttachmentFieldInfo;`);
             tableByModeFormImports.push(`import ${projectInfo.basePackage}.auto.pojo.common.AddressFieldInfo;`);
+            tableByModeFormImports.push(`import ${projectInfo.basePackage}.auto.pojo.common.UserFieldInfo;`);
+            tableByModeFormImports.push(`import ${projectInfo.basePackage}.auto.pojo.common.DeptFieldInfo;`);
             tableByModeFormImports.push(`import ${projectInfo.basePackage}.auto.enums.*;`);
-            apiType = "Save";
-            apiClassName = util.capFirst(entityName) + "SaveByModeForm";
-            await fs.writeFile(`${autoSourceApiBasePath}/pojo/form/basics/${apiClassName}.java`,
+
+            apiClassName = util.capFirst(entityName) + "ModelForm";
+            await fs.writeFile(`${autoSourceApiBasePath}/pojo/form/mda/${apiClassName}.java`,
                 await ejs.render(
-                    await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/form/basics/Table_AdvanceByMode_Form.ftpl.ejs`),
+                    await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/form/mda/Table_AdvanceByMode_Form.ftpl.ejs`),
                     {
                         basePackage: basePackage,
                         entityName: entityName,
                         extendClassName: className,
                         apiClassName: apiClassName,
                         util: util,
-                        apiType: apiType,
                         tableByModeFormImports: tableByModeFormImports,
                         table: table
                     }
                 )
             )
 
-            apiType = "Update";
-            apiClassName = util.capFirst(entityName) + "UpdateByModeForm";
-            await fs.writeFile(`${autoSourceApiBasePath}/pojo/form/basics/${apiClassName}.java`,
+            apiClassName = util.capFirst(entityName) + "ModelFlowForm";
+            await fs.writeFile(`${autoSourceApiBasePath}/pojo/form/mda/${apiClassName}.java`,
                 await ejs.render(
-                    await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/form/basics/Table_AdvanceByMode_Form.ftpl.ejs`),
-                    {
-                        basePackage: basePackage,
-                        entityName: entityName,
-                        extendClassName: className,
-                        apiClassName: apiClassName,
-                        util: util,
-                        apiType: apiType,
-                        tableByModeFormImports: tableByModeFormImports,
-                        table: table
-                    }
-                )
-            )
-
-            apiClassName = util.capFirst(entityName) + "FlowForm";
-            await fs.writeFile(`${autoSourceApiBasePath}/pojo/form/basics/${apiClassName}.java`,
-                await ejs.render(
-                    await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/form/basics/Table_Advance_Flow_Form.ftpl.ejs`),
+                    await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/form/mda/Table_Advance_Flow_Form.ftpl.ejs`),
                     {
                         basePackage: basePackage,
                         entityName: entityName,
