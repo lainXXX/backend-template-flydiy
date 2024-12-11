@@ -83,7 +83,7 @@ public class <%- util.capFirst(apiClassName) %> extends FORM {
          * 数据
          */
         @ApiModelProperty(value = "数据", required = true)
-        private <%- util.capFirst(entityName) %> data;
+        private <%- util.capFirst(entityName) %>ModelForm data;
 
         /**
          * 流程定义标识（最新版本）
@@ -126,7 +126,7 @@ public class <%- util.capFirst(apiClassName) %> extends FORM {
          * 数据
          */
         @ApiModelProperty(value = "数据", required = true)
-        private <%- util.capFirst(entityName) %> data;
+        private <%- util.capFirst(entityName) %>ModelForm data;
 
         /**
          * 动作类型（agree:同意（审批人）,revoke:撤销（发起人）,reject:驳回（审批人）,transfer:转审（审批人）,beforeAddsign:加签，在我之前（审批人）,afterAddsign:加签，在我之后（审批人）,cooperationAddsign:协作加签（审批人）,back:退回（审批人）
@@ -307,145 +307,6 @@ public class <%- util.capFirst(apiClassName) %> extends FORM {
         @ApiModelProperty(value = "节点id", required = false)
         private String nodeId;
 
-    }
-
-    /**
-    * <%- table.displayName %>
-    */
-    @Data
-    @NoArgsConstructor
-    public static class <%- util.capFirst(entityName) %> implements Serializable {
-    private static final long serialVersionUID = 1L;
-
-    <%_ if (fields != null && fields.length > 0) { -%>
-        <%_ fields.forEach(field => { -%>
-    /**
-     * <%- field.displayName %>
-     */
-    <%_ if (field.codeFieldType === 'Long') { -%>
-    @JsonDeserialize(using = LongJsonDeserializer.class)
-    <%_ } else if (field.fieldType == "OPTIONS_SINGLE_CHOICE" || field.fieldType == "OPTIONS_MULTIPLE_CHOICE") { -%>
-        <%_ if (field.enumType == 'Integer') { -%>
-    @JsonDeserialize(using = IntegerEnumDeserializer.class)
-        <%_ } else { -%>
-    @JsonDeserialize(using = StringEnumDeserializer.class)
-        <%_ } -%>
-    <%_ } -%>
-    @ApiModelProperty("<%- field.displayName %>")
-                <%_ if (field.fieldType == "RELATION_MS_SLAVE") { -%>
-                    <%_ if (field.refCount == 'REF_MANY') { -%>
-    @Valid
-    private List<<%- util.capFirst(field.refModelCode) %>> <%- util.uncapFirst(field.refModelCode) %>s = new ArrayList<>();
-
-                    <%_ } else { -%>
-    @Valid
-    private <%- util.capFirst(field.refModelCode) %> <%- util.uncapFirst(field.refModelCode) %> = new <%- util.capFirst(field.refModelCode) %>();
-
-                    <%_ } -%>
-                <%_ } else { -%>
-    private <%- util.capFirst(field.codeFieldType) %> <%- util.uncapFirst(field.fieldName) %>;
-
-                <%_ } -%>
-        <%_ }) -%>
-    <%_ } -%>
-    <%_ if (firstChildren != null && firstChildren.length > 0) { -%>
-        <%_ firstChildren.forEach(firstChild => {
-            if (firstChild.relationType == 'RELATION_SINGLE_REF' || firstChild.relationType == "RELATION_MS_MASTER") {
-                return;
-            }
-            optionArray.push(util.capFirst(table.code) + "_" + util.capFirst(firstChild.code))
-        -%>
-    /**
-     * <%- firstChild.displayName %>
-     */
-    @Data
-    @NoArgsConstructor
-    public static class <%- util.capFirst(firstChild.code) %> implements Serializable {
-        private static final long serialVersionUID = 1L;
-
-            <%_ if (firstChild.modelFields != null && firstChild.modelFields.length > 0) { -%>
-                <%_ firstChild.modelFields.forEach(field => { -%>
-        /**
-         * <%- field.displayName %>
-         */
-        <%_ if (field.codeFieldType === 'Long') { -%>
-        @JsonDeserialize(using = LongJsonDeserializer.class)
-        <%_ } else if (field.fieldType == "OPTIONS_SINGLE_CHOICE" || field.fieldType == "OPTIONS_MULTIPLE_CHOICE") { -%>
-             <%_ if (field.enumType == 'Integer') { -%>
-        @JsonDeserialize(using = IntegerEnumDeserializer.class)
-             <%_ } else { -%>
-        @JsonDeserialize(using = StringEnumDeserializer.class)
-            <%_ } -%>
-        <%_ } -%>
-        @ApiModelProperty("<%- field.displayName %>")
-                <%_ if (field.fieldType == "RELATION_MS_SLAVE") { -%>
-                    <%_ if (field.refCount == 'REF_MANY') { -%>
-        @Valid
-        private List<<%- util.capFirst(field.refModelCode) %>> <%- util.uncapFirst(field.refModelCode) %>s = new ArrayList<>();
-
-                    <%_ } else { -%>
-        @Valid
-        private <%- util.capFirst(field.refModelCode) %> <%- util.uncapFirst(field.refModelCode) %> = new <%- util.capFirst(field.refModelCode) %>();
-
-                    <%_ } -%>
-                <%_ } else { -%>
-        private <%- util.capFirst(field.codeFieldType) %> <%- util.uncapFirst(field.fieldName) %>;
-
-                <%_ } -%>
-                <%_ }) -%>
-            <%_ } -%>
-            <%_ if (firstChild.children != null && firstChild.children.length > 0) { -%>
-                <%_ firstChild.children.forEach(secondChild => {
-                    if (secondChild.relationType == 'RELATION_SINGLE_REF' || secondChild.relationType == "RELATION_MS_MASTER") {
-                        return;
-                    }
-                    optionArray.push(util.capFirst(table.code) + "_" + util.capFirst(firstChild.code) + "_" + util.capFirst(secondChild.code))
-                -%>
-        /**
-         * <%- secondChild.displayName %>
-         */
-        @Data
-        @NoArgsConstructor
-        public static class <%- util.capFirst(secondChild.code) %> implements Serializable {
-            private static final long serialVersionUID = 1L;
-
-                    <%_ if (secondChild.modelFields != null && secondChild.modelFields.length > 0) { -%>
-                        <%_ secondChild.modelFields.forEach(field => { -%>
-            /**
-             * <%- field.displayName %>
-             */
-            <%_ if (field.codeFieldType === 'Long') { -%>
-            @JsonDeserialize(using = LongJsonDeserializer.class)
-            <%_ } else if (field.fieldType == "OPTIONS_SINGLE_CHOICE" || field.fieldType == "OPTIONS_MULTIPLE_CHOICE") { -%>
-                <%_ if (field.enumType == 'Integer') { -%>
-            @JsonDeserialize(using = IntegerEnumDeserializer.class)
-                <%_ } else { -%>
-            @JsonDeserialize(using = StringEnumDeserializer.class)
-                <%_ } -%>
-            <%_ } -%>
-            @ApiModelProperty("<%- field.displayName %>")
-                    <%_ if (field.fieldType == "RELATION_MS_SLAVE") { -%>
-                        <%_ if (field.refCount == 'REF_MANY') { -%>
-            @Valid
-            private List<<%- util.capFirst(field.refModelCode) %>> <%- util.uncapFirst(field.refModelCode) %>s = new ArrayList<>();
-
-                        <%_ } else { -%>
-            @Valid
-            private <%- util.capFirst(field.refModelCode) %> <%- util.uncapFirst(field.refModelCode) %> = new <%- util.capFirst(field.refModelCode) %>();
-
-                        <%_ } -%>
-                    <%_ } else { -%>
-            private <%- util.capFirst(field.codeFieldType) %> <%- util.uncapFirst(field.fieldName) %>;
-
-                    <%_ } -%>
-                    <%_ }) -%>
-                <%_ } -%>
-            }
-                    <%_ }) -%>
-                <%_ } -%>
-        }
-            <%_ }) -%>
-        <%_ } -%>
     }
 
     /**
