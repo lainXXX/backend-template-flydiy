@@ -1,7 +1,6 @@
 <%_
 const fields = table.modelFields;
 const firstChildren = table.children;
-let optionArray = [];
 -%>
 package <%- basePackage %>;
 
@@ -72,7 +71,7 @@ public class <%- util.capFirst(apiClassName) %> extends FORM {
         /**
          * <%- field.displayName %>
          */
-        <%_ if (field.codeFieldType === 'Long') { -%>
+        <%_ if (field.codeFieldType === 'Long' && field.fieldType != 'RELATION_SINGLE_REF' && field.fieldType != "RELATION_MS_MASTER" && field.fieldType == "RELATION_MS_SLAVE") { -%>
         @JsonDeserialize(using = LongJsonDeserializer.class)
         <%_ } else if (field.fieldType == "OPTIONS_SINGLE_CHOICE" || field.fieldType == "OPTIONS_MULTIPLE_CHOICE") { -%>
             <%_ if (field.enumType == 'Integer') { -%>
@@ -104,7 +103,7 @@ public class <%- util.capFirst(apiClassName) %> extends FORM {
         private <%- util.capFirst(field.refModelCode) %>ModelForm <%- util.uncapFirst(field.fieldName) %> = new <%- util.capFirst(field.refModelCode) %>ModelForm();
 
                         <%_ } -%>
-                    <%_ } else if (field.relationType == 'RELATION_SINGLE_REF' || field.relationType == "RELATION_MS_MASTER") { -%>
+                    <%_ } else if (field.fieldType == 'RELATION_SINGLE_REF' || field.fieldType == "RELATION_MS_MASTER") { -%>
         @Valid
         private <%- util.capFirst(field.refModelCode) %>ModelForm <%- util.uncapFirst(field.fieldName) %> = new <%- util.capFirst(field.refModelCode) %>ModelForm();
 

@@ -58,7 +58,7 @@ public class <%- util.capFirst(apiClassName) %> extends VO {
     /**
      * <%- field.displayName %>
      */
-    <%_ if (field.codeFieldType === 'Long' && !(field.fieldType == 'RELATION_SINGLE_REF' || field.fieldType == "RELATION_MS_MASTER")) { -%>
+    <%_ if (field.codeFieldType === 'Long' && field.fieldType != 'RELATION_SINGLE_REF' && field.fieldType != "RELATION_MS_MASTER" && field.fieldType == "RELATION_MS_SLAVE") { -%>
     @JsonSerialize(using = LongJsonSerializer.class)
     <%_ } else if (field.fieldType == "OPTIONS_SINGLE_CHOICE" || field.fieldType == "OPTIONS_MULTIPLE_CHOICE") { -%>
         <%_ if (field.enumType == 'Integer') { -%>
