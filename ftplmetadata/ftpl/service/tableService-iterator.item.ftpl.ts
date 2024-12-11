@@ -566,14 +566,6 @@ export class TableServiceIteratorItemFtpl extends MainIteratorItemHandler<Model_
         entityPluginImprots.push(`import ${projectInfo.basePackage}.auto.pojo.criteria.${className + "AdvanceList"}Criteria;`);
         entityPluginImprots.push(`import ${projectInfo.basePackage}.auto.pojo.criteria.${className + "AdvanceListCount"}Criteria;`);
         entityPluginImprots.push(`import ${projectInfo.basePackage}.auto.pojo.criteria.${className + "AdvanceExport"}Criteria;`);
-        if (projectInfo.modelVersionType == "NEW") {
-            entityPluginImprots.push(`import ${projectInfo.basePackage}.auto.pojo.form.basics.${className + "SaveByMode"}Form;`);
-            entityPluginImprots.push(`import ${projectInfo.basePackage}.auto.pojo.form.basics.${className + "UpdateByMode"}Form;`);
-            entityPluginImprots.push(`import ${projectInfo.basePackage}.auto.pojo.form.basics.${className + "Flow"}Form;`);
-            entityPluginImprots.push(`import ${projectInfo.basePackage}.auto.pojo.vo.basics.${className + "Flow"}VO;`);
-            entityPluginImprots.push(`import ${projectInfo.basePackage}.auto.pojo.vo.basics.${className + "ListByMode"}VO;`);
-            entityPluginImprots.push(`import ${projectInfo.basePackage}.auto.pojo.vo.basics.${className + "PageListByMode"}VO;`);
-        }
 
         // Mybatis_EntityPlugin
         await fs.writeFile(`${autoSourceBasePath}/plugin/basics/${className}Plugin.java`, await ejs.render(
@@ -592,7 +584,6 @@ export class TableServiceIteratorItemFtpl extends MainIteratorItemHandler<Model_
             }));
 
         basePackage = projectInfo.basePackage + ".auto.convert.basics";
-
 
         let convertImprots: string[] = [];
         convertImprots.push(`import ${projectInfo.basePackage}.auto.pojo.po.*;`);
@@ -1337,10 +1328,12 @@ export class TableServiceIteratorItemFtpl extends MainIteratorItemHandler<Model_
 
             // VO对象
             let tableByModeVOImports: string[] = [];
-            basePackage = projectInfo.basePackage + ".auto.pojo.vo.basics";
+            basePackage = projectInfo.basePackage + ".auto.pojo.vo.mda";
             tableByModeVOImports.push(`import ${projectInfo.basePackage}.auto.annotation.TranslateField;`);
             tableByModeVOImports.push(`import ${projectInfo.basePackage}.auto.pojo.common.AttachmentFieldInfo;`);
             tableByModeVOImports.push(`import ${projectInfo.basePackage}.auto.pojo.common.AddressFieldInfo;`);
+            tableByModeVOImports.push(`import ${projectInfo.basePackage}.auto.pojo.common.UserFieldInfo;`);
+            tableByModeVOImports.push(`import ${projectInfo.basePackage}.auto.pojo.common.DeptFieldInfo;`);
             tableByModeVOImports.push(`import ${projectInfo.basePackage}.auto.extend.web.jackson.serializer.AuditorByUsernameSerializer;`);
             tableByModeVOImports.push(`import ${projectInfo.basePackage}.auto.extend.web.jackson.serializer.EmpUserByUserIdSerializer;`);
             tableByModeVOImports.push(`import ${projectInfo.basePackage}.auto.extend.web.jackson.serializer.EmpUsersByUserIdsSerializer;`);
@@ -1348,67 +1341,30 @@ export class TableServiceIteratorItemFtpl extends MainIteratorItemHandler<Model_
             tableByModeVOImports.push(`import ${projectInfo.basePackage}.auto.extend.web.jackson.serializer.OrgByOrgIdsSerializer;`);
             tableByModeVOImports.push(`import ${projectInfo.basePackage}.auto.enums.*;`);
 
-            apiType = "PageList";
-            apiClassName = util.capFirst(entityName) + "PageListByModeVO";
-            await fs.writeFile(`${autoSourceApiBasePath}/pojo/vo/basics/${apiClassName}.java`,
+            apiClassName = util.capFirst(entityName) + "QueryModelVO";
+            await fs.writeFile(`${autoSourceApiBasePath}/pojo/vo/mda/${apiClassName}.java`,
                 await ejs.render(
-                    await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/vo/basics/Table_AdvanceByMode_VO.ftpl.ejs`),
+                    await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/vo/mda/Table_AdvanceByMode_VO.ftpl.ejs`),
                     {
                         basePackage: basePackage,
                         extendClassName: className,
                         apiClassName: apiClassName,
                         util: util,
-                        apiType: apiType,
                         tableByModeVOImports: tableByModeVOImports,
                         table: table
                     }
                 )
             )
 
-            apiType = "List";
-            apiClassName = util.capFirst(entityName) + "ListByModeVO";
-            await fs.writeFile(`${autoSourceApiBasePath}/pojo/vo/basics/${apiClassName}.java`,
+            apiClassName = util.capFirst(entityName) + "SaveOrUpdateModelVO";
+            await fs.writeFile(`${autoSourceApiBasePath}/pojo/vo/mda/${apiClassName}.java`,
                 await ejs.render(
-                    await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/vo/basics/Table_AdvanceByMode_VO.ftpl.ejs`),
+                    await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/vo/mda/Table_AdvanceByMode_Result_VO.ftpl.ejs`),
                     {
                         basePackage: basePackage,
                         extendClassName: className,
                         apiClassName: apiClassName,
                         util: util,
-                        apiType: apiType,
-                        tableByModeVOImports: tableByModeVOImports,
-                        table: table
-                    }
-                )
-            )
-
-            apiType = "Save";
-            apiClassName = util.capFirst(entityName) + "SaveByModeResultVO";
-            await fs.writeFile(`${autoSourceApiBasePath}/pojo/vo/basics/${apiClassName}.java`,
-                await ejs.render(
-                    await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/vo/basics/Table_AdvanceByMode_Result_VO.ftpl.ejs`),
-                    {
-                        basePackage: basePackage,
-                        extendClassName: className,
-                        apiClassName: apiClassName,
-                        util: util,
-                        apiType: apiType,
-                        table: table
-                    }
-                )
-            )
-
-            apiType = "Update";
-            apiClassName = util.capFirst(entityName) + "UpdateByModeResultVO";
-            await fs.writeFile(`${autoSourceApiBasePath}/pojo/vo/basics/${apiClassName}.java`,
-                await ejs.render(
-                    await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/vo/basics/Table_AdvanceByMode_Result_VO.ftpl.ejs`),
-                    {
-                        basePackage: basePackage,
-                        extendClassName: className,
-                        apiClassName: apiClassName,
-                        util: util,
-                        apiType: apiType,
                         table: table
                     }
                 )
@@ -1417,10 +1373,10 @@ export class TableServiceIteratorItemFtpl extends MainIteratorItemHandler<Model_
             let tablFlowVOImports: string[] = [];
             tablFlowVOImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.system.Task;`);
             tablFlowVOImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.system.TaskPerms;`);
-            apiClassName = util.capFirst(entityName) + "FlowVO";
-            await fs.writeFile(`${autoSourceApiBasePath}/pojo/vo/basics/${apiClassName}.java`,
+            apiClassName = util.capFirst(entityName) + "ModelFlowVO";
+            await fs.writeFile(`${autoSourceApiBasePath}/pojo/vo/mda/${apiClassName}.java`,
                 await ejs.render(
-                    await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/vo/basics/Table_Advance_Flow_VO.ftpl.ejs`),
+                    await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/vo/mda/Table_Advance_Flow_VO.ftpl.ejs`),
                     {
                         basePackage: basePackage,
                         extendClassName: className,
