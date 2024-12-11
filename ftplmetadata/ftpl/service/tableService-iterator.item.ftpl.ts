@@ -1260,8 +1260,39 @@ export class TableServiceIteratorItemFtpl extends MainIteratorItemHandler<Model_
         // V8版本相关POJO类
         if (projectInfo.modelVersionType == "NEW") {
 
+            let optionArray = [];
+            if (table.children && table.children.length > 0) {
+                table.children.forEach(child => {
+                    optionArray.push(util.capFirst(table.code) + '_' + util.capFirst(child.code));
+                    if (child.relationType === 'RELATION_SINGLE_REF' || child.relationType === 'RELATION_MS_MASTER') {
+                        return
+                    }
+                    if (child.children && child.children.length > 0) {
+                        child.children.forEach(grandson => {
+                            optionArray.push(util.capFirst(table.code) + '_' + util.capFirst(child.code) + '_' + util.capFirst(grandson.code));
+                            if (grandson.relationType === 'RELATION_SINGLE_REF' || grandson.relationType === 'RELATION_MS_MASTER') {
+                                return
+                            }
+                            if (grandson.children && grandson.children.length > 0) {
+                                grandson.children.forEach(greatGrandson => {
+                                    optionArray.push(util.capFirst(table.code) + '_' + util.capFirst(child.code) + '_' + util.capFirst(grandson.code) + '_' + util.capFirst(greatGrandson.code));
+                                    if (greatGrandson.relationType === 'RELATION_SINGLE_REF' || greatGrandson.relationType === 'RELATION_MS_MASTER') {
+                                        return
+                                    }
+                                    if (greatGrandson.children && greatGrandson.children.length > 0) {
+                                        greatGrandson.children.forEach(greatGreatGrandson => {
+                                            optionArray.push(util.capFirst(table.code) + '_' + util.capFirst(child.code) + '_' + util.capFirst(grandson.code) + '_' + util.capFirst(greatGrandson.code) + '_' + util.capFirst(greatGreatGrandson.code));
+                                        })
+                                    }
+                                })
+                            }
+                        })
+                    }
+                })
+            }
+
             let apiType = "";
-            let apiClassName ="";
+            let apiClassName = "";
 
             // Criteria
             basePackage = projectInfo.basePackage + ".auto.pojo.criteria.mda";
@@ -1407,7 +1438,8 @@ export class TableServiceIteratorItemFtpl extends MainIteratorItemHandler<Model_
                         apiClassName: apiClassName,
                         util: util,
                         tableByModeFormImports: tableByModeFormImports,
-                        table: table
+                        table: table,
+                        optionArray: optionArray
                     }
                 )
             )
@@ -1424,7 +1456,8 @@ export class TableServiceIteratorItemFtpl extends MainIteratorItemHandler<Model_
                         util: util,
                         apiType: apiType,
                         tableByModeFormImports: tableByModeFormImports,
-                        table: table
+                        table: table,
+                        optionArray: optionArray
                     }
                 )
             )
