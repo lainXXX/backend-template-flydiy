@@ -1273,66 +1273,67 @@ export class TableServiceIteratorItemFtpl extends MainIteratorItemHandler<Model_
             let apiClassName ="";
 
             // Criteria
-            // basePackage = projectInfo.basePackage + ".auto.pojo.criteria";
-            // className = util.capFirst(entityName) + "QueryByModeCriteria";
-            // await fs.writeFile(`${autoSourceApiBasePath}/pojo/criteria/${className}.java`,
-            //     await ejs.render(
-            //         await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/criteria/Table_AdvanceByMode_Query.ftpl.ejs`),
-            //         {
-            //             basePackage: basePackage,
-            //             className: className,
-            //             util: util,
-            //             table: table
-            //         }
-            //     )
-            // )
-            // apiType = "Delete";
-            // apiClassName = util.capFirst(entityName) + "DeleteByModeCriteria";
-            // await fs.writeFile(`${autoSourceApiBasePath}/pojo/criteria/${apiClassName}.java`,
-            //     await ejs.render(
-            //         await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/criteria/Table_AdvanceByMode_ApiQuery.ftpl.ejs`),
-            //         {
-            //             basePackage: basePackage,
-            //             extendClassName: className,
-            //             apiClassName: apiClassName,
-            //             util: util,
-            //             apiType: apiType,
-            //             table: table
-            //         }
-            //     )
-            // )
+            basePackage = projectInfo.basePackage + ".auto.pojo.criteria.mda";
+            className = util.capFirst(entityName) + "ModelCriteria";
+            await fs.writeFile(`${autoSourceApiBasePath}/pojo/criteria/mda/${className}.java`,
+                await ejs.render(
+                    await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/criteria/mda/Table_AdvanceByMode_Query.ftpl.ejs`),
+                    {
+                        basePackage: basePackage,
+                        className: className,
+                        util: util,
+                        table: table
+                    }
+                )
+            )
 
-            // apiType = "PageList";
-            // apiClassName = util.capFirst(entityName) + "PageListByModeCriteria";
-            // await fs.writeFile(`${autoSourceApiBasePath}/pojo/criteria/${apiClassName}.java`,
-            //     await ejs.render(
-            //         await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/criteria/Table_AdvanceByMode_ApiQuery.ftpl.ejs`),
-            //         {
-            //             basePackage: basePackage,
-            //             extendClassName: className,
-            //             apiClassName: apiClassName,
-            //             util: util,
-            //             apiType: apiType,
-            //             table: table
-            //         }
-            //     )
-            // )
+            apiType = "Delete";
+            apiClassName = util.capFirst(entityName) + "DeleteModelCriteria";
+            await fs.writeFile(`${autoSourceApiBasePath}/pojo/criteria/mda/${apiClassName}.java`,
+                await ejs.render(
+                    await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/criteria/mda/Table_AdvanceByMode_ApiQuery.ftpl.ejs`),
+                    {
+                        basePackage: basePackage,
+                        extendClassName: className,
+                        apiClassName: apiClassName,
+                        util: util,
+                        apiType: apiType,
+                        table: table
+                    }
+                )
+            )
 
-            // apiType = "List";
-            // apiClassName = util.capFirst(entityName) + "ListByModeCriteria";
-            // await fs.writeFile(`${autoSourceApiBasePath}/pojo/criteria/${apiClassName}.java`,
-            //     await ejs.render(
-            //         await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/criteria/Table_AdvanceByMode_ApiQuery.ftpl.ejs`),
-            //         {
-            //             basePackage: basePackage,
-            //             extendClassName: className,
-            //             apiClassName: apiClassName,
-            //             util: util,
-            //             apiType: apiType,
-            //             table: table
-            //         }
-            //     )
-            // )
+            apiType = "PageList";
+            apiClassName = util.capFirst(entityName) + "PageListModelCriteria";
+            await fs.writeFile(`${autoSourceApiBasePath}/pojo/criteria/mda/${apiClassName}.java`,
+                await ejs.render(
+                    await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/criteria/mda/Table_AdvanceByMode_ApiQuery.ftpl.ejs`),
+                    {
+                        basePackage: basePackage,
+                        extendClassName: className,
+                        apiClassName: apiClassName,
+                        util: util,
+                        apiType: apiType,
+                        table: table
+                    }
+                )
+            )
+
+            apiType = "List";
+            apiClassName = util.capFirst(entityName) + "ListByModeCriteria";
+            await fs.writeFile(`${autoSourceApiBasePath}/pojo/criteria/mda/${apiClassName}.java`,
+                await ejs.render(
+                    await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/criteria/mda/Table_AdvanceByMode_ApiQuery.ftpl.ejs`),
+                    {
+                        basePackage: basePackage,
+                        extendClassName: className,
+                        apiClassName: apiClassName,
+                        util: util,
+                        apiType: apiType,
+                        table: table
+                    }
+                )
+            )
 
             // VO对象
             let tableByModeVOImports: string[] = [];
