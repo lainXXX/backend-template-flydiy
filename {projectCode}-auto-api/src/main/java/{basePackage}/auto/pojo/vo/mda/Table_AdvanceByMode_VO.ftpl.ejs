@@ -1,0 +1,108 @@
+<%_
+const fields = table.modelFields;
+const firstChildren = table.children;
+let modelCodeArray = [];
+modelCodeArray.push(table.code)
+-%>
+package <%- basePackage %>;
+
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.annotation.JsonAutoDetect;
+import io.swagger.annotations.ApiModel;
+import io.swagger.annotations.ApiModelProperty;
+import org.hibernate.validator.constraints.Length;
+import cn.flydiy.cloud.base.data.pojo.vo.VO;
+import lombok.Data;
+import lombok.EqualsAndHashCode;
+import lombok.AllArgsConstructor;
+import lombok.NoArgsConstructor;
+import org.hibernate.validator.constraints.Range;
+import javax.validation.Valid;
+import javax.validation.constraints.*;
+import java.io.Serializable;
+import java.util.*;
+import java.math.BigDecimal;
+<%_ if (tableByModeVOImports != null && tableByModeVOImports.length > 0) { -%>
+    <%_ tableByModeVOImports.forEach(vImport => { -%>
+<%- vImport %>
+    <%_}) -%>
+<%_ } -%>
+import lombok.Data;
+import lombok.AllArgsConstructor;
+import lombok.EqualsAndHashCode;
+import lombok.NoArgsConstructor;
+import com.fasterxml.jackson.databind.annotation.JsonSerialize;
+import cn.flydiy.cloud.web.base.jackson.serializer.LongJsonSerializer;
+import cn.flydiy.cloud.web.base.jackson.serializer.StringEnumSerializer;
+import cn.flydiy.cloud.web.base.jackson.serializer.IntegerEnumSerializer;
+
+/**
+ * <%- table.displayName %>ModelVO对象
+ *
+ * @author 飞速低代码平台
+ */
+@ApiModel
+@Data
+@NoArgsConstructor
+@EqualsAndHashCode(callSuper = true)
+@JsonAutoDetect(fieldVisibility = JsonAutoDetect.Visibility.ANY, getterVisibility = JsonAutoDetect.Visibility.NONE)
+public class <%- util.capFirst(apiClassName) %> extends VO {
+    private static final long serialVersionUID = 1L;
+
+    <%_ if (fields != null && fields.length > 0) { -%>
+        <%_ fields.forEach(field => {
+            if (field.bizType === 'DELETED') {
+                return;
+            }
+        -%>
+    /**
+     * <%- field.displayName %>
+     */
+    <%_ if (field.codeFieldType === 'Long' && field.fieldType != 'RELATION_SINGLE_REF' && field.fieldType != "RELATION_MS_MASTER" && field.fieldType == "RELATION_MS_SLAVE") { -%>
+    @JsonSerialize(using = LongJsonSerializer.class)
+    <%_ } else if (field.fieldType == "OPTIONS_SINGLE_CHOICE" || field.fieldType == "OPTIONS_MULTIPLE_CHOICE") { -%>
+        <%_ if (field.enumType == 'Integer') { -%>
+    @JsonSerialize(using = IntegerEnumSerializer.class)
+        <%_ } else { -%>
+    @JsonSerialize(using = StringEnumSerializer.class)
+        <%_ } -%>
+    <%_ } -%>
+    @ApiModelProperty("<%- field.displayName %>")
+                <%_ if (field.bizType === 'AUDIT_CREATED_BY' || field.bizType === 'AUDIT_LAST_MODIFIED_BY' || field.fieldType == "AUDIT_OWNED_BY" || field.fieldType == "USER_SINGLE_CHOICE") { -%>
+    private UserFieldInfo <%- util.uncapFirst(field.fieldName) %>;
+
+                <%_ } else if (field.fieldType == "AUDIT_ORG_BY" || field.fieldType == "DEPT_SINGLE_CHOICE") { -%>
+    private DeptFieldInfo <%- util.uncapFirst(field.fieldName) %>;
+
+                <%_ } else if (field.fieldType == "USER_MULTIPLE_CHOICE") { -%>
+    private List<UserFieldInfo> <%- util.uncapFirst(field.fieldName) %>;
+
+                <%_ } else if (field.fieldType == "DEPT_MULTIPLE_CHOICE") { -%>
+    private List<DeptFieldInfo> <%- util.uncapFirst(field.fieldName) %>;
+
+                <%_ } else if (field.fieldType == "RELATION_MS_SLAVE") { -%>
+                    <%_ if (field.refCount == 'REF_MANY') { -%>
+    @Valid
+    private List<<%- util.capFirst(field.refModelCode)  + 'QueryModelVO' %>> <%- util.uncapFirst(field.fieldName) %> = new ArrayList<>();
+
+                    <%_ } else { -%>
+    @Valid
+    private <%- util.capFirst(field.refModelCode) %>QueryModelVO <%- util.uncapFirst(field.fieldName) %> = new <%- util.capFirst(field.refModelCode) %>QueryModelVO();
+
+                    <%_ } -%>
+                <%_ } else if (field.fieldType == 'RELATION_SINGLE_REF' || field.fieldType == "RELATION_MS_MASTER") {
+                    let refFieldType = util.capFirst(field.refModelCode) + "QueryModelVO";
+                    if (field.refModelCode == table.code) {
+                        refFieldType = util.capFirst(apiClassName)
+                    }
+                -%>
+    @Valid
+    private <%- refFieldType %> <%- util.uncapFirst(field.fieldName) %> = new <%- util.capFirst(field.refModelCode) %>QueryModelVO();
+
+                <%_ } else { -%>
+    private <%- util.capFirst(field.codeFieldType) %> <%- util.uncapFirst(field.fieldName) %>;
+
+                <%_ } -%>
+        <%_ }) -%>
+    <%_ } -%>
+}

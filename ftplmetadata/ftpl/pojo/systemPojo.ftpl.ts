@@ -347,13 +347,27 @@ export class SystemPojoFtpl extends MainHandler {
 
         basePackage = projectInfo.basePackage + ".auto.pojo.common";
         // 生成公共对象
+        // 附件
         await fs.writeFile(`${autoSourceApiBasePath}/pojo/common/AttachmentFieldInfo.java`,
             await ejs.render(
                 await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/common/AttachmentFieldInfo.ftpl.ejs`),
                 {basePackage: basePackage}));
+        // 地址
         await fs.writeFile(`${autoSourceApiBasePath}/pojo/common/AddressFieldInfo.java`,
             await ejs.render(
                 await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/common/AddressFieldInfo.ftpl.ejs`),
+                {basePackage: basePackage}));
+
+        // 用户
+        await fs.writeFile(`${autoSourceApiBasePath}/pojo/common/UserFieldInfo.java`,
+            await ejs.render(
+                await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/common/UserFieldInfo.ftpl.ejs`),
+                {basePackage: basePackage}));
+
+        // 部门
+        await fs.writeFile(`${autoSourceApiBasePath}/pojo/common/DeptFieldInfo.java`,
+            await ejs.render(
+                await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/common/DeptFieldInfo.ftpl.ejs`),
                 {basePackage: basePackage}));
     }
 }

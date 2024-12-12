@@ -1590,6 +1590,9 @@ table.children.forEach(child => {
 
 <%_ if (table.children && table.children.length > 0) {
 table.children.forEach(child => {
+    if (child.relationType !== 'RELATION_MS_SLAVE') {
+        return true
+    }
     let slaveField = child.relationField.fieldName
     if (child.relationType === "RELATION_MS_MASTER") {
         slaveField = child.masterRelationField.refModelFieldName
@@ -1625,14 +1628,6 @@ table.children.forEach(child => {
         }
 
     <%_ })} -%>
-    <%_ if (child.relationType !== 'RELATION_MS_SLAVE') {
-        return true
-    } -%>
-    <%_ if (child.relationType === 'RELATION_MS_SLAVE') { -%>
-        // 级联更新关联表数据
-        this.update<%- child.code %>By<%- util.capFirst(child.relationField.fieldName) %>(records.stream().map(<%- masterClassPOName %>::get<%- util.capFirst(child.relationField.refModelFieldName) %>).collect(Collectors.toList()));
-
-    <%_ } else { -%>
         // 级联删除关联表数据
     <%_ if (child.modelConfig && child.modelConfig.enableLogicDelete) { -%>
         this.logicDeleteBy<%- util.capFirst(slaveName) %>(records.stream().map(<%- masterClassPOName %>::get<%- util.capFirst(child.relationField.refModelFieldName) %>).collect(Collectors.toList()));
@@ -1641,7 +1636,6 @@ table.children.forEach(child => {
         this.deleteBy<%- util.capFirst(slaveName) %>(records.stream().map(<%- masterClassPOName %>::get<%- util.capFirst(child.relationField.refModelFieldName) %>).collect(Collectors.toList()));
 
     <%_ }
-    }
     });} -%>
         // 执行预留前置事件（已被删除的数据）
         <%- classNameLower %>Plugin.afterOnDelete(records, "deleteByIds", context);
@@ -2219,6 +2213,9 @@ table.children.forEach(child => {
         <%_ })} -%>
     <%_ if (table.children && table.children.length > 0) {
     table.children.forEach(child => {
+        if (child.relationType !== 'RELATION_MS_SLAVE') {
+            return true
+        }
         let slaveField = child.relationField.fieldName
         if (child.relationType === "RELATION_MS_MASTER") {
             slaveField = child.masterRelationField.refModelFieldName
@@ -2258,27 +2255,18 @@ table.children.forEach(child => {
             List<<%- defaultStringClassName %>> <%- m.propertyName %>RefIds = <%- util.uncapFirst(m.varName) %>POList.stream().map(t -> String.valueOf(t.getId())).collect(Collectors.toList());
             multiFileRefMapper.deleteByRefIds(<%- m.tableName %>, <%- m.columnName %>, <%- m.propertyName %>RefIds);
         }
+
     <%_ })} -%>
-        <%_ if (child.relationType !== 'RELATION_MS_SLAVE') {
-            return true
-        } -%>
-    <%_ if (child.relationType === 'RELATION_MS_SLAVE') { -%>
-
-        // 级联更新关联表数据
-        this.update<%- child.code %>By<%- util.capFirst(child.relationField.refModelFieldName) %>(records.stream().map(<%- masterClassPOName %>::get<%- util.capFirst(child.relationField.refModelFieldName) %>).collect(Collectors.toList()));
-
-    <%_ } else { -%>
         // 级联删除关联表数据
     <%_ if (child.modelConfig && child.modelConfig.enableLogicDelete) {
         let slaveName = util.uncapFirst(child.relationField.refModelFieldName) + util.capFirst(child.code) + util.capFirst(child.relationField.fieldName);
     -%>
-
         this.logicDeleteBy<%- util.capFirst(slaveName) %>(records.stream().map(<%- masterClassPOName %>::get<%- util.capFirst(child.relationField.refModelFieldName) %>).collect(Collectors.toList()));
-    <%_ } else { -%>
 
+    <%_ } else { -%>
         this.deleteBy<%- util.capFirst(slaveName) %>(records.stream().map(<%- masterClassPOName %>::get<%- util.capFirst(child.relationField.refModelFieldName) %>).collect(Collectors.toList()));
+
     <%_ }
-    }
     });} -%>
 
         return Long.valueOf(records.size());
@@ -2706,6 +2694,9 @@ table.children.forEach(child => {
     <%_   } -%>
 <%_ if (table.children && table.children.length > 0) {
 table.children.forEach(child => {
+    if (child.relationType !== 'RELATION_MS_SLAVE') {
+        return true
+    }
     let slaveField = child.relationField.fieldName
     if (child.relationType === "RELATION_MS_MASTER") {
         slaveField = child.masterRelationField.refModelFieldName
@@ -2723,6 +2714,7 @@ table.children.forEach(child => {
             List<<%- defaultStringClassName %>> refIds = <%- util.uncapFirst(m.varName) %>POList.stream().map(t -> String.valueOf(t.getId())).collect(Collectors.toList());
             <%- m.multiMapper %>.deleteByRefIds(<%- m.tableName %>, <%- m.columnName %>, refIds);
         }
+
     <%_ })} -%>
     <%_ if (slaveAttachMetaRecord != null && slaveAttachMetaRecord[child.code] != null && slaveAttachMetaRecord[child.code].length > 0) { -%>
         // 删除从表附件
@@ -2737,15 +2729,9 @@ table.children.forEach(child => {
             List<<%- defaultStringClassName %>> refIds = <%- util.uncapFirst(m.varName) %>POList.stream().map(t -> String.valueOf(t.getId())).collect(Collectors.toList());
             multiFileRefMapper.deleteByRefIds(<%- m.tableName %>, <%- m.columnName %>, refIds);
         }
-    <%_ })} -%>
 
-    <%_ if (child.relationType !== 'RELATION_MS_SLAVE') {
-        return true
-    } -%>
-    <%_ if (child.relationType === 'RELATION_MS_SLAVE') { -%>
-        // 级联更新关联表数据
-        this.update<%- child.code %>By<%- util.capFirst(child.relationField.refModelFieldName) %>(masterRecord.get<%- util.capFirst(child.relationField.refModelFieldName) %>());
-    <%_ } else {
+    <%_ })} -%>
+    <%_
         let slaveName = util.uncapFirst(child.relationField.refModelFieldName) + util.capFirst(child.code) + util.capFirst(child.relationField.fieldName);
     -%>
         // 级联删除关联表数据
@@ -2754,10 +2740,9 @@ table.children.forEach(child => {
 
     <%_ } else { -%>
         this.deleteBy<%- util.capFirst(slaveName) %>(masterRecord.get<%- util.capFirst(child.relationField.refModelFieldName) %>());
-    <%_ }
-    }
-});} -%>
 
+    <%_ }
+});} -%>
         // 执行预留后置事件
         <%- classNameLower %>Plugin.afterOnDelete(records, "delete<%- className %>ById", context);
 
@@ -4148,10 +4133,8 @@ table.children.forEach(child => {
         })} -%>
         excelTemplate.exportExcel(response, "<%- table.displayName %>", mapList);
     }
+
 <%_ } -%>
-
-
-<%# 级联查找及级联删除关联表数据 -%>
 <%_ if (table.children && table.children.length > 0) {
 table.children.forEach(child => {
     let slaveName = util.uncapFirst(child.relationField.refModelFieldName) + util.capFirst(child.code) + util.capFirst(child.relationField.fieldName);
@@ -4177,7 +4160,6 @@ table.children.forEach(child => {
         <%_ } -%>
     }
 
-<%# 引用关系：级联更新关联id为空 -%>
 <%_ if (child.relationType === 'RELATION_MS_SLAVE') { -%>
     /**
      * 根据关联字段级联更新关联表数据
@@ -4199,7 +4181,6 @@ table.children.forEach(child => {
         return <%- util.uncapFirst(tableClassNamePrefix + child.code) %>Mapper.<%- updateMethodName %>(null, wrapper);
     }
 
-<%_ } else { -%>
     /**
      * 级联删除关联表数据
      */

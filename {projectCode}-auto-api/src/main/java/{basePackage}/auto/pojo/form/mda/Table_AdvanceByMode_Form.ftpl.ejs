@@ -1,0 +1,145 @@
+<%_
+const fields = table.modelFields;
+const firstChildren = table.children;
+-%>
+package <%- basePackage %>;
+
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.annotation.JsonAutoDetect;
+import io.swagger.annotations.ApiModel;
+import io.swagger.annotations.ApiModelProperty;
+import cn.flydiy.cloud.base.data.pojo.form.FORM;
+import lombok.Data;
+import lombok.AllArgsConstructor;
+import lombok.EqualsAndHashCode;
+import lombok.NoArgsConstructor;
+
+import javax.validation.Valid;
+import java.io.Serializable;
+import java.util.*;
+import java.math.BigDecimal;
+<%_ if (tableByModeFormImports != null && tableByModeFormImports.length > 0) { -%>
+    <%_ tableByModeFormImports.forEach(vImport => { -%>
+<%- vImport %>
+    <%_}) -%>
+<%_} -%>
+import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
+import cn.flydiy.cloud.web.base.jackson.deserializer.LongJsonDeserializer;
+import cn.flydiy.cloud.web.base.jackson.deserializer.StringEnumDeserializer;
+import cn.flydiy.cloud.web.base.jackson.deserializer.IntegerEnumDeserializer;
+
+/**
+ * <%- table.displayName %>Form对象
+ *
+ * @author 飞速低代码平台
+ */
+@ApiModel
+@Data
+@NoArgsConstructor
+@EqualsAndHashCode(callSuper = true)
+@JsonAutoDetect(fieldVisibility = JsonAutoDetect.Visibility.ANY, getterVisibility = JsonAutoDetect.Visibility.NONE)
+public class <%- util.capFirst(apiClassName) %> extends FORM {
+    private static final long serialVersionUID = 1L;
+
+    /**
+     * 需要保存或更新的<%- table.displayName %>集合
+     */
+    @Valid
+    @ApiModelProperty("需要保存或更新的<%- table.displayName %>集合")
+    private List<<%- util.capFirst(entityName) %>> <%- util.uncapFirst(entityName) %>s = new ArrayList<>();
+
+    /**
+     * 保存配置项
+     */
+    @ApiModelProperty(value = "保存配置项", hidden = true)
+    private <%- util.capFirst(apiClassName) %>Option __option__ = new <%- util.capFirst(apiClassName) %>Option();
+
+    /**
+    * <%- table.displayName %>
+    */
+    @Data
+    @NoArgsConstructor
+    public static class <%- util.capFirst(entityName) %> implements Serializable {
+    private static final long serialVersionUID = 1L;
+
+        <%_ if (fields != null && fields.length > 0) { -%>
+            <%_ fields.forEach(field => {
+                if (field.bizType === 'DELETED' || field.bizType === 'AUDIT_TENANT' || field.bizType === 'AUDIT_CREATED_BY' || field.bizType === 'AUDIT_CREATED_DATE' || field.bizType === 'AUDIT_LAST_MODIFIED_BY' || field.bizType === 'AUDIT_LAST_MODIFIED_DATE') {
+                    return;
+                }
+            -%>
+        /**
+         * <%- field.displayName %>
+         */
+        <%_ if (field.codeFieldType === 'Long' && field.fieldType != 'RELATION_SINGLE_REF' && field.fieldType != "RELATION_MS_MASTER" && field.fieldType == "RELATION_MS_SLAVE") { -%>
+        @JsonDeserialize(using = LongJsonDeserializer.class)
+        <%_ } else if (field.fieldType == "OPTIONS_SINGLE_CHOICE" || field.fieldType == "OPTIONS_MULTIPLE_CHOICE") { -%>
+            <%_ if (field.enumType == 'Integer') { -%>
+        @JsonDeserialize(using = IntegerEnumDeserializer.class)
+            <%_ } else { -%>
+        @JsonDeserialize(using = StringEnumDeserializer.class)
+            <%_ } -%>
+        <%_ } -%>
+        @ApiModelProperty("<%- field.displayName %>")
+                    <%_ if (field.fieldType == "AUDIT_OWNED_BY" || field.fieldType == "USER_SINGLE_CHOICE") { -%>
+        private UserFieldInfo <%- util.uncapFirst(field.fieldName) %>;
+
+                    <%_ } else if (field.fieldType == "AUDIT_ORG_BY" || field.fieldType == "DEPT_SINGLE_CHOICE") { -%>
+        private DeptFieldInfo <%- util.uncapFirst(field.fieldName) %>;
+
+                    <%_ } else if (field.fieldType == "USER_MULTIPLE_CHOICE") { -%>
+        private List<UserFieldInfo> <%- util.uncapFirst(field.fieldName) %>;
+
+                    <%_ } else if (field.fieldType == "DEPT_MULTIPLE_CHOICE") { -%>
+        private List<DeptFieldInfo> <%- util.uncapFirst(field.fieldName) %>;
+
+                    <%_ } else if (field.fieldType == "RELATION_MS_SLAVE") { -%>
+                        <%_ if (field.refCount == 'REF_MANY') { -%>
+        @Valid
+        private List<<%- util.capFirst(field.refModelCode) %>ModelForm> <%- util.uncapFirst(field.fieldName) %>s = new ArrayList<>();
+
+                        <%_ } else { -%>
+        @Valid
+        private <%- util.capFirst(field.refModelCode) %>ModelForm <%- util.uncapFirst(field.fieldName) %> = new <%- util.capFirst(field.refModelCode) %>ModelForm();
+
+                        <%_ } -%>
+                    <%_ } else if (field.fieldType == 'RELATION_SINGLE_REF' || field.fieldType == "RELATION_MS_MASTER") { -%>
+        @Valid
+        private <%- util.capFirst(field.refModelCode) %>ModelForm <%- util.uncapFirst(field.fieldName) %> = new <%- util.capFirst(field.refModelCode) %>ModelForm();
+
+                    <%_ } else { -%>
+        private <%- util.capFirst(field.codeFieldType) %> <%- util.uncapFirst(field.fieldName) %>;
+
+                    <%_ } -%>
+            <%_ }) -%>
+        <%_ } -%>
+    }
+
+    /**
+     * 配置项
+     */
+    @Data
+    @NoArgsConstructor
+    @AllArgsConstructor
+    public static class <%- util.capFirst(apiClassName) %>Option implements Serializable {
+        private static final long serialVersionUID = 1L;
+
+        /**
+         * 排除的模型集合
+         */
+        @ApiModelProperty(value = "排除的模型集合", hidden = true)
+        private List<ModelPath> excludes = new ArrayList<>();
+
+        /**
+         * 模型路径
+         */
+        public enum ModelPath {
+        <%_ if (optionArray != null && optionArray.length > 0) { -%>
+               <%_ optionArray.forEach(option => { -%>
+            <%- option %>,
+                <%_}) -%>
+        <%_ } -%>
+            ;
+        }
+    }
+}
