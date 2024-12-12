@@ -164,7 +164,9 @@ public class <%- className %>ServiceRuleImpl extends CrudServiceImpl<<%- pojoPOC
             Map<String, List<<%- defaultAutoAddressRefPOClassName %>>> <%- m.propertyName %>RefMap = <%- m.propertyName %>POList.stream().collect(Collectors.groupingBy(t -> t.getRefId()));
             for (<%- className + 'VO' %> result : results) {
                 List<<%- defaultAutoAddressRefPOClassName %>> addressFieldInfoPOList = <%- m.propertyName %>RefMap.get(String.valueOf(result.getId()));
-                result.set<%- util.capFirst(m.propertyName) %>(AddressFieldInfoConvert.toVOs(addressFieldInfoPOList).get(0));
+                if (CollUtil.isNotEmpty(addressFieldInfoPOList)) {
+                    result.set<%- util.capFirst(m.propertyName) %>(AddressFieldInfoConvert.toVOs(addressFieldInfoPOList).get(0));
+                }
             }
             <%_ })} -%>
 
@@ -267,7 +269,9 @@ public class <%- className %>ServiceRuleImpl extends CrudServiceImpl<<%- pojoPOC
             Map<String, List<<%- defaultAutoAddressRefPOClassName %>>> <%- m.propertyName %>RefMap = <%- m.propertyName %>POList.stream().collect(Collectors.groupingBy(t -> t.getRefId()));
             for (<%- className + 'VO' %> result : results) {
                 List<<%- defaultAutoAddressRefPOClassName %>> addressFieldInfoPOList = <%- m.propertyName %>RefMap.get(String.valueOf(result.getId()));
-                result.set<%- util.capFirst(m.propertyName) %>(AddressFieldInfoConvert.toVOs(addressFieldInfoPOList).get(0));
+                if (CollUtil.isNotEmpty(addressFieldInfoPOList)) {
+                    result.set<%- util.capFirst(m.propertyName) %>(AddressFieldInfoConvert.toVOs(addressFieldInfoPOList).get(0));
+                }
             }
             <%_ })} -%>
 
@@ -482,7 +486,9 @@ public class <%- className %>ServiceRuleImpl extends CrudServiceImpl<<%- pojoPOC
         <%_ addressMeta.forEach(m => { -%>
         List<<%- m.poName %>> <%- m.propertyName %>POList = <%- m.addressMapper %>.selectByRefId(<%- m.tableName %>, <%- m.columnName %>, String.valueOf(record.getId()));
         List<<%- defaultAddressFieldInfoClassName %>> <%- m.propertyName %>Address = <%- m.propertyName %>POList.stream().map(AddressFieldInfoConvert::toVO).collect(Collectors.toList());
-        result.set<%- util.capFirst(m.propertyName) %>(<%- m.propertyName %>Address.get(0));
+        if (CollUtil.isNotEmpty(<%- m.propertyName %>Address)) {
+            result.set<%- util.capFirst(m.propertyName) %>(<%- m.propertyName %>Address.get(0));
+        }
         <%_ })} -%>
 
         // 执行预留后置事件
@@ -575,7 +581,9 @@ public class <%- className %>ServiceRuleImpl extends CrudServiceImpl<<%- pojoPOC
         Map<String, List<<%- defaultAutoAddressRefPOClassName %>>> <%- m.propertyName %>RefMap = <%- m.propertyName %>POList.stream().collect(Collectors.groupingBy(t -> t.getRefId()));
         for (<%- className + 'VO' %> result : results) {
             List<<%- defaultAutoAddressRefPOClassName %>> addressFieldInfoPOList = <%- m.propertyName %>RefMap.get(String.valueOf(result.getId()));
-            result.set<%- util.capFirst(m.propertyName) %>(AddressFieldInfoConvert.toVOs(addressFieldInfoPOList).get(0));
+            if (CollUtil.isNotEmpty(addressFieldInfoPOList)) {
+                result.set<%- util.capFirst(m.propertyName) %>(AddressFieldInfoConvert.toVOs(addressFieldInfoPOList).get(0));
+            }
         }
         <%_ })} -%>
 
