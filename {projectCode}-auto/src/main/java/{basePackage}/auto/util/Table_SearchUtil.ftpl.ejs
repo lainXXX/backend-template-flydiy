@@ -335,8 +335,10 @@ table.modelFields.forEach(field => {
             let tableName = table.name;
             let haveStaff = false
             let haveDept = false
+            let haveAddres = false;
             let staffs = [];
             let depts = [];
+            let address = [];
             let logicField = null;
         -%>
         <%_ if (fields != null && fields.length > 0) {
@@ -363,6 +365,16 @@ table.modelFields.forEach(field => {
         if (CollUtil.isNotEmpty(query.get<%- util.capFirst(field.fieldName) %>())) {
             lambdaQueryWrapper.leftJoin("t_multi_dept_ref AS t<%- i %> ON t<%- i %>.ref_id = t.id AND t<%- i %>.table_name like \"<%- tableName %>%\" AND t<%- i %>.field_name like \"<%- field.columnName  %>%\" ");
             lambdaQueryWrapper.in("t<%- i -%>.dept_id", query.get<%- util.capFirst(field.fieldName) %>());
+        }
+                <%_ i = i +1;
+                    continue;
+                }
+                if (field.fieldType === 'LOCATION_ADDRESS') {
+                    haveAddres = true;
+                    address.push(field);-%>
+        if (query.get<%- util.capFirst(field.fieldName) %>() != null) {
+            lambdaQueryWrapper.leftJoin("t_auto_address_ref AS t<%- i %> ON t<%- i %>.ref_id = t.id AND t<%- i %>.table_name like \"<%- tableName %>%\" AND t<%- i %>.field_name like \"<%- field.columnName  %>%\" ");
+            lambdaQueryWrapper.in("t<%- i -%>.addr_all_path", query.get<%- util.capFirst(field.fieldName) %>().getAddrAllPath());
         }
                 <%_ i = i +1;
                     continue;

@@ -10,6 +10,8 @@ const exportVOClassName = className + 'ExportVO';
 const queryRuleClassName = className + 'QueryRule';
 const defaultAttachmentFieldInfoClassName = 'AttachmentFieldInfo';
 const defaultMultiFileRefPOClassName = 'MultiFileRefPO';
+const defaultAddressFieldInfoClassName = 'AddressFieldInfo';
+const defaultAutoAddressRefPOClassName = 'AutoAddressRefPO';
 const modelConfig = table.modelConfig;
 -%>
 package <%- basePackage %>;
@@ -74,6 +76,11 @@ public class <%- className %>ServiceRuleImpl extends CrudServiceImpl<<%- pojoPOC
     private MultiOptionRefMapper multiOptionRefMapper;
 
 <%_ } -%>
+<%_ if (hasAddressField) { -%>
+    @Resource
+    private AutoAddressRefMapper autoAddressRefMapper;
+
+<%_ } -%>
     @Override
     public PageData<<%- voClassName %>> pageList(List<<%- queryRuleClassName %>> queryRuleList, PageQuery pageQuery) {
 
@@ -126,7 +133,7 @@ public class <%- className %>ServiceRuleImpl extends CrudServiceImpl<<%- pojoPOC
                 // 返回VO对象
                 return result;
             }).collect(Collectors.toList());
-            <%_ if (multiMeta.length > 0 || attachMeta.length > 0) { -%>
+            <%_ if (multiMeta.length > 0 || attachMeta.length > 0 || addressMeta.length > 0) { -%>
             List<<%- defaultStringClassName %>> refIds = records.stream().map(t -> String.valueOf(t.getId())).collect(Collectors.toList());
             <%_ } -%>
             <%_ if (multiMeta.length > 0) { -%>
@@ -148,6 +155,16 @@ public class <%- className %>ServiceRuleImpl extends CrudServiceImpl<<%- pojoPOC
             for (<%- className + 'VO' %> result : results) {
                 List<<%- defaultMultiFileRefPOClassName %>> attachFieldInfoPOList = <%- m.propertyName %>RefMap.get(String.valueOf(result.getId()));
                 result.set<%- util.capFirst(m.propertyName) %>(AttachmentFieldInfoConvert.toVOs(attachFieldInfoPOList));
+            }
+            <%_ })} -%>
+            <%_ if (addressMeta.length > 0) { -%>
+            // 查询地址
+            <%_ addressMeta.forEach(m => { -%>
+            List<<%- m.poName %>> <%- m.propertyName %>POList = <%- m.addressMapper %>.selectByRefIds(<%- m.tableName %>, <%- m.columnName %>, refIds);
+            Map<String, List<<%- defaultAutoAddressRefPOClassName %>>> <%- m.propertyName %>RefMap = <%- m.propertyName %>POList.stream().collect(Collectors.groupingBy(t -> t.getRefId()));
+            for (<%- className + 'VO' %> result : results) {
+                List<<%- defaultAutoAddressRefPOClassName %>> addressFieldInfoPOList = <%- m.propertyName %>RefMap.get(String.valueOf(result.getId()));
+                result.set<%- util.capFirst(m.propertyName) %>(AddressFieldInfoConvert.toVOs(addressFieldInfoPOList).get(0));
             }
             <%_ })} -%>
 
@@ -219,7 +236,7 @@ public class <%- className %>ServiceRuleImpl extends CrudServiceImpl<<%- pojoPOC
                 // 返回VO对象
                 return result;
             }).collect(Collectors.toList());
-            <%_ if (multiMeta.length > 0 || attachMeta.length > 0) { -%>
+            <%_ if (multiMeta.length > 0 || attachMeta.length > 0 || addressMeta.length > 0) { -%>
             List<<%- defaultStringClassName %>> refIds = records.stream().map(t -> String.valueOf(t.getId())).collect(Collectors.toList());
             <%_ } -%>
             <%_ if (multiMeta.length > 0) { -%>
@@ -241,6 +258,16 @@ public class <%- className %>ServiceRuleImpl extends CrudServiceImpl<<%- pojoPOC
             for (<%- className + 'VO' %> result : results) {
                 List<<%- defaultMultiFileRefPOClassName %>> attachFieldInfoPOList = <%- m.propertyName %>RefMap.get(String.valueOf(result.getId()));
                 result.set<%- util.capFirst(m.propertyName) %>(AttachmentFieldInfoConvert.toVOs(attachFieldInfoPOList));
+            }
+            <%_ })} -%>
+            <%_ if (addressMeta.length > 0) { -%>
+            // 查询地址
+            <%_ addressMeta.forEach(m => { -%>
+            List<<%- m.poName %>> <%- m.propertyName %>POList = <%- m.addressMapper %>.selectByRefIds(<%- m.tableName %>, <%- m.columnName %>, refIds);
+            Map<String, List<<%- defaultAutoAddressRefPOClassName %>>> <%- m.propertyName %>RefMap = <%- m.propertyName %>POList.stream().collect(Collectors.groupingBy(t -> t.getRefId()));
+            for (<%- className + 'VO' %> result : results) {
+                List<<%- defaultAutoAddressRefPOClassName %>> addressFieldInfoPOList = <%- m.propertyName %>RefMap.get(String.valueOf(result.getId()));
+                result.set<%- util.capFirst(m.propertyName) %>(AddressFieldInfoConvert.toVOs(addressFieldInfoPOList).get(0));
             }
             <%_ })} -%>
 
@@ -324,6 +351,12 @@ public class <%- className %>ServiceRuleImpl extends CrudServiceImpl<<%- pojoPOC
         <%_ multiMeta.forEach(m => { -%>
         <%- m.multiMapper %>.deleteByRefIds(<%- m.tableName %>, <%- m.columnName %>, refIds);
         <%_ })} -%>
+        <%_ if (addressMeta.length > 0) { -%>
+
+        // 删除地址数据
+        <%_ addressMeta.forEach(m => { -%>
+        <%- m.addressMapper %>.deleteByRefIds(<%- m.tableName %>, <%- m.columnName %>, refIds);
+        <%_ })} -%>
         // 执行预留后置事件（已被删除的数据）
         <%- classNameLower %>Plugin.afterOnDelete(records, "deleteByParam", context);
 
@@ -382,6 +415,11 @@ public class <%- className %>ServiceRuleImpl extends CrudServiceImpl<<%- pojoPOC
         <%_ multiMeta.forEach(m => { -%>
         <%- m.multiMapper %>.deleteByRefIds(<%- m.tableName %>, <%- m.columnName %>, refIds);
         <%_ })} -%>
+        <%_ if (addressMeta.length > 0) { -%>
+        // 删除地址数据
+        <%_ addressMeta.forEach(m => { -%>
+        <%- m.addressMapper %>.deleteByRefIds(<%- m.tableName %>, <%- m.columnName %>, refIds);
+        <%_ })} -%>
 
         // 执行预留后置事件（已被删除的数据）
         <%- classNameLower %>Plugin.afterOnDelete(records, "deleteByParam", context);
@@ -437,6 +475,14 @@ public class <%- className %>ServiceRuleImpl extends CrudServiceImpl<<%- pojoPOC
         List<<%- defaultMultiFileRefPOClassName %>> <%- m.propertyName %>POList = multiFileRefMapper.selectByRefId(<%- m.tableName %>, <%- m.columnName %>, String.valueOf(record.getId()));
         List<<%- defaultAttachmentFieldInfoClassName %>> <%- m.propertyName %>Attachments = <%- m.propertyName %>POList.stream().map(AttachmentFieldInfoConvert::toVO).collect(Collectors.toList());
         result.set<%- util.capFirst(m.propertyName) %>(<%- m.propertyName %>Attachments);
+        <%_ })} -%>
+        <%_ if (addressMeta.length > 0) { -%>
+
+        // 查询地址
+        <%_ addressMeta.forEach(m => { -%>
+        List<<%- m.poName %>> <%- m.propertyName %>POList = <%- m.addressMapper %>.selectByRefId(<%- m.tableName %>, <%- m.columnName %>, String.valueOf(record.getId()));
+        List<<%- defaultAddressFieldInfoClassName %>> <%- m.propertyName %>Address = <%- m.propertyName %>POList.stream().map(AddressFieldInfoConvert::toVO).collect(Collectors.toList());
+        result.set<%- util.capFirst(m.propertyName) %>(<%- m.propertyName %>Address.get(0));
         <%_ })} -%>
 
         // 执行预留后置事件
@@ -520,6 +566,16 @@ public class <%- className %>ServiceRuleImpl extends CrudServiceImpl<<%- pojoPOC
         for (<%- className + 'VO' %> result : results) {
             List<<%- defaultMultiFileRefPOClassName %>> attachFieldInfoPOList = <%- m.propertyName %>RefMap.get(String.valueOf(result.getId()));
             result.set<%- util.capFirst(m.propertyName) %>(AttachmentFieldInfoConvert.toVOs(attachFieldInfoPOList));
+        }
+        <%_ })} -%>
+        <%_ if (addressMeta.length > 0) { -%>
+        // 查询地址
+        <%_ addressMeta.forEach(m => { -%>
+        List<<%- m.poName %>> <%- m.propertyName %>POList = <%- m.addressMapper %>.selectByRefIds(<%- m.tableName %>, <%- m.columnName %>, refIds);
+        Map<String, List<<%- defaultAutoAddressRefPOClassName %>>> <%- m.propertyName %>RefMap = <%- m.propertyName %>POList.stream().collect(Collectors.groupingBy(t -> t.getRefId()));
+        for (<%- className + 'VO' %> result : results) {
+            List<<%- defaultAutoAddressRefPOClassName %>> addressFieldInfoPOList = <%- m.propertyName %>RefMap.get(String.valueOf(result.getId()));
+            result.set<%- util.capFirst(m.propertyName) %>(AddressFieldInfoConvert.toVOs(addressFieldInfoPOList).get(0));
         }
         <%_ })} -%>
 

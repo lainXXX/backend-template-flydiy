@@ -2,7 +2,7 @@ import {ejs, fs, util} from '@flydiy/sandbox';
 import {MainIteratorItemHandler} from "../../handler.interface";
 import {TableRelationExt, TableRelationOption} from "./tableRelations.iterator.ftpl";
 import {FN} from "../../function/util/fn.util";
-import {AttachmentField_6_0, StaffDeptMulti_6_0} from "../../hook/entity/6.0/logic-6.0";
+import {AttachmentField_6_0, AutoAddressField_6_0, StaffDeptMulti_6_0} from "../../hook/entity/6.0/logic-6.0";
 import {Model_8_0} from "../../hook/entity/8.0/model-8.0";
 import {
     DeptRefData_6_0,
@@ -445,13 +445,16 @@ export class TableRelationIteratorItemFtpl extends MainIteratorItemHandler<Model
         let enableDeptMulti = false;
         let enableOptionMulti = false;
         let hasAttachmentField = false;
+        let enableAutoAddress =false;
         let slaveMultiMetaRecord: Record<string, StaffDeptMulti_6_0[]> = {};
         let slaveAttachMetaRecord: Record<string, AttachmentField_6_0[]> = {};
+        let slaveAddressMetaRecord: Record<string, AutoAddressField_6_0[]> = {};
         if (children && children.length > 0) {
-            // 设置子表人员多选&附件
+            // 设置子表人员多选&附件&地址
             children.forEach(child => {
                 let slaveMultiMeta: StaffDeptMulti_6_0[] = [];
                 let slaveAttachMeta: AttachmentField_6_0[] = [];
+                let slaveAddressMeta: AutoAddressField_6_0[] = [];
                 child.modelFields.forEach(field => {
                     if (field.fieldType === 'USER_MULTIPLE_CHOICE') {
                         let staffMulti = new StaffDeptMulti_6_0();
@@ -500,6 +503,17 @@ export class TableRelationIteratorItemFtpl extends MainIteratorItemHandler<Model
                         attach.attachField = "fileId";
                         slaveAttachMeta.push(attach);
                         hasAttachmentField = true;
+                    } else if (field.fieldType === 'LOCATION_ADDRESS') {
+                        let autoAddress = new AutoAddressField_6_0();
+                        autoAddress.tableName = util.capFirst(child.code) + 'PO.TABLE_NAME';
+                        autoAddress.columnName = util.capFirst(child.code) + 'PO.' + util.toUpperCase(field.columnName) + '_NAME';
+                        autoAddress.propertyName = util.toCamelCase(field.fieldName, false);
+                        autoAddress.varName = util.uncapFirst(child.code) + util.capFirst(child.relationField.fieldName) + util.toCamelCase(field.columnName, true) + 'Address';
+                        autoAddress.addressMapper = 'autoAddressRefMapper';
+                        autoAddress.poName = 'AutoAddressRefPO';
+                        // autoAddress.attachField = "fileId";
+                        slaveAddressMeta.push(autoAddress);
+                        enableAutoAddress = true;
                     }
                 });
                 if (slaveMultiMeta && slaveMultiMeta.length > 0) {
@@ -508,12 +522,16 @@ export class TableRelationIteratorItemFtpl extends MainIteratorItemHandler<Model
                 if (slaveAttachMeta && slaveAttachMeta.length > 0) {
                     slaveAttachMetaRecord[child.code] = slaveAttachMeta;
                 }
+                if (slaveAddressMeta && slaveAddressMeta.length > 0) {
+                    slaveAddressMetaRecord[child.code] = slaveAddressMeta;
+                }
             });
         }
 
         // 设置主表人员多选信息
         let multiMeta: StaffDeptMulti_6_0[] = [];
         let attachMeta: AttachmentField_6_0[] = [];
+        let addressMeta: AutoAddressField_6_0[] =[];
         table.modelFields.forEach(field => {
             if (field.fieldType === 'USER_MULTIPLE_CHOICE') {
                 let staffMulti = new StaffDeptMulti_6_0();
@@ -562,6 +580,17 @@ export class TableRelationIteratorItemFtpl extends MainIteratorItemHandler<Model
                 attach.attachField = "fileId";
                 attachMeta.push(attach);
                 hasAttachmentField = true;
+            } else if (field.fieldType === 'LOCATION_ADDRESS') {
+                let autoAddress = new AutoAddressField_6_0();
+                autoAddress.tableName = util.capFirst(table.code) + 'PO.TABLE_NAME';
+                autoAddress.columnName = util.capFirst(table.code) + 'PO.' + util.toUpperCase(field.columnName) + '_NAME';
+                autoAddress.propertyName = util.toCamelCase(field.fieldName, false);
+                autoAddress.varName = util.toCamelCase(field.columnName, false) + 'Address';
+                autoAddress.addressMapper = 'autoAddressRefMapper';
+                autoAddress.poName = 'AutoAddressRefPO';
+                // autoAddress.attachField = "fileId";
+                addressMeta.push(autoAddress);
+                enableAutoAddress = true;
             }
         })
         if (enableStaffMulti) {
@@ -582,7 +611,12 @@ export class TableRelationIteratorItemFtpl extends MainIteratorItemHandler<Model
             tableRelationServiceImports.push(`import ${projectInfo.basePackage}.auto.pojo.common.*;`);
             tableRelationServiceImports.push(`import ${projectInfo.basePackage}.auto.convert.system.AttachmentFieldInfoConvert;`);
         }
-
+        if (enableAutoAddress) {
+            tableRelationServiceImports.push(`import ${projectInfo.basePackage}.auto.dao.AutoAddressRefMapper;`);
+            tableRelationServiceImports.push(`import ${projectInfo.basePackage}.auto.pojo.po.AutoAddressRefPO;`);
+            tableRelationServiceImports.push(`import ${projectInfo.basePackage}.auto.pojo.common.AddressFieldInfo;`);
+            tableRelationServiceImports.push(`import ${projectInfo.basePackage}.auto.convert.system.AddressFieldInfoConvert;`);
+        }
         await fs.writeFile(`${autoSourceBasePath}/service/master/impl/${className}ServiceImpl.java`, await ejs.render(
             await fs.getFtplEjs(`/${autoEjsBasePath}/service/master/impl/Table_RelationServiceImpl.ftpl.ejs`),
             {
@@ -599,14 +633,17 @@ export class TableRelationIteratorItemFtpl extends MainIteratorItemHandler<Model
                 enableStaffMulti: enableStaffMulti,
                 enableDeptMulti: enableDeptMulti,
                 enableOptionMulti: enableOptionMulti,
+                enableAutoAddress: enableAutoAddress,
                 attachMeta: attachMeta,
+                addressMeta: addressMeta,
                 hasAttachmentField: hasAttachmentField,
                 util: util,
                 fn: fn,
                 tableClassNamePrefix: tableClassNamePrefix,
                 tableRelationClassNamePrefix: tableRelationClassNamePrefix,
                 slaveMultiMetaRecord: slaveMultiMetaRecord,
-                slaveAttachMetaRecord: slaveAttachMetaRecord
+                slaveAttachMetaRecord: slaveAttachMetaRecord,
+                slaveAddressMetaRecord: slaveAddressMetaRecord
             }));
 
         tableRelationServiceRuleImports.push(`import ${projectInfo.basePackage}.auto.util.MasterRefUtil;`);
@@ -647,6 +684,12 @@ export class TableRelationIteratorItemFtpl extends MainIteratorItemHandler<Model
             tableRelationServiceRuleImports.push(`import ${projectInfo.basePackage}.auto.pojo.common.*;`);
             tableRelationServiceRuleImports.push(`import ${projectInfo.basePackage}.auto.convert.system.AttachmentFieldInfoConvert;`);
         }
+        if (enableAutoAddress) {
+            tableRelationServiceImports.push(`import ${projectInfo.basePackage}.auto.dao.AutoAddressRefMapper;`);
+            tableRelationServiceImports.push(`import ${projectInfo.basePackage}.auto.pojo.po.AutoAddressRefPO;`);
+            tableRelationServiceImports.push(`import ${projectInfo.basePackage}.auto.pojo.common.AddressFieldInfo;`);
+            tableRelationServiceImports.push(`import ${projectInfo.basePackage}.auto.convert.system.AddressFieldInfoConvert;`);
+        }
         tableRelationServiceRuleImports.push(`import cn.hutool.core.util.ObjectUtil;`);
         tableRelationServiceRuleImports.push(`import cn.hutool.core.util.StrUtil;`);
         tableRelationServiceRuleImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.basics.rule.${util.capFirst(tableClassNamePrefix + masterClassName)}QueryRule;`);
@@ -673,13 +716,16 @@ export class TableRelationIteratorItemFtpl extends MainIteratorItemHandler<Model
                 enableDeptMulti: enableDeptMulti,
                 enableOptionMulti: enableOptionMulti,
                 hasAttachmentField: hasAttachmentField,
+                enableAutoAddress: enableAutoAddress,
                 attachMeta: attachMeta,
+                addressMeta: addressMeta,
                 util: util,
                 fn: fn,
                 tableClassNamePrefix: tableClassNamePrefix,
                 tableRelationClassNamePrefix: tableRelationClassNamePrefix,
                 slaveMultiMetaRecord: slaveMultiMetaRecord,
-                slaveAttachMetaRecord: slaveAttachMetaRecord
+                slaveAttachMetaRecord: slaveAttachMetaRecord,
+                slaveAddressMetaRecord: slaveAddressMetaRecord,
             }));
 
         // plugin

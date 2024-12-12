@@ -333,3 +333,44 @@ export class AttachmentField_6_0 {
      */
     attachField: string;
 }
+
+/**
+ * 地址字段
+ */
+export class AutoAddressField_6_0 {
+
+    /**
+     * 主表名
+     */
+    tableName: string;
+
+    /**
+     * 主表字段名
+     */
+    columnName: string;
+
+    /**
+     * API入参字段名
+     */
+    propertyName: string;
+
+    /**
+     * 变量名
+     */
+    varName: string;
+
+    /**
+     * 地址Mapper
+     */
+    addressMapper: string;
+
+    /**
+     * 地址PO
+     */
+    poName: string;
+
+    /**
+     * 地址字段名
+     */
+    attachField: string;
+}
