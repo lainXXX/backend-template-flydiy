@@ -374,7 +374,7 @@ table.modelFields.forEach(field => {
                     address.push(field);-%>
         if (query.get<%- util.capFirst(field.fieldName) %>() != null) {
             lambdaQueryWrapper.leftJoin("t_auto_address_ref AS t<%- i %> ON t<%- i %>.ref_id = t.id AND t<%- i %>.table_name like \"<%- tableName %>%\" AND t<%- i %>.field_name like \"<%- field.columnName  %>%\" ");
-            lambdaQueryWrapper.in("t<%- i -%>.addr_all_path", query.get<%- util.capFirst(field.fieldName) %>().getAddrAllPath());
+            lambdaQueryWrapper.like("t<%- i -%>.addr_all_path", query.get<%- util.capFirst(field.fieldName) %>().getAddrAllPath());
         }
                 <%_ i = i +1;
                     continue;
