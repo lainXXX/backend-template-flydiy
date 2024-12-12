@@ -4,6 +4,7 @@ const firstChildren = table.children;
 -%>
 package <%- basePackage %>;
 
+import com.fasterxml.jackson.annotation.JsonAlias;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.annotation.JsonAutoDetect;
 import io.swagger.annotations.ApiModel;
@@ -45,8 +46,9 @@ public class <%- util.capFirst(apiClassName) %> extends FORM {
      * 需要保存或更新的<%- table.displayName %>集合
      */
     @Valid
+    @JsonAlias("<%- util.capFirst(entityName) %>")
     @ApiModelProperty("需要保存或更新的<%- table.displayName %>集合")
-    private List<<%- util.capFirst(entityName) %>> <%- util.uncapFirst(entityName) %>s = new ArrayList<>();
+    private List<<%- util.capFirst(entityName) %>> <%- util.uncapFirst(entityName) %> = new ArrayList<>();
 
     /**
      * 保存配置项
@@ -96,16 +98,16 @@ public class <%- util.capFirst(apiClassName) %> extends FORM {
                     <%_ } else if (field.fieldType == "RELATION_MS_SLAVE") { -%>
                         <%_ if (field.refCount == 'REF_MANY') { -%>
         @Valid
-        private List<<%- util.capFirst(field.refModelCode) %>ModelForm> <%- util.uncapFirst(field.fieldName) %>s = new ArrayList<>();
+        private List<<%- util.capFirst(field.refModelCode) %>ModelForm.<%- util.capFirst(field.refModelCode) %>> <%- util.uncapFirst(field.fieldName) %> = new ArrayList<>();
 
                         <%_ } else { -%>
         @Valid
-        private <%- util.capFirst(field.refModelCode) %>ModelForm <%- util.uncapFirst(field.fieldName) %> = new <%- util.capFirst(field.refModelCode) %>ModelForm();
+        private <%- util.capFirst(field.refModelCode) %>ModelForm.<%- util.capFirst(field.refModelCode) %> <%- util.uncapFirst(field.fieldName) %> = new <%- util.capFirst(field.refModelCode) %>ModelForm.<%- util.capFirst(field.refModelCode) %>();
 
                         <%_ } -%>
                     <%_ } else if (field.fieldType == 'RELATION_SINGLE_REF' || field.fieldType == "RELATION_MS_MASTER") { -%>
         @Valid
-        private <%- util.capFirst(field.refModelCode) %>ModelForm <%- util.uncapFirst(field.fieldName) %> = new <%- util.capFirst(field.refModelCode) %>ModelForm();
+        private <%- util.capFirst(field.refModelCode) %>ModelForm.<%- util.capFirst(field.refModelCode) %> <%- util.uncapFirst(field.fieldName) %> = new <%- util.capFirst(field.refModelCode) %>ModelForm.<%- util.capFirst(field.refModelCode) %>();
 
                     <%_ } else { -%>
         private <%- util.capFirst(field.codeFieldType) %> <%- util.uncapFirst(field.fieldName) %>;
