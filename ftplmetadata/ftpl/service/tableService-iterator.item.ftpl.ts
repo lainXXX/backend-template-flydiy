@@ -1309,22 +1309,6 @@ export class TableServiceIteratorItemFtpl extends MainIteratorItemHandler<Model_
                 )
             )
 
-            apiType = "Delete";
-            apiClassName = util.capFirst(entityName) + "DeleteModelCriteria";
-            await fs.writeFile(`${autoSourceApiBasePath}/pojo/criteria/mda/${apiClassName}.java`,
-                await ejs.render(
-                    await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/criteria/mda/Table_AdvanceByMode_ApiQuery.ftpl.ejs`),
-                    {
-                        basePackage: basePackage,
-                        extendClassName: className,
-                        apiClassName: apiClassName,
-                        util: util,
-                        apiType: apiType,
-                        table: table
-                    }
-                )
-            )
-
             apiType = "PageList";
             apiClassName = util.capFirst(entityName) + "PageListModelCriteria";
             await fs.writeFile(`${autoSourceApiBasePath}/pojo/criteria/mda/${apiClassName}.java`,
