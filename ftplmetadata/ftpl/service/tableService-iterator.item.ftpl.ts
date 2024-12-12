@@ -1,6 +1,6 @@
 import {ejs, fs, util} from '@flydiy/sandbox';
 import {
-    AttachmentField_6_0,
+    AttachmentField_6_0, AutoAddressField_6_0,
     OutParam_6_0,
     StaffDeptMulti_6_0
 } from "../../hook/entity/6.0/logic-6.0";
@@ -385,6 +385,7 @@ export class TableServiceIteratorItemFtpl extends MainIteratorItemHandler<Model_
         // serviceImpl
         let multiMeta: StaffDeptMulti_6_0[] = [];
         let attachMeta: AttachmentField_6_0[] = [];
+        let addressMeta: AutoAddressField_6_0[] = [];
         table.modelFields.forEach(field => {
             if (field.fieldType === 'USER_MULTIPLE_CHOICE') {
                 let staffMulti = new StaffDeptMulti_6_0();
@@ -432,6 +433,17 @@ export class TableServiceIteratorItemFtpl extends MainIteratorItemHandler<Model_
                 optionMulti.multiField = "stringValue";
                 multiMeta.push(optionMulti);
                 hasOptionsMulti = true;
+            } else if (field.fieldType === 'LOCATION_ADDRESS') {
+                let address = new AutoAddressField_6_0();
+                address.tableName = table.code + 'PO.TABLE_NAME';
+                address.columnName = table.code + 'PO.' + util.toUpperCase(field.columnName) + '_NAME';
+                address.propertyName = util.toCamelCase(field.fieldName, false);
+                address.varName = util.toCamelCase(field.columnName, false) + 'Address';
+                address.addressMapper = 'autoAddressRefMapper';
+                address.poName = 'AutoAddressRefPO';
+                // address.attachField = "fileId";
+                addressMeta.push(address);
+                hasAddressField = true;
             }
         })
         if (enableStaffMulti) {
@@ -476,7 +488,9 @@ export class TableServiceIteratorItemFtpl extends MainIteratorItemHandler<Model_
                 enableDeptMulti: enableDeptMulti,
                 hasOptionsMulti: hasOptionsMulti,
                 attachMeta: attachMeta,
+                addressMeta: addressMeta,
                 hasAttachmentField: hasAttachmentField,
+                hasAddressField: hasAddressField,
                 table: table,
                 idType: idType,
                 baseDependence: baseDependence,
@@ -533,10 +547,12 @@ export class TableServiceIteratorItemFtpl extends MainIteratorItemHandler<Model_
                 className: className,
                 poClassName: poClassName,
                 multiMeta: multiMeta,
+                addressMeta: addressMeta,
                 enableStaffMulti: enableStaffMulti,
                 enableDeptMulti: enableDeptMulti,
                 hasAttachmentField: hasAttachmentField,
                 hasOptionsMulti: hasOptionsMulti,
+                hasAddressField: hasAddressField,
                 attachMeta: attachMeta,
                 table: table,
                 idType: idType,

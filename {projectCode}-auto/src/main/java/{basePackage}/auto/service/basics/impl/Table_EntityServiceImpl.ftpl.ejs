@@ -15,6 +15,8 @@ const defaultProcessStartedResultDTOClassName = 'ProcessStartedResultDTO';
 const defaultProcessNodeModelActionPermsDTOClassName = 'ProcessNodeModelActionPermsDTO';
 const defaultAttachmentFieldInfoClassName = 'AttachmentFieldInfo';
 const defaultMultiFileRefPOClassName = 'MultiFileRefPO';
+const defaultAddressFieldInfoClassName = 'AddressFieldInfo';
+const defaultAutoAddressRefPOClassName = 'AutoAddressRefPO';
 
 const pojoPOClassName = poClassName + 'PO';
 const classPOName = className + 'PO';
@@ -138,6 +140,11 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- pojoPOClass
     private MultiOptionRefMapper multiOptionRefMapper;
 
 <%_ } -%>
+<%_ if (hasAddressField) { -%>
+    @Resource
+    private AutoAddressRefMapper autoAddressRefMapper;
+
+<%_ } -%>
     @Resource
     private FlowCenterFeignClient flowCenterFeignClient;
 
@@ -225,16 +232,24 @@ if (table.modelUniqueIndex) { -%>
         <%_ } -%>
 
     <%_ if (multiMeta.length > 0) {
+        // 保存主表人员部门多选记录
         multiMeta.forEach(m => { -%>
         if (CollUtil.isNotEmpty(form.get<%- util.capFirst(m.propertyName) %>())) {
-            // 保存主表人员部门多选记录
             <%- m.multiMapper %>.batchSave(<%- m.tableName %>, <%- m.columnName %>, form.get<%- util.capFirst(m.propertyName) %>(), String.valueOf(record.getId()));
         }
     <%_ })} -%>
     <%_ if (attachMeta.length > 0) {
+        // 保存附件
         attachMeta.forEach(m => { -%>
         if (CollUtil.isNotEmpty(form.get<%- util.capFirst(m.propertyName) %>())) {
             multiFileRefMapper.batchSave(<%- m.tableName %>, <%- m.columnName %>, form.get<%- util.capFirst(m.propertyName) %>(), String.valueOf(record.getId()));
+        }
+    <%_ })} -%>
+    <%_ if (addressMeta.length > 0) {
+        // 保存地址
+        addressMeta.forEach(m => { -%>
+        if (form.get<%- util.capFirst(m.propertyName) %>() != null) {
+            <%- m.addressMapper %>.save(<%- m.tableName %>, <%- m.columnName %>, form.get<%- util.capFirst(m.propertyName) %>(), String.valueOf(record.getId()));
         }
     <%_ })} -%>
     <%_ if (table.extendJson && table.extendJson.enableAuditLog) {  -%>
@@ -374,6 +389,18 @@ if (table.modelUniqueIndex) { -%>
             }
         }
         <%_ })} -%>
+        <%_ if (addressMeta.length > 0) {
+            addressMeta.forEach(m => { -%>
+        if (form.get<%- util.capFirst(m.propertyName) %>() == null) {
+            // 删除地址
+            <%- m.addressMapper %>.deleteByRefId(<%- m.tableName %>, <%- m.columnName %>, String.valueOf(form.getId()));
+        } else {
+            // 删除地址
+            <%- m.addressMapper %>.deleteByRefId(<%- m.tableName %>, <%- m.columnName %>, String.valueOf(form.getId()));
+            // 保存地址
+            <%- m.addressMapper %>.save(<%- m.tableName %>, <%- m.columnName %>, form.get<%- util.capFirst(m.propertyName) %>(), String.valueOf(record.getId()));
+        }
+        <%_ })} -%>
         <%_ if (table.extendJson && table.extendJson.enableAuditLog) {  -%>
             <%_ if (modelConfig && modelConfig.enableTreeStructure) { -%>
         if (updateFlag) {
@@ -447,6 +474,14 @@ if (table.modelUniqueIndex) { -%>
         result.set<%- util.capFirst(m.propertyName) %>(<%- m.propertyName %>Attachments);
 
         <%_ })} -%>
+        <%_ if (addressMeta.length > 0) { -%>
+        // 查询地址
+        <%_ addressMeta.forEach(m => { -%>
+        List<<%- defaultAutoAddressRefPOClassName %>> <%- m.propertyName %>POList = <%- m.addressMapper %>.selectByRefId(<%- m.tableName %>, <%- m.columnName %>, String.valueOf(id));
+        List<<%- defaultAddressFieldInfoClassName %>> <%- m.propertyName %>Address = <%- m.propertyName %>POList.stream().map(AddressFieldInfoConvert::toVO).collect(Collectors.toList());
+        result.set<%- util.capFirst(m.propertyName) %>(<%- m.propertyName %>Address.get(0));
+
+        <%_ })} -%>
         // 执行预留后置事件
         <%- classNameLower %>Plugin.<%- 'afterOnFindByIdQuery' %>(result, "findById", context);
 
@@ -497,6 +532,11 @@ if (table.modelUniqueIndex) { -%>
         // 删除附件
     <%_ attachMeta.forEach(m => { -%>
         multiFileRefMapper.deleteByRefId(<%- m.tableName %>, <%- m.columnName %>, String.valueOf(id));
+    <%_ })} -%>
+    <%_ if (addressMeta.length > 0) { -%>
+        // 删除地址
+    <%_ addressMeta.forEach(m => { -%>
+        <%- m.addressMapper %>.deleteByRefId(<%- m.tableName %>, <%- m.columnName %>, String.valueOf(id));
     <%_ })} -%>
 
     <%_ if (table.extendJson && table.extendJson.enableAuditLog) {  -%>
@@ -577,7 +617,7 @@ if (table.modelUniqueIndex) { -%>
                 // 返回VO对象
                 return result;
             }).collect(Collectors.toList());
-            <%_ if (multiMeta.length > 0 || attachMeta.length > 0) { -%>
+            <%_ if (multiMeta.length > 0 || attachMeta.length > 0 || addressMeta.length > 0) { -%>
             List<<%- defaultStringClassName %>> refIds = records.stream().map(t -> String.valueOf(t.getId())).collect(Collectors.toList());
             <%_ } -%>
             <%_ if (multiMeta.length > 0) { -%>
@@ -598,6 +638,16 @@ if (table.modelUniqueIndex) { -%>
             for (<%- className + 'VO' %> result : results) {
                 List<<%- defaultMultiFileRefPOClassName %>> attachFieldInfoPOList = <%- m.propertyName %>RefMap.get(String.valueOf(result.getId()));
                 result.set<%- util.capFirst(m.propertyName) %>(AttachmentFieldInfoConvert.toVOs(attachFieldInfoPOList));
+            }
+            <%_ })} -%>
+            <%_ if (addressMeta.length > 0) { -%>
+            // 查询地址
+            <%_ addressMeta.forEach(m => { -%>
+            List<<%- m.poName %>> <%- m.propertyName %>POList = <%- m.addressMapper %>.selectByRefIds(<%- m.tableName %>, <%- m.columnName %>, refIds);
+            Map<String, List<<%- defaultAutoAddressRefPOClassName %>>> <%- m.propertyName %>RefMap = <%- m.propertyName %>POList.stream().collect(Collectors.groupingBy(t -> t.getRefId()));
+            for (<%- className + 'VO' %> result : results) {
+                List<<%- defaultAutoAddressRefPOClassName %>> addressFieldInfoPOList = <%- m.propertyName %>RefMap.get(String.valueOf(result.getId()));
+                result.set<%- util.capFirst(m.propertyName) %>(AddressFieldInfoConvert.toVOs(addressFieldInfoPOList).get(0));
             }
             <%_ })} -%>
 
@@ -706,6 +756,13 @@ if (table.modelUniqueIndex) { -%>
                 multiFileRefMapper.batchSave(<%- m.tableName %>, <%- m.columnName %>, form.get<%- util.capFirst(m.propertyName) %>(), String.valueOf(record.getId()));
             }
             <%_ })} -%>
+        <%_ if (addressMeta.length > 0) {
+            // 保存地址
+            addressMeta.forEach(m => { -%>
+            if (form.get<%- util.capFirst(m.propertyName) %>() != null) {
+                <%- m.addressMapper %>.save(<%- m.tableName %>, <%- m.columnName %>, form.get<%- util.capFirst(m.propertyName) %>(), String.valueOf(record.getId()));
+            }
+        <%_ })} -%>
         <%_ if (table.extendJson && table.extendJson.enableAuditLog) { -%>
             // 发送审计事件
             <%- className + 'PO' %> finalRecord = record;
@@ -777,6 +834,18 @@ if (table.modelUniqueIndex) { -%>
             if (CollUtil.isNotEmpty(insertAttachList)) {
                 multiFileRefMapper.batchSave(<%- m.tableName %>, <%- m.columnName %>, insertAttachList, String.valueOf(record.getId()));
             }
+        }
+        <%_ })} -%>
+        <%_ if (addressMeta.length > 0) {
+            addressMeta.forEach(m => { -%>
+        if (form.get<%- util.capFirst(m.propertyName) %>() == null) {
+            // 删除地址
+            <%- m.addressMapper %>.deleteByRefId(<%- m.tableName %>, <%- m.columnName %>, String.valueOf(form.getId()));
+        } else {
+            // 删除地址
+            <%- m.addressMapper %>.deleteByRefId(<%- m.tableName %>, <%- m.columnName %>, String.valueOf(form.getId()));
+            // 保存地址
+            <%- m.addressMapper %>.save(<%- m.tableName %>, <%- m.columnName %>, form.get<%- util.capFirst(m.propertyName) %>(), String.valueOf(record.getId()));
         }
         <%_ })} -%>
         <%_ if (table.extendJson && table.extendJson.enableAuditLog) {  -%>
@@ -879,6 +948,24 @@ if (table.modelUniqueIndex) { -%>
             <%_ } -%>
             if (CollUtil.isNotEmpty(form.get<%- util.capFirst(m.propertyName) %>())) {
                 multiFileRefMapper.batchSave(<%- m.tableName %>, <%- m.columnName %>, form.get<%- util.capFirst(m.propertyName) %>(), String.valueOf(recordId));
+            }
+        <%_ }) -%>
+        }
+    <%_ } -%>
+    <%_ if (addressMeta.length > 0) {
+        let first = true; -%>
+        // 保存地址
+        for (<%- className + 'Form' %> form : forms) {
+        <%_ addressMeta.forEach(m => {
+            if (first) {
+            first = false; -%>
+            <%- idType %> recordId = recordMap.getOrDefault(form.toString(), new <%- pojoPOClassName %>()).getId();
+            if (ObjUtil.isEmpty(recordId)) {
+                continue;
+            }
+            <%_ } -%>
+            if (form.get<%- util.capFirst(m.propertyName) %>() != null) {
+                <%- m.addressMapper %>.save(<%- m.tableName %>, <%- m.columnName %>, form.get<%- util.capFirst(m.propertyName) %>(), String.valueOf(recordId));
             }
         <%_ }) -%>
         }
@@ -1351,6 +1438,26 @@ if (table.modelUniqueIndex) { -%>
         <%_ }) -%>
         }
     <%_ } -%>
+    <%_ if (addressMeta.length > 0) { -%>
+        // 更新地址
+        for (<%- className + 'Form' %> form : forms) {
+            <%_ addressMeta.forEach(m => { -%>
+            if (form.get<%- util.capFirst(m.propertyName) %>() == null) {
+                // 删除地址数据
+                <%- m.addressMapper %>.deleteByRefId(<%- m.tableName %>, <%- m.columnName %>, String.valueOf(form.getId()));
+            } else {
+                <%- idType %> recordId = recordMap.getOrDefault(form.toString(), new <%- pojoPOClassName %>()).getId();
+                if (ObjUtil.isEmpty(recordId)) {
+                    continue;
+                }
+                // 删除地址
+                <%- m.addressMapper %>.deleteByRefId(<%- m.tableName %>, <%- m.columnName %>, String.valueOf(form.getId()));
+                // 保存地址
+                <%- m.addressMapper %>.save(<%- m.tableName %>, <%- m.columnName %>, form.get<%- util.capFirst(m.propertyName) %>(), String.valueOf(recordId));
+            }
+        <%_ }) -%>
+        }
+    <%_ } -%>
 
         // 执行预留后置事件（全部）
         <%- classNameLower %>Plugin.afterOnUpdate(records, "updateBatch", context);
@@ -1408,6 +1515,11 @@ if (table.modelUniqueIndex) { -%>
         <%_ attachMeta.forEach(m => { -%>
         multiFileRefMapper.deleteByRefIds(<%- m.tableName %>, <%- m.columnName %>, refIds);
         <%_ })} -%>
+        <%_ if (addressMeta.length > 0) { -%>
+        // 删除地址
+        <%_ addressMeta.forEach(m => { -%>
+        <%- m.addressMapper %>.deleteByRefIds(<%- m.tableName %>, <%- m.columnName %>, refIds);
+        <%_ })} -%>
 
         // 执行预留前置事件（已被删除的数据）
         <%- classNameLower %>Plugin.afterOnDelete(records, "deleteByIds", context);
@@ -1455,6 +1567,15 @@ if (table.modelUniqueIndex) { -%>
                 List<<%- defaultMultiFileRefPOClassName %>> <%- m.propertyName %>POList = multiFileRefMapper.selectByRefId(<%- m.tableName %>, <%- m.columnName %>, String.valueOf(record.getId()));
                 List<<%- defaultAttachmentFieldInfoClassName %>> <%- m.propertyName %>Attachments = <%- m.propertyName %>POList.stream().map(AttachmentFieldInfoConvert::toVO).collect(Collectors.toList());
                 result.set<%- util.capFirst(m.propertyName) %>(<%- m.propertyName %>Attachments);
+
+            <%_ })} -%>
+            <%_ if (addressMeta.length > 0) { -%>
+
+                // 查询地址
+                <%_ addressMeta.forEach(m => { -%>
+                List<<%- defaultAutoAddressRefPOClassName %>> <%- m.propertyName %>POList = <%- m.addressMapper %>.selectByRefId(<%- m.tableName %>, <%- m.columnName %>, String.valueOf(record.getId()));
+                List<<%- defaultAddressFieldInfoClassName %>> <%- m.propertyName %>Address = <%- m.propertyName %>POList.stream().map(AddressFieldInfoConvert::toVO).collect(Collectors.toList());
+                result.set<%- util.capFirst(m.propertyName) %>(<%- m.propertyName %>Address.get(0));
 
             <%_ })} -%>
                 // 执行预留后置事件（单条）
@@ -1552,7 +1673,7 @@ if (table.modelUniqueIndex) { -%>
 
             }).collect(Collectors.toList());
 
-            <%_ if (multiMeta.length > 0 || attachMeta.length > 0) { -%>
+            <%_ if (multiMeta.length > 0 || attachMeta.length > 0 || addressMeta.length > 0) { -%>
             List<<%- defaultStringClassName %>> refIds = records.stream().map(t -> String.valueOf(t.getId())).collect(Collectors.toList());
             <%_ } -%>
             <%_ if (multiMeta.length > 0) { -%>
@@ -1573,6 +1694,16 @@ if (table.modelUniqueIndex) { -%>
             for (<%- className + 'VO' %> result : results) {
                 List<<%- defaultMultiFileRefPOClassName %>> attachFieldInfoPOList = <%- m.propertyName %>RefMap.get(String.valueOf(result.getId()));
                 result.set<%- util.capFirst(m.propertyName) %>(AttachmentFieldInfoConvert.toVOs(attachFieldInfoPOList));
+            }
+            <%_ })} -%>
+            <%_ if (addressMeta.length > 0) { -%>
+            // 查询地址
+            <%_ addressMeta.forEach(m => { -%>
+            List<<%- m.poName %>> <%- m.propertyName %>POList = <%- m.addressMapper %>.selectByRefIds(<%- m.tableName %>, <%- m.columnName %>, refIds);
+            Map<String, List<<%- defaultAutoAddressRefPOClassName %>>> <%- m.propertyName %>RefMap = <%- m.propertyName %>POList.stream().collect(Collectors.groupingBy(t -> t.getRefId()));
+            for (<%- className + 'VO' %> result : results) {
+                List<<%- defaultAutoAddressRefPOClassName %>> addressFieldInfoPOList = <%- m.propertyName %>RefMap.get(String.valueOf(result.getId()));
+                result.set<%- util.capFirst(m.propertyName) %>(AddressFieldInfoConvert.toVO(addressFieldInfoPOList));
             }
             <%_ })} -%>
 
@@ -1670,7 +1801,7 @@ if (table.modelUniqueIndex) { -%>
 
         }).collect(Collectors.toList());
 
-        <%_ if (multiMeta.length > 0 || attachMeta.length > 0) { -%>
+        <%_ if (multiMeta.length > 0 || attachMeta.length > 0 || addressMeta.length > 0) { -%>
         List<<%- defaultStringClassName %>> refIds = records.stream().map(t -> String.valueOf(t.getId())).collect(Collectors.toList());
         <%_ } -%>
         <%_ if (multiMeta.length > 0) { -%>
@@ -1691,6 +1822,16 @@ if (table.modelUniqueIndex) { -%>
         for (<%- className + 'VO' %> result : results) {
             List<<%- defaultMultiFileRefPOClassName %>> attachFieldInfoPOList = <%- m.propertyName %>RefMap.get(String.valueOf(result.getId()));
             result.set<%- util.capFirst(m.propertyName) %>(AttachmentFieldInfoConvert.toVOs(attachFieldInfoPOList));
+        }
+        <%_ })} -%>
+        <%_ if (addressMeta.length > 0) { -%>
+        // 查询地址
+        <%_ addressMeta.forEach(m => { -%>
+        List<<%- m.poName %>> <%- m.propertyName %>POList = <%- m.addressMapper %>.selectByRefIds(<%- m.tableName %>, <%- m.columnName %>, refIds);
+        Map<String, List<<%- defaultAutoAddressRefPOClassName %>>> <%- m.propertyName %>RefMap = <%- m.propertyName %>POList.stream().collect(Collectors.groupingBy(t -> t.getRefId()));
+        for (<%- className + 'VO' %> result : results) {
+            List<<%- defaultAutoAddressRefPOClassName %>> addressFieldInfoPOList = <%- m.propertyName %>RefMap.get(String.valueOf(result.getId()));
+            result.set<%- util.capFirst(m.propertyName) %>(AddressFieldInfoConvert.toVO(addressFieldInfoPOList));
         }
         <%_ })} -%>
 
@@ -1779,7 +1920,7 @@ if (table.modelUniqueIndex) { -%>
         <%_ } else { -%>
         mapper.deleteBatchIds(ids);
         <%_ } -%>
-        <%_ if (multiMeta.length > 0 || attachMeta.length > 0) { -%>
+        <%_ if (multiMeta.length > 0 || attachMeta.length > 0 || addressMeta.length > 0) { -%>
         List<<%- defaultStringClassName %>> refIds = records.stream().map(t -> String.valueOf(t.getId())).collect(Collectors.toList());
         <%_ } -%>
         <%_ if (multiMeta.length > 0) { -%>
@@ -1791,6 +1932,11 @@ if (table.modelUniqueIndex) { -%>
         // 删除附件
         <%_ attachMeta.forEach(m => { -%>
         multiFileRefMapper.deleteByRefIds(<%- m.tableName %>, <%- m.columnName %>, refIds);
+        <%_ })} -%>
+        <%_ if (addressMeta.length > 0) { -%>
+        // 删除地址
+        <%_ addressMeta.forEach(m => { -%>
+        <%- m.addressMapper %>.deleteByRefIds(<%- m.tableName %>, <%- m.columnName %>, refIds);
         <%_ })} -%>
 
         // 执行预留后置事件（已被删除的数据）
@@ -1848,6 +1994,14 @@ if (table.modelUniqueIndex) { -%>
         List<<%- defaultMultiFileRefPOClassName %>> <%- m.propertyName %>POList = multiFileRefMapper.selectByRefId(<%- m.tableName %>, <%- m.columnName %>, String.valueOf(record.getId()));
         List<<%- defaultAttachmentFieldInfoClassName %>> <%- m.propertyName %>Attachments = <%- m.propertyName %>POList.stream().map(AttachmentFieldInfoConvert::toVO).collect(Collectors.toList());
         result.set<%- util.capFirst(m.propertyName) %>(<%- m.propertyName %>Attachments);
+        <%_ })} -%>
+        <%_ if (addressMeta.length > 0) { -%>
+
+        // 查询地址
+        <%_ addressMeta.forEach(m => { -%>
+        List<<%- m.poName %>> <%- m.propertyName %>POList = <%- m.addressMapper %>.selectByRefId(<%- m.tableName %>, <%- m.columnName %>, String.valueOf(record.getId()));
+        List<<%- defaultAddressFieldInfoClassName %>> <%- m.propertyName %>Address = <%- m.propertyName %>POList.stream().map(AddressFieldInfoConvert::toVO).collect(Collectors.toList());
+        result.set<%- util.capFirst(m.propertyName) %>(<%- m.propertyName %>Address.get(0));
         <%_ })} -%>
 
         // 执行预留后置事件
@@ -1911,7 +2065,7 @@ if (table.modelUniqueIndex) { -%>
 
         }).collect(Collectors.toList());
 
-        <%_ if (multiMeta.length > 0 || attachMeta.length > 0) { -%>
+        <%_ if (multiMeta.length > 0 || attachMeta.length > 0 || attachMeta.length > 0) { -%>
         List<<%- defaultStringClassName %>> refIds = records.stream().map(t -> String.valueOf(t.getId())).collect(Collectors.toList());
         <%_ } -%>
         <%_ if (multiMeta.length > 0) { -%>
@@ -1932,6 +2086,16 @@ if (table.modelUniqueIndex) { -%>
         for (<%- className + 'VO' %> result : results) {
             List<<%- defaultMultiFileRefPOClassName %>> attachFieldInfoPOList = <%- m.propertyName %>RefMap.get(String.valueOf(result.getId()));
             result.set<%- util.capFirst(m.propertyName) %>(AttachmentFieldInfoConvert.toVOs(attachFieldInfoPOList));
+        }
+        <%_ })} -%>
+        <%_ if (addressMeta.length > 0) { -%>
+        // 查询地址
+        <%_ addressMeta.forEach(m => { -%>
+        List<<%- m.poName %>> <%- m.propertyName %>POList = multiFileRefMapper.selectByRefIds(<%- m.tableName %>, <%- m.columnName %>, refIds);
+        Map<String, List<<%- defaultAutoAddressRefPOClassName %>>> <%- m.propertyName %>RefMap = <%- m.propertyName %>POList.stream().collect(Collectors.groupingBy(t -> t.getRefId()));
+        for (<%- className + 'VO' %> result : results) {
+            List<<%- defaultAutoAddressRefPOClassName %>> addressFieldInfoPOList = <%- m.propertyName %>RefMap.get(String.valueOf(result.getId()));
+            result.set<%- util.capFirst(m.propertyName) %>(AddressFieldInfoConvert.toVOs(addressFieldInfoPOList).get(0));
         }
         <%_ })} -%>
 
@@ -1994,7 +2158,7 @@ if (table.modelUniqueIndex) { -%>
         return result;
         }).collect(Collectors.toList());
 
-        <%_ if (multiMeta.length > 0 || attachMeta.length > 0) { -%>
+        <%_ if (multiMeta.length > 0 || attachMeta.length > 0 || addressMeta.length > 0) { -%>
         List<<%- defaultStringClassName %>> refIds = records.stream().map(t -> String.valueOf(t.getId())).collect(Collectors.toList());
         <%_ } -%>
         <%_ if (multiMeta.length > 0) { -%>
@@ -2015,6 +2179,16 @@ if (table.modelUniqueIndex) { -%>
         for (<%- className + 'VO' %> result : results) {
             List<<%- defaultMultiFileRefPOClassName %>> attachFieldInfoPOList = <%- m.propertyName %>RefMap.get(String.valueOf(result.getId()));
             result.set<%- util.capFirst(m.propertyName) %>(AttachmentFieldInfoConvert.toVOs(attachFieldInfoPOList));
+        }
+        <%_ })} -%>
+        <%_ if (addressMeta.length > 0) { -%>
+        // 查询地址
+        <%_ addressMeta.forEach(m => { -%>
+        List<<%- m.poName %>> <%- m.propertyName %>POList = multiFileRefMapper.selectByRefIds(<%- m.tableName %>, <%- m.columnName %>, refIds);
+        Map<String, List<<%- defaultAutoAddressRefPOClassName %>>> <%- m.propertyName %>RefMap = <%- m.propertyName %>POList.stream().collect(Collectors.groupingBy(t -> t.getRefId()));
+        for (<%- className + 'VO' %> result : results) {
+            List<<%- defaultAutoAddressRefPOClassName %>> addressFieldInfoPOList = <%- m.propertyName %>RefMap.get(String.valueOf(result.getId()));
+            result.set<%- util.capFirst(m.propertyName) %>(AddressFieldInfoConvert.toVOs(addressFieldInfoPOList).get(0));
         }
         <%_ })} -%>
 
@@ -2090,7 +2264,7 @@ if (table.modelUniqueIndex) { -%>
             // 返回VO对象
             return result;
         }).collect(Collectors.toList());
-        <%_ if (multiMeta.length > 0 || attachMeta.length > 0) { -%>
+        <%_ if (multiMeta.length > 0 || attachMeta.length > 0 || addressMeta.length > 0) { -%>
         List<<%- defaultStringClassName %>> refIds = records.stream().map(t -> String.valueOf(t.getId())).collect(Collectors.toList());
         <%_ } -%>
         <%_ if (multiMeta.length > 0) { -%>
@@ -2113,6 +2287,16 @@ if (table.modelUniqueIndex) { -%>
         for (<%- className + 'VO' %> result : results) {
             List<<%- defaultMultiFileRefPOClassName %>> attachFieldInfoPOList = <%- m.propertyName %>RefMap.get(String.valueOf(result.getId()));
             result.set<%- util.capFirst(m.propertyName) %>(AttachmentFieldInfoConvert.toVOs(attachFieldInfoPOList));
+        }
+        <%_ })} -%>
+        <%_ if (addressMeta.length > 0) { -%>
+        // 查询地址
+        <%_ addressMeta.forEach(m => { -%>
+        List<<%- m.poName %>> <%- m.propertyName %>POList = <%- m.addressMapper %>.selectByRefIds(<%- m.tableName %>, <%- m.columnName %>, refIds);
+        Map<String, List<<%- defaultAutoAddressRefPOClassName %>>> <%- m.propertyName %>RefMap = <%- m.propertyName %>POList.stream().collect(Collectors.groupingBy(t -> t.getRefId()));
+        for (<%- className + 'VO' %> result : results) {
+            List<<%- defaultAutoAddressRefPOClassName %>> addressFieldInfoPOList = <%- m.propertyName %>RefMap.get(String.valueOf(result.getId()));
+            result.set<%- util.capFirst(m.propertyName) %>(AddressFieldInfoConvert.toVOs(addressFieldInfoPOList).get(0));
         }
         <%_ })} -%>
 
@@ -2345,7 +2529,7 @@ if (table.modelUniqueIndex) { -%>
                 // 返回VO对象
                 return result;
             }).collect(Collectors.toList());
-            <%_ if (multiMeta.length > 0 || attachMeta.length > 0) { -%>
+            <%_ if (multiMeta.length > 0 || attachMeta.length > 0 || addressMeta.length > 0) { -%>
             List<<%- defaultStringClassName %>> refIds = records.stream().map(t -> String.valueOf(t.getId())).collect(Collectors.toList());
             <%_ } -%>
             <%_ if (multiMeta.length > 0) { -%>
@@ -2367,6 +2551,16 @@ if (table.modelUniqueIndex) { -%>
             for (<%- className + 'VO' %> result : results) {
                 List<<%- defaultMultiFileRefPOClassName %>> attachFieldInfoPOList = <%- m.propertyName %>RefMap.get(String.valueOf(result.getId()));
                 result.set<%- util.capFirst(m.propertyName) %>(AttachmentFieldInfoConvert.toVOs(attachFieldInfoPOList));
+            }
+            <%_ })} -%>
+            <%_ if (addressMeta.length > 0) { -%>
+            // 查询地址
+            <%_ addressMeta.forEach(m => { -%>
+            List<<%- m.poName %>> <%- m.propertyName %>POList = <%- m.addressMapper %>.selectByRefIds(<%- m.tableName %>, <%- m.columnName %>, refIds);
+            Map<String, List<<%- defaultAutoAddressRefPOClassName %>>> <%- m.propertyName %>RefMap = <%- m.propertyName %>POList.stream().collect(Collectors.groupingBy(t -> t.getRefId()));
+            for (<%- className + 'VO' %> result : results) {
+                List<<%- defaultAutoAddressRefPOClassName %>> addressFieldInfoPOList = <%- m.propertyName %>RefMap.get(String.valueOf(result.getId()));
+                result.set<%- util.capFirst(m.propertyName) %>(AddressFieldInfoConvert.toVOs(addressFieldInfoPOList).get(0));
             }
             <%_ })} -%>
 
@@ -2417,6 +2611,14 @@ if (table.modelUniqueIndex) { -%>
         result.set<%- util.capFirst(m.propertyName) %>(<%- m.propertyName %>Attachments);
         <%_ })} -%>
 
+        <%_ if (addressMeta.length > 0) { -%>
+        // 查询地址
+        <%_ addressMeta.forEach(m => { -%>
+        List<<%- defaultAutoAddressRefPOClassName %>> <%- m.propertyName %>POList = <%- m.addressMapper %>.selectByRefId(<%- m.tableName %>, <%- m.columnName %>, String.valueOf(record.getId()));
+        List<<%- defaultAddressFieldInfoClassName %>> <%- m.propertyName %>Address = <%- m.propertyName %>POList.stream().map(AddressFieldInfoConvert::toVO).collect(Collectors.toList());
+        result.set<%- util.capFirst(m.propertyName) %>(<%- m.propertyName %>Address.get(0));
+        <%_ })} -%>
+
         // 执行预留后置事件
         <%- classNameLower %>Plugin.<%- 'afterOnAdvanceListOneQuery' %>(result, "advanceListOne", context);
 
@@ -2461,7 +2663,7 @@ if (table.modelUniqueIndex) { -%>
             return result;
 
         }).collect(Collectors.toList());
-        <%_ if (multiMeta.length > 0 || attachMeta.length > 0) { -%>
+        <%_ if (multiMeta.length > 0 || attachMeta.length > 0 || addressMeta.length > 0) { -%>
         List<<%- defaultStringClassName %>> refIds = records.stream().map(t -> String.valueOf(t.getId())).collect(Collectors.toList());
         <%_ } -%>
         <%_ if (multiMeta.length > 0) { -%>
@@ -2483,6 +2685,16 @@ if (table.modelUniqueIndex) { -%>
         for (<%- className + 'VO' %> result : results) {
             List<<%- defaultMultiFileRefPOClassName %>> attachFieldInfoPOList = <%- m.propertyName %>RefMap.get(String.valueOf(result.getId()));
             result.set<%- util.capFirst(m.propertyName) %>(AttachmentFieldInfoConvert.toVOs(attachFieldInfoPOList));
+        }
+        <%_ })} -%>
+        <%_ if (addressMeta.length > 0) { -%>
+        // 查询地址
+        <%_ addressMeta.forEach(m => { -%>
+        List<<%- m.poName %>> <%- m.propertyName %>POList = <%- m.addressMapper %>.selectByRefIds(<%- m.tableName %>, <%- m.columnName %>, refIds);
+        Map<String, List<<%- defaultAutoAddressRefPOClassName %>>> <%- m.propertyName %>RefMap = <%- m.propertyName %>POList.stream().collect(Collectors.groupingBy(t -> t.getRefId()));
+        for (<%- className + 'VO' %> result : results) {
+            List<<%- defaultAutoAddressRefPOClassName %>> addressFieldInfoPOList = <%- m.propertyName %>RefMap.get(String.valueOf(result.getId()));
+            result.set<%- util.capFirst(m.propertyName) %>(AddressFieldInfoConvert.toVOs(addressFieldInfoPOList).get(0));
         }
         <%_ })} -%>
 
@@ -2666,6 +2878,14 @@ if (table.modelUniqueIndex) { -%>
             // 保存主表人员部门多选记录
             if (CollUtil.isNotEmpty(record.get<%- util.capFirst(m.propertyName) %>())) {
                 <%- m.multiMapper %>.batchSave(<%- m.tableName %>, <%- m.columnName %>, form.get<%- util.capFirst(m.propertyName) %>(), String.valueOf(record.getId()));
+            }
+            <%_ })} -%>
+
+            <%_ if (addressMeta.length > 0) {
+            addressMeta.forEach(m => { -%>
+            // 保存主表地址
+            if (record.get<%- util.capFirst(m.propertyName) %>() != null) {
+                <%- m.addressMapper %>.save(<%- m.tableName %>, <%- m.columnName %>, form.get<%- util.capFirst(m.propertyName) %>(), String.valueOf(record.getId()));
             }
             <%_ })} -%>
 
@@ -3123,6 +3343,14 @@ if (table.modelUniqueIndex) { -%>
             if (CollUtil.isNotEmpty(dto.get<%- util.capFirst(m.propertyName) %>())) {
                 <%- m.multiMapper %>.batchSave(<%- m.tableName %>, <%- m.columnName %>, dto.get<%- util.capFirst(m.propertyName) %>(), String.valueOf(record.getId()));
             }
+        <%_ })} -%>
+
+        <%_ if (addressMeta.length > 0) {
+        addressMeta.forEach(m => { -%>
+        // 保存主表地址
+        if (record.get<%- util.capFirst(m.propertyName) %>() != null) {
+            <%- m.multiMapper %>.save(<%- m.tableName %>, <%- m.columnName %>, form.get<%- util.capFirst(m.propertyName) %>(), String.valueOf(record.getId()));
+        }
         <%_ })} -%>
         } else {
 

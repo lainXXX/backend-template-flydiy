@@ -21,13 +21,13 @@ import java.util.List;
 public interface AutoAddressRefMapper extends BaseMapper<AutoAddressRefPO> {
 
     /**
-    * 保存地址信息
-    *
-    * @param tableName 表名
-    * @param fieldName 字段名
-    * @param address 地址对象
-    * @param refId 关联的主表ID
-    */
+     * 保存地址信息
+     *
+     * @param tableName 表名
+     * @param fieldName 字段名
+     * @param address 地址对象
+     * @param refId 关联的主表ID
+     */
     default void save(String tableName, String fieldName, AddressFieldInfo address, String refId) {
         AutoAddressRefPO dataPO = new AutoAddressRefPO();
         dataPO.setId(IdUtil.simpleUUID());
@@ -49,13 +49,13 @@ public interface AutoAddressRefMapper extends BaseMapper<AutoAddressRefPO> {
     }
 
     /**
-    * 根据关联ID查询附件信息
-    *
-    * @param tableName 表名
-    * @param fieldName 字段名
-    * @param refId 关联的主表ID
-    * @return PO对象列表
-    */
+     * 根据关联ID查询地址信息
+     *
+     * @param tableName 表名
+     * @param fieldName 字段名
+     * @param refId 关联的主表ID
+     * @return PO对象列表
+     */
     default List<AutoAddressRefPO> selectByRefId(String tableName, String fieldName, String refId) {
         LambdaQueryWrapper<AutoAddressRefPO> wrapper = Wrappers.lambdaQuery(AutoAddressRefPO.class)
             .eq(AutoAddressRefPO::getTableName, tableName)
@@ -66,13 +66,13 @@ public interface AutoAddressRefMapper extends BaseMapper<AutoAddressRefPO> {
         }
 
     /**
-    * 根据关联ID批量查询地址信息
-    *
-    * @param tableName 表名
-    * @param fieldName 字段名
-    * @param refIds 关联的主表ID集合
-    * @return PO对象列表
-    */
+     * 根据关联ID批量查询地址信息
+     *
+     * @param tableName 表名
+     * @param fieldName 字段名
+     * @param refIds 关联的主表ID集合
+     * @return PO对象列表
+     */
     default List<AutoAddressRefPO> selectByRefIds(String tableName, String fieldName, List<String> refIds) {
         LambdaQueryWrapper<AutoAddressRefPO> wrapper = Wrappers.lambdaQuery(AutoAddressRefPO.class)
             .eq(AutoAddressRefPO::getTableName, tableName)
@@ -83,13 +83,12 @@ public interface AutoAddressRefMapper extends BaseMapper<AutoAddressRefPO> {
         }
 
     /**
-    * 根据关联ID删除
-    *
-    * @param tableName 表名
-    * @param fieldName 字段名
-    * @param refId 关联的主表ID
-    * @return PO对象列表
-    */
+     * 根据关联ID删除
+     *
+     * @param fieldName 字段名
+     * @param refId 关联的主表ID
+     * @return PO对象列表
+     */
     default int deleteByRefId(String tableName, String fieldName, String refId) {
         LambdaQueryWrapper<AutoAddressRefPO> wrapper = Wrappers.lambdaQuery(AutoAddressRefPO.class)
             .eq(AutoAddressRefPO::getTableName, tableName)
@@ -100,13 +99,13 @@ public interface AutoAddressRefMapper extends BaseMapper<AutoAddressRefPO> {
         }
 
     /**
-    * 根据引用ID批量删除
-    *
-    * @param tableName 表名
-    * @param fieldName 字段名
-    * @param refIds 关联的主表ID集合
-    * @return PO对象列表
-    */
+     * 根据关联ID批量删除
+     *
+     * @param tableName 表名
+     * @param fieldName 字段名
+     * @param refIds 关联的主表ID集合
+     * @return PO对象列表
+     */
     default int deleteByRefIds(String tableName, String fieldName, List<String> refIds) {
         LambdaQueryWrapper<AutoAddressRefPO> wrapper = Wrappers.lambdaQuery(AutoAddressRefPO.class)
             .eq(AutoAddressRefPO::getTableName, tableName)
