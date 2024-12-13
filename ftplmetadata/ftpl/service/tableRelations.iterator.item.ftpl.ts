@@ -445,7 +445,7 @@ export class TableRelationIteratorItemFtpl extends MainIteratorItemHandler<Model
         let enableDeptMulti = false;
         let enableOptionMulti = false;
         let hasAttachmentField = false;
-        let enableAutoAddress =false;
+        let hasAddressField =false;
         let slaveMultiMetaRecord: Record<string, StaffDeptMulti_6_0[]> = {};
         let slaveAttachMetaRecord: Record<string, AttachmentField_6_0[]> = {};
         let slaveAddressMetaRecord: Record<string, AutoAddressField_6_0[]> = {};
@@ -511,9 +511,8 @@ export class TableRelationIteratorItemFtpl extends MainIteratorItemHandler<Model
                         autoAddress.varName = util.uncapFirst(child.code) + util.capFirst(child.relationField.fieldName) + util.toCamelCase(field.columnName, true) + 'Address';
                         autoAddress.addressMapper = 'autoAddressRefMapper';
                         autoAddress.poName = 'AutoAddressRefPO';
-                        // autoAddress.attachField = "fileId";
                         slaveAddressMeta.push(autoAddress);
-                        enableAutoAddress = true;
+                        hasAddressField = true;
                     }
                 });
                 if (slaveMultiMeta && slaveMultiMeta.length > 0) {
@@ -588,9 +587,8 @@ export class TableRelationIteratorItemFtpl extends MainIteratorItemHandler<Model
                 autoAddress.varName = util.toCamelCase(field.columnName, false) + 'Address';
                 autoAddress.addressMapper = 'autoAddressRefMapper';
                 autoAddress.poName = 'AutoAddressRefPO';
-                // autoAddress.attachField = "fileId";
                 addressMeta.push(autoAddress);
-                enableAutoAddress = true;
+                hasAddressField = true;
             }
         })
         if (enableStaffMulti) {
@@ -611,7 +609,7 @@ export class TableRelationIteratorItemFtpl extends MainIteratorItemHandler<Model
             tableRelationServiceImports.push(`import ${projectInfo.basePackage}.auto.pojo.common.*;`);
             tableRelationServiceImports.push(`import ${projectInfo.basePackage}.auto.convert.system.AttachmentFieldInfoConvert;`);
         }
-        if (enableAutoAddress) {
+        if (hasAddressField) {
             tableRelationServiceImports.push(`import ${projectInfo.basePackage}.auto.dao.AutoAddressRefMapper;`);
             tableRelationServiceImports.push(`import ${projectInfo.basePackage}.auto.pojo.po.AutoAddressRefPO;`);
             tableRelationServiceImports.push(`import ${projectInfo.basePackage}.auto.pojo.common.AddressFieldInfo;`);
@@ -633,7 +631,7 @@ export class TableRelationIteratorItemFtpl extends MainIteratorItemHandler<Model
                 enableStaffMulti: enableStaffMulti,
                 enableDeptMulti: enableDeptMulti,
                 enableOptionMulti: enableOptionMulti,
-                enableAutoAddress: enableAutoAddress,
+                hasAddressField: hasAddressField,
                 attachMeta: attachMeta,
                 addressMeta: addressMeta,
                 hasAttachmentField: hasAttachmentField,
@@ -684,11 +682,11 @@ export class TableRelationIteratorItemFtpl extends MainIteratorItemHandler<Model
             tableRelationServiceRuleImports.push(`import ${projectInfo.basePackage}.auto.pojo.common.*;`);
             tableRelationServiceRuleImports.push(`import ${projectInfo.basePackage}.auto.convert.system.AttachmentFieldInfoConvert;`);
         }
-        if (enableAutoAddress) {
-            tableRelationServiceImports.push(`import ${projectInfo.basePackage}.auto.dao.AutoAddressRefMapper;`);
-            tableRelationServiceImports.push(`import ${projectInfo.basePackage}.auto.pojo.po.AutoAddressRefPO;`);
-            tableRelationServiceImports.push(`import ${projectInfo.basePackage}.auto.pojo.common.AddressFieldInfo;`);
-            tableRelationServiceImports.push(`import ${projectInfo.basePackage}.auto.convert.system.AddressFieldInfoConvert;`);
+        if (hasAddressField) {
+            tableRelationServiceRuleImports.push(`import ${projectInfo.basePackage}.auto.dao.AutoAddressRefMapper;`);
+            tableRelationServiceRuleImports.push(`import ${projectInfo.basePackage}.auto.pojo.po.AutoAddressRefPO;`);
+            tableRelationServiceRuleImports.push(`import ${projectInfo.basePackage}.auto.pojo.common.AddressFieldInfo;`);
+            tableRelationServiceRuleImports.push(`import ${projectInfo.basePackage}.auto.convert.system.AddressFieldInfoConvert;`);
         }
         tableRelationServiceRuleImports.push(`import cn.hutool.core.util.ObjectUtil;`);
         tableRelationServiceRuleImports.push(`import cn.hutool.core.util.StrUtil;`);
@@ -716,7 +714,7 @@ export class TableRelationIteratorItemFtpl extends MainIteratorItemHandler<Model
                 enableDeptMulti: enableDeptMulti,
                 enableOptionMulti: enableOptionMulti,
                 hasAttachmentField: hasAttachmentField,
-                enableAutoAddress: enableAutoAddress,
+                hasAddressField: hasAddressField,
                 attachMeta: attachMeta,
                 addressMeta: addressMeta,
                 util: util,
@@ -880,6 +878,9 @@ export class TableRelationIteratorItemFtpl extends MainIteratorItemHandler<Model
                 tableRelationUtilImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.basics.rule.${util.capFirst(tableClassNamePrefix + child.code)}QueryRule;`);
                 tableRelationUtilImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.master.${className}Query.${util.capFirst(className)}${util.capFirst(child.code)}Query;`);
             })
+        }
+        if (hasAddressField) {
+            tableRelationUtilImports.push(`import ${projectInfo.basePackage}.auto.pojo.common.AddressFieldInfo;`);
         }
 
         let utilClassName = className + 'SearchUtil';

@@ -441,7 +441,6 @@ export class TableServiceIteratorItemFtpl extends MainIteratorItemHandler<Model_
                 address.varName = util.toCamelCase(field.columnName, false) + 'Address';
                 address.addressMapper = 'autoAddressRefMapper';
                 address.poName = 'AutoAddressRefPO';
-                // address.attachField = "fileId";
                 addressMeta.push(address);
                 hasAddressField = true;
             }
@@ -666,6 +665,9 @@ export class TableServiceIteratorItemFtpl extends MainIteratorItemHandler<Model_
             if (hasAttachmentField) {
                 searchUtilImprots.push(`import ${projectInfo.basePackage}.auto.pojo.po.MultiFileRefPO;`);
             }
+        }
+        if (hasAddressField) {
+            searchUtilImprots.push(`import ${projectInfo.basePackage}.auto.pojo.common.AddressFieldInfo;`);
         }
         // util
         await fs.writeFile(`${autoSourceBasePath}/util/${className}SearchUtil.java`, await ejs.render(
