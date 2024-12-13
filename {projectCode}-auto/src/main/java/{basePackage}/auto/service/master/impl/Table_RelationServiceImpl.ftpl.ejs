@@ -14,6 +14,8 @@ const defaultProcessStartedResultDTOClassName = 'ProcessStartedResultDTO';
 const defaultProcessNodeModelActionPermsDTOClassName = 'ProcessNodeModelActionPermsDTO';
 const defaultAttachmentFieldInfoClassName = 'AttachmentFieldInfo';
 const defaultMultiFileRefPOClassName = 'MultiFileRefPO';
+const defaultAddressFieldInfoClassName = 'AddressFieldInfo';
+const defaultAutoAddressRefPOClassName = 'AutoAddressRefPO';
 
 const listVOClassName = className + 'ListVO';
 const pageListVOClassName = className + 'PageListVO';
@@ -149,6 +151,11 @@ let optimisticLockType = null
     private MultiFileRefMapper multiFileRefMapper;
 
 <%_ } -%>
+<%_ if (hasAddressField) { -%>
+    @Resource
+    private AutoAddressRefMapper autoAddressRefMapper;
+
+<%_ } -%>
     @Resource
     private IExcelDictHandler excelDictHandler;
 
@@ -224,6 +231,13 @@ let optimisticLockType = null
             multiFileRefMapper.batchSave(<%- m.tableName %>, <%- m.columnName %>, form.get<%- util.capFirst(m.propertyName) %>(), String.valueOf(masterRecord.getId()));
         }
 <%_ })} -%>
+<%_ if (addressMeta.length > 0) { -%>
+        // 保存地址
+    <%_ addressMeta.forEach(m => { -%>
+        if (form.get<%- util.capFirst(m.propertyName) %>() != null) {
+        <%- m.addressMapper %>.save(<%- m.tableName %>, <%- m.columnName %>, form.get<%- util.capFirst(m.propertyName) %>(), String.valueOf(masterRecord.getId()));
+        }
+<%_ })} -%>
 <%_ if (table.extendJson && table.extendJson.enableAuditLog) {-%>
         // 发送审计事件
         <%- masterClassPOName %> finalMasterRecord = masterRecord;
@@ -295,6 +309,14 @@ table.children.forEach(child => {
                 <%_ slaveAttachMetaRecord[child.code].forEach(m => { -%>
                 if (CollUtil.isNotEmpty(slaveForm.get<%- util.capFirst(m.propertyName) %>())) {
                     multiFileRefMapper.batchSave(<%- m.tableName %>, <%- m.columnName %>, slaveForm.get<%- util.capFirst(m.propertyName) %>(), String.valueOf(slavePO.getId()));
+                }
+                <%_ })} -%>
+                <%_ if (slaveAddressMetaRecord != null && slaveAddressMetaRecord[child.code] != null && slaveAddressMetaRecord[child.code].length > 0) { -%>
+
+                // 保存地址
+                <%_ slaveAddressMetaRecord[child.code].forEach(m => { -%>
+                if (slaveForm.get<%- util.capFirst(m.propertyName) %>() != null) {
+                    <%- m.addressMapper %>.save(<%- m.tableName %>, <%- m.columnName %>, slaveForm.get<%- util.capFirst(m.propertyName) %>(), String.valueOf(slavePO.getId()));
                 }
                 <%_ })} -%>
             }
@@ -416,6 +438,18 @@ table.children.forEach(child => {
             }
         }
         <%_ })} -%>
+        <%_ if (addressMeta.length > 0) {
+            addressMeta.forEach(m => { -%>
+        if (form.get<%- util.capFirst(m.propertyName) %>() == null) {
+            // 删除地址
+            <%- m.addressMapper %>.deleteByRefId(<%- m.tableName %>, <%- m.columnName %>, String.valueOf(form.getId()));
+        } else {
+            // 删除地址
+            <%- m.addressMapper %>.deleteByRefId(<%- m.tableName %>, <%- m.columnName %>, String.valueOf(form.getId()));
+            // 保存地址
+            <%- m.addressMapper %>.save(<%- m.tableName %>, <%- m.columnName %>, form.get<%- util.capFirst(m.propertyName) %>(), String.valueOf(masterRecord.getId()));
+        }
+        <%_ })} -%>
 <%_ if (table.extendJson && table.extendJson.enableAuditLog) { -%>
         // 发送审计事件，做数据对比
         <%- masterClassPOName %> finalMasterRecord = masterRecord;
@@ -505,6 +539,14 @@ table.children.forEach(child => {
                         multiFileRefMapper.batchSave(<%- m.tableName %>, <%- m.columnName %>, slaveForm.get<%- util.capFirst(m.propertyName) %>(), String.valueOf(slavePO.getId()));
                     }
                     <%_ })} -%>
+                    <%_ if (slaveAddressMetaRecord != null && slaveAddressMetaRecord[child.code] != null && slaveAddressMetaRecord[child.code].length > 0) { -%>
+
+                    // 保存地址
+                    <%_ slaveAddressMetaRecord[child.code].forEach(m => { -%>
+                    if (slaveForm.get<%- util.capFirst(m.propertyName) %>() != null) {
+                        <%- m.addressMapper %>.save(<%- m.tableName %>, <%- m.columnName %>, slaveForm.get<%- util.capFirst(m.propertyName) %>(), String.valueOf(slavePO.getId()));
+                    }
+                    <%_ })} -%>
                 } else {
                 <%_ if (child.extendJson && slaveTableInfo.child.extendJson.enableAuditLog) {-%>
                 <%_ if (child.modelConfig && child.modelConfig.enableLogicDelete) { -%>
@@ -560,6 +602,18 @@ table.children.forEach(child => {
                         }
                     }
                     <%_ })} -%>
+                    <%_ if (slaveAddressMetaRecord != null && slaveAddressMetaRecord[child.code] != null && slaveAddressMetaRecord[child.code].length > 0) {
+                        slaveAddressMetaRecord[child.code].forEach(m => { -%>
+                    if (slaveForm.get<%- util.capFirst(m.propertyName) %>() == null) {
+                        // 删除地址
+                        <%- m.addressMapper %>.deleteByRefId(<%- m.tableName %>, <%- m.columnName %>, String.valueOf(form.getId()));
+                    } else {
+                        // 删除地址
+                        <%- m.addressMapper %>.deleteByRefId(<%- m.tableName %>, <%- m.columnName %>, String.valueOf(form.getId()));
+                        // 保存地址
+                        <%- m.addressMapper %>.save(<%- m.tableName %>, <%- m.columnName %>, form.get<%- util.capFirst(m.propertyName) %>(), String.valueOf(slavePO.getId()));
+                    }
+                    <%_ })} -%>
                 }
 
                 currentNeedSavedIds.add(slavePO.getId());
@@ -595,6 +649,11 @@ table.children.forEach(child => {
                     // 删除从表附件
                         <%_ slaveAttachMetaRecord[child.code].forEach(m => { -%>
                     multiFileRefMapper.deleteByRefId(<%- m.tableName %>, <%- m.columnName %>, String.valueOf(po.getId()));
+                    <%_ })} -%>
+                    <%_ if (slaveAddressMetaRecord != null && slaveAddressMetaRecord[child.code] != null && slaveAddressMetaRecord[child.code].length > 0) { -%>
+                    // 删除从表地址
+                        <%_ slaveAddressMetaRecord[child.code].forEach(m => { -%>
+                    <%- m.addressMapper %>.deleteByRefId(<%- m.tableName %>, <%- m.columnName %>, String.valueOf(po.getId()));
                     <%_ })} -%>
                     <%_ if (child.extendJson && child.extendJson.enableAuditLog) { -%>
                     // 发送审计事件，做数据对比
@@ -638,6 +697,11 @@ table.children.forEach(child => {
                     // 删除从表附件
                 <%_ slaveAttachMetaRecord[child.code].forEach(m => { -%>
                     multiFileRefMapper.deleteByRefId(<%- m.tableName %>, <%- m.columnName %>, String.valueOf(po.getId()));
+                <%_ })} -%>
+                <%_ if (slaveAddressMetaRecord != null && slaveAddressMetaRecord[child.code] != null && slaveAddressMetaRecord[child.code].length > 0) { -%>
+                    // 删除从表地址
+                <%_ slaveAddressMetaRecord[child.code].forEach(m => { -%>
+                    <%- m.addressMapper %>.deleteByRefId(<%- m.tableName %>, <%- m.columnName %>, String.valueOf(po.getId()));
                 <%_ })} -%>
                 <%_ if (child.extendJson && child.extendJson.enableAuditLog) { -%>
                 // 发送审计事件，做数据对比
@@ -729,6 +793,13 @@ if (b) { -%>
             }
 
             <%_ })} -%>
+            <%_ if (addressMeta.length > 0) { -%>
+            // 保存地址
+            <%_ addressMeta.forEach(m => { -%>
+                if (form.get<%- util.capFirst(m.propertyName) %>() != null) {
+                <%- m.addressMapper %>.save(<%- m.tableName %>, <%- m.columnName %>, form.get<%- util.capFirst(m.propertyName) %>(), String.valueOf(masterRecord.getId()));
+                }
+            <%_ })} -%>
             <%_ if (table.extendJson && table.extendJson.enableAuditLog) {-%>
             // 发送审计事件
             <%- masterClassPOName %> finalMasterRecord = masterRecord;
@@ -800,6 +871,13 @@ table.children.forEach(child => {
                     <%_ slaveAttachMetaRecord[child.code].forEach(m => { -%>
                     if (CollUtil.isNotEmpty(slaveForm.get<%- util.capFirst(m.propertyName) %>())) {
                         multiFileRefMapper.batchSave(<%- m.tableName %>, <%- m.columnName %>, slaveForm.get<%- util.capFirst(m.propertyName) %>(), String.valueOf(slavePO.getId()));
+                    }
+                    <%_ })} -%>
+                    <%_ if (slaveAddressMetaRecord != null && slaveAddressMetaRecord[child.code] != null && slaveAddressMetaRecord[child.code].length > 0) { -%>
+                    // 保存地址
+                    <%_ slaveAddressMetaRecord[child.code].forEach(m => { -%>
+                    if (slaveForm.get<%- util.capFirst(m.propertyName) %>() != null) {
+                        <%- m.addressMapper %>.save(<%- m.tableName %>, <%- m.columnName %>, slaveForm.get<%- util.capFirst(m.propertyName) %>(), String.valueOf(slavePO.getId()));
                     }
                     <%_ })} -%>
                 }
@@ -880,6 +958,18 @@ table.children.forEach(child => {
                 if (CollUtil.isNotEmpty(insertAttachList)) {
                     multiFileRefMapper.batchSave(<%- m.tableName %>, <%- m.columnName %>, insertAttachList, String.valueOf(masterRecord.getId()));
                 }
+            }
+            <%_ })} -%>
+            <%_ if (addressMeta.length > 0) {
+                addressMeta.forEach(m => { -%>
+            if (form.get<%- util.capFirst(m.propertyName) %>() == null) {
+                // 删除地址
+                <%- m.addressMapper %>.deleteByRefId(<%- m.tableName %>, <%- m.columnName %>, String.valueOf(form.getId()));
+            } else {
+                // 删除地址
+                <%- m.addressMapper %>.deleteByRefId(<%- m.tableName %>, <%- m.columnName %>, String.valueOf(form.getId()));
+                // 保存地址
+                <%- m.addressMapper %>.save(<%- m.tableName %>, <%- m.columnName %>, form.get<%- util.capFirst(m.propertyName) %>(), String.valueOf(masterRecord.getId()));
             }
             <%_ })} -%>
             <%_ if (table.extendJson && table.extendJson.enableAuditLog) {-%>
@@ -973,6 +1063,14 @@ table.children.forEach(child => {
                             multiFileRefMapper.batchSave(<%- m.tableName %>, <%- m.columnName %>, slaveForm.get<%- util.capFirst(m.propertyName) %>(), String.valueOf(slavePO.getId()));
                         }
                     <%_ })} -%>
+                    <%_ if (slaveAddressMetaRecord != null && slaveAddressMetaRecord[child.code] != null && slaveAddressMetaRecord[child.code].length > 0) { -%>
+
+                        // 保存从表地址
+                        <%_ slaveAddressMetaRecord[child.code].forEach(m => { -%>
+                        if (slaveForm.get<%- util.capFirst(m.propertyName) %>() != null) {
+                            <%- m.addressMapper %>.save(<%- m.tableName %>, <%- m.columnName %>, slaveForm.get<%- util.capFirst(m.propertyName) %>(), String.valueOf(slavePO.getId()));
+                        }
+                    <%_ })} -%>
                     } else {
                     <%_ if (child.extendJson && child.extendJson.enableAuditLog) {-%>
                     <%_ if (child.modelConfig && child.modelConfig.enableLogicDelete) { -%>
@@ -1029,6 +1127,18 @@ table.children.forEach(child => {
                             }
                         }
                         <%_ })} -%>
+                        <%_ if (slaveAddressMetaRecord != null && slaveAddressMetaRecord[child.code] != null && slaveAddressMetaRecord[child.code].length > 0) {
+                            slaveAddressMetaRecord[child.code].forEach(m => { -%>
+                        if (slaveForm.get<%- util.capFirst(m.propertyName) %>() == null) {
+                            // 删除地址
+                            <%- m.addressMapper %>.deleteByRefId(<%- m.tableName %>, <%- m.columnName %>, String.valueOf(form.getId()));
+                        } else {
+                            // 删除地址
+                            <%- m.addressMapper %>.deleteByRefId(<%- m.tableName %>, <%- m.columnName %>, String.valueOf(form.getId()));
+                            // 保存地址
+                            <%- m.addressMapper %>.save(<%- m.tableName %>, <%- m.columnName %>, form.get<%- util.capFirst(m.propertyName) %>(), String.valueOf(slavePO.getId()));
+                        }
+                        <%_ })} -%>
                     }
 
                     currentNeedSavedIds.add(slavePO.getId());
@@ -1075,6 +1185,12 @@ table.children.forEach(child => {
                     List<<%- defaultStringClassName %>> attachRefIds = <%- util.uncapFirst(slaveName) %>Ids.stream().map(String::valueOf).collect(Collectors.toList());
                         <%_ slaveAttachMetaRecord[child.code].forEach(m => { -%>
                     multiFileRefMapper.deleteByRefIds(<%- m.tableName %>, <%- m.columnName %>, attachRefIds);
+                    <%_ })} -%>
+                    <%_ if (slaveAddressMetaRecord != null && slaveAddressMetaRecord[child.code] != null && slaveAddressMetaRecord[child.code].length > 0) { -%>
+                    // 删除从表地址
+                    List<<%- defaultStringClassName %>> addressRefIds = <%- util.uncapFirst(slaveName) %>Ids.stream().map(String::valueOf).collect(Collectors.toList());
+                        <%_ slaveAddressMetaRecord[child.code].forEach(m => { -%>
+                    <%- m.addressMapper %>.deleteByRefId(<%- m.tableName %>, <%- m.columnName %>, String.valueOf(addressRefIds));
                     <%_ })} -%>
                 }
 <%_ });} -%>
@@ -1158,6 +1274,13 @@ table.children.forEach(child => {
                 multiFileRefMapper.batchSave(<%- m.tableName %>, <%- m.columnName %>, form.get<%- util.capFirst(m.propertyName) %>(), String.valueOf(masterRecord.getId()));
             }
         <%_ })} -%>
+        <%_ if (addressMeta.length > 0) { -%>
+            // 保存地址
+            <%_ addressMeta.forEach(m => { -%>
+            if (form.get<%- util.capFirst(m.propertyName) %>() != null) {
+            <%- m.addressMapper %>.save(<%- m.tableName %>, <%- m.columnName %>, form.get<%- util.capFirst(m.propertyName) %>(), String.valueOf(masterRecord.getId()));
+            }
+        <%_ })} -%>
 <%# 一对多的主从关系 -%>
 <%_ if (table.children && table.children.length > 0) {
 table.children.forEach(child => {
@@ -1216,6 +1339,14 @@ table.children.forEach(child => {
                     if (CollUtil.isNotEmpty(slaveForm.get<%- util.capFirst(m.propertyName) %>())) {
                         multiFileRefMapper.batchSave(<%- m.tableName %>, <%- m.columnName %>, slaveForm.get<%- util.capFirst(m.propertyName) %>(), String.valueOf(slavePO.getId()));
                     }
+                <%_ })} -%>
+                <%_ if (slaveAddressMetaRecord != null && slaveAddressMetaRecord[child.code] != null && slaveAddressMetaRecord[child.code].length > 0) { -%>
+
+                // 保存从表地址
+                <%_ slaveAddressMetaRecord[child.code].forEach(m => { -%>
+                if (slaveForm.get<%- util.capFirst(m.propertyName) %>() != null) {
+                    <%- m.addressMapper %>.save(<%- m.tableName %>, <%- m.columnName %>, slaveForm.get<%- util.capFirst(m.propertyName) %>(), String.valueOf(slavePO.getId()));
+                }
                 <%_ })} -%>
                 }
             }
@@ -1326,6 +1457,18 @@ table.children.forEach(child => {
                 }
             }
             <%_ })} -%>
+            <%_ if (addressMeta.length > 0) {
+                addressMeta.forEach(m => { -%>
+            if (form.get<%- util.capFirst(m.propertyName) %>() == null) {
+                // 删除地址
+                <%- m.addressMapper %>.deleteByRefId(<%- m.tableName %>, <%- m.columnName %>, String.valueOf(form.getId()));
+            } else {
+                // 删除地址
+                <%- m.addressMapper %>.deleteByRefId(<%- m.tableName %>, <%- m.columnName %>, String.valueOf(form.getId()));
+                // 保存地址
+                <%- m.addressMapper %>.save(<%- m.tableName %>, <%- m.columnName %>, form.get<%- util.capFirst(m.propertyName) %>(), String.valueOf(masterRecord.getId()));
+            }
+            <%_ })} -%>
 <%# 一对多的主从关系 -%>
 <%_ if (table.children && table.children.length > 0) {
 table.children.forEach(child => {
@@ -1400,6 +1543,13 @@ table.children.forEach(child => {
                             multiFileRefMapper.batchSave(<%- m.tableName %>, <%- m.columnName %>, slaveForm.get<%- util.capFirst(m.propertyName) %>(), String.valueOf(slavePO.getId()));
                         }
                     <%_ })} -%>
+                    <%_ if (slaveAddressMetaRecord != null && slaveAddressMetaRecord[child.code] != null && slaveAddressMetaRecord[child.code].length > 0) { -%>
+                        // 保存从表地址
+                        <%_ slaveAddressMetaRecord[child.code].forEach(m => { -%>
+                        if (slaveForm.get<%- util.capFirst(m.propertyName) %>() != null) {
+                            <%- m.addressMapper %>.save(<%- m.tableName %>, <%- m.columnName %>, slaveForm.get<%- util.capFirst(m.propertyName) %>(), String.valueOf(slavePO.getId()));
+                        }
+                    <%_ })} -%>
                     } else {
                         <%- util.uncapFirst(child.code) %>UpdatePOs.add(slavePO);
                         <%_ if (slaveMultiMetaRecord != null && slaveMultiMetaRecord[child.code] != null && slaveMultiMetaRecord[child.code].length > 0) {
@@ -1449,6 +1599,18 @@ table.children.forEach(child => {
                             }
                         }
                         <%_ })} -%>
+                        <%_ if (slaveAddressMetaRecord != null && slaveAddressMetaRecord[child.code] != null && slaveAddressMetaRecord[child.code].length > 0) {
+                            slaveAddressMetaRecord[child.code].forEach(m => { -%>
+                        if (slaveForm.get<%- util.capFirst(m.propertyName) %>() == null) {
+                            // 删除地址
+                            <%- m.addressMapper %>.deleteByRefId(<%- m.tableName %>, <%- m.columnName %>, String.valueOf(form.getId()));
+                        } else {
+                            // 删除地址
+                            <%- m.addressMapper %>.deleteByRefId(<%- m.tableName %>, <%- m.columnName %>, String.valueOf(form.getId()));
+                            // 保存地址
+                            <%- m.addressMapper %>.save(<%- m.tableName %>, <%- m.columnName %>, form.get<%- util.capFirst(m.propertyName) %>(), String.valueOf(slavePO.getId()));
+                        }
+                        <%_ })} -%>
                     }
 
                     currentNeedSavedIds.add(slavePO.getId());
@@ -1492,6 +1654,11 @@ table.children.forEach(child => {
                         <%_ slaveAttachMetaRecord[child.code].forEach(m => { -%>
                         multiFileRefMapper.deleteByRefId(<%- m.tableName %>, <%- m.columnName %>, String.valueOf(po.getId()));
                         <%_ })} -%>
+                        <%_ if (slaveAddressMetaRecord != null && slaveAddressMetaRecord[child.code] != null && slaveAddressMetaRecord[child.code].length > 0) { -%>
+                        // 删除从表地址
+                        <%_ slaveAddressMetaRecord[child.code].forEach(m => { -%>
+                        <%- m.addressMapper %>.deleteByRefId(<%- m.tableName %>, <%- m.columnName %>, String.valueOf(po.getId()));
+                        <%_ })} -%>
                     <%_ } -%>
                     }
                 });
@@ -1527,6 +1694,12 @@ table.children.forEach(child => {
                         multiFileRefMapper.deleteByRefId(<%- m.tableName %>, <%- m.columnName %>, String.valueOf(po.getId()));
                     <%_ })} -%>
                     <%_ } -%>
+                    <%_ if (slaveAddressMetaRecord != null && slaveAddressMetaRecord[child.code] != null && slaveAddressMetaRecord[child.code].length > 0) { -%>
+
+                        // 删除从表地址
+                        <%_ slaveAddressMetaRecord[child.code].forEach(m => { -%>
+                        <%- m.addressMapper %>.deleteByRefId(<%- m.tableName %>, <%- m.columnName %>, String.valueOf(po.getId()));
+                        <%_ })} -%>
                     }
                 });
             }
@@ -1587,6 +1760,12 @@ table.children.forEach(child => {
     <%_ attachMeta.forEach(m => { -%>
         multiFileRefMapper.deleteByRefIds(<%- m.tableName %>, <%- m.columnName %>, attachIds);
     <%_ })} -%>
+    <%_ if (addressMeta.length > 0) { -%>
+        // 删除地址
+        List<<%- defaultStringClassName %>> addressIds = ids.stream().map(t -> String.valueOf(t)).collect(Collectors.toList());
+    <%_ addressMeta.forEach(m => { -%>
+        <%- m.addressMapper %>.deleteByRefIds(<%- m.tableName %>, <%- m.columnName %>, addressIds);
+    <%_ })} -%>
 
 <%_ if (table.children && table.children.length > 0) {
 table.children.forEach(child => {
@@ -1625,6 +1804,21 @@ table.children.forEach(child => {
         if (CollUtil.isNotEmpty(<%- util.uncapFirst(m.varName) %>POList)) {
             List<<%- defaultStringClassName %>> <%- m.propertyName %>RefIds = <%- util.uncapFirst(m.varName) %>POList.stream().map(t -> String.valueOf(t.getId())).collect(Collectors.toList());
             multiFileRefMapper.deleteByRefIds(<%- m.tableName %>, <%- m.columnName %>, <%- m.propertyName %>RefIds);
+        }
+
+    <%_ })} -%>
+    <%_ if (slaveAddressMetaRecord != null && slaveAddressMetaRecord[child.code] != null && slaveAddressMetaRecord[child.code].length > 0) { -%>
+        // 删除从表地址记录
+        <%_ slaveAddressMetaRecord[child.code].forEach(m => { -%>
+        LambdaQueryWrapper<<%- util.capFirst(child.code) + 'PO' %>> <%- util.uncapFirst(m.varName) %>Wrapper = Wrappers.<<%- util.capFirst(child.code) + 'PO' %>>lambdaQuery().in(<%- util.capFirst(child.code) %>PO::get<%- util.capFirst(slaveField) %>, ids);
+            <%_ if (child.modelConfig && child.modelConfig.enableLogicDelete) { -%>
+        List<<%- util.capFirst(child.code) + 'PO' %>> <%- util.uncapFirst(m.varName) %>POList = <%- util.uncapFirst(tableClassNamePrefix + child.code) %>Mapper.logicSelectList(<%- util.uncapFirst(m.varName) %>Wrapper);
+            <%_ } else { -%>
+        List<<%- util.capFirst(child.code) + 'PO' %>> <%- util.uncapFirst(m.varName) %>POList = <%- util.uncapFirst(tableClassNamePrefix + child.code) %>Mapper.selectList(<%- util.uncapFirst(m.varName) %>Wrapper);
+            <%_ } -%>
+        if (CollUtil.isNotEmpty(<%- util.uncapFirst(m.varName) %>POList)) {
+            List<<%- defaultStringClassName %>> <%- m.propertyName %>RefIds = <%- util.uncapFirst(m.varName) %>POList.stream().map(t -> String.valueOf(t.getId())).collect(Collectors.toList());
+            <%- m.addressMapper %>.deleteByRefIds(<%- m.tableName %>, <%- m.columnName %>, <%- m.propertyName %>RefIds);
         }
 
     <%_ })} -%>
@@ -1703,9 +1897,18 @@ table.children.forEach(child => {
         List<<%- defaultAttachmentFieldInfoClassName %>> <%- m.propertyName %>Attachments = <%- util.uncapFirst(m.varName) %>POList.stream().map(AttachmentFieldInfoConvert::toVO).collect(Collectors.toList());
         result.set<%- util.capFirst(m.propertyName) %>(<%- m.propertyName %>Attachments);
 <%_ })} -%>
+<%_ if (addressMeta.length > 0) {
+    addressMeta.forEach(m => { -%>
+        // 查询主表地址
+        List<<%- m.poName %>> <%- util.uncapFirst(m.varName) %>POList = <%- m.addressMapper %>.selectByRefId(<%- m.tableName %>, <%- m.columnName %>, String.valueOf(record.getId()));
+        List<<%- defaultAddressFieldInfoClassName %>> <%- m.propertyName %>Address = <%- util.uncapFirst(m.varName) %>POList.stream().map(AddressFieldInfoConvert::toVO).collect(Collectors.toList());
+        if (CollUtil.isNotEmpty(<%- m.propertyName %>Address)) {
+            result.set<%- util.capFirst(m.propertyName) %>(<%- m.propertyName %>Address.get(0));
+        }
+<%_ })} -%>
 <%_ if (table.children && table.children.length > 0) {
 table.children.forEach(child => {
-    if ((slaveMultiMetaRecord != null && slaveMultiMetaRecord[child.code] != null && slaveMultiMetaRecord[child.code].length > 0) || (slaveAttachMetaRecord != null && slaveAttachMetaRecord[child.code] != null && slaveAttachMetaRecord[child.code].length > 0)) {
+    if ((slaveMultiMetaRecord != null && slaveMultiMetaRecord[child.code] != null && slaveMultiMetaRecord[child.code].length > 0) || (slaveAttachMetaRecord != null && slaveAttachMetaRecord[child.code] != null && slaveAttachMetaRecord[child.code].length > 0) || (slaveAddressMetaRecord != null && slaveAddressMetaRecord[child.code] != null && slaveAddressMetaRecord[child.code].length > 0)) {
         let slaveVO = className + 'FindByIdVO.' + className + 'FindById' + util.capFirst(child.code) + 'VO';
         let slaveName = util.uncapFirst(child.relationField.refModelFieldName) + util.capFirst(child.code) + util.capFirst(child.relationField.fieldName); -%>
         <%_ if(child.relationType == 'RELATION_MS_SLAVE'){ -%>
@@ -1737,6 +1940,23 @@ table.children.forEach(child => {
                 }
             }
             <%_ })} -%>
+
+            <%_ if (slaveAddressMetaRecord != null && slaveAddressMetaRecord[child.code] != null && slaveAddressMetaRecord[child.code].length > 0) {
+            slaveAddressMetaRecord[child.code].forEach(m => { -%>
+
+            // 查询从表地址
+            List<<%- m.poName %>> <%- m.propertyName %>AddressList = <%- m.addressMapper %>.selectByRefIds(<%- m.tableName %>, <%- m.columnName %>, <%- slaveName %>List);
+            if (CollUtil.isNotEmpty(<%- m.propertyName %>AddressList)) {
+                Map<String, List<<%- m.poName %>>> <%- m.propertyName %>RefMap = <%- m.propertyName %>AddressList.stream().collect(Collectors.groupingBy(t -> t.getRefId()));
+                for (<%- slaveVO %> <%- slaveName %>VO : <%- slaveName %>) {
+                    List<<%- defaultAutoAddressRefPOClassName %>> addressFieldInfoPOList = <%- m.propertyName %>RefMap.get(String.valueOf(result.getId()));
+                    if (CollUtil.isNotEmpty(addressFieldInfoPOList)) {
+                        <%- slaveName %>VO.set<%- util.capFirst(m.propertyName) %>(AddressFieldInfoConvert.toVOs(addressFieldInfoPOList).get(0));
+                    }
+                }
+            }
+            <%_ })} -%>
+
         }
         <%_ } else { -%>
         <%- slaveVO %> <%- slaveName %> = result.get<%- util.capFirst(slaveName) %>();
@@ -1757,6 +1977,17 @@ table.children.forEach(child => {
             if (CollUtil.isNotEmpty(<%- m.propertyName %>AttachmentList)) {
                 List<<%- defaultAttachmentFieldInfoClassName %>> <%- m.propertyName %>AttachList = <%- m.propertyName %>AttachmentList.stream().map(AttachmentFieldInfoConvert::toVO).collect(Collectors.toList());
                 <%- slaveName %>.set<%- util.capFirst(m.propertyName) %>(<%- m.propertyName %>AttachList);
+            }
+            <%_ })} -%>
+            <%_ if (slaveAddressMetaRecord != null && slaveAddressMetaRecord[child.code] != null && slaveAddressMetaRecord[child.code].length > 0) {
+            slaveAddressMetaRecord[child.code].forEach(m => { -%>
+
+            List<<%- m.poName %>> <%- m.propertyName %>AddressList = <%- m.addressMapper %>.selectByRefId(<%- m.tableName %>, <%- m.columnName %>, String.valueOf(<%- slaveName %>.getId()));
+            if (CollUtil.isNotEmpty(<%- m.propertyName %>AddressList)) {
+                List<<%- defaultAddressFieldInfoClassName %>> addressFieldInfoList = <%- m.propertyName %>AddressList.stream().map(AddressFieldInfoConvert::toVO).collect(Collectors.toList());
+                if (CollUtil.isNotEmpty(addressFieldInfoList)) {
+                    <%- slaveName %>.set<%- util.capFirst(m.propertyName) %>(addressFieldInfoList.get(0));
+                }
             }
             <%_ })} -%>
         }
@@ -1861,9 +2092,18 @@ table.children.forEach(child => {
                 List<<%- defaultAttachmentFieldInfoClassName %>> <%- m.propertyName %>Attachments = <%- util.uncapFirst(m.varName) %>POList.stream().map(AttachmentFieldInfoConvert::toVO).collect(Collectors.toList());
                 result.set<%- util.capFirst(m.propertyName) %>(<%- m.propertyName %>Attachments);
         <%_ })} -%>
+        <%_ if (addressMeta.length > 0) {
+            addressMeta.forEach(m => { -%>
+                // 查询主表地址
+                List<<%- m.poName %>> <%- util.uncapFirst(m.varName) %>POList = <%- m.addressMapper %>.selectByRefId(<%- m.tableName %>, <%- m.columnName %>, String.valueOf(record.getId()));
+                List<<%- defaultAddressFieldInfoClassName %>> <%- m.propertyName %>Address = <%- util.uncapFirst(m.varName) %>POList.stream().map(AddressFieldInfoConvert::toVO).collect(Collectors.toList());
+                if (CollUtil.isNotEmpty(<%- m.propertyName %>Address)) {
+                    result.set<%- util.capFirst(m.propertyName) %>(<%- m.propertyName %>Address.get(0));
+                }
+        <%_ })} -%>
         <%_ if (table.children && table.children.length > 0) {
         table.children.forEach(child => {
-            if ((slaveMultiMetaRecord != null && slaveMultiMetaRecord[child.code] != null && slaveMultiMetaRecord[child.code].length > 0) || (slaveAttachMetaRecord != null && slaveAttachMetaRecord[child.code] != null && slaveAttachMetaRecord[child.code].length > 0)) {
+            if ((slaveMultiMetaRecord != null && slaveMultiMetaRecord[child.code] != null && slaveMultiMetaRecord[child.code].length > 0) || (slaveAttachMetaRecord != null && slaveAttachMetaRecord[child.code] != null && slaveAttachMetaRecord[child.code].length > 0) || (slaveAddressMetaRecord != null && slaveAddressMetaRecord[child.code] != null && slaveAddressMetaRecord[child.code].length > 0)) {
                 let slaveVO = className + 'FindByIdsVO.' + className + 'FindByIds' + util.capFirst(child.code) + 'VO';
                 let slaveName = util.uncapFirst(child.relationField.refModelFieldName) + util.capFirst(child.code) + util.capFirst(child.relationField.fieldName); -%>
                 <%_ if(child.relationType == 'RELATION_MS_SLAVE'){ -%>
@@ -1895,6 +2135,21 @@ table.children.forEach(child => {
                         }
                     }
                     <%_ })} -%>
+                    <%_ if (slaveAddressMetaRecord != null && slaveAddressMetaRecord[child.code] != null && slaveAddressMetaRecord[child.code].length > 0) {
+                    slaveAddressMetaRecord[child.code].forEach(m => { -%>
+
+                    // 查询从表地址
+                    List<<%- m.poName %>> <%- m.propertyName %>AddressList = <%- m.addressMapper %>.selectByRefIds(<%- m.tableName %>, <%- m.columnName %>, <%- slaveName %>List);
+                    if (CollUtil.isNotEmpty(<%- m.propertyName %>AddressList)) {
+                        Map<String, List<<%- m.poName %>>> <%- m.propertyName %>RefMap = <%- m.propertyName %>AddressList.stream().collect(Collectors.groupingBy(t -> t.getRefId()));
+                        for (<%- slaveVO %> <%- slaveName %>VO : <%- slaveName %>) {
+                            List<<%- defaultAutoAddressRefPOClassName %>> addressFieldInfoPOList = <%- m.propertyName %>RefMap.get(String.valueOf(result.getId()));
+                            if (CollUtil.isNotEmpty(addressFieldInfoPOList)) {
+                                <%- slaveName %>VO.set<%- util.capFirst(m.propertyName) %>(AddressFieldInfoConvert.toVOs(addressFieldInfoPOList).get(0));
+                            }
+                        }
+                    }
+                    <%_ })} -%>
                 }
                 <%_ } else { -%>
                 <%- slaveVO %> <%- slaveName %> = result.get<%- util.capFirst(slaveName) %>();
@@ -1915,6 +2170,17 @@ table.children.forEach(child => {
                     if (CollUtil.isNotEmpty(<%- m.propertyName %>AttachmentList)) {
                         List<<%- defaultAttachmentFieldInfoClassName %>> <%- m.propertyName %>AttachList = <%- m.propertyName %>AttachmentList.stream().map(AttachmentFieldInfoConvert::toVO).collect(Collectors.toList());
                         <%- slaveName %>.set<%- util.capFirst(m.propertyName) %>(<%- m.propertyName %>AttachList);
+                    }
+                    <%_ })} -%>
+                    <%_ if (slaveAddressMetaRecord != null && slaveAddressMetaRecord[child.code] != null && slaveAddressMetaRecord[child.code].length > 0) {
+                    slaveAddressMetaRecord[child.code].forEach(m => { -%>
+
+                    List<<%- m.poName %>> <%- m.propertyName %>AddressList = <%- m.addressMapper %>.selectByRefId(<%- m.tableName %>, <%- m.columnName %>, String.valueOf(<%- slaveName %>.getId()));
+                    if (CollUtil.isNotEmpty(<%- m.propertyName %>AddressList)) {
+                        List<<%- defaultAddressFieldInfoClassName %>> addressFieldInfoList = <%- m.propertyName %>AddressList.stream().map(AddressFieldInfoConvert::toVO).collect(Collectors.toList());
+                        if (CollUtil.isNotEmpty(addressFieldInfoList)) {
+                            <%- slaveName %>.set<%- util.capFirst(m.propertyName) %>(addressFieldInfoList.get(0));
+                        }
                     }
                     <%_ })} -%>
                 }
@@ -2057,9 +2323,18 @@ table.children.forEach(child => {
                     List<<%- defaultAttachmentFieldInfoClassName %>> <%- m.propertyName %>Attachments = <%- util.uncapFirst(m.varName) %>POList.stream().map(AttachmentFieldInfoConvert::toVO).collect(Collectors.toList());
                     result.set<%- util.capFirst(m.propertyName) %>(<%- m.propertyName %>Attachments);
             <%_ })} -%>
+            <%_ if (addressMeta.length > 0) {
+                addressMeta.forEach(m => { -%>
+                        // 查询主表地址
+                        List<<%- m.poName %>> <%- util.uncapFirst(m.varName) %>POList = <%- m.addressMapper %>.selectByRefId(<%- m.tableName %>, <%- m.columnName %>, String.valueOf(record.getId()));
+                        List<<%- defaultAddressFieldInfoClassName %>> <%- m.propertyName %>Address = <%- util.uncapFirst(m.varName) %>POList.stream().map(AddressFieldInfoConvert::toVO).collect(Collectors.toList());
+                        if (CollUtil.isNotEmpty(<%- m.propertyName %>Address)) {
+                            result.set<%- util.capFirst(m.propertyName) %>(<%- m.propertyName %>Address.get(0));
+                        }
+                <%_ })} -%>
             <%_ if (table.children && table.children.length > 0) {
             table.children.forEach(child => {
-                if ((slaveMultiMetaRecord != null && slaveMultiMetaRecord[child.code] != null && slaveMultiMetaRecord[child.code].length > 0) || (slaveAttachMetaRecord != null && slaveAttachMetaRecord[child.code] != null && slaveAttachMetaRecord[child.code].length > 0)) {
+                if ((slaveMultiMetaRecord != null && slaveMultiMetaRecord[child.code] != null && slaveMultiMetaRecord[child.code].length > 0) || (slaveAttachMetaRecord != null && slaveAttachMetaRecord[child.code] != null && slaveAttachMetaRecord[child.code].length > 0) || (slaveAddressMetaRecord != null && slaveAddressMetaRecord[child.code] != null && slaveAddressMetaRecord[child.code].length > 0)) {
                     let slaveVO = className + 'PageListVO.' + className + 'PageList' + util.capFirst(child.code) + 'VO';
                     let slaveName = util.uncapFirst(child.relationField.refModelFieldName) + util.capFirst(child.code) + util.capFirst(child.relationField.fieldName); -%>
 
@@ -2090,6 +2365,21 @@ table.children.forEach(child => {
                             }
                         }
                         <%_ })} -%>
+                        <%_ if (slaveAddressMetaRecord != null && slaveAddressMetaRecord[child.code] != null && slaveAddressMetaRecord[child.code].length > 0) {
+                        slaveAddressMetaRecord[child.code].forEach(m => { -%>
+
+                        // 查询从表地址
+                        List<<%- m.poName %>> <%- m.propertyName %>AddressList = <%- m.addressMapper %>.selectByRefIds(<%- m.tableName %>, <%- m.columnName %>, <%- slaveName %>List);
+                        if (CollUtil.isNotEmpty(<%- m.propertyName %>AddressList)) {
+                            Map<String, List<<%- m.poName %>>> <%- m.propertyName %>RefMap = <%- m.propertyName %>AddressList.stream().collect(Collectors.groupingBy(t -> t.getRefId()));
+                            for (<%- slaveVO %> <%- slaveName %>VO : <%- slaveName %>) {
+                                List<<%- defaultAutoAddressRefPOClassName %>> addressFieldInfoPOList = <%- m.propertyName %>RefMap.get(String.valueOf(result.getId()));
+                                if (CollUtil.isNotEmpty(addressFieldInfoPOList)) {
+                                    <%- slaveName %>VO.set<%- util.capFirst(m.propertyName) %>(AddressFieldInfoConvert.toVOs(addressFieldInfoPOList).get(0));
+                                }
+                            }
+                        }
+                        <%_ })} -%>
                     }
                     <%_ } else { -%>
                     <%- slaveVO %> <%- slaveName %> = result.get<%- util.capFirst(slaveName) %>();
@@ -2109,6 +2399,17 @@ table.children.forEach(child => {
                         if (CollUtil.isNotEmpty(<%- m.propertyName %>AttachmentList)) {
                             List<<%- defaultAttachmentFieldInfoClassName %>> <%- m.propertyName %>AttachList = <%- m.propertyName %>AttachmentList.stream().map(AttachmentFieldInfoConvert::toVO).collect(Collectors.toList());
                             <%- slaveName %>.set<%- util.capFirst(m.propertyName) %>(<%- m.propertyName %>AttachList);
+                        }
+                        <%_ })} -%>
+                        <%_ if (slaveAddressMetaRecord != null && slaveAddressMetaRecord[child.code] != null && slaveAddressMetaRecord[child.code].length > 0) {
+                        slaveAddressMetaRecord[child.code].forEach(m => { -%>
+
+                        List<<%- m.poName %>> <%- m.propertyName %>AddressList = <%- m.addressMapper %>.selectByRefId(<%- m.tableName %>, <%- m.columnName %>, String.valueOf(<%- slaveName %>.getId()));
+                        if (CollUtil.isNotEmpty(<%- m.propertyName %>AddressList)) {
+                            List<<%- defaultAddressFieldInfoClassName %>> addressFieldInfoList = <%- m.propertyName %>AddressList.stream().map(AddressFieldInfoConvert::toVO).collect(Collectors.toList());
+                            if (CollUtil.isNotEmpty(addressFieldInfoList)) {
+                                <%- slaveName %>.set<%- util.capFirst(m.propertyName) %>(addressFieldInfoList.get(0));
+                            }
                         }
                         <%_ })} -%>
                     }
@@ -2198,7 +2499,7 @@ table.children.forEach(child => {
         <%_ } else { -%>
         mapper.deleteBatchIds(ids);
         <%_ } -%>
-        <%_ if (multiMeta.length > 0 || attachMeta.length > 0) { -%>
+        <%_ if (multiMeta.length > 0 || attachMeta.length > 0 || addressMeta.length > 0) { -%>
         List<<%- defaultStringClassName %>> refIds = ids.stream().map(t -> String.valueOf(t)).collect(Collectors.toList());
         <%_ } -%>
         <%_ if (multiMeta.length > 0) { -%>
@@ -2210,6 +2511,11 @@ table.children.forEach(child => {
         // 删除附件
         <%_ attachMeta.forEach(m => { -%>
         multiFileRefMapper.deleteByRefIds(<%- m.tableName %>, <%- m.columnName %>, refIds);
+        <%_ })} -%>
+        <%_ if (addressMeta.length > 0) { -%>
+        // 删除地址
+        <%_ addressMeta.forEach(m => { -%>
+        <%- m.addressMapper %>.deleteByRefIds(<%- m.tableName %>, <%- m.columnName %>, refIds);
         <%_ })} -%>
     <%_ if (table.children && table.children.length > 0) {
     table.children.forEach(child => {
@@ -2254,6 +2560,25 @@ table.children.forEach(child => {
         if (CollUtil.isNotEmpty(<%- util.uncapFirst(m.varName) %>POList)) {
             List<<%- defaultStringClassName %>> <%- m.propertyName %>RefIds = <%- util.uncapFirst(m.varName) %>POList.stream().map(t -> String.valueOf(t.getId())).collect(Collectors.toList());
             multiFileRefMapper.deleteByRefIds(<%- m.tableName %>, <%- m.columnName %>, <%- m.propertyName %>RefIds);
+        }
+
+    <%_ })} -%>
+    <%_ if (slaveAddressMetaRecord != null && slaveAddressMetaRecord[child.code] != null && slaveAddressMetaRecord[child.code].length > 0) { -%>
+        // 删除从表地址
+        <%_ slaveAddressMetaRecord[child.code].forEach(m => { -%>
+
+        LambdaQueryWrapper<<%- util.capFirst(child.code) + 'PO' %>> <%- util.uncapFirst(m.varName) %>Wrapper = Wrappers.<<%- util.capFirst(child.code) + 'PO' %>>lambdaQuery().in(<%- util.capFirst(child.code) %>PO::get<%- util.capFirst(slaveField) %>, ids);
+            <%_ if (child.modelConfig && child.modelConfig.enableLogicDelete) { -%>
+
+        List<<%- util.capFirst(child.code) + 'PO' %>> <%- util.uncapFirst(m.varName) %>POList = <%- util.uncapFirst(tableClassNamePrefix + child.code) %>Mapper.logicSelectList(<%- util.uncapFirst(m.varName) %>Wrapper);
+            <%_ } else { -%>
+
+        List<<%- util.capFirst(child.code) + 'PO' %>> <%- util.uncapFirst(m.varName) %>POList = <%- util.uncapFirst(tableClassNamePrefix + child.code) %>Mapper.selectList(<%- util.uncapFirst(m.varName) %>Wrapper);
+            <%_ } -%>
+
+        if (CollUtil.isNotEmpty(<%- util.uncapFirst(m.varName) %>POList)) {
+            List<<%- defaultStringClassName %>> <%- m.propertyName %>RefIds = <%- util.uncapFirst(m.varName) %>POList.stream().map(t -> String.valueOf(t.getId())).collect(Collectors.toList());
+            <%- m.addressMapper %>.deleteByRefIds(<%- m.tableName %>, <%- m.columnName %>, <%- m.propertyName %>RefIds);
         }
 
     <%_ })} -%>
@@ -2340,9 +2665,18 @@ table.children.forEach(child => {
         List<<%- defaultAttachmentFieldInfoClassName %>> <%- m.propertyName %>Attachments = <%- util.uncapFirst(m.varName) %>POList.stream().map(AttachmentFieldInfoConvert::toVO).collect(Collectors.toList());
         result.set<%- util.capFirst(m.propertyName) %>(<%- m.propertyName %>Attachments);
 <%_ })} -%>
+<%_ if (addressMeta.length > 0) {
+    addressMeta.forEach(m => { -%>
+    // 查询主表地址
+    List<<%- m.poName %>> <%- util.uncapFirst(m.varName) %>POList = <%- m.addressMapper %>.selectByRefId(<%- m.tableName %>, <%- m.columnName %>, String.valueOf(record.getId()));
+    List<<%- defaultAddressFieldInfoClassName %>> <%- m.propertyName %>Address = <%- util.uncapFirst(m.varName) %>POList.stream().map(AddressFieldInfoConvert::toVO).collect(Collectors.toList());
+    if (CollUtil.isNotEmpty(<%- m.propertyName %>Address)) {
+    result.set<%- util.capFirst(m.propertyName) %>(<%- m.propertyName %>Address.get(0));
+    }
+<%_ })} -%>
 <%_ if (table.children && table.children.length > 0) {
 table.children.forEach(child => {
-    if ((slaveMultiMetaRecord != null && slaveMultiMetaRecord[child.code] != null && slaveMultiMetaRecord[child.code].length > 0) || (slaveAttachMetaRecord != null && slaveAttachMetaRecord[child.code] != null && slaveAttachMetaRecord[child.code].length > 0)) {
+    if ((slaveMultiMetaRecord != null && slaveMultiMetaRecord[child.code] != null && slaveMultiMetaRecord[child.code].length > 0) || (slaveAttachMetaRecord != null && slaveAttachMetaRecord[child.code] != null && slaveAttachMetaRecord[child.code].length > 0) || (slaveAddressMetaRecord != null && slaveAddressMetaRecord[child.code] != null && slaveAddressMetaRecord[child.code].length > 0)) {
         let slaveVO = className + 'ListOneVO.' + className + 'ListOne' + util.capFirst(child.code) + 'VO';
         let slaveName = util.uncapFirst(child.relationField.refModelFieldName) + util.capFirst(child.code) + util.capFirst(child.relationField.fieldName); -%>
         <%_ if(child.relationType == 'RELATION_MS_SLAVE'){ -%>
@@ -2373,6 +2707,21 @@ table.children.forEach(child => {
                 }
             }
             <%_ })} -%>
+            <%_ if (slaveAddressMetaRecord != null && slaveAddressMetaRecord[child.code] != null && slaveAddressMetaRecord[child.code].length > 0) {
+            slaveAddressMetaRecord[child.code].forEach(m => { -%>
+
+            // 查询从表地址
+            List<<%- m.poName %>> <%- m.propertyName %>AddressList = <%- m.addressMapper %>.selectByRefIds(<%- m.tableName %>, <%- m.columnName %>, <%- slaveName %>List);
+            if (CollUtil.isNotEmpty(<%- m.propertyName %>AddressList)) {
+                Map<String, List<<%- m.poName %>>> <%- m.propertyName %>RefMap = <%- m.propertyName %>AddressList.stream().collect(Collectors.groupingBy(t -> t.getRefId()));
+                for (<%- slaveVO %> <%- slaveName %>VO : <%- slaveName %>) {
+                    List<<%- defaultAutoAddressRefPOClassName %>> addressFieldInfoPOList = <%- m.propertyName %>RefMap.get(String.valueOf(result.getId()));
+                    if (CollUtil.isNotEmpty(addressFieldInfoPOList)) {
+                        <%- slaveName %>VO.set<%- util.capFirst(m.propertyName) %>(AddressFieldInfoConvert.toVOs(addressFieldInfoPOList).get(0));
+                    }
+                }
+            }
+            <%_ })} -%>
         }
         <%_ } else { -%>
         <%- slaveVO %> <%- slaveName %> = result.get<%- util.capFirst(slaveName) %>();
@@ -2393,6 +2742,17 @@ table.children.forEach(child => {
             if (CollUtil.isNotEmpty(<%- m.propertyName %>AttachmentList)) {
                 List<<%- defaultAttachmentFieldInfoClassName %>> <%- m.propertyName %>AttachList = <%- m.propertyName %>AttachmentList.stream().map(AttachmentFieldInfoConvert::toVO).collect(Collectors.toList());
                 <%- slaveName %>.set<%- util.capFirst(m.propertyName) %>(<%- m.propertyName %>AttachList);
+            }
+            <%_ })} -%>
+            <%_ if (slaveAddressMetaRecord != null && slaveAddressMetaRecord[child.code] != null && slaveAddressMetaRecord[child.code].length > 0) {
+            slaveAddressMetaRecord[child.code].forEach(m => { -%>
+
+            List<<%- m.poName %>> <%- m.propertyName %>AddressList = <%- m.addressMapper %>.selectByRefId(<%- m.tableName %>, <%- m.columnName %>, String.valueOf(<%- slaveName %>.getId()));
+            if (CollUtil.isNotEmpty(<%- m.propertyName %>AddressList)) {
+                List<<%- defaultAddressFieldInfoClassName %>> addressFieldInfoList = <%- m.propertyName %>AddressList.stream().map(AddressFieldInfoConvert::toVO).collect(Collectors.toList());
+                if (CollUtil.isNotEmpty(addressFieldInfoList)) {
+                    <%- slaveName %>.set<%- util.capFirst(m.propertyName) %>(addressFieldInfoList.get(0));
+                }
             }
             <%_ })} -%>
         }
@@ -2511,6 +2871,15 @@ table.children.forEach(child => {
                 List<<%- defaultAttachmentFieldInfoClassName %>> <%- m.propertyName %>Attachments = <%- util.uncapFirst(m.varName) %>POList.stream().map(AttachmentFieldInfoConvert::toVO).collect(Collectors.toList());
                 result.set<%- util.capFirst(m.propertyName) %>(<%- m.propertyName %>Attachments);
         <%_ })} -%>
+        <%_ if (addressMeta.length > 0) {
+            addressMeta.forEach(m => { -%>
+                // 查询主表地址
+                List<<%- m.poName %>> <%- util.uncapFirst(m.varName) %>POList = <%- m.addressMapper %>.selectByRefId(<%- m.tableName %>, <%- m.columnName %>, String.valueOf(record.getId()));
+                List<<%- defaultAddressFieldInfoClassName %>> <%- m.propertyName %>Address = <%- util.uncapFirst(m.varName) %>POList.stream().map(AddressFieldInfoConvert::toVO).collect(Collectors.toList());
+                if (CollUtil.isNotEmpty(<%- m.propertyName %>Address)) {
+                    result.set<%- util.capFirst(m.propertyName) %>(<%- m.propertyName %>Address.get(0));
+                }
+        <%_ })} -%>
         <%_ if (table.children && table.children.length > 0) {
         table.children.forEach(child => {
                 let slaveVO = className + 'ListVO.' + className + 'List' + util.capFirst(child.code) + 'VO';
@@ -2544,6 +2913,21 @@ table.children.forEach(child => {
                         }
                     }
                     <%_ })} -%>
+                    <%_ if (slaveAddressMetaRecord != null && slaveAddressMetaRecord[child.code] != null && slaveAddressMetaRecord[child.code].length > 0) {
+                    slaveAddressMetaRecord[child.code].forEach(m => { -%>
+
+                    // 查询从表地址
+                    List<<%- m.poName %>> <%- m.propertyName %>AddressList = <%- m.addressMapper %>.selectByRefIds(<%- m.tableName %>, <%- m.columnName %>, <%- slaveName %>List);
+                    if (CollUtil.isNotEmpty(<%- m.propertyName %>AddressList)) {
+                        Map<String, List<<%- m.poName %>>> <%- m.propertyName %>RefMap = <%- m.propertyName %>AddressList.stream().collect(Collectors.groupingBy(t -> t.getRefId()));
+                        for (<%- slaveVO %> <%- slaveName %>VO : <%- slaveName %>) {
+                            List<<%- defaultAutoAddressRefPOClassName %>> addressFieldInfoPOList = <%- m.propertyName %>RefMap.get(String.valueOf(result.getId()));
+                            if (CollUtil.isNotEmpty(addressFieldInfoPOList)) {
+                                <%- slaveName %>VO.set<%- util.capFirst(m.propertyName) %>(AddressFieldInfoConvert.toVOs(addressFieldInfoPOList).get(0));
+                            }
+                        }
+                    }
+                <%_ })} -%>
                 }
                 <%_ } else { -%>
                 <%- slaveVO %> <%- slaveName %> = result.get<%- util.capFirst(slaveName) %>();
@@ -2563,6 +2947,17 @@ table.children.forEach(child => {
                     if (CollUtil.isNotEmpty(<%- m.propertyName %>AttachmentList)) {
                         List<<%- defaultAttachmentFieldInfoClassName %>> <%- m.propertyName %>AttachList = <%- m.propertyName %>AttachmentList.stream().map(AttachmentFieldInfoConvert::toVO).collect(Collectors.toList());
                         <%- slaveName %>.set<%- util.capFirst(m.propertyName) %>(<%- m.propertyName %>AttachList);
+                    }
+                    <%_ })} -%>
+                    <%_ if (slaveAddressMetaRecord != null && slaveAddressMetaRecord[child.code] != null && slaveAddressMetaRecord[child.code].length > 0) {
+                    slaveAddressMetaRecord[child.code].forEach(m => { -%>
+
+                    List<<%- m.poName %>> <%- m.propertyName %>AddressList = <%- m.addressMapper %>.selectByRefId(<%- m.tableName %>, <%- m.columnName %>, String.valueOf(<%- slaveName %>.getId()));
+                    if (CollUtil.isNotEmpty(<%- m.propertyName %>AddressList)) {
+                        List<<%- defaultAddressFieldInfoClassName %>> addressFieldInfoList = <%- m.propertyName %>AddressList.stream().map(AddressFieldInfoConvert::toVO).collect(Collectors.toList());
+                        if (CollUtil.isNotEmpty(addressFieldInfoList)) {
+                            <%- slaveName %>.set<%- util.capFirst(m.propertyName) %>(addressFieldInfoList.get(0));
+                        }
                     }
                     <%_ })} -%>
                 }
@@ -2684,6 +3079,11 @@ table.children.forEach(child => {
     <%_ attachMeta.forEach(m => { -%>
         multiFileRefMapper.deleteByRefId(<%- m.tableName %>, <%- m.columnName %>, String.valueOf(id));
     <%_ })} -%>
+    <%_ if (addressMeta.length > 0) { -%>
+        // 删除地址
+    <%_ addressMeta.forEach(m => { -%>
+        <%- m.addressMapper %>.deleteByRefId(<%- m.tableName %>, <%- m.columnName %>, String.valueOf(id));
+    <%_ })} -%>
     <%_ if (table.extendJson && table.extendJson.enableAuditLog) { -%>
         // 发送审计事件，做数据对比
         <%- masterClassPOName %> finalMasterRecord = masterRecord;
@@ -2728,6 +3128,21 @@ table.children.forEach(child => {
         if (CollUtil.isNotEmpty(<%- util.uncapFirst(m.varName) %>POList)) {
             List<<%- defaultStringClassName %>> refIds = <%- util.uncapFirst(m.varName) %>POList.stream().map(t -> String.valueOf(t.getId())).collect(Collectors.toList());
             multiFileRefMapper.deleteByRefIds(<%- m.tableName %>, <%- m.columnName %>, refIds);
+        }
+
+    <%_ })} -%>
+    <%_ if (slaveAddressMetaRecord != null && slaveAddressMetaRecord[child.code] != null && slaveAddressMetaRecord[child.code].length > 0) { -%>
+        // 删除从表地址记录
+        <%_ slaveAddressMetaRecord[child.code].forEach(m => { -%>
+        LambdaQueryWrapper<<%- util.capFirst(child.code) + 'PO' %>> <%- util.uncapFirst(m.varName) %>Wrapper = Wrappers.<<%- util.capFirst(child.code) + 'PO' %>>lambdaQuery().eq(<%- util.capFirst(child.code) %>PO::get<%- util.capFirst(slaveField) %>, id);
+            <%_ if (child.modelConfig && child.modelConfig.enableLogicDelete) { -%>
+        List<<%- util.capFirst(child.code) + 'PO' %>> <%- util.uncapFirst(m.varName) %>POList = <%- util.uncapFirst(tableClassNamePrefix + child.code) %>Mapper.logicSelectList(<%- util.uncapFirst(m.varName) %>Wrapper);
+            <%_ } else { -%>
+        List<<%- util.capFirst(child.code) + 'PO' %>> <%- util.uncapFirst(m.varName) %>POList = <%- util.uncapFirst(tableClassNamePrefix + child.code) %>Mapper.selectList(<%- util.uncapFirst(m.varName) %>Wrapper);
+            <%_ } -%>
+        if (CollUtil.isNotEmpty(<%- util.uncapFirst(m.varName) %>POList)) {
+            List<<%- defaultStringClassName %>> <%- m.propertyName %>RefIds = <%- util.uncapFirst(m.varName) %>POList.stream().map(t -> String.valueOf(t.getId())).collect(Collectors.toList());
+            <%- m.addressMapper %>.deleteByRefIds(<%- m.tableName %>, <%- m.columnName %>, <%- m.propertyName %>RefIds);
         }
 
     <%_ })} -%>
@@ -2949,6 +3364,14 @@ table.children.forEach(child => {
             }
 
             <%_ })} -%>
+            <%_ if (addressMeta.length > 0) { -%>
+            // 保存地址
+            <%_ addressMeta.forEach(m => { -%>
+            if (form.get<%- util.capFirst(m.propertyName) %>() != null) {
+            <%- m.addressMapper %>.save(<%- m.tableName %>, <%- m.columnName %>, form.get<%- util.capFirst(m.propertyName) %>(), String.valueOf(masterRecord.getId()));
+            }
+
+            <%_ })} -%>
         <%_ if (table.extendJson && table.extendJson.enableAuditLog) {-%>
             // 发送审计事件
             <%- masterClassPOName %> finalMasterRecord = masterRecord;
@@ -3014,6 +3437,14 @@ table.children.forEach(child => {
                     <%_ slaveAttachMetaRecord[child.code].forEach(m => { -%>
                     if (CollUtil.isNotEmpty(slaveForm.get<%- util.capFirst(m.propertyName) %>())) {
                         multiFileRefMapper.batchSave(<%- m.tableName %>, <%- m.columnName %>, slaveForm.get<%- util.capFirst(m.propertyName) %>(), String.valueOf(slavePO.getId()));
+                    }
+                    <%_ })} -%>
+                    <%_ if (slaveAddressMetaRecord != null && slaveAddressMetaRecord[child.code] != null && slaveAddressMetaRecord[child.code].length > 0) { -%>
+
+                    // 保存地址
+                    <%_ slaveAddressMetaRecord[child.code].forEach(m => { -%>
+                    if (slaveForm.get<%- util.capFirst(m.propertyName) %>() != null) {
+                        <%- m.addressMapper %>.save(<%- m.tableName %>, <%- m.columnName %>, slaveForm.get<%- util.capFirst(m.propertyName) %>(), String.valueOf(slavePO.getId()));
                     }
                     <%_ })} -%>
                     <%_ if (child.extendJson && child.extendJson.enableAuditLog) {-%>
@@ -3140,6 +3571,18 @@ table.children.forEach(child => {
                 }
             }
             <%_ })} -%>
+            <%_ if (addressMeta.length > 0) {
+                addressMeta.forEach(m => { -%>
+            if (form.get<%- util.capFirst(m.propertyName) %>() == null) {
+                // 删除地址
+                <%- m.addressMapper %>.deleteByRefId(<%- m.tableName %>, <%- m.columnName %>, String.valueOf(form.getId()));
+            } else {
+                // 删除地址
+                <%- m.addressMapper %>.deleteByRefId(<%- m.tableName %>, <%- m.columnName %>, String.valueOf(form.getId()));
+                // 保存地址
+                <%- m.addressMapper %>.save(<%- m.tableName %>, <%- m.columnName %>, form.get<%- util.capFirst(m.propertyName) %>(), String.valueOf(masterRecord.getId()));
+            }
+            <%_ })} -%>
         <%_ if (table.extendJson && table.extendJson.enableAuditLog) {-%>
             // 发送审计事件，做数据对比
             <%- masterClassPOName %> finalMasterRecord = masterRecord;
@@ -3222,6 +3665,14 @@ table.children.forEach(child => {
                             multiFileRefMapper.batchSave(<%- m.tableName %>, <%- m.columnName %>, slaveForm.get<%- util.capFirst(m.propertyName) %>(), String.valueOf(slavePO.getId()));
                         }
                         <%_ })} -%>
+                        <%_ if (slaveAddressMetaRecord != null && slaveAddressMetaRecord[child.code] != null && slaveAddressMetaRecord[child.code].length > 0) { -%>
+
+                        // 保存地址
+                        <%_ slaveAddressMetaRecord[child.code].forEach(m => { -%>
+                        if (slaveForm.get<%- util.capFirst(m.propertyName) %>() != null) {
+                            <%- m.addressMapper %>.save(<%- m.tableName %>, <%- m.columnName %>, slaveForm.get<%- util.capFirst(m.propertyName) %>(), String.valueOf(slavePO.getId()));
+                        }
+                        <%_ })} -%>
                         <%_ if (child.extendJson && child.extendJson.enableAuditLog) {-%>
                         // 发送审计事件
                         <%- slaveClassName %>PO finalSlavePO = slavePO;
@@ -3293,6 +3744,18 @@ table.children.forEach(child => {
                             }
                         }
                         <%_ })} -%>
+                        <%_ if (addressMeta.length > 0) {
+                            addressMeta.forEach(m => { -%>
+                        if (form.get<%- util.capFirst(m.propertyName) %>() == null) {
+                            // 删除地址
+                            <%- m.addressMapper %>.deleteByRefId(<%- m.tableName %>, <%- m.columnName %>, String.valueOf(form.getId()));
+                        } else {
+                            // 删除地址
+                            <%- m.addressMapper %>.deleteByRefId(<%- m.tableName %>, <%- m.columnName %>, String.valueOf(form.getId()));
+                            // 保存地址
+                            <%- m.addressMapper %>.save(<%- m.tableName %>, <%- m.columnName %>, form.get<%- util.capFirst(m.propertyName) %>(), String.valueOf(masterRecord.getId()));
+                        }
+                        <%_ })} -%>
                     <%_ if (child.extendJson && child.extendJson.enableAuditLog) {-%>
                     // 发送审计事件，做数据对比
                     <%- slaveClassName %>PO finalSlavePO = slavePO;
@@ -3335,6 +3798,11 @@ table.children.forEach(child => {
                             <%_ slaveAttachMetaRecord[child.code].forEach(m => { -%>
                         multiFileRefMapper.deleteByRefId(<%- m.tableName %>, <%- m.columnName %>, String.valueOf(po.getId()));
                         <%_ })} -%>
+                        <%_ if (slaveAddressMetaRecord != null && slaveAddressMetaRecord[child.code] != null && slaveAddressMetaRecord[child.code].length > 0) { -%>
+                        // 删除从表地址
+                            <%_ slaveAddressMetaRecord[child.code].forEach(m => { -%>
+                        <%- m.addressMapper %>.deleteByRefId(<%- m.tableName %>, <%- m.columnName %>, String.valueOf(po.getId()));
+                        <%_ })} -%>
                         <%_ if (child.extendJson && child.extendJson.enableAuditLog) { -%>
                         // 发送审计事件，做数据对比
                         applicationEventPublisher.publishEvent(new DataAuditEvent((t) -> {
@@ -3373,6 +3841,11 @@ table.children.forEach(child => {
                     // 删除附件
             <%_ slaveAttachMetaRecord[child.code].forEach(m => { -%>
                     multiFileRefMapper.deleteByRefId(<%- m.tableName %>, <%- m.columnName %>, String.valueOf(po.getId()));
+            <%_ })} -%>
+            <%_ if (slaveAddressMetaRecord != null && slaveAddressMetaRecord[child.code] != null && slaveAddressMetaRecord[child.code].length > 0) { -%>
+                    // 删除从表地址
+            <%_ slaveAddressMetaRecord[child.code].forEach(m => { -%>
+                    <%- m.addressMapper %>.deleteByRefId(<%- m.tableName %>, <%- m.columnName %>, String.valueOf(po.getId()));
             <%_ })} -%>
             <%_ if (child.extendJson && child.extendJson.enableAuditLog) { -%>
                     // 发送审计事件，做数据对比
@@ -3584,6 +4057,18 @@ table.children.forEach(child => {
         }
     }
     <%_ })} -%>
+    <%_ if (addressMeta.length > 0) {
+            addressMeta.forEach(m => { -%>
+        if (form.get<%- util.capFirst(m.propertyName) %>() == null) {
+            // 删除地址
+            <%- m.addressMapper %>.deleteByRefId(<%- m.tableName %>, <%- m.columnName %>, String.valueOf(form.getId()));
+        } else {
+            // 删除地址
+            <%- m.addressMapper %>.deleteByRefId(<%- m.tableName %>, <%- m.columnName %>, String.valueOf(form.getId()));
+            // 保存地址
+            <%- m.addressMapper %>.save(<%- m.tableName %>, <%- m.columnName %>, form.get<%- util.capFirst(m.propertyName) %>(), String.valueOf(masterRecord.getId()));
+        }
+    <%_ })} -%>
 <%_ if (table.extendJson && table.extendJson.enableAuditLog) {-%>
         // 发送审计事件，做数据对比
         <%- masterClassPOName %> finalMasterRecord = masterRecord;
@@ -3667,6 +4152,13 @@ table.children.forEach(child => {
                         multiFileRefMapper.batchSave(<%- m.tableName %>, <%- m.columnName %>, slaveForm.get<%- util.capFirst(m.propertyName) %>(), String.valueOf(slavePO.getId()));
                     }
                     <%_ })} -%>
+                    <%_ if (slaveAddressMetaRecord != null && slaveAddressMetaRecord[child.code] != null && slaveAddressMetaRecord[child.code].length > 0) { -%>
+                    // 保存地址
+                    <%_ slaveAddressMetaRecord[child.code].forEach(m => { -%>
+                    if (slaveForm.get<%- util.capFirst(m.propertyName) %>() != null) {
+                        <%- m.addressMapper %>.save(<%- m.tableName %>, <%- m.columnName %>, slaveForm.get<%- util.capFirst(m.propertyName) %>(), String.valueOf(slavePO.getId()));
+                    }
+                    <%_ })} -%>
                     <%_ if (child.extendJson && child.extendJson.enableAuditLog) {-%>
                     // 发送审计事件
                     <%- slaveClassName %>PO finalSlavePO = slavePO;
@@ -3738,6 +4230,18 @@ table.children.forEach(child => {
                         }
                     }
                     <%_ })} -%>
+                    <%_ if (slaveAddressMetaRecord != null && slaveAddressMetaRecord[child.code] != null && slaveAddressMetaRecord[child.code].length > 0) {
+                        slaveAddressMetaRecord[child.code].forEach(m => { -%>
+                    if (slaveForm.get<%- util.capFirst(m.propertyName) %>() == null) {
+                        // 删除地址
+                        <%- m.addressMapper %>.deleteByRefId(<%- m.tableName %>, <%- m.columnName %>, String.valueOf(form.getId()));
+                    } else {
+                        // 删除地址
+                        <%- m.addressMapper %>.deleteByRefId(<%- m.tableName %>, <%- m.columnName %>, String.valueOf(form.getId()));
+                        // 保存地址
+                        <%- m.addressMapper %>.save(<%- m.tableName %>, <%- m.columnName %>, form.get<%- util.capFirst(m.propertyName) %>(), String.valueOf(slavePO.getId()));
+                    }
+                    <%_ })} -%>
                     <%_ if (child.extendJson && child.extendJson.enableAuditLog) {-%>
                     // 发送审计事件，做数据对比
                     <%- slaveClassName %>PO finalSlavePO = slavePO;
@@ -3780,6 +4284,11 @@ table.children.forEach(child => {
                         <%_ slaveAttachMetaRecord[child.code].forEach(m => { -%>
                     multiFileRefMapper.deleteByRefId(<%- m.tableName %>, <%- m.columnName %>, String.valueOf(po.getId()));
                     <%_ })} -%>
+                    <%_ if (slaveAddressMetaRecord != null && slaveAddressMetaRecord[child.code] != null && slaveAddressMetaRecord[child.code].length > 0) { -%>
+                    // 删除从表地址
+                        <%_ slaveAddressMetaRecord[child.code].forEach(m => { -%>
+                    <%- m.addressMapper %>.deleteByRefId(<%- m.tableName %>, <%- m.columnName %>, String.valueOf(po.getId()));
+                    <%_ })} -%>
                     <%_ if (child.extendJson && child.extendJson.enableAuditLog) { -%>
                     // 发送审计事件，做数据对比
                     applicationEventPublisher.publishEvent(new DataAuditEvent((t) -> {
@@ -3818,6 +4327,12 @@ table.children.forEach(child => {
             <%_ slaveAttachMetaRecord[child.code].forEach(m => { -%>
                     multiFileRefMapper.deleteByRefId(<%- m.tableName %>, <%- m.columnName %>, String.valueOf(po.getId()));
             <%_ })} -%>
+            <%_ if (slaveAddressMetaRecord != null && slaveAddressMetaRecord[child.code] != null && slaveAddressMetaRecord[child.code].length > 0) { -%>
+                // 删除从表地址
+            <%_ slaveAddressMetaRecord[child.code].forEach(m => { -%>
+                    <%- m.addressMapper %>.deleteByRefId(<%- m.tableName %>, <%- m.columnName %>, String.valueOf(po.getId()));
+            <%_ })} -%>
+
             <%_ if (child.extendJson && child.extendJson.enableAuditLog) { -%>
                 // 发送审计事件，做数据对比
                 applicationEventPublisher.publishEvent(new DataAuditEvent((t) -> {

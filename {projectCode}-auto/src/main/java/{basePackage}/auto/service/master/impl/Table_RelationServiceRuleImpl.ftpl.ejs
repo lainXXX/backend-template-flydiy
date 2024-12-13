@@ -13,6 +13,8 @@ const masterCapPOClassName = util.capFirst(masterClassName) + 'PO';
 const masterCapExportVOClassName = util.capFirst(masterClassName) + 'ExportVO';
 const defaultAttachmentFieldInfoClassName = 'AttachmentFieldInfo';
 const defaultMultiFileRefPOClassName = 'MultiFileRefPO';
+const defaultAddressFieldInfoClassName = 'AddressFieldInfo';
+const defaultAutoAddressRefPOClassName = 'AutoAddressRefPO';
 const children = table.children;
 -%>
 package <%- basePackage %>;
@@ -103,6 +105,11 @@ children.forEach(child => { -%>
     <%_ if (hasAttachmentField) { -%>
     @Resource
     private MultiFileRefMapper multiFileRefMapper;
+
+    <%_ } -%>
+    <%_ if (hasAddressField) { -%>
+    @Resource
+    private AutoAddressRefMapper autoAddressRefMapper;
 
     <%_ } -%>
     @Override
@@ -222,6 +229,15 @@ if (table.children && table.children.length > 0) {
                     List<<%- defaultAttachmentFieldInfoClassName %>> <%- m.propertyName %>Attachments = <%- util.uncapFirst(m.varName) %>POList.stream().map(AttachmentFieldInfoConvert::toVO).collect(Collectors.toList());
                     result.set<%- util.capFirst(m.propertyName) %>(<%- m.propertyName %>Attachments);
                 <%_ })} -%>
+                <%_ if (addressMeta.length > 0) {
+                addressMeta.forEach(m => { -%>
+                    // 查询主表地址
+                    List<<%- m.poName %>> <%- util.uncapFirst(m.varName) %>POList = <%- m.addressMapper %>.selectByRefId(<%- m.tableName %>, <%- m.columnName %>, String.valueOf(record.getId()));
+                    List<<%- defaultAddressFieldInfoClassName %>> <%- m.propertyName %>Address = <%- util.uncapFirst(m.varName) %>POList.stream().map(AddressFieldInfoConvert::toVO).collect(Collectors.toList());
+                    if (CollUtil.isNotEmpty(<%- m.propertyName %>Address)) {
+                        result.set<%- util.capFirst(m.propertyName) %>(<%- m.propertyName %>Address.get(0));
+                    }
+                <%_ })} -%>
             <%_ if (table.children && table.children.length > 0) {
                 table.children.forEach(child => {
                         let slaveVO = className + 'PageListVO.' + className + 'PageList' + util.capFirst(child.code) + 'VO';
@@ -254,6 +270,21 @@ if (table.children && table.children.length > 0) {
                             }
                         }
                         <%_ })} -%>
+                        <%_ if (slaveAddressMetaRecord != null && slaveAddressMetaRecord[child.code] != null && slaveAddressMetaRecord[child.code].length > 0) {
+                        slaveAddressMetaRecord[child.code].forEach(m => { -%>
+
+                        // 查询从表地址
+                        List<<%- m.poName %>> <%- m.propertyName %>AddressList = <%- m.addressMapper %>.selectByRefIds(<%- m.tableName %>, <%- m.columnName %>, <%- slaveName %>List);
+                        if (CollUtil.isNotEmpty(<%- m.propertyName %>AddressList)) {
+                            Map<String, List<<%- m.poName %>>> <%- m.propertyName %>RefMap = <%- m.propertyName %>AddressList.stream().collect(Collectors.groupingBy(t -> t.getRefId()));
+                            for (<%- slaveVO %> <%- slaveName %>VO : <%- slaveName %>) {
+                                List<<%- defaultAutoAddressRefPOClassName %>> addressFieldInfoPOList = <%- m.propertyName %>RefMap.get(String.valueOf(result.getId()));
+                                if (CollUtil.isNotEmpty(addressFieldInfoPOList)) {
+                                    <%- slaveName %>VO.set<%- util.capFirst(m.propertyName) %>(AddressFieldInfoConvert.toVOs(addressFieldInfoPOList).get(0));
+                                }
+                            }
+                        }
+                        <%_ })} -%>
                     }
                     <%_ } else { -%>
                     <%- slaveVO %> <%- slaveName %> = result.get<%- util.capFirst(slaveName) %>();
@@ -273,6 +304,17 @@ if (table.children && table.children.length > 0) {
                         if (CollUtil.isNotEmpty(<%- m.propertyName %>AttachmentList)) {
                             List<<%- defaultAttachmentFieldInfoClassName %>> <%- m.propertyName %>AttachList = <%- m.propertyName %>AttachmentList.stream().map(AttachmentFieldInfoConvert::toVO).collect(Collectors.toList());
                             <%- slaveName %>.set<%- util.capFirst(m.propertyName) %>(<%- m.propertyName %>AttachList);
+                        }
+                        <%_ })} -%>
+                        <%_ if (slaveAddressMetaRecord != null && slaveAddressMetaRecord[child.code] != null && slaveAddressMetaRecord[child.code].length > 0) {
+                        slaveAddressMetaRecord[child.code].forEach(m => { -%>
+
+                        List<<%- m.poName %>> <%- m.propertyName %>AddressList = <%- m.addressMapper %>.selectByRefId(<%- m.tableName %>, <%- m.columnName %>, String.valueOf(<%- slaveName %>.getId()));
+                        if (CollUtil.isNotEmpty(<%- m.propertyName %>AddressList)) {
+                            List<<%- defaultAddressFieldInfoClassName %>> addressFieldInfoList = <%- m.propertyName %>AddressList.stream().map(AddressFieldInfoConvert::toVO).collect(Collectors.toList());
+                            if (CollUtil.isNotEmpty(addressFieldInfoList)) {
+                                <%- slaveName %>.set<%- util.capFirst(m.propertyName) %>(addressFieldInfoList.get(0));
+                            }
                         }
                         <%_ })} -%>
                     }
@@ -419,6 +461,15 @@ if (table.children && table.children.length > 0) {
                     List<<%- defaultAttachmentFieldInfoClassName %>> <%- m.propertyName %>Attachments = <%- util.uncapFirst(m.varName) %>POList.stream().map(AttachmentFieldInfoConvert::toVO).collect(Collectors.toList());
                     result.set<%- util.capFirst(m.propertyName) %>(<%- m.propertyName %>Attachments);
                 <%_ })} -%>
+                <%_ if (addressMeta.length > 0) {
+                addressMeta.forEach(m => { -%>
+                        // 查询主表地址
+                        List<<%- m.poName %>> <%- util.uncapFirst(m.varName) %>POList = <%- m.addressMapper %>.selectByRefId(<%- m.tableName %>, <%- m.columnName %>, String.valueOf(record.getId()));
+                        List<<%- defaultAddressFieldInfoClassName %>> <%- m.propertyName %>Address = <%- util.uncapFirst(m.varName) %>POList.stream().map(AddressFieldInfoConvert::toVO).collect(Collectors.toList());
+                        if (CollUtil.isNotEmpty(<%- m.propertyName %>Address)) {
+                            result.set<%- util.capFirst(m.propertyName) %>(<%- m.propertyName %>Address.get(0));
+                        }
+                <%_ })} -%>
             <%_ if (table.children && table.children.length > 0) {
             table.children.forEach(child => {
                 const slaveName = util.uncapFirst(child.relationField.refModelFieldName) + util.capFirst(child.code) + util.capFirst(child.relationField.fieldName);
@@ -452,6 +503,21 @@ if (table.children && table.children.length > 0) {
                             }
                         }
                         <%_ })} -%>
+                        <%_ if (slaveAddressMetaRecord != null && slaveAddressMetaRecord[child.code] != null && slaveAddressMetaRecord[child.code].length > 0) {
+                        slaveAddressMetaRecord[child.code].forEach(m => { -%>
+
+                        // 查询从表地址
+                        List<<%- m.poName %>> <%- m.propertyName %>AddressList = <%- m.addressMapper %>.selectByRefIds(<%- m.tableName %>, <%- m.columnName %>, <%- slaveName %>List);
+                        if (CollUtil.isNotEmpty(<%- m.propertyName %>AddressList)) {
+                            Map<String, List<<%- m.poName %>>> <%- m.propertyName %>RefMap = <%- m.propertyName %>AddressList.stream().collect(Collectors.groupingBy(t -> t.getRefId()));
+                            for (<%- slaveVO %> <%- slaveName %>VO : <%- slaveName %>) {
+                                List<<%- defaultAutoAddressRefPOClassName %>> addressFieldInfoPOList = <%- m.propertyName %>RefMap.get(String.valueOf(result.getId()));
+                                if (CollUtil.isNotEmpty(addressFieldInfoPOList)) {
+                                    <%- slaveName %>VO.set<%- util.capFirst(m.propertyName) %>(AddressFieldInfoConvert.toVOs(addressFieldInfoPOList).get(0));
+                                }
+                            }
+                        }
+                        <%_ })} -%>
                     }
                     <%_ } else { -%>
                     <%- slaveVO %> <%- slaveName %> = result.get<%- util.capFirst(slaveName) %>();
@@ -471,6 +537,17 @@ if (table.children && table.children.length > 0) {
                         if (CollUtil.isNotEmpty(<%- m.propertyName %>AttachmentList)) {
                             List<<%- defaultAttachmentFieldInfoClassName %>> <%- m.propertyName %>AttachList = <%- m.propertyName %>AttachmentList.stream().map(AttachmentFieldInfoConvert::toVO).collect(Collectors.toList());
                             <%- slaveName %>.set<%- util.capFirst(m.propertyName) %>(<%- m.propertyName %>AttachList);
+                        }
+                        <%_ })} -%>
+                        <%_ if (slaveAddressMetaRecord != null && slaveAddressMetaRecord[child.code] != null && slaveAddressMetaRecord[child.code].length > 0) {
+                        slaveAddressMetaRecord[child.code].forEach(m => { -%>
+
+                        List<<%- m.poName %>> <%- m.propertyName %>AddressList = <%- m.addressMapper %>.selectByRefId(<%- m.tableName %>, <%- m.columnName %>, String.valueOf(<%- slaveName %>.getId()));
+                        if (CollUtil.isNotEmpty(<%- m.propertyName %>AddressList)) {
+                            List<<%- defaultAddressFieldInfoClassName %>> addressFieldInfoList = <%- m.propertyName %>AddressList.stream().map(AddressFieldInfoConvert::toVO).collect(Collectors.toList());
+                            if (CollUtil.isNotEmpty(addressFieldInfoList)) {
+                                <%- slaveName %>.set<%- util.capFirst(m.propertyName) %>(addressFieldInfoList.get(0));
+                            }
                         }
                         <%_ })} -%>
                     }
@@ -566,6 +643,11 @@ if (table.children && table.children.length > 0) {
         <%_ attachMeta.forEach(m => { -%>
         multiFileRefMapper.deleteByRefIds(<%- m.tableName %>, <%- m.columnName %>, refIds);
     <%_ })} -%>
+    <%_ if (addressMeta.length > 0) { -%>
+        // 删除地址
+        <%_ addressMeta.forEach(m => { -%>
+        <%- m.addressMapper %>.deleteByRefIds(<%- m.tableName %>, <%- m.columnName %>, refIds);
+    <%_ })} -%>
     <%_ if (table.children && table.children.length > 0) {
     table.children.forEach(child => {
         if (child.relationType !== 'RELATION_MS_SLAVE') {
@@ -609,6 +691,24 @@ if (table.children && table.children.length > 0) {
         if (CollUtil.isNotEmpty(<%- util.uncapFirst(m.varName) %>POList)) {
             List<<%- defaultStringClassName %>> <%- m.propertyName %>RefIds = <%- util.uncapFirst(m.varName) %>POList.stream().map(t -> String.valueOf(t.getId())).collect(Collectors.toList());
             multiFileRefMapper.deleteByRefIds(<%- m.tableName %>, <%- m.columnName %>, <%- m.propertyName %>RefIds);
+        }
+    <%_ })} -%>
+    <%_ if (slaveAddressMetaRecord != null && slaveAddressMetaRecord[child.code] != null && slaveAddressMetaRecord[child.code].length > 0) { -%>
+        // 删除从表地址
+        <%_ slaveAddressMetaRecord[child.code].forEach(m => { -%>
+
+        LambdaQueryWrapper<<%- util.capFirst(child.code) + 'PO' %>> <%- util.uncapFirst(m.varName) %>Wrapper = Wrappers.<<%- util.capFirst(child.code) + 'PO' %>>lambdaQuery().in(<%- util.capFirst(child.code) %>PO::get<%- util.capFirst(slaveField) %>, ids);
+            <%_ if (child.modelConfig && child.modelConfig.enableLogicDelete) { -%>
+
+        List<<%- util.capFirst(child.code) + 'PO' %>> <%- util.uncapFirst(m.varName) %>POList = <%- util.uncapFirst(tableClassNamePrefix + child.code) %>Mapper.logicSelectList(<%- util.uncapFirst(m.varName) %>Wrapper);
+            <%_ } else { -%>
+
+        List<<%- util.capFirst(child.code) + 'PO' %>> <%- util.uncapFirst(m.varName) %>POList = <%- util.uncapFirst(tableClassNamePrefix + child.code) %>Mapper.selectList(<%- util.uncapFirst(m.varName) %>Wrapper);
+            <%_ } -%>
+
+        if (CollUtil.isNotEmpty(<%- util.uncapFirst(m.varName) %>POList)) {
+            List<<%- defaultStringClassName %>> <%- m.propertyName %>RefIds = <%- util.uncapFirst(m.varName) %>POList.stream().map(t -> String.valueOf(t.getId())).collect(Collectors.toList());
+            <%- m.addressMapper %>.deleteByRefIds(<%- m.tableName %>, <%- m.columnName %>, <%- m.propertyName %>RefIds);
         }
     <%_ })} -%>
 
@@ -679,6 +779,11 @@ if (table.children && table.children.length > 0) {
         <%_ attachMeta.forEach(m => { -%>
         multiFileRefMapper.deleteByRefIds(<%- m.tableName %>, <%- m.columnName %>, refIds);
     <%_ })} -%>
+    <%_ if (addressMeta.length > 0) { -%>
+        // 删除地址
+        <%_ addressMeta.forEach(m => { -%>
+        <%- m.addressMapper %>.deleteByRefIds(<%- m.tableName %>, <%- m.columnName %>, refIds);
+    <%_ })} -%>
     <%_ if (table.children && table.children.length > 0) {
     table.children.forEach(child => {
         if (child.relationType !== 'RELATION_MS_SLAVE') {
@@ -722,6 +827,24 @@ if (table.children && table.children.length > 0) {
         if (CollUtil.isNotEmpty(<%- util.uncapFirst(m.varName) %>POList)) {
             List<<%- defaultStringClassName %>> <%- m.propertyName %>RefIds = <%- util.uncapFirst(m.varName) %>POList.stream().map(t -> String.valueOf(t.getId())).collect(Collectors.toList());
             multiFileRefMapper.deleteByRefIds(<%- m.tableName %>, <%- m.columnName %>, <%- m.propertyName %>RefIds);
+        }
+    <%_ })} -%>
+    <%_ if (slaveAddressMetaRecord != null && slaveAddressMetaRecord[child.code] != null && slaveAddressMetaRecord[child.code].length > 0) { -%>
+        // 删除从表地址
+        <%_ slaveAddressMetaRecord[child.code].forEach(m => { -%>
+
+        LambdaQueryWrapper<<%- util.capFirst(child.code) + 'PO' %>> <%- util.uncapFirst(m.varName) %>Wrapper = Wrappers.<<%- util.capFirst(child.code) + 'PO' %>>lambdaQuery().in(<%- util.capFirst(child.code) %>PO::get<%- util.capFirst(slaveField) %>, ids);
+            <%_ if (child.modelConfig && child.modelConfig.enableLogicDelete) { -%>
+
+        List<<%- util.capFirst(child.code) + 'PO' %>> <%- util.uncapFirst(m.varName) %>POList = <%- util.uncapFirst(tableClassNamePrefix + child.code) %>Mapper.logicSelectList(<%- util.uncapFirst(m.varName) %>Wrapper);
+            <%_ } else { -%>
+
+        List<<%- util.capFirst(child.code) + 'PO' %>> <%- util.uncapFirst(m.varName) %>POList = <%- util.uncapFirst(tableClassNamePrefix + child.code) %>Mapper.selectList(<%- util.uncapFirst(m.varName) %>Wrapper);
+            <%_ } -%>
+
+        if (CollUtil.isNotEmpty(<%- util.uncapFirst(m.varName) %>POList)) {
+            List<<%- defaultStringClassName %>> <%- m.propertyName %>RefIds = <%- util.uncapFirst(m.varName) %>POList.stream().map(t -> String.valueOf(t.getId())).collect(Collectors.toList());
+            <%- m.addressMapper %>.deleteByRefIds(<%- m.tableName %>, <%- m.columnName %>, <%- m.propertyName %>RefIds);
         }
     <%_ })} -%>
         // 级联删除关联表数据
@@ -808,6 +931,15 @@ if (table.children && table.children.length > 0) {
         List<<%- defaultAttachmentFieldInfoClassName %>> <%- m.propertyName %>Attachments = <%- util.uncapFirst(m.varName) %>POList.stream().map(AttachmentFieldInfoConvert::toVO).collect(Collectors.toList());
         result.set<%- util.capFirst(m.propertyName) %>(<%- m.propertyName %>Attachments);
     <%_ })} -%>
+    <%_ if (addressMeta.length > 0) {
+    addressMeta.forEach(m => { -%>
+    // 查询主表地址
+        List<<%- m.poName %>> <%- util.uncapFirst(m.varName) %>POList = <%- m.addressMapper %>.selectByRefId(<%- m.tableName %>, <%- m.columnName %>, String.valueOf(record.getId()));
+        List<<%- defaultAddressFieldInfoClassName %>> <%- m.propertyName %>Address = <%- util.uncapFirst(m.varName) %>POList.stream().map(AddressFieldInfoConvert::toVO).collect(Collectors.toList());
+        if (CollUtil.isNotEmpty(<%- m.propertyName %>Address)) {
+            result.set<%- util.capFirst(m.propertyName) %>(<%- m.propertyName %>Address.get(0));
+        }
+<%_ })} -%>
 <%_ if (table.children && table.children.length > 0) {
         table.children.forEach(child => {
             const slaveName = util.uncapFirst(child.relationField.refModelFieldName) + util.capFirst(child.code) + util.capFirst(child.relationField.fieldName);
@@ -841,6 +973,21 @@ if (table.children && table.children.length > 0) {
                 }
             }
             <%_ })} -%>
+            <%_ if (slaveAddressMetaRecord != null && slaveAddressMetaRecord[child.code] != null && slaveAddressMetaRecord[child.code].length > 0) {
+            slaveAddressMetaRecord[child.code].forEach(m => { -%>
+
+            // 查询从表地址
+            List<<%- m.poName %>> <%- m.propertyName %>AddressList = <%- m.addressMapper %>.selectByRefIds(<%- m.tableName %>, <%- m.columnName %>, <%- slaveName %>List);
+            if (CollUtil.isNotEmpty(<%- m.propertyName %>AddressList)) {
+                Map<String, List<<%- m.poName %>>> <%- m.propertyName %>RefMap = <%- m.propertyName %>AddressList.stream().collect(Collectors.groupingBy(t -> t.getRefId()));
+                for (<%- slaveVO %> <%- slaveName %>VO : <%- slaveName %>) {
+                    List<<%- defaultAutoAddressRefPOClassName %>> addressFieldInfoPOList = <%- m.propertyName %>RefMap.get(String.valueOf(result.getId()));
+                    if (CollUtil.isNotEmpty(addressFieldInfoPOList)) {
+                        <%- slaveName %>VO.set<%- util.capFirst(m.propertyName) %>(AddressFieldInfoConvert.toVOs(addressFieldInfoPOList).get(0));
+                    }
+                }
+            }
+            <%_ })} -%>
         }
         <%_ } else { -%>
         <%- slaveVO %> <%- slaveName %> = result.get<%- util.capFirst(slaveName) %>();
@@ -860,6 +1007,17 @@ if (table.children && table.children.length > 0) {
             if (CollUtil.isNotEmpty(<%- m.propertyName %>AttachmentList)) {
                 List<<%- defaultAttachmentFieldInfoClassName %>> <%- m.propertyName %>AttachList = <%- m.propertyName %>AttachmentList.stream().map(AttachmentFieldInfoConvert::toVO).collect(Collectors.toList());
                 <%- slaveName %>.set<%- util.capFirst(m.propertyName) %>(<%- m.propertyName %>AttachList);
+            }
+            <%_ })} -%>
+            <%_ if (slaveAddressMetaRecord != null && slaveAddressMetaRecord[child.code] != null && slaveAddressMetaRecord[child.code].length > 0) {
+            slaveAddressMetaRecord[child.code].forEach(m => { -%>
+
+            List<<%- m.poName %>> <%- m.propertyName %>AddressList = <%- m.addressMapper %>.selectByRefId(<%- m.tableName %>, <%- m.columnName %>, String.valueOf(<%- slaveName %>.getId()));
+            if (CollUtil.isNotEmpty(<%- m.propertyName %>AddressList)) {
+                List<<%- defaultAddressFieldInfoClassName %>> addressFieldInfoList = <%- m.propertyName %>AddressList.stream().map(AddressFieldInfoConvert::toVO).collect(Collectors.toList());
+                if (CollUtil.isNotEmpty(addressFieldInfoList)) {
+                    <%- slaveName %>.set<%- util.capFirst(m.propertyName) %>(addressFieldInfoList.get(0));
+                }
             }
             <%_ })} -%>
         }
@@ -988,6 +1146,15 @@ if (table.children && table.children.length > 0) {
         List<<%- defaultAttachmentFieldInfoClassName %>> <%- m.propertyName %>Attachments = <%- util.uncapFirst(m.varName) %>POList.stream().map(AttachmentFieldInfoConvert::toVO).collect(Collectors.toList());
         result.set<%- util.capFirst(m.propertyName) %>(<%- m.propertyName %>Attachments);
     <%_ })} -%>
+    <%_ if (addressMeta.length > 0) {
+    addressMeta.forEach(m => { -%>
+        // 查询主表地址
+        List<<%- m.poName %>> <%- util.uncapFirst(m.varName) %>POList = <%- m.addressMapper %>.selectByRefId(<%- m.tableName %>, <%- m.columnName %>, String.valueOf(record.getId()));
+        List<<%- defaultAddressFieldInfoClassName %>> <%- m.propertyName %>Address = <%- util.uncapFirst(m.varName) %>POList.stream().map(AddressFieldInfoConvert::toVO).collect(Collectors.toList());
+        if (CollUtil.isNotEmpty(<%- m.propertyName %>Address)) {
+            result.set<%- util.capFirst(m.propertyName) %>(<%- m.propertyName %>Address.get(0));
+        }
+    <%_ })} -%>
     <%_ if (table.children && table.children.length > 0) {
         table.children.forEach(child => {
                 let slaveVO = className + 'ListVO.' + className + 'List' + util.capFirst(child.code) + 'VO';
@@ -1021,6 +1188,21 @@ if (table.children && table.children.length > 0) {
                         }
                     }
                     <%_ })} -%>
+                    <%_ if (slaveAddressMetaRecord != null && slaveAddressMetaRecord[child.code] != null && slaveAddressMetaRecord[child.code].length > 0) {
+                    slaveAddressMetaRecord[child.code].forEach(m => { -%>
+
+                    // 查询从表地址
+                    List<<%- m.poName %>> <%- m.propertyName %>AddressList = <%- m.addressMapper %>.selectByRefIds(<%- m.tableName %>, <%- m.columnName %>, <%- slaveName %>List);
+                    if (CollUtil.isNotEmpty(<%- m.propertyName %>AddressList)) {
+                        Map<String, List<<%- m.poName %>>> <%- m.propertyName %>RefMap = <%- m.propertyName %>AddressList.stream().collect(Collectors.groupingBy(t -> t.getRefId()));
+                        for (<%- slaveVO %> <%- slaveName %>VO : <%- slaveName %>) {
+                            List<<%- defaultAutoAddressRefPOClassName %>> addressFieldInfoPOList = <%- m.propertyName %>RefMap.get(String.valueOf(result.getId()));
+                            if (CollUtil.isNotEmpty(addressFieldInfoPOList)) {
+                                <%- slaveName %>VO.set<%- util.capFirst(m.propertyName) %>(AddressFieldInfoConvert.toVOs(addressFieldInfoPOList).get(0));
+                            }
+                        }
+                    }
+                <%_ })} -%>
                 }
                 <%_ } else { -%>
                 <%- slaveVO %> <%- slaveName %> = result.get<%- util.capFirst(slaveName) %>();
@@ -1040,6 +1222,17 @@ if (table.children && table.children.length > 0) {
                     if (CollUtil.isNotEmpty(<%- m.propertyName %>AttachmentList)) {
                         List<<%- defaultAttachmentFieldInfoClassName %>> <%- m.propertyName %>AttachList = <%- m.propertyName %>AttachmentList.stream().map(AttachmentFieldInfoConvert::toVO).collect(Collectors.toList());
                         <%- slaveName %>.set<%- util.capFirst(m.propertyName) %>(<%- m.propertyName %>AttachList);
+                    }
+                    <%_ })} -%>
+                    <%_ if (slaveAddressMetaRecord != null && slaveAddressMetaRecord[child.code] != null && slaveAddressMetaRecord[child.code].length > 0) {
+                    slaveAddressMetaRecord[child.code].forEach(m => { -%>
+
+                    List<<%- m.poName %>> <%- m.propertyName %>AddressList = <%- m.addressMapper %>.selectByRefId(<%- m.tableName %>, <%- m.columnName %>, String.valueOf(<%- slaveName %>.getId()));
+                    if (CollUtil.isNotEmpty(<%- m.propertyName %>AddressList)) {
+                        List<<%- defaultAddressFieldInfoClassName %>> addressFieldInfoList = <%- m.propertyName %>AddressList.stream().map(AddressFieldInfoConvert::toVO).collect(Collectors.toList());
+                        if (CollUtil.isNotEmpty(addressFieldInfoList)) {
+                            <%- slaveName %>.set<%- util.capFirst(m.propertyName) %>(addressFieldInfoList.get(0));
+                        }
                     }
                     <%_ })} -%>
                 }

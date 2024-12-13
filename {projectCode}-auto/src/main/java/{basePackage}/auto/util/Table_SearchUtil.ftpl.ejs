@@ -37,6 +37,7 @@ package <%- basePackage %>;
 
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.ObjectUtil;
+import cn.hutool.core.util.StrUtil;
 import cn.flydiy.cloud.data.mybatis.wrapper.MPJLambdaWrapper;
 import com.baomidou.mybatisplus.core.metadata.TableInfoHelper;
 <%_ if (searchUtilImprots != null && searchUtilImprots.length > 0) { -%>
@@ -497,6 +498,14 @@ table.modelFields.forEach(field => {
 
             <%_ })
         } -%>
+        <%_ if (haveAddres) {
+        address.forEach(address => { -%>
+            if ("<%- address.columnName %>".equals(logicQuery.getColumnName())) {
+                continue;
+            }
+
+        <%_ })
+        } -%>
         <%_ if (logicField != null) { -%>
             if ("<%- logicField.columnName %>".equals(logicQuery.getColumnName())){
             <%_ if (logicField.fieldType === 'INT' || logicField.fieldType === 'LONG' || logicField.fieldType === 'TIMESTAMP') {-%>
@@ -632,6 +641,9 @@ table.modelFields.forEach(field => {
     <%_ if (haveDept) { -%>
         parseWhereDeptSql(logicQueryList, lambdaQueryWrapper);
     <%_ } -%>
+    <%_ if (haveAddres) { -%>
+        parseWhereAddressSql(logicQueryList, lambdaQueryWrapper);
+    <%_ } -%>
         lambdaQueryWrapper.distinct();
         return lambdaQueryWrapper;
     }
@@ -666,6 +678,14 @@ table.modelFields.forEach(field => {
         <%_ if (haveDept) {
         depts.forEach(dept =>{ -%>
             if ("<%- dept.columnName %>".equals(logicQuery.getColumnName())) {
+                continue;
+            }
+
+        <%_ })
+        } -%>
+        <%_ if (haveAddres) {
+        address.forEach(address => { -%>
+            if ("<%- address.columnName %>".equals(logicQuery.getColumnName())) {
                 continue;
             }
 
@@ -806,6 +826,9 @@ table.modelFields.forEach(field => {
         <%_ if (haveDept) { -%>
         parseWhereDeptSql(logicQueryList, lambdaQueryWrapper);
         <%_ } -%>
+        <%_ if (haveAddres) { -%>
+        parseWhereAddressSql(logicQueryList, lambdaQueryWrapper);
+        <%_ } -%>
         lambdaQueryWrapper.distinct();
         return lambdaQueryWrapper;
     }
@@ -850,4 +873,24 @@ table.modelFields.forEach(field => {
 
     <%_}
 -%>
+<%_ if (haveAddres) { -%>
+    public static void parseWhereAddressSql(List<<%- className + 'QueryRule' %>> logicQueryList, MPJLambdaWrapper<<%- poClassName + 'PO' %>> lambdaQueryWrapper){
+        for (<%- className + 'QueryRule' %> logicQuery : logicQueryList) {
+    <%_ address.forEach(address=>{-%>
+            if (logicQuery.getColumnName().equals("<%- address.columnName %>") && ObjectUtil.isNotEmpty(logicQuery.getSearchValue())) {
+                lambdaQueryWrapper.leftJoin("t_auto_address_ref AS t<%- sort %> ON t<%- sort %>.ref_id = t.id AND t<%- sort %>.table_name like \"<%- tableName %>%\" AND t<%- sort %>.field_name like \"<%- address.columnName  %>%\" ");
+                AddressFieldInfo addressFieldInfo = null;
+                boolean isAddressFieldInfo = logicQuery.getSearchValue() instanceof AddressFieldInfo;
+                if (isAddressFieldInfo) {
+                    addressFieldInfo = (AddressFieldInfo) logicQuery.getSearchValue();
+                }
+                lambdaQueryWrapper.like(StrUtil.isNotBlank(addressFieldInfo.getAddrAllPath()), "t<%- sort %>.addr_all_path", addressFieldInfo.getAddrAllPath());
+            }
+
+        <%_ sort = sort +1;
+        }) -%>
+        }
+    }
+
+<%_} -%>
 }
