@@ -640,13 +640,15 @@ if (table.children && table.children.length > 0) {
     <%_ } -%>
     <%_ if (attachMeta.length > 0) { -%>
         // 删除附件
+        List<<%- defaultStringClassName %>> multiFileRefIds = records.stream().map(t -> String.valueOf(t.getId())).collect(Collectors.toList());
         <%_ attachMeta.forEach(m => { -%>
-        multiFileRefMapper.deleteByRefIds(<%- m.tableName %>, <%- m.columnName %>, refIds);
+        multiFileRefMapper.deleteByRefIds(<%- m.tableName %>, <%- m.columnName %>, multiFileRefIds);
     <%_ })} -%>
     <%_ if (addressMeta.length > 0) { -%>
         // 删除地址
+        List<<%- defaultStringClassName %>> autoAddressRefIds = records.stream().map(t -> String.valueOf(t.getId())).collect(Collectors.toList());
         <%_ addressMeta.forEach(m => { -%>
-        <%- m.addressMapper %>.deleteByRefIds(<%- m.tableName %>, <%- m.columnName %>, refIds);
+        <%- m.addressMapper %>.deleteByRefIds(<%- m.tableName %>, <%- m.columnName %>, autoAddressRefIds);
     <%_ })} -%>
     <%_ if (table.children && table.children.length > 0) {
     table.children.forEach(child => {
@@ -776,13 +778,15 @@ if (table.children && table.children.length > 0) {
     <%_ } -%>
     <%_ if (attachMeta.length > 0) { -%>
         // 删除附件
+        List<<%- defaultStringClassName %>> multiFileRefIds = records.stream().map(t -> String.valueOf(t.getId())).collect(Collectors.toList());
         <%_ attachMeta.forEach(m => { -%>
-        multiFileRefMapper.deleteByRefIds(<%- m.tableName %>, <%- m.columnName %>, refIds);
+        multiFileRefMapper.deleteByRefIds(<%- m.tableName %>, <%- m.columnName %>, multiFileRefIds);
     <%_ })} -%>
     <%_ if (addressMeta.length > 0) { -%>
         // 删除地址
+        List<<%- defaultStringClassName %>> autoAddressRefIds = records.stream().map(t -> String.valueOf(t.getId())).collect(Collectors.toList());
         <%_ addressMeta.forEach(m => { -%>
-        <%- m.addressMapper %>.deleteByRefIds(<%- m.tableName %>, <%- m.columnName %>, refIds);
+        <%- m.addressMapper %>.deleteByRefIds(<%- m.tableName %>, <%- m.columnName %>, autoAddressRefIds);
     <%_ })} -%>
     <%_ if (table.children && table.children.length > 0) {
     table.children.forEach(child => {
