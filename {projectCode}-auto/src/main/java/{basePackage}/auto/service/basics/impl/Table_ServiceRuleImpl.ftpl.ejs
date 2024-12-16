@@ -356,10 +356,10 @@ public class <%- className %>ServiceRuleImpl extends CrudServiceImpl<<%- pojoPOC
         <%- m.multiMapper %>.deleteByRefIds(<%- m.tableName %>, <%- m.columnName %>, refIds);
         <%_ })} -%>
         <%_ if (addressMeta.length > 0) { -%>
-
         // 删除地址数据
+        List<<%- defaultStringClassName %>> autoAddressRefIds = ids.stream().map(t -> String.valueOf(t)).collect(Collectors.toList());
         <%_ addressMeta.forEach(m => { -%>
-        <%- m.addressMapper %>.deleteByRefIds(<%- m.tableName %>, <%- m.columnName %>, refIds);
+        <%- m.addressMapper %>.deleteByRefIds(<%- m.tableName %>, <%- m.columnName %>, autoAddressRefIds);
         <%_ })} -%>
         // 执行预留后置事件（已被删除的数据）
         <%- classNameLower %>Plugin.afterOnDelete(records, "deleteByParam", context);
@@ -421,8 +421,9 @@ public class <%- className %>ServiceRuleImpl extends CrudServiceImpl<<%- pojoPOC
         <%_ })} -%>
         <%_ if (addressMeta.length > 0) { -%>
         // 删除地址数据
+        List<<%- defaultStringClassName %>> autoAddressRefIds = ids.stream().map(t -> String.valueOf(t)).collect(Collectors.toList());
         <%_ addressMeta.forEach(m => { -%>
-        <%- m.addressMapper %>.deleteByRefIds(<%- m.tableName %>, <%- m.columnName %>, refIds);
+        <%- m.addressMapper %>.deleteByRefIds(<%- m.tableName %>, <%- m.columnName %>, autoAddressRefIds);
         <%_ })} -%>
 
         // 执行预留后置事件（已被删除的数据）
