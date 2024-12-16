@@ -359,15 +359,15 @@ export class SystemPojoFtpl extends MainHandler {
                 {basePackage: basePackage}));
 
         // 用户
-        // await fs.writeFile(`${autoSourceApiBasePath}/pojo/common/UserFieldInfo.java`,
-        //     await ejs.render(
-        //         await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/common/UserFieldInfo.ftpl.ejs`),
-        //         {basePackage: basePackage}));
+        await fs.writeFile(`${autoSourceApiBasePath}/pojo/common/UserFieldInfo.java`,
+            await ejs.render(
+                await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/common/UserFieldInfo.ftpl.ejs`),
+                {basePackage: basePackage}));
 
         // 部门
-        // await fs.writeFile(`${autoSourceApiBasePath}/pojo/common/DeptFieldInfo.java`,
-        //     await ejs.render(
-        //         await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/common/DeptFieldInfo.ftpl.ejs`),
-        //         {basePackage: basePackage}));
+        await fs.writeFile(`${autoSourceApiBasePath}/pojo/common/DeptFieldInfo.java`,
+            await ejs.render(
+                await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/common/DeptFieldInfo.ftpl.ejs`),
+                {basePackage: basePackage}));
     }
 }

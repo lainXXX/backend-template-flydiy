@@ -1425,8 +1425,8 @@ export class TableServiceIteratorItemFtpl extends MainIteratorItemHandler<Model_
             let tableByModeFormImports: string[] = [];
             tableByModeFormImports.push(`import ${projectInfo.basePackage}.auto.pojo.common.AttachmentFieldInfo;`);
             tableByModeFormImports.push(`import ${projectInfo.basePackage}.auto.pojo.common.AddressFieldInfo;`);
-            // tableByModeFormImports.push(`import ${projectInfo.basePackage}.auto.pojo.common.UserFieldInfo;`);
-            // tableByModeFormImports.push(`import ${projectInfo.basePackage}.auto.pojo.common.DeptFieldInfo;`);
+            tableByModeFormImports.push(`import ${projectInfo.basePackage}.auto.pojo.common.UserFieldInfo;`);
+            tableByModeFormImports.push(`import ${projectInfo.basePackage}.auto.pojo.common.DeptFieldInfo;`);
             tableByModeFormImports.push(`import ${projectInfo.basePackage}.auto.enums.*;`);
 
             apiClassName = util.capFirst(entityName) + "ModelForm";
