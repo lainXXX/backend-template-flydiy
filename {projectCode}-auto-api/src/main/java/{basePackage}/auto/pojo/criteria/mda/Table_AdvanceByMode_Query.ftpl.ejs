@@ -97,6 +97,12 @@ public class <%- util.capFirst(className) %> extends BaseCriteria {
     private List<Sort> _SORT_ = new ArrayList<>();
 
     /**
+     * 查询配置项
+     */
+    @ApiModelProperty(value = "查询配置项", hidden = true)
+    private <%- util.capFirst(apiClassName) %>Option __option__ = new <%- util.capFirst(apiClassName) %>Option();
+
+    /**
      * 排序项对象
      */
     @Data
@@ -121,5 +127,38 @@ public class <%- util.capFirst(className) %> extends BaseCriteria {
          */
         @ApiModelProperty(value = "排序方式", hidden = true)
         private String order;
+    }
+
+    /**
+     * 查询配置项
+     */
+    @Data
+    @NoArgsConstructor
+    @AllArgsConstructor
+    public static class <%- util.capFirst(apiClassName) %>Option implements Serializable {
+        private static final long serialVersionUID = 1L;
+
+        /**
+         * 返回结果类型
+         */
+        @ApiModelProperty(value = "返回结果类型", hidden = true)
+        private ResultType resultType = ResultType.RECORDS;
+
+        /**
+         * 返回结果类型
+         */
+        public enum ResultType {
+
+            /**
+             * 返回记录数
+             */
+            COUNT,
+
+            /**
+             * 返回记录
+             */
+            RECORDS,
+            ;
+        }
     }
 }
