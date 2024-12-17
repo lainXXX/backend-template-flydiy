@@ -235,7 +235,7 @@ let optimisticLockType = null
         // 保存地址
     <%_ addressMeta.forEach(m => { -%>
         if (form.get<%- util.capFirst(m.propertyName) %>() != null) {
-        <%- m.addressMapper %>.save(<%- m.tableName %>, <%- m.columnName %>, form.get<%- util.capFirst(m.propertyName) %>(), String.valueOf(masterRecord.getId()));
+            <%- m.addressMapper %>.save(<%- m.tableName %>, <%- m.columnName %>, form.get<%- util.capFirst(m.propertyName) %>(), String.valueOf(masterRecord.getId()));
         }
 <%_ })} -%>
 <%_ if (table.extendJson && table.extendJson.enableAuditLog) {-%>
@@ -611,7 +611,7 @@ table.children.forEach(child => {
                         // 删除地址
                         <%- m.addressMapper %>.deleteByRefId(<%- m.tableName %>, <%- m.columnName %>, String.valueOf(form.getId()));
                         // 保存地址
-                        <%- m.addressMapper %>.save(<%- m.tableName %>, <%- m.columnName %>, form.get<%- util.capFirst(m.propertyName) %>(), String.valueOf(slavePO.getId()));
+                        <%- m.addressMapper %>.save(<%- m.tableName %>, <%- m.columnName %>, slaveForm.get<%- util.capFirst(m.propertyName) %>(), String.valueOf(slavePO.getId()));
                     }
                     <%_ })} -%>
                 }
@@ -1136,7 +1136,7 @@ table.children.forEach(child => {
                             // 删除地址
                             <%- m.addressMapper %>.deleteByRefId(<%- m.tableName %>, <%- m.columnName %>, String.valueOf(form.getId()));
                             // 保存地址
-                            <%- m.addressMapper %>.save(<%- m.tableName %>, <%- m.columnName %>, form.get<%- util.capFirst(m.propertyName) %>(), String.valueOf(slavePO.getId()));
+                            <%- m.addressMapper %>.save(<%- m.tableName %>, <%- m.columnName %>, slaveForm.get<%- util.capFirst(m.propertyName) %>(), String.valueOf(slavePO.getId()));
                         }
                         <%_ })} -%>
                     }
@@ -1608,7 +1608,7 @@ table.children.forEach(child => {
                             // 删除地址
                             <%- m.addressMapper %>.deleteByRefId(<%- m.tableName %>, <%- m.columnName %>, String.valueOf(form.getId()));
                             // 保存地址
-                            <%- m.addressMapper %>.save(<%- m.tableName %>, <%- m.columnName %>, form.get<%- util.capFirst(m.propertyName) %>(), String.valueOf(slavePO.getId()));
+                            <%- m.addressMapper %>.save(<%- m.tableName %>, <%- m.columnName %>, slaveForm.get<%- util.capFirst(m.propertyName) %>(), String.valueOf(slavePO.getId()));
                         }
                         <%_ })} -%>
                     }
@@ -3744,17 +3744,17 @@ table.children.forEach(child => {
                             }
                         }
                         <%_ })} -%>
-                        <%_ if (addressMeta.length > 0) {
-                            addressMeta.forEach(m => { -%>
-                        if (form.get<%- util.capFirst(m.propertyName) %>() == null) {
+                        <%_ if (slaveAddressMetaRecord != null && slaveAddressMetaRecord[child.code] != null && slaveAddressMetaRecord[child.code].length > 0) {
+                        slaveAddressMetaRecord[child.code].forEach(m => { -%>
+                            if (slaveForm.get<%- util.capFirst(m.propertyName) %>() == null) {
                             // 删除地址
                             <%- m.addressMapper %>.deleteByRefId(<%- m.tableName %>, <%- m.columnName %>, String.valueOf(form.getId()));
-                        } else {
+                            } else {
                             // 删除地址
                             <%- m.addressMapper %>.deleteByRefId(<%- m.tableName %>, <%- m.columnName %>, String.valueOf(form.getId()));
                             // 保存地址
-                            <%- m.addressMapper %>.save(<%- m.tableName %>, <%- m.columnName %>, form.get<%- util.capFirst(m.propertyName) %>(), String.valueOf(masterRecord.getId()));
-                        }
+                            <%- m.addressMapper %>.save(<%- m.tableName %>, <%- m.columnName %>, slaveForm.get<%- util.capFirst(m.propertyName) %>(), String.valueOf(slavePO.getId()));
+                            }
                         <%_ })} -%>
                     <%_ if (child.extendJson && child.extendJson.enableAuditLog) {-%>
                     // 发送审计事件，做数据对比
@@ -4239,7 +4239,7 @@ table.children.forEach(child => {
                         // 删除地址
                         <%- m.addressMapper %>.deleteByRefId(<%- m.tableName %>, <%- m.columnName %>, String.valueOf(form.getId()));
                         // 保存地址
-                        <%- m.addressMapper %>.save(<%- m.tableName %>, <%- m.columnName %>, form.get<%- util.capFirst(m.propertyName) %>(), String.valueOf(slavePO.getId()));
+                        <%- m.addressMapper %>.save(<%- m.tableName %>, <%- m.columnName %>, slaveForm.get<%- util.capFirst(m.propertyName) %>(), String.valueOf(slavePO.getId()));
                     }
                     <%_ })} -%>
                     <%_ if (child.extendJson && child.extendJson.enableAuditLog) {-%>
