@@ -58,8 +58,18 @@ public class <%- util.capFirst(apiClassName) %> extends VO {
     /**
      * <%- field.displayName %>
      */
-    <%_ if (field.codeFieldType === 'Long' && field.fieldType != 'RELATION_SINGLE_REF' && field.fieldType != "RELATION_MS_MASTER" && field.fieldType == "RELATION_MS_SLAVE") { -%>
+    <%_ if (field.codeFieldType === 'Long' && field.fieldType != 'RELATION_SINGLE_REF' && field.fieldType != "RELATION_MS_MASTER") { -%>
     @JsonSerialize(using = LongJsonSerializer.class)
+    <%_ } else if (field.bizType === 'AUDIT_CREATED_BY' || field.bizType === 'AUDIT_LAST_MODIFIED_BY' || field.bizType === 'AUDIT_OWNED_BY') { -%>
+    @JsonSerialize(using = AuditorByUsernameSerializer.class)
+    <%_ } else if (field.fieldType === 'DEPT_SINGLE_CHOICE' || field.bizType === 'AUDIT_ORG_BY') { -%>
+    @JsonSerialize(using = OrgByOrgIdSerializer.class)
+    <%_ } else if (field.fieldType === 'USER_SINGLE_CHOICE') { -%>
+    @JsonSerialize(using = EmpUserByUserIdSerializer.class)
+    <%_ } else if (field.fieldType === 'USER_MULTIPLE_CHOICE') { -%>
+    @JsonSerialize(using = EmpUsersByUserIdsSerializer.class)
+    <%_ } else if (field.fieldType === 'DEPT_MULTIPLE_CHOICE') { -%>
+    @JsonSerialize(using = OrgByOrgIdsSerializer.class)
     <%_ } else if (field.fieldType == "OPTIONS_SINGLE_CHOICE" || field.fieldType == "OPTIONS_MULTIPLE_CHOICE") { -%>
         <%_ if (field.enumType == 'Integer') { -%>
     @JsonSerialize(using = IntegerEnumSerializer.class)
