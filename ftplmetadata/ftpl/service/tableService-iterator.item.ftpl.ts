@@ -1276,7 +1276,7 @@ export class TableServiceIteratorItemFtpl extends MainIteratorItemHandler<Model_
                 }));
 
         // V8版本相关POJO类
-        if (projectInfo.modelVersionType == "1") {
+        if (projectInfo.modelVersionType == "NEW") {
 
             let optionArray = [];
             if (table.children && table.children.length > 0) {
@@ -1425,8 +1425,8 @@ export class TableServiceIteratorItemFtpl extends MainIteratorItemHandler<Model_
             let tableByModeFormImports: string[] = [];
             tableByModeFormImports.push(`import ${projectInfo.basePackage}.auto.pojo.common.AttachmentFieldInfo;`);
             tableByModeFormImports.push(`import ${projectInfo.basePackage}.auto.pojo.common.AddressFieldInfo;`);
-            tableByModeFormImports.push(`import ${projectInfo.basePackage}.auto.pojo.common.UserFieldInfo;`);
-            tableByModeFormImports.push(`import ${projectInfo.basePackage}.auto.pojo.common.DeptFieldInfo;`);
+            // tableByModeFormImports.push(`import ${projectInfo.basePackage}.auto.pojo.common.UserFieldInfo;`);
+            // tableByModeFormImports.push(`import ${projectInfo.basePackage}.auto.pojo.common.DeptFieldInfo;`);
             tableByModeFormImports.push(`import ${projectInfo.basePackage}.auto.enums.*;`);
 
             apiClassName = util.capFirst(entityName) + "ModelForm";

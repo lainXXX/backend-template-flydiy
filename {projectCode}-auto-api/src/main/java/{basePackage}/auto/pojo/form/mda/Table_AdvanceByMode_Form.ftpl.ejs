@@ -57,12 +57,12 @@ public class <%- util.capFirst(apiClassName) %> extends FORM {
     private <%- util.capFirst(apiClassName) %>Option __option__ = new <%- util.capFirst(apiClassName) %>Option();
 
     /**
-    * <%- table.displayName %>
-    */
+     * <%- table.displayName %>
+     */
     @Data
     @NoArgsConstructor
     public static class <%- util.capFirst(entityName) %> implements Serializable {
-    private static final long serialVersionUID = 1L;
+        private static final long serialVersionUID = 1L;
 
         <%_ if (fields != null && fields.length > 0) { -%>
             <%_ fields.forEach(field => {
@@ -106,8 +106,7 @@ public class <%- util.capFirst(apiClassName) %> extends FORM {
 
                         <%_ } -%>
                     <%_ } else if (field.fieldType == 'RELATION_SINGLE_REF' || field.fieldType == "RELATION_MS_MASTER") { -%>
-        @Valid
-        private <%- util.capFirst(field.refModelCode) %>ModelForm.<%- util.capFirst(field.refModelCode) %> <%- util.uncapFirst(field.fieldName) %> = new <%- util.capFirst(field.refModelCode) %>ModelForm.<%- util.capFirst(field.refModelCode) %>();
+        private <%- util.capFirst(field.codeFieldType) %> <%- util.uncapFirst(field.fieldName) %>;
 
                     <%_ } else { -%>
         private <%- util.capFirst(field.codeFieldType) %> <%- util.uncapFirst(field.fieldName) %>;
