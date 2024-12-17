@@ -1276,7 +1276,7 @@ export class TableServiceIteratorItemFtpl extends MainIteratorItemHandler<Model_
                 }));
 
         // V8版本相关POJO类
-        if (projectInfo.modelVersionType == "NEW") {
+        if (projectInfo.modelVersionType == "1") {
 
             let optionArray = [];
             if (table.children && table.children.length > 0) {
