@@ -68,6 +68,13 @@ public class <%- util.capFirst(className) %> extends ModelCriteria {
     @ApiModelProperty("<%- field.displayName %>")
     private StringFilter <%- util.uncapFirst(field.fieldName) %>;
 
+                <%_ } else if (field.fieldType == "USER_SINGLE_CHOICE" || field.fieldType === 'DEPT_SINGLE_CHOICE') { -%>
+    /**
+     * <%- field.displayName %>
+     */
+    @ApiModelProperty("<%- field.displayName %>")
+    private UserOrDeptCriteria <%- util.uncapFirst(field.fieldName) %>;
+
                 <%_ } else { -%>
     /**
      * <%- field.displayName %>
@@ -159,5 +166,18 @@ public class <%- util.capFirst(className) %> extends ModelCriteria {
             RECORDS,
             ;
         }
+    }
+
+    /**
+     * 人员单选或部门单选查询对象
+     */
+    @Data
+    @NoArgsConstructor
+    public static class UserOrDeptCriteria extends ModelCriteria {
+
+        /**
+         * 主键
+         */
+        private StringFilter id;
     }
 }
