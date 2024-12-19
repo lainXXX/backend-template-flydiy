@@ -1,4 +1,4 @@
-import {ApiDefinition_6_0, AttachmentField_6_0, StaffDeptMulti_6_0} from "./logic-6.0";
+import {ApiDefinition_6_0, AttachmentField_6_0, AutoAddressField_6_0, StaffDeptMulti_6_0} from "./logic-6.0";
 import {ExtendJsonEncryptionConf_7_0} from "../7.0/model-7.0";
 
 export class TableInfo_6_0 {
@@ -198,4 +198,5 @@ export class RelationShip_6_0 {
     isSelfRef: number;//是否是自我引用,0否，1是
     multiMeta: StaffDeptMulti_6_0[];// 人员部门多选记录
     attachMeta: AttachmentField_6_0[];// 附件
+    addressMeta: AutoAddressField_6_0[];// 地址
 }

@@ -8,6 +8,7 @@ package <%- basePackage %>;
 import cn.flydiy.cloud.data.mybatis.wrapper.MPJLambdaWrapper;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.ObjectUtil;
+import cn.hutool.core.util.StrUtil;
 <%_ if (tableRelationUtilImports != null && tableRelationUtilImports.length > 0) { -%>
     <%_ tableRelationUtilImports.forEach(tableRelationUtilImport => { -%>
 <%- tableRelationUtilImport %>
@@ -43,6 +44,7 @@ public class <%- util.capFirst(utilClassName) %> {
             let masterStaffs = [];
             let masterDepts = [];
             let masterOptions = [];
+            let masterAddress = [];
             let x = 1;
         -%>
         <%_ if (masterFields != null && masterFields.length > 0) { -%>
@@ -80,6 +82,16 @@ public class <%- util.capFirst(utilClassName) %> {
             <%_ x = x +1;
                 continue;
             }
+            if (masterField.fieldType === 'LOCATION_ADDRESS') {
+                masterAddress.push(masterField) -%>
+        if (query.get<%- util.capFirst(masterField.fieldName) %>() != null) {
+        lambdaWrapper.leftJoin("t_auto_address_ref AS t<%- x %> ON t<%- x %>.ref_id = t.id AND t<%- x %>.table_name like \"<%- tableName %>%\" AND t<%- x %>.field_name like \"<%- masterField.columnName  %>%\" ");
+        lambdaWrapper.like("t<%- x %>.addr_all_path", query.get<%- util.capFirst(masterField.fieldName) %>().getAddrAllPath());
+        }
+
+        <%_ x = x +1;
+            continue;
+        }
         -%>
             <%_ if (masterField.bizType === 'DELETED') {
                     if (masterField.fieldType === 'NUMBER' || masterField.fieldType === 'TIMESTAMP') {-%>
@@ -231,6 +243,9 @@ public class <%- util.capFirst(utilClassName) %> {
             if (slaveField.fieldType === 'OPTIONS_MULTIPLE_CHOICE') {
                 continue;
             }
+            if (slaveField.fieldType === 'LOCATION_ADDRESS') {
+                continue;
+            }
         -%>
                 <%_  if (slaveField.searchType == null || slaveField.searchType == '' || slaveField.searchType == undefined) { -%>
         lambdaWrapper.eq(ObjectUtil.isNotEmpty(slaveQuery.get<%- util.capFirst(slaveField.fieldName) %>()), "<%- t + '.' + slaveField.columnName -%>", slaveQuery.get<%- util.capFirst(slaveField.fieldName) %>());
@@ -331,6 +346,14 @@ public class <%- util.capFirst(utilClassName) %> {
             <%_ if (masterOptions.length > 0) {
             masterOptions.forEach(option =>{ %>
                 if ("<%- option.columnName %>".equals(queryRule.getColumnName())) {
+                    continue;
+                }
+
+            <%_ })
+            } -%>
+            <%_ if (masterAddress.length > 0) {
+            masterAddress.forEach(address =>{ %>
+                if ("<%- address.columnName %>".equals(queryRule.getColumnName())) {
                     continue;
                 }
 
@@ -494,6 +517,9 @@ public class <%- util.capFirst(utilClassName) %> {
         <%_ if (masterOptions.length > 0) { -%>
             parseWhereOptionSql(masterQueryRule, lambdaWrapper);
         <%_ } -%>
+        <%_ if (masterAddress.length > 0) { -%>
+            parseWhereAddressSql(masterQueryRule, lambdaWrapper);
+        <%_ } -%>
         lambdaWrapper.distinct();
 
         return lambdaWrapper;
@@ -533,6 +559,13 @@ public class <%- util.capFirst(utilClassName) %> {
             <%_ if (masterOptions.length > 0) {
             masterOptions.forEach(option => { -%>
                 if ("<%- option.columnName %>".equals(queryRule.getColumnName())) {
+                    continue;
+                }
+            <%_ })
+            } -%>
+            <%_ if (masterAddress.length > 0) {
+            masterAddress.forEach(address => { -%>
+                if ("<%- address.columnName %>".equals(queryRule.getColumnName())) {
                     continue;
                 }
             <%_ })
@@ -696,6 +729,9 @@ public class <%- util.capFirst(utilClassName) %> {
     <%_ } -%>
      <%_ if (masterOptions.length > 0) { -%>
         parseWhereOptionSql(masterQueryRule, lambdaWrapper);
+    <%_ } -%>
+    <%_ if (masterAddress.length > 0) { -%>
+        parseWhereAddressSql(masterQueryRule, lambdaWrapper);
     <%_ } -%>
         lambdaWrapper.distinct().getSelectColumns().clear();
 
@@ -921,4 +957,24 @@ public class <%- util.capFirst(utilClassName) %> {
     }
 
     <%_ } -%>
+ <%_ if (masterAddress.length > 0) { -%>
+    public static void parseWhereAddressSql(<%- util.capFirst(tableRelationClassNamePrefix + masterClassName) + 'MasterQueryRule' %> masterQueryRule, MPJLambdaWrapper<<%- masterClassName + 'PO' %>> lambdaQueryWrapper){
+        for (<%- masterClassName + 'QueryRule' %> logicQuery : masterQueryRule.<%- 'get' + util.capFirst(tableClassNamePrefix + masterClassName) + 'QueryRuleList' %>()) {
+    <%_ masterAddress.forEach(address=>{-%>
+            if (logicQuery.getColumnName().equals("<%- address.columnName %>") && ObjectUtil.isNotEmpty(logicQuery.getSearchValue())) {
+                lambdaQueryWrapper.leftJoin("t_auto_address_ref AS t<%- i %> ON t<%- i %>.ref_id = t.id AND t<%- i %>.table_name like \"<%- tableName %>%\" AND t<%- i %>.field_name like \"<%- address.columnName  %>%\" ");
+                AddressFieldInfo addressFieldInfo = null;
+                boolean isAddressFieldInfo = logicQuery.getSearchValue() instanceof AddressFieldInfo;
+                if (isAddressFieldInfo) {
+                    addressFieldInfo = (AddressFieldInfo) logicQuery.getSearchValue();
+                }
+                lambdaQueryWrapper.like(StrUtil.isNotBlank(addressFieldInfo.getAddrAllPath()), "t<%- i %>.addr_all_path", addressFieldInfo.getAddrAllPath());
+            }
+
+        <%_ i = i +1;
+        }) -%>
+        }
+    }
+
+<%_} -%>
 }
