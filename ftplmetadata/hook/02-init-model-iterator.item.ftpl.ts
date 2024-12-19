@@ -224,7 +224,7 @@ export class InitModelIteratorItem extends MainIteratorItemHandler<Model_V2, any
                             if (modelIndexList != null && modelIndexList.length > 0) {
 
                                 for (let modelIndex of modelIndexList) {
-                                    if (modelIndex.modelId == model.id) {
+                                    if (modelIndex.modelId == child.id) {
                                         const indexMetadata: Model_Index_8_0 = new Model_Index_8_0();
                                         indexMetadata.id = modelIndex.id;
                                         indexMetadata.modelId = modelIndex.modelId;
@@ -237,7 +237,7 @@ export class InitModelIteratorItem extends MainIteratorItemHandler<Model_V2, any
                                         const indexColumnMetadata: Model_Index_Column[] = [];
                                         for (let modelIndexColumn of modelIndexColumns) {
 
-                                            const indexFieldList = currentModelFieldList.filter(currentModelField => currentModelField.fieldName === modelIndexColumn.fieldName);
+                                            const indexFieldList = child.modelFields.filter(currentModelField => currentModelField.fieldName === modelIndexColumn.fieldName);
 
                                             if (indexFieldList == undefined || indexFieldList.length == 0) {
                                                 continue;
