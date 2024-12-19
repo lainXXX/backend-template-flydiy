@@ -93,11 +93,11 @@ public class <%- util.capFirst(apiClassName) %> extends ModelVO {
                 <%_ } else if (field.fieldType == "RELATION_MS_SLAVE") { -%>
                     <%_ if (field.refCount == 'REF_MANY') { -%>
     @Valid
-    private List<<%- util.capFirst(field.refModelCode)  + 'QueryModelVO' %>> <%- util.uncapFirst(field.fieldName) %> = new ArrayList<>();
+    private List<<%- util.capFirst(field.refModelCode)  + 'QueryModelVO' %>> <%- util.uncapFirst(field.fieldName) %>;
 
                     <%_ } else { -%>
     @Valid
-    private <%- util.capFirst(field.refModelCode) %>QueryModelVO <%- util.uncapFirst(field.fieldName) %> = new <%- util.capFirst(field.refModelCode) %>QueryModelVO();
+    private <%- util.capFirst(field.refModelCode) %>QueryModelVO <%- util.uncapFirst(field.fieldName) %>;
 
                     <%_ } -%>
                 <%_ } else if (field.fieldType == 'RELATION_SINGLE_REF' || field.fieldType == "RELATION_MS_MASTER") {
@@ -107,7 +107,7 @@ public class <%- util.capFirst(apiClassName) %> extends ModelVO {
                     }
                 -%>
     @Valid
-    private <%- refFieldType %> <%- util.uncapFirst(field.fieldName) %> = new <%- util.capFirst(field.refModelCode) %>QueryModelVO();
+    private <%- refFieldType %> <%- util.uncapFirst(field.fieldName) %>;
 
                 <%_ } else { -%>
     private <%- util.capFirst(field.codeFieldType) %> <%- util.uncapFirst(field.fieldName) %>;

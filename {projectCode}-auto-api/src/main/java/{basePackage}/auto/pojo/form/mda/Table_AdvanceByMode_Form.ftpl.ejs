@@ -98,11 +98,11 @@ public class <%- util.capFirst(apiClassName) %> extends ModelForm {
                     <%_ } else if (field.fieldType == "RELATION_MS_SLAVE") { -%>
                         <%_ if (field.refCount == 'REF_MANY') { -%>
         @Valid
-        private List<<%- util.capFirst(field.refModelCode) %>ModelForm.<%- util.capFirst(field.refModelCode) %>> <%- util.uncapFirst(field.fieldName) %> = new ArrayList<>();
+        private List<<%- util.capFirst(field.refModelCode) %>ModelForm.<%- util.capFirst(field.refModelCode) %>> <%- util.uncapFirst(field.fieldName) %>;
 
                         <%_ } else { -%>
         @Valid
-        private <%- util.capFirst(field.refModelCode) %>ModelForm.<%- util.capFirst(field.refModelCode) %> <%- util.uncapFirst(field.fieldName) %> = new <%- util.capFirst(field.refModelCode) %>ModelForm.<%- util.capFirst(field.refModelCode) %>();
+        private <%- util.capFirst(field.refModelCode) %>ModelForm.<%- util.capFirst(field.refModelCode) %> <%- util.uncapFirst(field.fieldName) %>;
 
                         <%_ } -%>
                     <%_ } else if (field.fieldType == 'RELATION_SINGLE_REF' || field.fieldType == "RELATION_MS_MASTER") { -%>
