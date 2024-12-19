@@ -1311,7 +1311,7 @@ table.children.forEach(child => {
                 }
                 pairStr = pairStr + 'Pair.of(' + slavePOClassName + '::get' + uniqueName + ', ' + uniqueValue + ')';
             });  -%>
-                    DataCheckUtil.checkUniIndex(<%-util.uncapFirst(code)%>Mapper, <%- childEnableLogicDelete -%>, DataCheckUtil.of(<%-pairStr %>));
+                    DataCheckUtil.checkUniIndex(<%-util.uncapFirst(child.code)%>Mapper, <%- childEnableLogicDelete -%>, DataCheckUtil.of(<%-pairStr %>));
         <%_ });
     } -%>
                     <%- slaveClassName %>PO slavePO = <%- className %>Convert.toPo(slaveForm);
@@ -3622,7 +3622,7 @@ table.children.forEach(child => {
     }
 -%>
                     // 验证字段组合唯一性是否重复
-    <%_ table.modelUniqueIndex.forEach((complexIndex, cidx) => {
+    <%_ child.modelUniqueIndex.forEach((complexIndex, cidx) => {
         let pairStr = "";
         complexIndex.columns.forEach((col, idx) => {
             const uniqueName = util.capFirst(col.fieldName);
@@ -3632,7 +3632,7 @@ table.children.forEach(child => {
             }
             pairStr = pairStr + 'Pair.of(' + slavePOClassName + '::get' + uniqueName + ', ' + uniqueValue + ')';
             }); -%>
-                    DataCheckUtil.checkUniIndex(<%-util.uncapFirst(code)%>Mapper, <%- childEnableLogicDelete -%>, DataCheckUtil.of(<%- pairStr %>));
+                    DataCheckUtil.checkUniIndex(<%-util.uncapFirst(child.code)%>Mapper, <%- childEnableLogicDelete -%>, DataCheckUtil.of(<%- pairStr %>));
 
     <%_ }); -%>
 <%_ } -%>
@@ -4034,28 +4034,28 @@ table.children.forEach(child => {
     <%_ })} -%>
     <%_ if (attachMeta.length > 0) {
         attachMeta.forEach(m => { -%>
-    if (CollUtil.isEmpty(form.get<%- util.capFirst(m.propertyName) %>())) {
-        // 删除所有附件
-        multiFileRefMapper.deleteByRefId(<%- m.tableName %>, <%- m.columnName %>, String.valueOf(form.getId()));
-    } else {
-        // 删除附件
-        List<<%- defaultStringClassName %>> fileIds = form.get<%- util.capFirst(m.propertyName) %>().stream().filter(t -> StrUtil.isNotBlank(t.getFileId())).map(t -> t.getFileId()).collect(Collectors.toList());
-        if (CollUtil.isEmpty(fileIds) || fileIds.size() < form.get<%- util.capFirst(m.propertyName) %>().size()) {
-            throw new ValidatorException(ValidatorExceptionEnum.PARAMETER_ERROR, "附件ID不允许为空");
-        }
-        List<<%- defaultMultiFileRefPOClassName %>> attachmentFieldPOList = multiFileRefMapper.selectByRefId(<%- m.tableName %>, <%- m.columnName %>, String.valueOf(form.getId()));
-        List<<%- defaultStringClassName %>> deleteIds = attachmentFieldPOList.stream().filter(t -> !fileIds.contains(t.getFileId())).map(MultiFileRefPO::getId).collect(Collectors.toList());
-        if (CollUtil.isNotEmpty(deleteIds)) {
-            multiFileRefMapper.deleteBatchIds(deleteIds);
-        }
+        if (CollUtil.isEmpty(form.get<%- util.capFirst(m.propertyName) %>())) {
+            // 删除所有附件
+            multiFileRefMapper.deleteByRefId(<%- m.tableName %>, <%- m.columnName %>, String.valueOf(form.getId()));
+        } else {
+            // 删除附件
+            List<<%- defaultStringClassName %>> fileIds = form.get<%- util.capFirst(m.propertyName) %>().stream().filter(t -> StrUtil.isNotBlank(t.getFileId())).map(t -> t.getFileId()).collect(Collectors.toList());
+            if (CollUtil.isEmpty(fileIds) || fileIds.size() < form.get<%- util.capFirst(m.propertyName) %>().size()) {
+                throw new ValidatorException(ValidatorExceptionEnum.PARAMETER_ERROR, "附件ID不允许为空");
+            }
+            List<<%- defaultMultiFileRefPOClassName %>> attachmentFieldPOList = multiFileRefMapper.selectByRefId(<%- m.tableName %>, <%- m.columnName %>, String.valueOf(form.getId()));
+            List<<%- defaultStringClassName %>> deleteIds = attachmentFieldPOList.stream().filter(t -> !fileIds.contains(t.getFileId())).map(MultiFileRefPO::getId).collect(Collectors.toList());
+            if (CollUtil.isNotEmpty(deleteIds)) {
+                multiFileRefMapper.deleteBatchIds(deleteIds);
+            }
 
-        // 新增附件
-        List<<%- defaultStringClassName %>> attachIds = attachmentFieldPOList.stream().map(<%- m.poName %>::get<%- util.capFirst(m.attachField) %>).collect(Collectors.toList());
-        List<<%- defaultAttachmentFieldInfoClassName %>> insertAttachList = form.get<%- util.capFirst(m.propertyName) %>().stream().filter(t -> !attachIds.contains(t.getFileId())).collect(Collectors.toList());
-        if (CollUtil.isNotEmpty(insertAttachList)) {
-            multiFileRefMapper.batchSave(<%- m.tableName %>, <%- m.columnName %>, insertAttachList, String.valueOf(masterRecord.getId()));
+            // 新增附件
+            List<<%- defaultStringClassName %>> attachIds = attachmentFieldPOList.stream().map(<%- m.poName %>::get<%- util.capFirst(m.attachField) %>).collect(Collectors.toList());
+            List<<%- defaultAttachmentFieldInfoClassName %>> insertAttachList = form.get<%- util.capFirst(m.propertyName) %>().stream().filter(t -> !attachIds.contains(t.getFileId())).collect(Collectors.toList());
+            if (CollUtil.isNotEmpty(insertAttachList)) {
+                multiFileRefMapper.batchSave(<%- m.tableName %>, <%- m.columnName %>, insertAttachList, String.valueOf(masterRecord.getId()));
+            }
         }
-    }
     <%_ })} -%>
     <%_ if (addressMeta.length > 0) {
             addressMeta.forEach(m => { -%>
@@ -4083,6 +4083,7 @@ table.children.forEach(child => {
             dataAuditLoggingStorer.onUpdate(<%- className %>RawPo, <%- className %>NowPo, <%- className %>Changes, <%- masterClassPOName %>.class);
         }));
 <%_   } -%>
+
 <%_ if (table.children && table.children.length > 0) {
 table.children.forEach(child => {
     let slaveName = util.uncapFirst(child.relationField.refModelFieldName) + util.capFirst(child.code) + util.capFirst(child.relationField.fieldName);
@@ -4108,8 +4109,7 @@ table.children.forEach(child => {
             childEnableLogicDelete = true;
         }
     -%>
-    }
-        // 验证字段组合唯一性是否重复
+                // 验证字段组合唯一性是否重复
         <%_ child.modelUniqueIndex.forEach((complexIndex, cidx) => {
             let pairStr = "";
             complexIndex.columns.forEach((col, idx) => {
@@ -4124,7 +4124,7 @@ table.children.forEach(child => {
 
         <%_ });
     } -%>
-            <%- slaveClassName %>PO slavePO = <%- className %>Convert.toPo(slaveForm);
+                <%- slaveClassName %>PO slavePO = <%- className %>Convert.toPo(slaveForm);
 
     <%_ if (child.masterRelationField.fieldName === 'id') { -%>
                 slavePO.set<%- util.capFirst(child.relationField.fieldName) %>(masterRecord.get<%- util.capFirst(child.masterRelationField.fieldName) %>());
