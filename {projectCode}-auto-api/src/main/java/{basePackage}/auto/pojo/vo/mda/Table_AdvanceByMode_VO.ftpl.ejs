@@ -6,6 +6,7 @@ modelCodeArray.push(table.code)
 -%>
 package <%- basePackage %>;
 
+import com.alibaba.fastjson2.annotation.JSONField;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.annotation.JsonAutoDetect;
 import io.swagger.annotations.ApiModel;
@@ -70,6 +71,8 @@ public class <%- util.capFirst(apiClassName) %> extends ModelVO {
     @JsonSerialize(using = EmpUsersByUserIdsSerializer.class)
     <%_ } else if (field.fieldType === 'DEPT_MULTIPLE_CHOICE') { -%>
     @JsonSerialize(using = OrgByOrgIdsSerializer.class)
+    <%_ } else if (field.fieldType === 'DATETIME') { -%>
+    @JSONField(format = "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'")
     <%_ } else if (field.fieldType == "OPTIONS_SINGLE_CHOICE" || field.fieldType == "OPTIONS_MULTIPLE_CHOICE") { -%>
         <%_ if (field.enumType == 'Integer') { -%>
     @JsonSerialize(using = IntegerEnumSerializer.class)
