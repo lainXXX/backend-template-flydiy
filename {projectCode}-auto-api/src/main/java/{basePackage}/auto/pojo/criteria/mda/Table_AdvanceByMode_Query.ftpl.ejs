@@ -6,6 +6,7 @@ skipModelCode.push(table.code)
 -%>
 package <%- basePackage %>;
 
+import com.alibaba.fastjson2.annotation.JSONField;
 import com.fasterxml.jackson.annotation.JsonAutoDetect;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
@@ -37,6 +38,7 @@ public class <%- util.capFirst(className) %> extends ModelCriteria {
     /**
      * <%- field.displayName %>
      */
+    @JSONField(name = "<%- field.displayName %>")
     @ApiModelProperty("<%- field.displayName %>")
     private InstantFilter <%- util.uncapFirst(field.fieldName) %>;
 
@@ -44,6 +46,7 @@ public class <%- util.capFirst(className) %> extends ModelCriteria {
     /**
      * <%- field.displayName %>
      */
+    @JSONField(name = "<%- field.displayName %>")
     @ApiModelProperty("<%- field.displayName %>")
     private StringFilter <%- util.uncapFirst(field.fieldName) %>;
 
@@ -51,6 +54,7 @@ public class <%- util.capFirst(className) %> extends ModelCriteria {
     /**
      * <%- field.displayName %>
      */
+    @JSONField(name = "<%- field.displayName %>")
     @ApiModelProperty("<%- field.displayName %>")
     private <%- util.capFirst(field.refModelCode) %>ModelCriteria <%- util.uncapFirst(field.fieldName) %>;
 
@@ -58,6 +62,7 @@ public class <%- util.capFirst(className) %> extends ModelCriteria {
     /**
      * <%- field.displayName %>
      */
+    @JSONField(name = "<%- field.displayName %>")
     @ApiModelProperty("<%- field.displayName %>")
     private <%- util.capFirst(field.refModelCode) %>ModelCriteria <%- util.uncapFirst(field.fieldName) %>;
 
@@ -65,6 +70,7 @@ public class <%- util.capFirst(className) %> extends ModelCriteria {
     /**
      * <%- field.displayName %>
      */
+    @JSONField(name = "<%- field.displayName %>")
     @ApiModelProperty("<%- field.displayName %>")
     private StringFilter <%- util.uncapFirst(field.fieldName) %>;
 
@@ -72,6 +78,7 @@ public class <%- util.capFirst(className) %> extends ModelCriteria {
     /**
      * <%- field.displayName %>
      */
+    @JSONField(name = "<%- field.displayName %>")
     @ApiModelProperty("<%- field.displayName %>")
     private UserOrDeptCriteria <%- util.uncapFirst(field.fieldName) %>;
 
@@ -79,6 +86,7 @@ public class <%- util.capFirst(className) %> extends ModelCriteria {
     /**
      * <%- field.displayName %>
      */
+    @JSONField(name = "<%- field.displayName %>")
     @ApiModelProperty("<%- field.displayName %>")
     private <%- util.capFirst(field.codeFieldType) %>Filter <%- util.uncapFirst(field.fieldName) %>;
 
@@ -88,26 +96,30 @@ public class <%- util.capFirst(className) %> extends ModelCriteria {
     /**
      * OR条件集合
      */
+    @JSONField(name = "_OR_")
     @ApiModelProperty(value ="OR条件集合", hidden=true)
     private List<<%- util.capFirst(className) %>> _OR_;
 
     /**
      * AND条件集合
      */
+    @JSONField(name = "_AND_")
     @ApiModelProperty(value ="AND条件集合", hidden=true)
     private List<<%- util.capFirst(className) %>> _AND_;
 
     /**
      * 排序属性集合
      */
+    @JSONField(name = "_SORT_")
     @ApiModelProperty(value = "排序属性集合", hidden = true)
     private List<Sort> _SORT_ = new ArrayList<>();
 
     /**
      * 查询配置项
      */
+    @JSONField(name = "__option__")
     @ApiModelProperty(value = "查询配置项", hidden = true)
-    private <%- util.capFirst(className) %>Option __option__ = new <%- util.capFirst(className) %>Option();
+    private <%- util.capFirst(className) %>Option __option__;
 
     /**
      * 排序项对象
@@ -120,18 +132,21 @@ public class <%- util.capFirst(className) %> extends ModelCriteria {
         /**
          * 模型
          */
+        @JSONField(name = "model")
         @ApiModelProperty(value = "模型", hidden = true)
         private String model;
 
         /**
          * 属性
          */
+        @JSONField(name = "property")
         @ApiModelProperty(value = "属性", hidden = true)
         private String property;
 
         /**
          * 排序方式
          */
+        @JSONField(name = "order")
         @ApiModelProperty(value = "排序方式", hidden = true)
         private String order;
     }
@@ -147,6 +162,7 @@ public class <%- util.capFirst(className) %> extends ModelCriteria {
         /**
          * 返回结果类型
          */
+        @JSONField(name = "resultType")
         @ApiModelProperty(value = "返回结果类型", hidden = true)
         private ResultType resultType = ResultType.RECORDS;
 
@@ -178,6 +194,7 @@ public class <%- util.capFirst(className) %> extends ModelCriteria {
         /**
          * 主键
          */
+        @JSONField(name = "id")
         private StringFilter id;
     }
 }
