@@ -93,9 +93,11 @@ export class TableServiceIteratorItemFtpl extends MainIteratorItemHandler<Model_
         // 是否有树形接口
         let enableTreeList = false;
         table.modelFields.forEach(field => {
-            if (field.fieldType === 'TREE' && hasTreeList) {
+            if (field.fieldType === 'TREE') {
                 enableTreeList = true;
-                treeClassName = table.code + 'TreeListLogicVO';
+                if (hasTreeList) {
+                    treeClassName = table.code + 'TreeListLogicVO';
+                }
             }
         })
 
