@@ -4,7 +4,7 @@ const firstChildren = table.children;
 -%>
 package <%- basePackage %>;
 
-import com.fasterxml.jackson.annotation.JsonAlias;
+import com.alibaba.fastjson2.annotation.JSONField;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.annotation.JsonAutoDetect;
 import io.swagger.annotations.ApiModel;
@@ -46,13 +46,14 @@ public class <%- util.capFirst(apiClassName) %> extends ModelForm {
      * 需要保存或更新的<%- table.displayName %>集合
      */
     @Valid
-    @JsonAlias("<%- util.capFirst(entityName) %>")
+    @JSONField(name = "<%- uncapFirst(entityName) %>")
     @ApiModelProperty("需要保存或更新的<%- table.displayName %>集合")
     private List<<%- util.capFirst(entityName) %>> <%- util.uncapFirst(entityName) %> = new ArrayList<>();
 
     /**
      * 保存配置项
      */
+    @JSONField(name = "__option__")
     @ApiModelProperty(value = "保存配置项", hidden = true)
     private <%- util.capFirst(apiClassName) %>Option __option__ = new <%- util.capFirst(apiClassName) %>Option();
 
@@ -73,6 +74,7 @@ public class <%- util.capFirst(apiClassName) %> extends ModelForm {
         /**
          * <%- field.displayName %>
          */
+        @JSONField(name = "<%- field.displayName %>")
         <%_ if (field.codeFieldType === 'Long' && field.fieldType != 'RELATION_SINGLE_REF' && field.fieldType != "RELATION_MS_MASTER" && field.fieldType == "RELATION_MS_SLAVE") { -%>
         @JsonDeserialize(using = LongJsonDeserializer.class)
         <%_ } else if (field.fieldType == "OPTIONS_SINGLE_CHOICE" || field.fieldType == "OPTIONS_MULTIPLE_CHOICE") { -%>
@@ -128,6 +130,7 @@ public class <%- util.capFirst(apiClassName) %> extends ModelForm {
         /**
          * 排除的模型集合
          */
+        @JSONField(name = "excludes")
         @ApiModelProperty(value = "排除的模型集合", hidden = true)
         private List<ModelPath> excludes = new ArrayList<>();
 
