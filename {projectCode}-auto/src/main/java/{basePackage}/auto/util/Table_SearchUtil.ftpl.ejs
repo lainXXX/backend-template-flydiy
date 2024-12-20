@@ -36,6 +36,7 @@ public class <%- className %>SearchUtil {
             let tableName = table.table.tableName;
             let haveStaff = false
             let haveDept = false
+            let haveCreatedDate = false
             let staffs = [];
             let depts = [];
             let logicField = null;
@@ -64,6 +65,9 @@ public class <%- className %>SearchUtil {
         }
                 <%_ i = i +1;
                     continue;
+                }
+                if (field.bizType === 'CREATED_DATE') {
+                    haveCreatedDate = true;
                 }
             -%>
                 <%_ if (field.logic) {
@@ -144,7 +148,9 @@ public class <%- className %>SearchUtil {
         <%_ } -%>
         lambdaQueryWrapper.distinct();
 
+        <%_ if (haveCreatedDate) { -%>
         lambdaQueryWrapper.orderByDesc(<%- poClassName + 'PO' %>::getCreatedDate);
+        <%_ } -%>
 
         return lambdaQueryWrapper;
     }

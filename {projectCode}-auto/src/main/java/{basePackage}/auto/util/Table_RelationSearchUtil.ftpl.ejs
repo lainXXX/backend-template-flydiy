@@ -43,6 +43,7 @@ public class <%- util.capFirst(utilClassName) %> {
             let tableName = masterTableInfo.table.tableName;
             let masterStaffs = [];
             let masterDepts = [];
+            let haveCreatedDate = false
             let x = 1;
         -%>
         <%_ if (masterFields != null && masterFields.length > 0) { -%>
@@ -66,6 +67,9 @@ public class <%- util.capFirst(utilClassName) %> {
 
             <%_ x = x +1;
                 continue;
+            }
+            if (masterField.bizType === 'CREATED_DATE') {
+                haveCreatedDate = true;
             }
         -%>
             <%_ if (masterField.logic) {
@@ -146,7 +150,9 @@ public class <%- util.capFirst(utilClassName) %> {
         <%_ } -%>
         lambdaWrapper.distinct();
 
+        <%_ if (haveCreatedDate) { -%>
         lambdaWrapper.orderByDesc("t.created_date");
+        <%_ } -%>
 
         <%_ if (children != null && children.length > 0) { -%>
             <%_ fn.distinctVO(children).forEach(child => { -%>
