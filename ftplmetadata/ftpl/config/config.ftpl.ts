@@ -127,7 +127,7 @@ export class ConfigFtpl extends MainHandler {
         processImports.push(`import ${projectInfo.basePackage}.auto.listener.BusinessDataUpdateListenerImpl;`);
         const tables = this.in.tables;
         // 生成流程配置类
-        if (projectInfo.templateCode === 'server-runtime' && tables == null || tables.length == 0) {
+        if (projectInfo.templateCode === 'server-runtime' && tables != null && tables.length != 0) {
             await fs.writeFile(`${autoSourceBasePath}/config/ProcessConfig.java`, await ejs.render(
                 await fs.getFtplEjs(`/${autoEjsBasePath}/config/ProcessConfig.ftpl.ejs`),
                 {
