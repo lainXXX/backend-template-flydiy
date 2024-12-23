@@ -46,7 +46,7 @@ public class <%- util.capFirst(apiClassName) %> extends ModelForm {
      * 需要保存或更新的<%- table.displayName %>集合
      */
     @Valid
-    @JSONField(name = "<%- util.uncapFirst(entityName) %>")
+    @JSONField(name = "<%- util.capFirst(entityName) %>")
     @ApiModelProperty("需要保存或更新的<%- table.displayName %>集合")
     private List<<%- util.capFirst(entityName) %>> <%- util.uncapFirst(entityName) %> = new ArrayList<>();
 
@@ -74,7 +74,7 @@ public class <%- util.capFirst(apiClassName) %> extends ModelForm {
         /**
          * <%- field.displayName %>
          */
-        @JSONField(name = "<%- field.displayName %>")
+        @JSONField(name = "<%- field.fieldName %>")
         <%_ if (field.codeFieldType === 'Long' && field.fieldType != 'RELATION_SINGLE_REF' && field.fieldType != "RELATION_MS_MASTER" && field.fieldType == "RELATION_MS_SLAVE") { -%>
         @JsonDeserialize(using = LongJsonDeserializer.class)
         <%_ } else if (field.fieldType == "OPTIONS_SINGLE_CHOICE" || field.fieldType == "OPTIONS_MULTIPLE_CHOICE") { -%>
