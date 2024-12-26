@@ -13,6 +13,7 @@ export class ConfigFtpl extends MainHandler {
         baseDependence: any,
         projectCode: any,
         basePackage: any,
+        tables: any,
         shardingProjectProperties: any,
     }
 
@@ -22,6 +23,7 @@ export class ConfigFtpl extends MainHandler {
             baseDependence: MD.projectInfo.baseDependence,
             projectCode: MD.projectCode,
             basePackage: MD.basePackage,
+            tables: MD.tables,
             shardingProjectProperties: MD.shardingProjectProperties as ShardingProjectProperties[],
         }
     }
@@ -123,8 +125,9 @@ export class ConfigFtpl extends MainHandler {
         let processImports: string[] = [];
         processImports.push(`import ${projectInfo.basePackage}.auto.listener.ProcessEventListenerImpl;`);
         processImports.push(`import ${projectInfo.basePackage}.auto.listener.BusinessDataUpdateListenerImpl;`);
+        const tables = this.in.tables;
         // 生成流程配置类
-        if (projectInfo.templateCode === 'server-runtime') {
+        if (projectInfo.templateCode === 'server-runtime' && tables != null && tables.length != 0) {
             await fs.writeFile(`${autoSourceBasePath}/config/ProcessConfig.java`, await ejs.render(
                 await fs.getFtplEjs(`/${autoEjsBasePath}/config/ProcessConfig.ftpl.ejs`),
                 {

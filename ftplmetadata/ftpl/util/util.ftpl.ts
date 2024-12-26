@@ -77,6 +77,7 @@ export class UtilFtpl extends MainHandler {
         await fs.writeFile(`${autoSourceBasePath}/util/SequenceRuleUtil.java`, await ejs.render(
             await fs.getFtplEjs(`/${autoEjsBasePath}/util/SequenceRuleUtil.ftpl.ejs`),
             {
+                projectInfo: projectInfo,
                 basePackage: basePackage,
                 sequenceRuleUtilImports: sequenceRuleUtilImports
             }));
