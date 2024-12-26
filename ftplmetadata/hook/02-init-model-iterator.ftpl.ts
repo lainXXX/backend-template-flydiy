@@ -309,6 +309,8 @@ export class InitModelIterator extends MainIteratorHandler<Model_V2, any, ModelO
                     codeFieldType = this.convertCodeFieldType(refModelField, refModel, modelList, modelFieldList);
                 }
             }
+        } else if (field.fieldType == "OBJECT") {
+            codeFieldType = "JsonNode";
         }
         return codeFieldType;
     }
