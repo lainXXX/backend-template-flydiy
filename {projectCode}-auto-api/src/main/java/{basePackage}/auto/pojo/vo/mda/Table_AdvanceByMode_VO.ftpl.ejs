@@ -64,7 +64,7 @@ public class <%- util.capFirst(apiClassName) %> extends ModelVO {
     <%_ } else { -%>
     @JSONField(name = "<%- field.fieldName %>")
     <%_ } -%>
-    <%_ if (field.codeFieldType === 'Long' && field.fieldType != 'RELATION_SINGLE_REF' && field.fieldType != "RELATION_MS_MASTER") { -%>
+    <%_ if (field.codeFieldType === 'Long' && field.fieldType != 'RELATION_SINGLE_REF' && field.fieldType != "RELATION_MS_MASTER" && field.fieldType != "TREE") { -%>
     @JsonSerialize(using = LongJsonSerializer.class)
     <%_ } else if (field.bizType === 'AUDIT_CREATED_BY' || field.bizType === 'AUDIT_LAST_MODIFIED_BY' || field.bizType === 'AUDIT_OWNED_BY') { -%>
     @JsonSerialize(using = AuditorByUsernameSerializer.class)
@@ -114,6 +114,18 @@ public class <%- util.capFirst(apiClassName) %> extends ModelVO {
                 -%>
     @Valid
     private <%- refFieldType %> <%- util.uncapFirst(field.fieldName) %>;
+                <%_ } else if (field.fieldType == "TREE") { -%>
+    private Object <%- util.uncapFirst(field.fieldName) %>;
+
+    /**
+    * 父级主键
+    */
+    @JSONField(name = "_parentId")
+            <%_ if (field.codeFieldType === 'Long') { -%>
+    @JsonSerialize(using = LongJsonSerializer.class)
+            <%_ } -%>
+    @ApiModelProperty("父级主键")
+    private <%- util.capFirst(field.codeFieldType) %> _parentId;
 
                 <%_ } else { -%>
     private <%- util.capFirst(field.codeFieldType) %> <%- util.uncapFirst(field.fieldName) %>;
