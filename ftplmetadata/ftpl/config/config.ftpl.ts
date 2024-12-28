@@ -134,6 +134,13 @@ export class ConfigFtpl extends MainHandler {
                     processImports: processImports
                 }));
         }
+
+        // 生成RestTemplate配置类
+        await fs.writeFile(`${autoSourceBasePath}/config/DataPermissionConfig.java`, await ejs.render(
+            await fs.getFtplEjs(`/${autoEjsBasePath}/config/DataPermissionConfig.ftpl.ejs`),
+            {
+                basePackage: basePackage
+            }));
     }
 
 }
