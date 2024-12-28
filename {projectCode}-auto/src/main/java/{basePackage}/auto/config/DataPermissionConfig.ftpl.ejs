@@ -1,7 +1,9 @@
 package <%- basePackage %>;
 
+import com.baomidou.mybatisplus.extension.plugins.handler.DataPermissionHandler;
 import com.baomidou.mybatisplus.extension.plugins.handler.MultiDataPermissionHandler;
 import com.flydiy.example.auto.extend.datascope.RuntimeMultiDataPermissionHandlerImpl;
+import com.flydiy.example.auto.extend.datascope.RuntimeDataPermissionHandlerImpl;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
 import org.springframework.context.annotation.Bean;
@@ -17,11 +19,20 @@ import org.springframework.context.annotation.Configuration;
 public class DataPermissionConfig {
 
     /**
-     * 数据权限处理器
+     * 运行态数据权限（多表）处理
      */
     @Bean
     @ConditionalOnMissingBean
     public MultiDataPermissionHandler multiDataPermissionHandler() {
         return new RuntimeMultiDataPermissionHandlerImpl();
+    }
+
+    /**
+     * 运行态数据权限处理
+     */
+    @Bean
+    @ConditionalOnMissingBean
+    public DataPermissionHandler dataPermissionHandler() {
+        return new RuntimeDataPermissionHandlerImpl();
     }
 }
