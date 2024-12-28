@@ -8,6 +8,7 @@ import {
     Sequence_Rule_V2,
     Submit_Rule_V2
 } from "./entity/8.0/model-8.0";
+import {Option_Type_8_0} from "./entity/8.0/option-8.0";
 
 export function register() {
     return new InitMdaComponent();
@@ -22,6 +23,7 @@ export class InitMdaComponent extends MainHandler {
         submitRuleList: any,
         requiredRuleList: any,
         sequenceRuleList: any,
+        optionList: any
     }
 
     out = {
@@ -36,6 +38,7 @@ export class InitMdaComponent extends MainHandler {
             submitRuleList: MD.submitRuleList,
             requiredRuleList: MD.requiredRuleList,
             sequenceRuleList: MD.sequenceRuleList,
+            optionList: MD.optionList
         }
     }
 
@@ -51,6 +54,8 @@ export class InitMdaComponent extends MainHandler {
         let basicsServicePackage = this.in.projectInfo.basePackage + ".auto.service.basics";
         // 模型序列号规则
         let sequenceRuleList: Sequence_Rule_V2[] = this.in.sequenceRuleList;
+
+        let optionList: Array<Option_Type_8_0> = this.in.optionList;
 
         // 模型+模型字段
         let models: Model[] = [];
@@ -108,6 +113,21 @@ export class InitMdaComponent extends MainHandler {
                         modelField.codeFieldType = field.codeFieldType;
                         modelField.refCount = field.refCount;
                         modelField.dynamicConfig = field.dynamicConfig;
+
+                        if (field.fieldType === "OPTIONS_SINGLE_CHOICE" || field.fieldType === "OPTIONS_MULTIPLE_CHOICE") {
+                            let options: string[] = [];
+                            let fieldOptions = optionList.filter(option => field.optionsCode === option.code);
+                            if (fieldOptions.length > 0) {
+                                fieldOptions.forEach(option => {
+                                    if (option.optionDataList && option.optionDataList.length > 0) {
+                                        option.optionDataList.forEach(optionData => {
+                                            options.push(optionData.name + "_" + optionData.code);
+                                        });
+                                    }
+                                });
+                            }
+                            modelField.options = options;
+                        }
                         modelFields.push(modelField);
                     }
 
