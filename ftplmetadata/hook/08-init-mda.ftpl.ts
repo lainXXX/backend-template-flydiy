@@ -238,73 +238,67 @@ export class InitMdaComponent extends MainHandler {
      * @param tableInfo 表格信息对象，包含模型字段、关系类型等信息
      * @param prefix 字段前缀，用于处理关系字段的前缀，默认为空
      */
-    private buildUserArray(userArray: string[], tableInfo: Model_8_0, prefix: string = "") {
+    private buildUserArray(userArray: string[], tableInfo: Model_8_0, prefix: string = "", modelCodeList: string[] = []) {
         // 检查是否有模型字段，如果没有则直接返回
         if (tableInfo.modelFields != null && tableInfo.modelFields.length > 0) {
             // 遍历每个模型字段
             for (let modelField of tableInfo.modelFields) {
                 // 检查关系类型，并根据关系类型设置字段前缀
                 if (modelField.fieldType != undefined && modelField.fieldType != null) {
-                    // 主关系或单引用关系，在字段前缀后添加"*."
-                    if (modelField.fieldType == "RELATION_MS_MASTER" || modelField.fieldType == "RELATION_SINGLE_REF") {
-                        // prefix = prefix + "*."
-                    } else if (modelField.fieldType == "RELATION_MS_SLAVE") {
-                        // 从关系，根据引用数量设置字段前缀
-                        if (modelField.refCount != undefined && modelField.refCount != null) {
-                            // 单一引用，在字段前缀后添加"*."
-                            if (modelField.refCount == "REF_ONE") {
-                                // prefix = prefix + "*."
-                            } else if (modelField.refCount == "REF_MANY") {
-                                // 多引用，在字段前缀后添加"*[*]."
-                                prefix = prefix + "*[*]."
-                            }
+                    // 自定义业务类型字段处理
+                    if (modelField.bizType == "COMMON") {
+                        // 单选用户字段，直接添加到用户数组
+                        if (modelField.fieldType == "USER_SINGLE_CHOICE") {
+                            userArray.push(prefix + modelField.fieldName);
+                        } else if (modelField.fieldType == "USER_MULTIPLE_CHOICE") {
+                            // 多选用户字段，添加时带上数组标记
+                            userArray.push(prefix + modelField.fieldName + "[*]")
                         }
                     }
                 }
-                // 自定义业务类型字段处理
-                if (modelField.bizType == "COMMON") {
-                    // 单选用户字段，直接添加到用户数组
-                    if (modelField.fieldType == "USER_SINGLE_CHOICE") {
-                        userArray.push(prefix + modelField.fieldName);
-                    } else if (modelField.fieldType == "USER_MULTIPLE_CHOICE") {
-                        // 多选用户字段，添加时带上数组标记
-                        userArray.push(prefix + modelField.fieldName + "[*]")
-                    }
-                }
+
             }
+            modelCodeList.push(tableInfo.code);
+        }
+
+        if (tableInfo.relationType != undefined && tableInfo.relationType != null && tableInfo.relationType == "RELATION_SINGLE_REF") {
+            return;
         }
 
         // 递归处理子表格信息
         if (tableInfo.children != null && tableInfo.children.length > 0) {
             for (let child of tableInfo.children) {
-                this.buildUserArray(userArray, child, prefix)
-            }
-        }
-    }
-
-    private buildOrgArray(orgArray: string[], tableInfo: Model_8_0, prefix: string = "") {
-        // 检查是否有模型字段，如果没有则直接返回
-        if (tableInfo.modelFields != null && tableInfo.modelFields.length > 0) {
-            // 遍历每个模型字段
-            for (let modelField of tableInfo.modelFields) {
+                if (modelCodeList.includes(child.code)) {
+                    continue;
+                }
                 // 检查关系类型，并根据关系类型设置字段前缀
-                if (modelField.fieldType != undefined && modelField.fieldType != null) {
+                if (child.relationType != undefined && child.relationType != null) {
                     // 主关系或单引用关系，在字段前缀后添加"*."
-                    if (modelField.fieldType == "RELATION_MS_MASTER" || modelField.fieldType == "RELATION_SINGLE_REF") {
-                        // prefix = prefix + "*."
-                    } else if (modelField.fieldType == "RELATION_MS_SLAVE") {
+                    if (child.relationType == "RELATION_MS_MASTER" || child.relationType == "RELATION_SINGLE_REF") {
+                        prefix = prefix + "*."
+                    } else if (child.relationType == "RELATION_MS_SLAVE") {
                         // 从关系，根据引用数量设置字段前缀
-                        if (modelField.refCount != undefined && modelField.refCount != null) {
+                        if (child.refCount != undefined && child.refCount != null) {
                             // 单一引用，在字段前缀后添加"*."
-                            if (modelField.refCount == "REF_ONE") {
-                                // prefix = prefix + "*."
-                            } else if (modelField.refCount == "REF_MANY") {
+                            if (child.refCount == "REF_ONE") {
+                                prefix = prefix + "*."
+                            } else if (child.refCount == "REF_MANY") {
                                 // 多引用，在字段前缀后添加"*[*]."
                                 prefix = prefix + "*[*]."
                             }
                         }
                     }
                 }
+                this.buildUserArray(userArray, child, prefix, modelCodeList)
+            }
+        }
+    }
+
+    private buildOrgArray(orgArray: string[], tableInfo: Model_8_0, prefix: string = "", modelCodeList: string[] = []) {
+        // 检查是否有模型字段，如果没有则直接返回
+        if (tableInfo.modelFields != null && tableInfo.modelFields.length > 0) {
+            // 遍历每个模型字段
+            for (let modelField of tableInfo.modelFields) {
                 // 自定义业务类型字段处理
                 // 单选用户字段，直接添加到用户数组
                 if (modelField.fieldType == "DEPT_SINGLE_CHOICE") {
@@ -314,56 +308,90 @@ export class InitMdaComponent extends MainHandler {
                     orgArray.push(prefix + modelField.fieldName + "[*]")
                 }
             }
+            modelCodeList.push(tableInfo.code);
         }
 
+        if (tableInfo.relationType != undefined && tableInfo.relationType != null && tableInfo.relationType == "RELATION_SINGLE_REF") {
+            return;
+        }
         // 递归处理子表格信息
         if (tableInfo.children != null && tableInfo.children.length > 0) {
             for (let child of tableInfo.children) {
-                this.buildOrgArray(orgArray, child, prefix)
-            }
-        }
-    }
-
-    private buildAuditorArray(auditorArray: string[], tableInfo: Model_8_0, prefix: string = "") {
-        // 检查是否有模型字段，如果没有则直接返回
-        if (tableInfo.modelFields != null && tableInfo.modelFields.length > 0) {
-            // 遍历每个模型字段
-            for (let modelField of tableInfo.modelFields) {
+                if (modelCodeList.includes(child.code)) {
+                    continue;
+                }
                 // 检查关系类型，并根据关系类型设置字段前缀
-                if (modelField.fieldType != undefined && modelField.fieldType != null) {
+                if (child.relationType != undefined && child.relationType != null) {
                     // 主关系或单引用关系，在字段前缀后添加"*."
-                    if (modelField.fieldType == "RELATION_MS_MASTER" || modelField.fieldType == "RELATION_SINGLE_REF") {
-                        // prefix = prefix + "*."
-                    } else if (modelField.fieldType == "RELATION_MS_SLAVE") {
+                    if (child.relationType == "RELATION_MS_MASTER" || child.relationType == "RELATION_SINGLE_REF") {
+                        prefix = prefix + "*."
+                    } else if (child.relationType == "RELATION_MS_SLAVE") {
                         // 从关系，根据引用数量设置字段前缀
-                        if (modelField.refCount != undefined && modelField.refCount != null) {
+                        if (child.refCount != undefined && child.refCount != null) {
                             // 单一引用，在字段前缀后添加"*."
-                            if (modelField.refCount == "REF_ONE") {
-                                // prefix = prefix + "*."
-                            } else if (modelField.refCount == "REF_MANY") {
+                            if (child.refCount == "REF_ONE") {
+                                prefix = prefix + "*."
+                            } else if (child.refCount == "REF_MANY") {
                                 // 多引用，在字段前缀后添加"*[*]."
                                 prefix = prefix + "*[*]."
                             }
                         }
                     }
                 }
-                // 自定义业务类型字段处理
-                if (modelField.bizType != "COMMON") {
-                    // 单选用户字段，直接添加到用户数组
-                    if (modelField.fieldType == "USER_SINGLE_CHOICE") {
-                        auditorArray.push(prefix + modelField.fieldName);
-                    } else if (modelField.fieldType == "USER_MULTIPLE_CHOICE") {
-                        // 多选用户字段，添加时带上数组标记
-                        auditorArray.push(prefix + modelField.fieldName + "[*]")
+                this.buildOrgArray(orgArray, child, prefix, modelCodeList)
+            }
+        }
+    }
+
+    private buildAuditorArray(auditorArray: string[], tableInfo: Model_8_0, prefix: string = "", modelCodeList: string[] = []) {
+        // 检查是否有模型字段，如果没有则直接返回
+        if (tableInfo.modelFields != null && tableInfo.modelFields.length > 0) {
+            // 遍历每个模型字段
+            for (let modelField of tableInfo.modelFields) {
+                // 检查关系类型，并根据关系类型设置字段前缀
+                if (modelField.fieldType != undefined && modelField.fieldType != null) {
+
+                    // 自定义业务类型字段处理
+                    if (modelField.bizType != "COMMON") {
+                        // 单选用户字段，直接添加到用户数组
+                        if (modelField.fieldType == "USER_SINGLE_CHOICE") {
+                            auditorArray.push(prefix + modelField.fieldName);
+                        } else if (modelField.fieldType == "USER_MULTIPLE_CHOICE") {
+                            // 多选用户字段，添加时带上数组标记
+                            auditorArray.push(prefix + modelField.fieldName + "[*]")
+                        }
                     }
                 }
+                modelCodeList.push(tableInfo.code);
+
             }
         }
 
         // 递归处理子表格信息
         if (tableInfo.children != null && tableInfo.children.length > 0) {
             for (let child of tableInfo.children) {
-                this.buildAuditorArray(auditorArray, child, prefix)
+                if (modelCodeList.includes(child.code)) {
+                    continue;
+                }
+                // 检查关系类型，并根据关系类型设置字段前缀
+                if (child.relationType != undefined && child.relationType != null) {
+                    // 主关系或单引用关系，在字段前缀后添加"*."
+                    if (child.relationType == "RELATION_MS_MASTER" || child.relationType == "RELATION_SINGLE_REF") {
+                        prefix = prefix + "*."
+                    } else if (child.relationType == "RELATION_MS_SLAVE") {
+                        // 从关系，根据引用数量设置字段前缀
+                        if (child.refCount != undefined && child.refCount != null) {
+                            // 单一引用，在字段前缀后添加"*."
+                            if (child.refCount == "REF_ONE") {
+                                prefix = prefix + "*."
+                            } else if (child.refCount == "REF_MANY") {
+                                // 多引用，在字段前缀后添加"*[*]."
+                                prefix = prefix + "*[*]."
+                            }
+                        }
+                    }
+                }
+                this.buildAuditorArray(auditorArray, child, prefix, modelCodeList)
             }
         }
     }
