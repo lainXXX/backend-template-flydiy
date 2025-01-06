@@ -103,7 +103,7 @@ export class QueryProjectInfoFtpl extends DatabaseMetadataHandler {
             "wk.gitlab_tpl_group, " +
             "wk.gitlab_code_group, " +
             "group_concat(wur.user_account) as appMember " +
-            "FROM t_work wk LEFT JOIN t_work_user_ref wur ON wk.id = wur.work_id " +
+            "FROM t_work wk LEFT JOIN t_work_user_ref wur ON (wk.id = wur.work_id AND wur.is_deleted = 0) " +
             "WHERE " +
             "(wk.id = ? " +
             "AND wk.is_deleted = '0') " +
