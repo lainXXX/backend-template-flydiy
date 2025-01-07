@@ -70,6 +70,10 @@ if ((base.apiType === 'EXPORT' || base.apiType === 'NEW_EXPORT' || base.apiType 
 inputParams.forEach(inputParam => {
     inputParam.propertyName = fn.getVarRawName(inputParam.propertyName);
     inputParam.realTypeName = fn.getVarRawName(inputParam.realTypeName);
+    if (inputParam.fieldType === 'OBJECT' && !inputParam.refModelCode) {
+        inputParam.propertyType = 'JsonNode';
+        inputParam.dataDomainId = 'JSON';
+    }
     if (inputParam.propertyName === 'id' && base.apiType === 'NEW_EXPORT') {-%>
     /**
      * id集合
@@ -88,7 +92,7 @@ inputParams.forEach(inputParam => {
 <%_ }
     if (inputParam.propertyType == 'Date') { -%>
     @Excel(name = "<%- inputParam.propertyDisplayName %>", exportFormat = "yyyy-MM-dd HH:mm:ss")
-<%_ } else if (inputParam.dataDomainId === 'STAFF_MULTIPLE' || inputParam.dataDomainId === 'DEPT_MULTIPLE' || inputParam.dataDomainId === 'ATTACHMENT' || inputParam.fieldType === 'FILE_IMAGE') { -%>
+<%_ } else if (inputParam.dataDomainId === 'STAFF_MULTIPLE' || inputParam.dataDomainId === 'DEPT_MULTIPLE' || inputParam.dataDomainId === 'ATTACHMENT' || inputParam.fieldType === 'FILE_IMAGE' || inputParam.dataDomainId === 'JSON') { -%>
 <%_ } else { -%>
     @Excel(name = "<%- inputParam.propertyDisplayName %>")
 <%_ }
@@ -206,6 +210,9 @@ if (inputParam.propertyType === 'Object') {
         childrens.forEach(children => {
         children.propertyName = fn.getVarRawName(children.propertyName);
         children.realTypeName = fn.getVarRawName(children.realTypeName);
+        if (children.fieldType === 'OBJECT' && !children.refModelCode) {
+            children.propertyType = 'JsonNode';
+        }
         if (children.propertyType === 'Object') {
         if (children.notNull) {
             return true
@@ -309,7 +316,11 @@ if (inputParam.propertyType === 'Object') {
         <%_
         const sonChildrens = children.children;
         sonChildrens.forEach(sonChildren => {
-            sonChildren.propertyName = fn.getVarRawName(sonChildren.propertyName);-%>
+            sonChildren.propertyName = fn.getVarRawName(sonChildren.propertyName);
+            if (sonChildren.fieldType === 'OBJECT' && !sonChildren.refModelCode) {
+                sonChildren.propertyType = 'JsonNode';
+                sonChildren.dataDomainId = 'JSON';
+            }-%>
             /**
              * <%- sonChildren.propertyDisplayName %>
              */

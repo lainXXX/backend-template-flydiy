@@ -74,7 +74,11 @@ public class <%- util.capFirst(className) %> extends FORM implements Serializabl
 <%_
     inputParams.forEach(inputParam => {
     inputParam.propertyName = fn.getVarRawName(inputParam.propertyName);
-    let importPropType = inputParam.propertyType == 'Enum' ? (entityName + util.capFirst(inputParam.propertyName) + 'Enum') : inputParam.propertyType -%>
+    let importPropType = inputParam.propertyType == 'Enum' ? (entityName + util.capFirst(inputParam.propertyName) + 'Enum') : inputParam.propertyType
+    if (inputParam.fieldType === 'OBJECT' && !inputParam.refModelCode) {
+        importPropType = 'JsonNode';
+        inputParam.dataDomainId = 'JSON';
+    }-%>
     /**
      * <%- inputParam.propertyDisplayName %>
      */
@@ -91,7 +95,7 @@ public class <%- util.capFirst(className) %> extends FORM implements Serializabl
                     <%_ } -%>
     <%_ } else if (inputParam.dictCode != null && inputParam.dictCode != '') { -%>
     @Excel(name = "<%- inputParam.propertyDisplayName.replace(/_/g, '-') %>", dict = "<%- inputParam.dictCode %>")
-    <%_ } else if (inputParam.dataDomainId === 'STAFF_MULTIPLE' || inputParam.dataDomainId === 'DEPT_MULTIPLE' || inputParam.dataDomainId === 'ATTACHMENT') { -%>
+    <%_ } else if (inputParam.dataDomainId === 'STAFF_MULTIPLE' || inputParam.dataDomainId === 'DEPT_MULTIPLE' || inputParam.dataDomainId === 'ATTACHMENT' || inputParam.dataDomainId === 'JSON') { -%>
     <%_ } else if (inputParam.enumField || inputParam.propertyType == 'Enum') { -%>
     @Excel(name = "<%- inputParam.propertyDisplayName.replace(/_/g, '-') %>", enumImportMethod = "getCodeByDesc")
     <%_ } else { -%>
@@ -120,6 +124,9 @@ public class <%- util.capFirst(className) %> extends FORM implements Serializabl
      */
 <%_inputParam.propertyName = fn.getVarRawName(inputParam.propertyName);
     inputParam.realTypeName = fn.getVarRawName(inputParam.realTypeName);
+    if (inputParam.fieldType === 'OBJECT' && !inputParam.refModelCode) {
+        inputParam.propertyType = 'JsonNode';
+    }
         // 添加入参的固定值规则
         if(!inputParam.buildIn) { -%>
     @ApiModelProperty("<%- inputParam.propertyDisplayName %>")
@@ -278,6 +285,9 @@ inputParams.forEach(inputParam => {
          */
     <%_children.propertyName = fn.getVarRawName(children.propertyName);
         children.realTypeName = fn.getVarRawName(children.realTypeName);
+        if (children.fieldType === 'OBJECT' && !children.refModelCode) {
+            children.propertyType = 'JsonNode';
+        }
         if (children.propertyType === 'Object') {
             if (children.notNull) {
                 return true;
@@ -373,7 +383,11 @@ inputParams.forEach(inputParam => {
             <%_
             const sonChildrens = children.children;
             sonChildrens.forEach(sonChildren => {
-                sonChildren.propertyName = fn.getVarRawName(sonChildren.propertyName);-%>
+                sonChildren.propertyName = fn.getVarRawName(sonChildren.propertyName);
+                if (sonChildren.fieldType === 'OBJECT' && !sonChildren.refModelCode) {
+                    sonChildren.propertyType = 'JsonNode'
+                    sonChildren.dataDomainId = 'JSON';
+                }-%>
                 /**
                  * <%- sonChildren.propertyDisplayName %>
                  */
