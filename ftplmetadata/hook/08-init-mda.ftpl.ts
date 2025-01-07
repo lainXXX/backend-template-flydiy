@@ -8,6 +8,7 @@ import {
     Sequence_Rule_V2,
     Submit_Rule_V2
 } from "./entity/8.0/model-8.0";
+import {Option_Type_8_0} from "./entity/8.0/option-8.0";
 
 export function register() {
     return new InitMdaComponent();
@@ -22,6 +23,7 @@ export class InitMdaComponent extends MainHandler {
         submitRuleList: any,
         requiredRuleList: any,
         sequenceRuleList: any,
+        optionList: any
     }
 
     out = {
@@ -36,6 +38,7 @@ export class InitMdaComponent extends MainHandler {
             submitRuleList: MD.submitRuleList,
             requiredRuleList: MD.requiredRuleList,
             sequenceRuleList: MD.sequenceRuleList,
+            optionList: MD.optionList
         }
     }
 
@@ -51,6 +54,8 @@ export class InitMdaComponent extends MainHandler {
         let basicsServicePackage = this.in.projectInfo.basePackage + ".auto.service.basics";
         // 模型序列号规则
         let sequenceRuleList: Sequence_Rule_V2[] = this.in.sequenceRuleList;
+
+        let optionList: Array<Option_Type_8_0> = this.in.optionList;
 
         // 模型+模型字段
         let models: Model[] = [];
@@ -108,6 +113,21 @@ export class InitMdaComponent extends MainHandler {
                         modelField.codeFieldType = field.codeFieldType;
                         modelField.refCount = field.refCount;
                         modelField.dynamicConfig = field.dynamicConfig;
+
+                        if (field.fieldType === "OPTIONS_SINGLE_CHOICE" || field.fieldType === "OPTIONS_MULTIPLE_CHOICE") {
+                            let options: string[] = [];
+                            let fieldOptions = optionList.filter(option => field.optionsCode === option.code);
+                            if (fieldOptions.length > 0) {
+                                fieldOptions.forEach(option => {
+                                    if (option.optionDataList && option.optionDataList.length > 0) {
+                                        option.optionDataList.forEach(optionData => {
+                                            options.push(optionData.name + "_" + optionData.code);
+                                        });
+                                    }
+                                });
+                            }
+                            modelField.options = options;
+                        }
                         modelFields.push(modelField);
                     }
 
@@ -232,17 +252,12 @@ export class InitMdaComponent extends MainHandler {
                             userArray.push(prefix + modelField.fieldName);
                         } else if (modelField.fieldType == "USER_MULTIPLE_CHOICE") {
                             // 多选用户字段，添加时带上数组标记
-                            userArray.push(prefix + modelField.fieldName + "[*]")
+                            userArray.push(prefix + modelField.fieldName + "[*]");
                         }
                     }
                 }
-
             }
             modelCodeList.push(tableInfo.code);
-        }
-
-        if (tableInfo.relationType != undefined && tableInfo.relationType != null && tableInfo.relationType == "RELATION_SINGLE_REF") {
-            return;
         }
 
         // 递归处理子表格信息
@@ -251,25 +266,26 @@ export class InitMdaComponent extends MainHandler {
                 if (modelCodeList.includes(child.code)) {
                     continue;
                 }
+                let newPrefix = prefix; // 创建新的 prefix 变量
                 // 检查关系类型，并根据关系类型设置字段前缀
                 if (child.relationType != undefined && child.relationType != null) {
                     // 主关系或单引用关系，在字段前缀后添加"*."
                     if (child.relationType == "RELATION_MS_MASTER" || child.relationType == "RELATION_SINGLE_REF") {
-                        prefix = prefix + "*."
+                        newPrefix = newPrefix + "*.";
                     } else if (child.relationType == "RELATION_MS_SLAVE") {
                         // 从关系，根据引用数量设置字段前缀
                         if (child.refCount != undefined && child.refCount != null) {
                             // 单一引用，在字段前缀后添加"*."
                             if (child.refCount == "REF_ONE") {
-                                prefix = prefix + "*."
+                                newPrefix = newPrefix + "*.";
                             } else if (child.refCount == "REF_MANY") {
                                 // 多引用，在字段前缀后添加"*[*]."
-                                prefix = prefix + "*[*]."
+                                newPrefix = newPrefix + "*[*].";
                             }
                         }
                     }
                 }
-                this.buildUserArray(userArray, child, prefix, modelCodeList)
+                this.buildUserArray(userArray, child, newPrefix, modelCodeList);
             }
         }
     }
@@ -291,34 +307,32 @@ export class InitMdaComponent extends MainHandler {
             modelCodeList.push(tableInfo.code);
         }
 
-        if (tableInfo.relationType != undefined && tableInfo.relationType != null && tableInfo.relationType == "RELATION_SINGLE_REF") {
-            return;
-        }
         // 递归处理子表格信息
         if (tableInfo.children != null && tableInfo.children.length > 0) {
             for (let child of tableInfo.children) {
                 if (modelCodeList.includes(child.code)) {
                     continue;
                 }
+                let newPrefix = prefix; // 创建新的 prefix 变量
                 // 检查关系类型，并根据关系类型设置字段前缀
                 if (child.relationType != undefined && child.relationType != null) {
                     // 主关系或单引用关系，在字段前缀后添加"*."
                     if (child.relationType == "RELATION_MS_MASTER" || child.relationType == "RELATION_SINGLE_REF") {
-                        prefix = prefix + "*."
+                        newPrefix = newPrefix + "*."
                     } else if (child.relationType == "RELATION_MS_SLAVE") {
                         // 从关系，根据引用数量设置字段前缀
                         if (child.refCount != undefined && child.refCount != null) {
                             // 单一引用，在字段前缀后添加"*."
                             if (child.refCount == "REF_ONE") {
-                                prefix = prefix + "*."
+                                newPrefix = newPrefix + "*."
                             } else if (child.refCount == "REF_MANY") {
                                 // 多引用，在字段前缀后添加"*[*]."
-                                prefix = prefix + "*[*]."
+                                newPrefix = newPrefix + "*[*]."
                             }
                         }
                     }
                 }
-                this.buildOrgArray(orgArray, child, prefix, modelCodeList)
+                this.buildOrgArray(orgArray, child, newPrefix, modelCodeList)
             }
         }
     }
@@ -330,9 +344,8 @@ export class InitMdaComponent extends MainHandler {
             for (let modelField of tableInfo.modelFields) {
                 // 检查关系类型，并根据关系类型设置字段前缀
                 if (modelField.fieldType != undefined && modelField.fieldType != null) {
-
                     // 自定义业务类型字段处理
-                    if (modelField.bizType != "COMMON") {
+                    if (modelField.bizType !== "COMMON") {
                         // 单选用户字段，直接添加到用户数组
                         if (modelField.fieldType == "USER_SINGLE_CHOICE") {
                             auditorArray.push(prefix + modelField.fieldName);
@@ -342,9 +355,8 @@ export class InitMdaComponent extends MainHandler {
                         }
                     }
                 }
-                modelCodeList.push(tableInfo.code);
-
             }
+            modelCodeList.push(tableInfo.code);
         }
 
         // 递归处理子表格信息
@@ -353,28 +365,27 @@ export class InitMdaComponent extends MainHandler {
                 if (modelCodeList.includes(child.code)) {
                     continue;
                 }
+                let newPrefix = prefix; // 创建新的 prefix 变量
                 // 检查关系类型，并根据关系类型设置字段前缀
                 if (child.relationType != undefined && child.relationType != null) {
                     // 主关系或单引用关系，在字段前缀后添加"*."
                     if (child.relationType == "RELATION_MS_MASTER" || child.relationType == "RELATION_SINGLE_REF") {
-                        prefix = prefix + "*."
+                        newPrefix = newPrefix + "*."
                     } else if (child.relationType == "RELATION_MS_SLAVE") {
                         // 从关系，根据引用数量设置字段前缀
                         if (child.refCount != undefined && child.refCount != null) {
                             // 单一引用，在字段前缀后添加"*."
                             if (child.refCount == "REF_ONE") {
-                                prefix = prefix + "*."
+                                newPrefix = newPrefix + "*."
                             } else if (child.refCount == "REF_MANY") {
                                 // 多引用，在字段前缀后添加"*[*]."
-                                prefix = prefix + "*[*]."
+                                newPrefix = newPrefix + "*[*]."
                             }
                         }
                     }
                 }
-                this.buildAuditorArray(auditorArray, child, prefix, modelCodeList)
+                this.buildAuditorArray(auditorArray, child, newPrefix, modelCodeList)
             }
         }
     }
-
-
 }

@@ -153,6 +153,8 @@ export class ModelField {
      */
     dynamicConfig: string;
 
+    options: string[];
+
 }
 
 
