@@ -252,17 +252,12 @@ export class InitMdaComponent extends MainHandler {
                             userArray.push(prefix + modelField.fieldName);
                         } else if (modelField.fieldType == "USER_MULTIPLE_CHOICE") {
                             // 多选用户字段，添加时带上数组标记
-                            userArray.push(prefix + modelField.fieldName + "[*]")
+                            userArray.push(prefix + modelField.fieldName + "[*]");
                         }
                     }
                 }
-
             }
             modelCodeList.push(tableInfo.code);
-        }
-
-        if (tableInfo.relationType != undefined && tableInfo.relationType != null) {
-            return;
         }
 
         // 递归处理子表格信息
@@ -271,26 +266,26 @@ export class InitMdaComponent extends MainHandler {
                 if (modelCodeList.includes(child.code)) {
                     continue;
                 }
+                let newPrefix = prefix; // 创建新的 prefix 变量
                 // 检查关系类型，并根据关系类型设置字段前缀
                 if (child.relationType != undefined && child.relationType != null) {
                     // 主关系或单引用关系，在字段前缀后添加"*."
                     if (child.relationType == "RELATION_MS_MASTER" || child.relationType == "RELATION_SINGLE_REF") {
-                        prefix = prefix + "*."
+                        newPrefix = newPrefix + "*.";
                     } else if (child.relationType == "RELATION_MS_SLAVE") {
                         // 从关系，根据引用数量设置字段前缀
                         if (child.refCount != undefined && child.refCount != null) {
                             // 单一引用，在字段前缀后添加"*."
                             if (child.refCount == "REF_ONE") {
-                                prefix = prefix + "*."
+                                newPrefix = newPrefix + "*.";
                             } else if (child.refCount == "REF_MANY") {
                                 // 多引用，在字段前缀后添加"*[*]."
-                                prefix = prefix + "*[*]."
+                                newPrefix = newPrefix + "*[*].";
                             }
                         }
                     }
                 }
-                this.buildUserArray(userArray, child, prefix, modelCodeList)
-                prefix = "";
+                this.buildUserArray(userArray, child, newPrefix, modelCodeList);
             }
         }
     }
@@ -312,35 +307,32 @@ export class InitMdaComponent extends MainHandler {
             modelCodeList.push(tableInfo.code);
         }
 
-        if (tableInfo.relationType != undefined && tableInfo.relationType != null) {
-            return;
-        }
         // 递归处理子表格信息
         if (tableInfo.children != null && tableInfo.children.length > 0) {
             for (let child of tableInfo.children) {
                 if (modelCodeList.includes(child.code)) {
                     continue;
                 }
+                let newPrefix = prefix; // 创建新的 prefix 变量
                 // 检查关系类型，并根据关系类型设置字段前缀
                 if (child.relationType != undefined && child.relationType != null) {
                     // 主关系或单引用关系，在字段前缀后添加"*."
                     if (child.relationType == "RELATION_MS_MASTER" || child.relationType == "RELATION_SINGLE_REF") {
-                        prefix = prefix + "*."
+                        newPrefix = newPrefix + "*."
                     } else if (child.relationType == "RELATION_MS_SLAVE") {
                         // 从关系，根据引用数量设置字段前缀
                         if (child.refCount != undefined && child.refCount != null) {
                             // 单一引用，在字段前缀后添加"*."
                             if (child.refCount == "REF_ONE") {
-                                prefix = prefix + "*."
+                                newPrefix = newPrefix + "*."
                             } else if (child.refCount == "REF_MANY") {
                                 // 多引用，在字段前缀后添加"*[*]."
-                                prefix = prefix + "*[*]."
+                                newPrefix = newPrefix + "*[*]."
                             }
                         }
                     }
                 }
-                this.buildOrgArray(orgArray, child, prefix, modelCodeList)
-                prefix = "";
+                this.buildOrgArray(orgArray, child, newPrefix, modelCodeList)
             }
         }
     }
@@ -352,9 +344,8 @@ export class InitMdaComponent extends MainHandler {
             for (let modelField of tableInfo.modelFields) {
                 // 检查关系类型，并根据关系类型设置字段前缀
                 if (modelField.fieldType != undefined && modelField.fieldType != null) {
-
                     // 自定义业务类型字段处理
-                    if (modelField.bizType != "COMMON") {
+                    if (modelField.bizType !== "COMMON") {
                         // 单选用户字段，直接添加到用户数组
                         if (modelField.fieldType == "USER_SINGLE_CHOICE") {
                             auditorArray.push(prefix + modelField.fieldName);
@@ -364,9 +355,8 @@ export class InitMdaComponent extends MainHandler {
                         }
                     }
                 }
-                modelCodeList.push(tableInfo.code);
-
             }
+            modelCodeList.push(tableInfo.code);
         }
 
         // 递归处理子表格信息
@@ -375,26 +365,26 @@ export class InitMdaComponent extends MainHandler {
                 if (modelCodeList.includes(child.code)) {
                     continue;
                 }
+                let newPrefix = prefix; // 创建新的 prefix 变量
                 // 检查关系类型，并根据关系类型设置字段前缀
                 if (child.relationType != undefined && child.relationType != null) {
                     // 主关系或单引用关系，在字段前缀后添加"*."
                     if (child.relationType == "RELATION_MS_MASTER" || child.relationType == "RELATION_SINGLE_REF") {
-                        prefix = prefix + "*."
+                        newPrefix = newPrefix + "*."
                     } else if (child.relationType == "RELATION_MS_SLAVE") {
                         // 从关系，根据引用数量设置字段前缀
                         if (child.refCount != undefined && child.refCount != null) {
                             // 单一引用，在字段前缀后添加"*."
                             if (child.refCount == "REF_ONE") {
-                                prefix = prefix + "*."
+                                newPrefix = newPrefix + "*."
                             } else if (child.refCount == "REF_MANY") {
                                 // 多引用，在字段前缀后添加"*[*]."
-                                prefix = prefix + "*[*]."
+                                newPrefix = newPrefix + "*[*]."
                             }
                         }
                     }
                 }
-                this.buildAuditorArray(auditorArray, child, prefix, modelCodeList)
-                prefix = "";
+                this.buildAuditorArray(auditorArray, child, newPrefix, modelCodeList)
             }
         }
     }
