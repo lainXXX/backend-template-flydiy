@@ -261,7 +261,7 @@ export class InitMdaComponent extends MainHandler {
             modelCodeList.push(tableInfo.code);
         }
 
-        if (tableInfo.relationType != undefined && tableInfo.relationType != null && tableInfo.relationType == "RELATION_SINGLE_REF") {
+        if (tableInfo.relationType != undefined && tableInfo.relationType != null) {
             return;
         }
 
@@ -290,6 +290,7 @@ export class InitMdaComponent extends MainHandler {
                     }
                 }
                 this.buildUserArray(userArray, child, prefix, modelCodeList)
+                prefix = "";
             }
         }
     }
@@ -311,7 +312,7 @@ export class InitMdaComponent extends MainHandler {
             modelCodeList.push(tableInfo.code);
         }
 
-        if (tableInfo.relationType != undefined && tableInfo.relationType != null && tableInfo.relationType == "RELATION_SINGLE_REF") {
+        if (tableInfo.relationType != undefined && tableInfo.relationType != null) {
             return;
         }
         // 递归处理子表格信息
@@ -339,6 +340,7 @@ export class InitMdaComponent extends MainHandler {
                     }
                 }
                 this.buildOrgArray(orgArray, child, prefix, modelCodeList)
+                prefix = "";
             }
         }
     }
@@ -392,9 +394,8 @@ export class InitMdaComponent extends MainHandler {
                     }
                 }
                 this.buildAuditorArray(auditorArray, child, prefix, modelCodeList)
+                prefix = "";
             }
         }
     }
-
-
 }
