@@ -62,6 +62,11 @@ if (base.apiType === 'EXPORT' || base.apiType === 'DOWNLOAD_TEMPLATE' || base.ap
     outParams.forEach(outParam => {
     outParam.propertyName = fn.getVarRawName(outParam.propertyName);
     let fieldType = outParam.enumField ? outParam.enumType : outParam.propertyType
+    if (outParam.fieldType === 'OBJECT' && !outParam.refModelCode) {
+        fieldType = 'JsonNode';
+        outParam.dataDomainId = 'JSON';
+        outParam.propertyType = 'JsonNode';
+    }
     let enumReplace = [];
     let replaceContext = '';
     if (outParam.enumConfig && outParam.enumConfig.values) {
@@ -87,7 +92,7 @@ if (base.apiType === 'EXPORT' || base.apiType === 'DOWNLOAD_TEMPLATE' || base.ap
                     <%_ } else { -%>
     @Excel(name = "<%- util.toCamelCase(outParam.propertyDisplayName, false) %>", exportFormat = "yyyy-MM-dd HH:mm:ss", width = 15)
                     <%_ } -%>
-    <%_ } else if (outParam.dataDomainId === 'STAFF_MULTIPLE' || outParam.dataDomainId === 'DEPT_MULTIPLE' || outParam.dataDomainId === 'ATTACHMENT' || outParam.fieldType === 'FILE_IMAGE') { -%>
+    <%_ } else if (outParam.dataDomainId === 'STAFF_MULTIPLE' || outParam.dataDomainId === 'DEPT_MULTIPLE' || outParam.dataDomainId === 'ATTACHMENT' || outParam.fieldType === 'FILE_IMAGE' || outParam.dataDomainId === 'JSON') { -%>
     <%_ } else if (outParam.dictCode != null && outParam.dictCode != '') { -%>
     @Excel(name = "<%- util.toCamelCase(outParam.propertyDisplayName, false) %>", dict = "<%- outParam.dictCode %>", addressList = true, width = 15)
     <%_ } else if ((outParam.enumField || outParam.propertyType == 'Enum') && replaceContext.length > 0) { -%>
@@ -115,6 +120,9 @@ if (base.apiType === 'EXPORT' || base.apiType === 'DOWNLOAD_TEMPLATE' || base.ap
     outParams.forEach(outParam => {
         outParam.propertyName = fn.getVarRawName(outParam.propertyName);
         outParam.realTypeName = fn.getVarRawName(outParam.realTypeName);
+        if (outParam.fieldType === 'OBJECT' && !outParam.refModelCode) {
+            outParam.propertyType = 'JsonNode';
+        }
         if (outParam.propertyName === 'timestamp') {
             outParam.propertyType = 'Instant';
         }-%>
@@ -223,7 +231,11 @@ outParams.forEach(outParam => {
         const childrens = outParam.children;
         childrens.forEach(children => {
         children.propertyName = fn.getVarRawName(children.propertyName);
-        children.realTypeName = fn.getVarRawName(children.realTypeName); -%>
+        children.realTypeName = fn.getVarRawName(children.realTypeName);
+        if (children.fieldType === 'OBJECT' && !children.refModelCode) {
+            children.propertyType = 'JsonNode';
+        }
+    -%>
         /**
          * <%- children.propertyDisplayName %>
          */
@@ -300,7 +312,11 @@ outParams.forEach(outParam => {
         <%_
         const sonChildrens = children.children;
         sonChildrens.forEach(sonChildren => {
-            sonChildren.propertyName = fn.getVarRawName(sonChildren.propertyName);-%>
+            sonChildren.propertyName = fn.getVarRawName(sonChildren.propertyName)
+            if (sonChildren.fieldType === 'OBJECT' && !sonChildren.refModelCode) {
+                sonChildren.propertyType = 'JsonNode';
+                sonChildren.dataDomainId = 'JSON';
+            }-%>
             /**
              * <%- sonChildren.propertyDisplayName %>
              */
