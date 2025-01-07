@@ -68,7 +68,7 @@ export class InitModelIteratorItem extends MainIteratorItemHandler<Model_V2, any
 
         modelMetadata.modelFields = currentModelFieldList;
 
-        if (modelIndexList != null && modelIndexList.length > 0) {
+        if (modelIndexList != null && modelIndexList.length > 0 && modelMetadata.modelConfig.enableIndex) {
 
             for (let modelIndex of modelIndexList) {
                 if (modelIndex.modelId == model.id) {
