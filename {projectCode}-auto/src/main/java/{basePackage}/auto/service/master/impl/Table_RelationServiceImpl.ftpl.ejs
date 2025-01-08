@@ -261,8 +261,6 @@ table.children.forEach(child => {
 
         if (form.get<%- util.capFirst(slaveName) %>() != null) {
 
-            List<<%- slaveCapPOClassName %>> <%- util.uncapFirst(child.code) %>POs = new ArrayList<>();
-
             for (<%- className %>SaveForm.<%- className %>Save<%- slaveClassName %>Form slaveForm : form.get<%- util.capFirst(slaveName) %>()) {
 
                 <%_ if (child.modelUniqueIndex && child.modelUniqueIndex.length > 0n) {
@@ -294,7 +292,7 @@ table.children.forEach(child => {
                 slavePO = RuntimeDataSocpeFieldFilterUtil.beforeWrite(slavePO);
                 <%_ }  -%>
 
-                <%- util.uncapFirst(child.code) %>POs.add(slavePO);
+                <%- util.uncapFirst(child.code) %>Service.save(slavePO);
                 <%_ if (slaveMultiMetaRecord != null && slaveMultiMetaRecord[child.code] != null && slaveMultiMetaRecord[child.code].length > 0) { -%>
 
                 // 保存从表人员部门多选记录
@@ -320,8 +318,6 @@ table.children.forEach(child => {
                 }
                 <%_ })} -%>
             }
-
-            <%- util.uncapFirst(child.code) %>Service.saveBatch(<%- util.uncapFirst(child.code) %>POs);
         }
 <%_ });
 } -%>
@@ -482,9 +478,6 @@ table.children.forEach(child => {
 
             List<<%- childIdType %>> currentNeedSavedIds = new ArrayList<>();
 
-            // 需要新增的集合
-            List<<%- slaveCapPOClassName %>> <%- util.uncapFirst(child.code) %>SavePOs = new ArrayList<>();
-
             // 需要更新的集合
             List<<%- slaveCapPOClassName %>> <%- util.uncapFirst(child.code) %>UpdatePOs = new ArrayList<>();
 
@@ -524,7 +517,7 @@ table.children.forEach(child => {
 <%_ }  -%>
 
                 if (slavePO.getId() == null) {
-                    <%- util.uncapFirst(child.code) %>SavePOs.add(slavePO);
+                    <%- util.uncapFirst(child.code) %>Service.save(slavePO);
                     <%_ if (slaveMultiMetaRecord != null && slaveMultiMetaRecord[child.code] != null && slaveMultiMetaRecord[child.code].length > 0) { -%>
                     // 保存从表人员部门多选记录
                         <%_ slaveMultiMetaRecord[child.code].forEach(m => { -%>
@@ -666,9 +659,6 @@ table.children.forEach(child => {
                 }
             });
 
-            if (CollUtil.isNotEmpty(<%- util.uncapFirst(child.code) %>SavePOs)) {
-                <%- util.uncapFirst(child.code) %>Service.saveBatch(<%- util.uncapFirst(child.code) %>SavePOs);
-            }
         } else if (form.get<%- util.capFirst(slaveName) %>() != null && form.get<%- util.capFirst(slaveName) %>().size() == 0) {
 
             // 从表为空全部删除
@@ -796,9 +786,9 @@ if (b) { -%>
             <%_ if (addressMeta.length > 0) { -%>
             // 保存地址
             <%_ addressMeta.forEach(m => { -%>
-                if (form.get<%- util.capFirst(m.propertyName) %>() != null) {
+            if (form.get<%- util.capFirst(m.propertyName) %>() != null) {
                 <%- m.addressMapper %>.save(<%- m.tableName %>, <%- m.columnName %>, form.get<%- util.capFirst(m.propertyName) %>(), String.valueOf(masterRecord.getId()));
-                }
+            }
             <%_ })} -%>
             <%_ if (table.extendJson && table.extendJson.enableAuditLog) {-%>
             // 发送审计事件
@@ -824,8 +814,6 @@ table.children.forEach(child => {
     } -%>
 
             if (form.get<%- util.capFirst(slaveName) %>() != null) {
-
-                List<<%- slaveCapPOClassName %>> <%- util.uncapFirst(child.code) %>POs = new ArrayList<>();
 
                 for (<%- className %>SaveOrUpdateForm.<%- className %>SaveOrUpdate<%- slaveClassName %>Form slaveForm : form.get<%- util.capFirst(slaveName) %>()) {
 
@@ -858,7 +846,7 @@ table.children.forEach(child => {
                     slavePO = RuntimeDataSocpeFieldFilterUtil.beforeWrite(slavePO);
                     <%_ }  -%>
 
-                    <%- util.uncapFirst(child.code) %>POs.add(slavePO);
+                    <%- util.uncapFirst(child.code) %>Service.save(slavePO);
                     <%_ if (slaveMultiMetaRecord != null && slaveMultiMetaRecord[child.code] != null && slaveMultiMetaRecord[child.code].length > 0) { -%>
                     // 保存从表人员部门多选记录
                     <%_ slaveMultiMetaRecord[child.code].forEach(m => { -%>
@@ -881,8 +869,6 @@ table.children.forEach(child => {
                     }
                     <%_ })} -%>
                 }
-
-                <%- util.uncapFirst(child.code) %>Service.saveBatch(<%- util.uncapFirst(child.code) %>POs);
             }
 <%_ }); } -%>
         } else {
@@ -1221,15 +1207,6 @@ table.children.forEach(child => {
         List<<%- idType %>> ids = new ArrayList<>();
 
         List<<%- masterClassPOName %>> records = new ArrayList<>();
-<%_ if (table.children && table.children.length > 0) {
-table.children.forEach(child => {
-    const slaveClassName = child.code;
-    const slaveName = util.uncapFirst(child.relationField.refModelFieldName) + util.capFirst(child.code) + util.capFirst(child.relationField.fieldName);
-    if (child.relationType !== 'RELATION_MS_SLAVE') {
-        return true
-    }-%>
-        List<<%- slaveClassName + 'PO' %>> <%- util.uncapFirst(slaveName) %>POS = new ArrayList<>();
-<%_ }) } -%>
 
         forms.forEach(form -> {
 
@@ -1278,7 +1255,7 @@ table.children.forEach(child => {
             // 保存地址
             <%_ addressMeta.forEach(m => { -%>
             if (form.get<%- util.capFirst(m.propertyName) %>() != null) {
-            <%- m.addressMapper %>.save(<%- m.tableName %>, <%- m.columnName %>, form.get<%- util.capFirst(m.propertyName) %>(), String.valueOf(masterRecord.getId()));
+                <%- m.addressMapper %>.save(<%- m.tableName %>, <%- m.columnName %>, form.get<%- util.capFirst(m.propertyName) %>(), String.valueOf(masterRecord.getId()));
             }
         <%_ })} -%>
 <%# 一对多的主从关系 -%>
@@ -1322,7 +1299,7 @@ table.children.forEach(child => {
                     slavePO = RuntimeDataSocpeFieldFilterUtil.beforeWrite(slavePO);
                     <%_ }  -%>
 
-                    <%- util.uncapFirst(slaveName) %>POS.add(slavePO);
+                    <%- util.uncapFirst(child.code) %>Service.save(slavePO);
 
                 <%_ if (slaveMultiMetaRecord != null && slaveMultiMetaRecord[child.code] != null && slaveMultiMetaRecord[child.code].length > 0) { -%>
 
@@ -1361,20 +1338,6 @@ table.children.forEach(child => {
         saveBatch(records);
         <%_  } -%>
 
-        <%_ if (table.children && table.children.length > 0) {
-        table.children.forEach(child => {
-        const slaveClassName = child.code;
-        const slaveName = util.uncapFirst(child.relationField.refModelFieldName) + util.capFirst(child.code) + util.capFirst(child.relationField.fieldName);
-        if (child.relationType !== 'RELATION_MS_SLAVE') {
-            return true
-        } -%>
-        if (CollUtil.isNotEmpty(<%- util.uncapFirst(slaveName) %>POS)) {
-            <%- util.uncapFirst(slaveClassName) %>Service.saveBatch(<%- util.uncapFirst(slaveName) %>POS);
-        }
-
-        <%_ })
-        }
-        -%>
         // 执行预留后置事件（全部）
         <%- classNameLower %>Plugin.afterOnCreate(records, "saveBatch", context);
 
@@ -1486,9 +1449,6 @@ table.children.forEach(child => {
 
                 List<<%- childIdType %>> currentNeedSavedIds = new ArrayList<>();
 
-                // 需要新增的集合
-                List<<%- slaveCapPOClassName %>> <%- util.uncapFirst(child.code) %>SavePOs = new ArrayList<>();
-
                 // 需要更新的集合
                 List<<%- slaveCapPOClassName %>> <%- util.uncapFirst(child.code) %>UpdatePOs = new ArrayList<>();
 
@@ -1528,7 +1488,7 @@ table.children.forEach(child => {
 
 <%_ }  -%>
                     if (slavePO.getId() == null) {
-                        <%- util.uncapFirst(child.code) %>SavePOs.add(slavePO);
+                        <%- util.uncapFirst(child.code) %>Service.save(slavePO);
                     <%_ if (slaveMultiMetaRecord != null && slaveMultiMetaRecord[child.code] != null && slaveMultiMetaRecord[child.code].length > 0) { -%>
                         // 保存从表人员部门多选记录
                         <%_ slaveMultiMetaRecord[child.code].forEach(m => { -%>
@@ -1617,10 +1577,6 @@ table.children.forEach(child => {
 
                     records.add(masterRecord);
 
-                }
-
-                if (CollUtil.isNotEmpty(<%- util.uncapFirst(child.code) %>SavePOs)) {
-                    <%- util.uncapFirst(child.code) %>Service.saveBatch(<%- util.uncapFirst(child.code) %>SavePOs);
                 }
 
                 if (CollUtil.isNotEmpty(<%- util.uncapFirst(child.code) %>UpdatePOs)) {
