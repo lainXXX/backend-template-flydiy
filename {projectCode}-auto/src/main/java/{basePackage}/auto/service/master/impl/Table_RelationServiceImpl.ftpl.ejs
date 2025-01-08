@@ -553,7 +553,7 @@ table.children.forEach(child => {
                         slaveMultiMetaRecord[child.code].forEach(m => { -%>
                     if (CollUtil.isEmpty(slaveForm.get<%- util.capFirst(m.propertyName) %>())) {
                         // 删除所有的人员部门多选数据
-                        <%- m.multiMapper %>.deleteByRefId(<%- m.tableName %>, <%- m.columnName %>, String.valueOf(form.getId()));
+                        <%- m.multiMapper %>.deleteByRefId(<%- m.tableName %>, <%- m.columnName %>, String.valueOf(slavePO.getId()));
                     } else {
                         // 删除人员部门多选数据
                         List<<%- m.poName %>> multiPOList = <%- m.multiMapper %>.selectByRefId(<%- m.tableName %>, <%- m.columnName %>, String.valueOf(slavePO.getId()));
@@ -574,14 +574,14 @@ table.children.forEach(child => {
                         slaveAttachMetaRecord[child.code].forEach(m => { -%>
                     if (CollUtil.isEmpty(slaveForm.get<%- util.capFirst(m.propertyName) %>())) {
                         // 删除所有附件
-                        multiFileRefMapper.deleteByRefId(<%- m.tableName %>, <%- m.columnName %>, String.valueOf(form.getId()));
+                        multiFileRefMapper.deleteByRefId(<%- m.tableName %>, <%- m.columnName %>, String.valueOf(slavePO.getId()));
                     } else {
                         // 删除附件
                         List<<%- defaultStringClassName %>> fileIds = slaveForm.get<%- util.capFirst(m.propertyName) %>().stream().filter(t -> StrUtil.isNotBlank(t.getFileId())).map(t -> t.getFileId()).collect(Collectors.toList());
                         if (CollUtil.isEmpty(fileIds) || fileIds.size() < slaveForm.get<%- util.capFirst(m.propertyName) %>().size()) {
                             throw new ValidatorException(ValidatorExceptionEnum.PARAMETER_ERROR, "附件ID不允许为空");
                         }
-                        List<<%- defaultMultiFileRefPOClassName %>> attachmentFieldPOList = multiFileRefMapper.selectByRefId(<%- m.tableName %>, <%- m.columnName %>, String.valueOf(form.getId()));
+                        List<<%- defaultMultiFileRefPOClassName %>> attachmentFieldPOList = multiFileRefMapper.selectByRefId(<%- m.tableName %>, <%- m.columnName %>, String.valueOf(slavePO.getId()));
                         List<<%- defaultStringClassName %>> deleteIds = attachmentFieldPOList.stream().filter(t -> !fileIds.contains(t.getFileId())).map(MultiFileRefPO::getId).collect(Collectors.toList());
                         if (CollUtil.isNotEmpty(deleteIds)) {
                             multiFileRefMapper.deleteBatchIds(deleteIds);
@@ -599,10 +599,10 @@ table.children.forEach(child => {
                         slaveAddressMetaRecord[child.code].forEach(m => { -%>
                     if (slaveForm.get<%- util.capFirst(m.propertyName) %>() == null) {
                         // 删除地址
-                        <%- m.addressMapper %>.deleteByRefId(<%- m.tableName %>, <%- m.columnName %>, String.valueOf(form.getId()));
+                        <%- m.addressMapper %>.deleteByRefId(<%- m.tableName %>, <%- m.columnName %>, String.valueOf(slavePO.getId()));
                     } else {
                         // 删除地址
-                        <%- m.addressMapper %>.deleteByRefId(<%- m.tableName %>, <%- m.columnName %>, String.valueOf(form.getId()));
+                        <%- m.addressMapper %>.deleteByRefId(<%- m.tableName %>, <%- m.columnName %>, String.valueOf(slavePO.getId()));
                         // 保存地址
                         <%- m.addressMapper %>.save(<%- m.tableName %>, <%- m.columnName %>, slaveForm.get<%- util.capFirst(m.propertyName) %>(), String.valueOf(slavePO.getId()));
                     }
@@ -1071,7 +1071,7 @@ table.children.forEach(child => {
                             slaveMultiMetaRecord[child.code].forEach(m => { -%>
                         if (CollUtil.isEmpty(slaveForm.get<%- util.capFirst(m.propertyName) %>())) {
                             // 删除所有的人员部门多选数据
-                            <%- m.multiMapper %>.deleteByRefId(<%- m.tableName %>, <%- m.columnName %>, String.valueOf(form.getId()));
+                            <%- m.multiMapper %>.deleteByRefId(<%- m.tableName %>, <%- m.columnName %>, String.valueOf(slavePO.getId()));
                         } else {
                             // 删除人员部门多选数据
                             List<<%- m.poName %>> multiPOList = <%- m.multiMapper %>.selectByRefId(<%- m.tableName %>, <%- m.columnName %>, String.valueOf(slavePO.getId()));
@@ -1092,14 +1092,14 @@ table.children.forEach(child => {
                             slaveAttachMetaRecord[child.code].forEach(m => { -%>
                         if (CollUtil.isEmpty(slaveForm.get<%- util.capFirst(m.propertyName) %>())) {
                             // 删除从表所有附件
-                            multiFileRefMapper.deleteByRefId(<%- m.tableName %>, <%- m.columnName %>, String.valueOf(form.getId()));
+                            multiFileRefMapper.deleteByRefId(<%- m.tableName %>, <%- m.columnName %>, String.valueOf(slavePO.getId()));
                         } else {
                             // 删除从表附件
                             List<<%- defaultStringClassName %>> fileIds = slaveForm.get<%- util.capFirst(m.propertyName) %>().stream().filter(t -> StrUtil.isNotBlank(t.getFileId())).map(t -> t.getFileId()).collect(Collectors.toList());
                             if (CollUtil.isEmpty(fileIds) || fileIds.size() < slaveForm.get<%- util.capFirst(m.propertyName) %>().size()) {
                                 throw new ValidatorException(ValidatorExceptionEnum.PARAMETER_ERROR, "附件ID不允许为空");
                             }
-                            List<<%- defaultMultiFileRefPOClassName %>> attachmentFieldPOList = multiFileRefMapper.selectByRefId(<%- m.tableName %>, <%- m.columnName %>, String.valueOf(form.getId()));
+                            List<<%- defaultMultiFileRefPOClassName %>> attachmentFieldPOList = multiFileRefMapper.selectByRefId(<%- m.tableName %>, <%- m.columnName %>, String.valueOf(slavePO.getId()));
                             List<<%- defaultStringClassName %>> deleteIds = attachmentFieldPOList.stream().filter(t -> !fileIds.contains(t.getFileId())).map(MultiFileRefPO::getId).collect(Collectors.toList());
                             if (CollUtil.isNotEmpty(deleteIds)) {
                                 multiFileRefMapper.deleteBatchIds(deleteIds);
@@ -1117,10 +1117,10 @@ table.children.forEach(child => {
                             slaveAddressMetaRecord[child.code].forEach(m => { -%>
                         if (slaveForm.get<%- util.capFirst(m.propertyName) %>() == null) {
                             // 删除地址
-                            <%- m.addressMapper %>.deleteByRefId(<%- m.tableName %>, <%- m.columnName %>, String.valueOf(form.getId()));
+                            <%- m.addressMapper %>.deleteByRefId(<%- m.tableName %>, <%- m.columnName %>, String.valueOf(slavePO.getId()));
                         } else {
                             // 删除地址
-                            <%- m.addressMapper %>.deleteByRefId(<%- m.tableName %>, <%- m.columnName %>, String.valueOf(form.getId()));
+                            <%- m.addressMapper %>.deleteByRefId(<%- m.tableName %>, <%- m.columnName %>, String.valueOf(slavePO.getId()));
                             // 保存地址
                             <%- m.addressMapper %>.save(<%- m.tableName %>, <%- m.columnName %>, slaveForm.get<%- util.capFirst(m.propertyName) %>(), String.valueOf(slavePO.getId()));
                         }
@@ -1517,7 +1517,7 @@ table.children.forEach(child => {
                             slaveMultiMetaRecord[child.code].forEach(m => { -%>
                         if (CollUtil.isEmpty(slaveForm.get<%- util.capFirst(m.propertyName) %>())) {
                             // 删除所有的人员部门多选数据
-                            <%- m.multiMapper %>.deleteByRefId(<%- m.tableName %>, <%- m.columnName %>, String.valueOf(form.getId()));
+                            <%- m.multiMapper %>.deleteByRefId(<%- m.tableName %>, <%- m.columnName %>, String.valueOf(slavePO.getId()));
                         } else {
                             // 删除人员部门多选数据
                             List<<%- m.poName %>> multiPOList = <%- m.multiMapper %>.selectByRefId(<%- m.tableName %>, <%- m.columnName %>, String.valueOf(slavePO.getId()));
@@ -1538,14 +1538,14 @@ table.children.forEach(child => {
                             slaveAttachMetaRecord[child.code].forEach(m => { -%>
                         if (CollUtil.isEmpty(slaveForm.get<%- util.capFirst(m.propertyName) %>())) {
                             // 删除从表所有附件
-                            multiFileRefMapper.deleteByRefId(<%- m.tableName %>, <%- m.columnName %>, String.valueOf(form.getId()));
+                            multiFileRefMapper.deleteByRefId(<%- m.tableName %>, <%- m.columnName %>, String.valueOf(slavePO.getId()));
                         } else {
                             // 删除从表附件
                             List<<%- defaultStringClassName %>> fileIds = slaveForm.get<%- util.capFirst(m.propertyName) %>().stream().filter(t -> StrUtil.isNotBlank(t.getFileId())).map(t -> t.getFileId()).collect(Collectors.toList());
                             if (CollUtil.isEmpty(fileIds) || fileIds.size() < slaveForm.get<%- util.capFirst(m.propertyName) %>().size()) {
                                 throw new ValidatorException(ValidatorExceptionEnum.PARAMETER_ERROR, "附件ID不允许为空");
                             }
-                            List<<%- defaultMultiFileRefPOClassName %>> attachmentFieldPOList = multiFileRefMapper.selectByRefId(<%- m.tableName %>, <%- m.columnName %>, String.valueOf(form.getId()));
+                            List<<%- defaultMultiFileRefPOClassName %>> attachmentFieldPOList = multiFileRefMapper.selectByRefId(<%- m.tableName %>, <%- m.columnName %>, String.valueOf(slavePO.getId()));
                             List<<%- defaultStringClassName %>> deleteIds = attachmentFieldPOList.stream().filter(t -> !fileIds.contains(t.getFileId())).map(MultiFileRefPO::getId).collect(Collectors.toList());
                             if (CollUtil.isNotEmpty(deleteIds)) {
                                 multiFileRefMapper.deleteBatchIds(deleteIds);
@@ -1563,10 +1563,10 @@ table.children.forEach(child => {
                             slaveAddressMetaRecord[child.code].forEach(m => { -%>
                         if (slaveForm.get<%- util.capFirst(m.propertyName) %>() == null) {
                             // 删除地址
-                            <%- m.addressMapper %>.deleteByRefId(<%- m.tableName %>, <%- m.columnName %>, String.valueOf(form.getId()));
+                            <%- m.addressMapper %>.deleteByRefId(<%- m.tableName %>, <%- m.columnName %>, String.valueOf(slavePO.getId()));
                         } else {
                             // 删除地址
-                            <%- m.addressMapper %>.deleteByRefId(<%- m.tableName %>, <%- m.columnName %>, String.valueOf(form.getId()));
+                            <%- m.addressMapper %>.deleteByRefId(<%- m.tableName %>, <%- m.columnName %>, String.valueOf(slavePO.getId()));
                             // 保存地址
                             <%- m.addressMapper %>.save(<%- m.tableName %>, <%- m.columnName %>, slaveForm.get<%- util.capFirst(m.propertyName) %>(), String.valueOf(slavePO.getId()));
                         }
