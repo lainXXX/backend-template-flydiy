@@ -153,6 +153,11 @@ export class ModelField {
      */
     dynamicConfig: string;
 
+    /**
+     * 数据范围json
+     */
+    dataRangeConfig: string;
+
     options: string[];
 
 }

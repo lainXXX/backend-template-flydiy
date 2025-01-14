@@ -113,6 +113,7 @@ export class InitMdaComponent extends MainHandler {
                         modelField.codeFieldType = field.codeFieldType;
                         modelField.refCount = field.refCount;
                         modelField.dynamicConfig = field.dynamicConfig;
+                        modelField.dataRangeConfig = field.dataRangeConfig;
 
                         if (field.fieldType === "OPTIONS_SINGLE_CHOICE" || field.fieldType === "OPTIONS_MULTIPLE_CHOICE") {
                             let options: string[] = [];
