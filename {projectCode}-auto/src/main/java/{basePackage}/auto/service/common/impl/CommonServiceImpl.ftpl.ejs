@@ -245,13 +245,9 @@ public class CommonServiceImpl extends BaseServiceImpl implements CommonService 
                     dataScope.setUpdate(allField);
                     dataScopeMap.put(modelCode, dataScope);
                 } else {
-                    Map<String, String> columnNameFieldNameMap = modelFields.stream().collect(Collectors.toMap(k -> k.getColumnName(), v -> v.getFieldName(), (x1, x2) -> x1));
-                    Set<String> read = dataScopeVO.getRead();
-                    Set<String> write = dataScopeVO.getWrite();
-                    Set<String> update = dataScopeVO.getUpdate();
-                    dataScope.setRead(read.stream().map(columnName -> columnNameFieldNameMap.get(columnName)).collect(Collectors.toSet()));
-                    dataScope.setWrite(write.stream().map(columnName -> columnNameFieldNameMap.get(columnName)).collect(Collectors.toSet()));
-                    dataScope.setUpdate(update.stream().map(columnName -> columnNameFieldNameMap.get(columnName)).collect(Collectors.toSet()));
+                    dataScope.setRead(dataScopeVO.getRead());
+                    dataScope.setWrite(dataScopeVO.getWrite());
+                    dataScope.setUpdate(dataScopeVO.getUpdate());
                     dataScopeMap.put(modelCode, dataScope);
                 }
             }
