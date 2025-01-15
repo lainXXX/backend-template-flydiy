@@ -15,6 +15,8 @@ import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
+
 
 /**
  * VO对象
@@ -189,10 +191,16 @@ public class CommonDataVO extends VO {
         private List<Model> relationModels;
 
         /**
-         * 关联模型
+         * 模型规则
          */
-        @ApiModelProperty("关联模型")
+        @ApiModelProperty("模型规则")
         private Map<String, ModelRule> modelRuleMap;
+
+        /**
+         * 模型字段权限
+         */
+        @ApiModelProperty("模型字段权限")
+        private Map<String, DataScope> dataScopeMap;
 
     }
 
@@ -367,6 +375,39 @@ public class CommonDataVO extends VO {
             @ApiModelProperty("字段配置信息")
             private Object modelFieldConfig;
         }
+
+    }
+
+    /**
+     * <p>描述: 模型字段权限 </p>
+     */
+    @Data
+    public static class DataScope implements Serializable {
+        private static final long serialVersionUID = -1L;
+
+        /**
+         * 可见字段
+         */
+        @ApiModelProperty(value = "可见字段")
+        private Set<String> read;
+
+        /**
+         * 可增字段
+         */
+        @ApiModelProperty(value = "可增字段")
+        private Set<String> write;
+
+        /**
+         * 可改字段
+         */
+        @ApiModelProperty(value = "可改字段")
+        private Set<String> update;
+
+        /**
+         * 所有字段
+         */
+        @ApiModelProperty(value = "所有字段")
+        private Set<String> allField;
 
     }
 

@@ -66,8 +66,10 @@ export class CommonFtpl extends MainHandler {
         let commonServiceImplImports: string[] = [];
         let runtimeExcelHandlerImports: string[] = [];
         runtimeExcelHandlerImports.push(`import ${projectInfo.basePackage}.auto.api.system.RuntimeDictApi;`);
+        commonServiceImplImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.system.DataScopeQuery;`);
         commonServiceImplImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.common.CommonDataVO;`);
         commonServiceImplImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.system.DictsQuery;`);
+        commonServiceImplImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.system.DataScopeVO;`);
         commonServiceImplImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.system.DictVO;`);
         commonServiceImplImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.common.CommonDataQuery;`);
         commonServiceImplImports.push(`import ${projectInfo.basePackage}.auto.service.common.CommonService;`);
@@ -104,10 +106,26 @@ export class CommonFtpl extends MainHandler {
                 basePackage: basePackage,
             }));
 
+        // 公共数据 DataScopeQuery
+        basePackage = projectInfo.basePackage + ".auto.pojo.query.system";
+        await fs.writeFile(`${autoSourceApiBasePath}/pojo/query/system/DataScopeQuery.java`, await ejs.renderFtplEjs(
+            `/${autoEjsApiBasePath}/pojo/query/system/DataScopeQuery.ftpl.ejs`,
+            {
+                basePackage: basePackage,
+            }));
+
         // 公共数据 DictVO
         basePackage = projectInfo.basePackage + ".auto.pojo.vo.system";
         await fs.writeFile(`${autoSourceApiBasePath}/pojo/vo/system/DictVO.java`, await ejs.renderFtplEjs(
             `/${autoEjsApiBasePath}/pojo/vo/system/DictVO.ftpl.ejs`,
+            {
+                basePackage: basePackage,
+            }));
+
+        // 公共数据 DataScopeVO
+        basePackage = projectInfo.basePackage + ".auto.pojo.vo.system";
+        await fs.writeFile(`${autoSourceApiBasePath}/pojo/vo/system/DataScopeVO.java`, await ejs.renderFtplEjs(
+            `/${autoEjsApiBasePath}/pojo/vo/system/DataScopeVO.ftpl.ejs`,
             {
                 basePackage: basePackage,
             }));
