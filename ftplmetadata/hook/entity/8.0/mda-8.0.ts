@@ -158,6 +158,14 @@ export class ModelField {
      */
     dataRangeConfig: string;
 
+    /**
+     * 选项编码
+     */
+    optionsCode: string;
+
+    /**
+     * 选项
+     */
     options: string[];
 
 }
