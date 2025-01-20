@@ -2539,8 +2539,8 @@ table.children.forEach(child => {
 
     <%_ })} -%>
         // 级联删除关联表数据
-    <%_ if (child.modelConfig && child.modelConfig.enableLogicDelete) {
-        let slaveName = util.uncapFirst(child.relationField.refModelFieldName) + util.capFirst(child.code) + util.capFirst(child.relationField.fieldName);
+    <%_ let slaveName = util.uncapFirst(child.relationField.refModelFieldName) + util.capFirst(child.code) + util.capFirst(child.relationField.fieldName);
+    if (child.modelConfig && child.modelConfig.enableLogicDelete) {
     -%>
         this.logicDeleteBy<%- util.capFirst(slaveName) %>(records.stream().map(<%- masterClassPOName %>::get<%- util.capFirst(child.relationField.refModelFieldName) %>).collect(Collectors.toList()));
 
@@ -2549,7 +2549,6 @@ table.children.forEach(child => {
 
     <%_ }
     });} -%>
-
         return Long.valueOf(records.size());
     }
 
