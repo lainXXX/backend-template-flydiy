@@ -133,8 +133,10 @@ export class UserFtpl extends MainHandler {
 
             // 运行态字典操作相关Api类所需的导包
             let dictApiImports: string[] = [];
+            dictApiImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.system.DataScopeQuery;`);
             dictApiImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.system.GetDictByCodesQuery;`);
             dictApiImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.system.ListDictDataByTypeCodeQuery;`);
+            dictApiImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.system.DataScopeVO;`);
             dictApiImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.system.GetDictByCodesVO;`);
             dictApiImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.system.DictsQuery;`);
             dictApiImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.system.DictVO;`);

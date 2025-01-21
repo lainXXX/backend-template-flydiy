@@ -1,0 +1,54 @@
+package <%- basePackage %>;
+
+import cn.flydiy.cloud.base.data.pojo.domain.Command;
+import cn.flydiy.cloud.base.data.pojo.query.QUERY;
+import io.swagger.annotations.ApiModel;
+import io.swagger.annotations.ApiModelProperty;
+import lombok.Data;
+import lombok.EqualsAndHashCode;
+
+import java.util.HashSet;
+import java.util.Set;
+
+/**
+ * Query对象
+ *
+ * @author 飞速低代码平台
+ */
+@Data
+@EqualsAndHashCode(callSuper = true)
+@ApiModel(value = "DataScopeQuery", description = "查询模型字段权限请求参数")
+public class DataScopeQuery extends QUERY implements Command<DataScopeQuery> {
+    private static final long serialVersionUID = 1L;
+
+    /**
+     * 用户ID
+     */
+    @ApiModelProperty(value = "用户ID", required = true)
+    private String userId;
+
+    /**
+     * 租户ID
+     */
+    @ApiModelProperty(value = "租户ID", required = true)
+    private String tenantId;
+
+    /**
+     * 应用编码
+     */
+    @ApiModelProperty(value = "应用编码", required = true)
+    private String appCode;
+
+    /**
+     * 后端服务编码
+     */
+    @ApiModelProperty(value = "后端服务编码", required = true)
+    private String serviceCode;
+
+    /**
+     * 模型编码集合
+     */
+    @ApiModelProperty(value = "模型编码集合", required = true)
+    private Set<String> modelCodes = new HashSet<>();
+
+}

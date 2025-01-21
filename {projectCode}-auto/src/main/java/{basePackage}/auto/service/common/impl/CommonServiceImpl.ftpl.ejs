@@ -6,6 +6,9 @@ import cn.flydiy.cloud.base.data.enums.IEnum;
 import cn.flydiy.cloud.base.data.service.impl.BaseServiceImpl;
 import cn.flydiy.cloud.base.enums.StatusCodeEnum;
 import cn.flydiy.cloud.base.response.ResponseInfo;
+import cn.flydiy.cloud.common.utils.SecurityUtils;
+import cn.flydiy.cloud.common.utils.TenantContext;
+import cn.flydiy.cloud.runtime.mda.bean.ModelField;
 import cn.flydiy.cloud.runtime.mda.bean.ModelRule;
 import cn.flydiy.cloud.runtime.mda.bean.Model;
 import cn.flydiy.cloud.runtime.mda.bean.ModelVisualAngle;
@@ -56,6 +59,9 @@ public class CommonServiceImpl extends BaseServiceImpl implements CommonService 
     @Value("${lowcode.work.name:}")
     private String appCode;
 
+    @Value("${spring.application.name:}")
+    private String serviceCode;
+
     @Autowired
     private MdaStore mdaStore;
 
@@ -104,7 +110,7 @@ public class CommonServiceImpl extends BaseServiceImpl implements CommonService 
 
         // 模型查询
         List<String> modelCodes = query.getModelQuery().getModelCodes();
-        List<ModelVisualAngle> modelVisualAngles = new ArrayList<>();
+        List<CommonDataVO.ModelVisualAngle> modelVisualAngles = new ArrayList<>();
         if (CollUtil.isNotEmpty(modelCodes)) {
 
             for (String modelCode : modelCodes) {
@@ -121,18 +127,25 @@ public class CommonServiceImpl extends BaseServiceImpl implements CommonService 
                 allModelCodes.add(modelCode);
                 Map<String, ModelRule> modelRuleMap = mdaStore.getModelRuleMap(allModelCodes);
 
+                // 获取模型字段权限
+                DataScopeQuery dataScopeQuery = new  DataScopeQuery();
+                dataScopeQuery.setUserId(SecurityUtils.getUserId());
+                dataScopeQuery.setTenantId(TenantContext.getTenantId());
+                dataScopeQuery.setAppCode(appCode);
+                dataScopeQuery.setServiceCode(serviceCode);
+                dataScopeQuery.setModelCodes(allModelCodes);
+                Map<String, CommonDataVO.DataScope> dataScopeMap = getDataScope(dataScopeQuery);
                 // 构建该模型的视角
-                ModelVisualAngle modelVisualAngle = ModelVisualAngle.builder()
-                        .masterModel(model)
-                        .relationModels(relationModels)
-                        .modelRuleMap(modelRuleMap)
-                        .build();
-
+                CommonDataVO.ModelVisualAngle modelVisualAngle = new CommonDataVO.ModelVisualAngle();
+                modelVisualAngle.setMasterModel(BeanUtil.copyProperties(model, CommonDataVO.Model.class));
+                modelVisualAngle.setRelationModels(BeanUtil.copyToList(relationModels, CommonDataVO.Model.class));
+                modelVisualAngle.setModelRuleMap(BeanUtil.copyProperties(modelRuleMap, Map.class));
+                modelVisualAngle.setDataScopeMap(dataScopeMap);
                 modelVisualAngles.add(modelVisualAngle);
             }
 
         }
-        result.setModelVisualAngles(BeanUtil.copyToList(modelVisualAngles, CommonDataVO.ModelVisualAngle.class));
+        result.setModelVisualAngles(modelVisualAngles);
 
         // 返回结果
         return result;
@@ -186,6 +199,60 @@ public class CommonServiceImpl extends BaseServiceImpl implements CommonService 
             log.error("没有找到[{}]对应的枚举值", enumCode);
         }
         return null;
+    }
+
+    /**
+     * 获取模型字段权限信息
+     * @param dataScopeQuery
+     * @return
+     */
+    private Map<String, CommonDataVO.DataScope> getDataScope(DataScopeQuery dataScopeQuery) {
+        Map<String, CommonDataVO.DataScope> dataScopeMap = new HashMap<>();
+        List<DataScopeVO> dataScopeVOS = new ArrayList<>();
+        try {
+            ResponseInfo<List<DataScopeVO>> responseInfo = runtimeDictApi.queryDataScope(dataScopeQuery);
+            if (responseInfo != null && StatusCodeEnum.SUCCESS.getCode().equals(responseInfo.getStatusCode())) {
+                dataScopeVOS = responseInfo.getData();
+            }
+        } catch (Exception e) {
+            log.error("获取模型字段权限信息失败：{}", e);
+        }
+        Set<String> modelCodes = dataScopeQuery.getModelCodes();
+        if (CollUtil.isEmpty(dataScopeVOS)) {
+            for (String modelCode : modelCodes) {
+                CommonDataVO.DataScope dataScope = new CommonDataVO.DataScope();
+                Model model = mdaStore.getModel(modelCode);
+                List<ModelField> modelFields = model.getModelFields();
+                Set<String> allField = modelFields.stream().map(ModelField::getFieldName).collect(Collectors.toSet());
+                dataScope.setRead(allField);
+                dataScope.setWrite(allField);
+                dataScope.setUpdate(allField);
+                dataScope.setAllField(allField);
+                dataScopeMap.put(modelCode, dataScope);
+            }
+        } else {
+            Map<String, DataScopeVO> modelCodeDataScopeVO = dataScopeVOS.stream().collect(Collectors.toMap(k -> k.getName(), v -> v, (x1, x2) -> x1));
+            for (String modelCode : modelCodes) {
+                Model model = mdaStore.getModel(modelCode);
+                List<ModelField> modelFields = model.getModelFields();
+                Set<String> allField = modelFields.stream().map(ModelField::getFieldName).collect(Collectors.toSet());
+                CommonDataVO.DataScope dataScope = new CommonDataVO.DataScope();
+                dataScope.setAllField(allField);
+                DataScopeVO dataScopeVO = modelCodeDataScopeVO.get(modelCode);
+                if (dataScopeVO == null) {
+                    dataScope.setRead(allField);
+                    dataScope.setWrite(allField);
+                    dataScope.setUpdate(allField);
+                    dataScopeMap.put(modelCode, dataScope);
+                } else {
+                    dataScope.setRead(dataScopeVO.getRead());
+                    dataScope.setWrite(dataScopeVO.getWrite());
+                    dataScope.setUpdate(dataScopeVO.getUpdate());
+                    dataScopeMap.put(modelCode, dataScope);
+                }
+            }
+        }
+        return dataScopeMap;
     }
 
 }

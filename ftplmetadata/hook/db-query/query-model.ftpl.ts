@@ -234,6 +234,7 @@ export class QueryModelFtpl extends DatabaseMetadataHandler {
             "t1.ref_model_code AS refModelCode, " +
             "t1.ref_model_field_name AS refModelFieldName, " +
             "t1.dynamic_config AS dynamicConfig, " +
+            "t1.data_range_config AS dataRangeConfig, " +
             "t1.extend_json AS extendJson, " +
             "t1.sort AS sort, " +
             "t2.code_field_type AS codeFieldType " +
@@ -281,6 +282,7 @@ export class QueryModelFtpl extends DatabaseMetadataHandler {
             "t1.ref_model_display_field_names AS refModelDisplayFieldNames, " +
             "t1.ref_count AS refCount, " +
             "t1.dynamic_config AS dynamicConfig, " +
+            "t1.data_range_config AS dataRangeConfig, " +
             "t1.extend_json AS extendJson, " +
             "t1.sort AS sort " +
             "FROM t2_model_field t1 " +
