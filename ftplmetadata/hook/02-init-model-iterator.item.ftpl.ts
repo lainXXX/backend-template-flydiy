@@ -351,7 +351,7 @@ export class InitModelIteratorItem extends MainIteratorItemHandler<Model_7_0, an
         apiDefinitionBase60.methodName = 'advanceListOne';
         apiDefinitionBase60.className = className;
         apiDefinitionBase60.permission = 'authorization';
-        apiDefinitionBase60.url = '/api/v1/table/' + className.toLowerCase() + '/advance-list-one';
+        apiDefinitionBase60.url = '/api/v1/table/' + util.uncapFirst(className) + '/advance-list-one';
         apiDefinitionBase60.maxRemoveSize = 10000;
         apiDefinitionBase60.httpType = 'POST';
         apiDefinitionBase60.recordInputParams = false;
@@ -411,7 +411,7 @@ export class InitModelIteratorItem extends MainIteratorItemHandler<Model_7_0, an
         apiDefinitionBase60.methodName = 'listCount';
         apiDefinitionBase60.className = className;
         apiDefinitionBase60.permission = 'authorization';
-        apiDefinitionBase60.url = '/api/v1/table/' + className.toLowerCase() + '/list-count';
+        apiDefinitionBase60.url = '/api/v1/table/' + util.uncapFirst(className) + '/list-count';
         apiDefinitionBase60.maxRemoveSize = 10000;
         apiDefinitionBase60.httpType = 'POST';
         apiDefinitionBase60.recordInputParams = false;
@@ -459,7 +459,7 @@ export class InitModelIteratorItem extends MainIteratorItemHandler<Model_7_0, an
         apiDefinitionBase60.methodName = 'listOne';
         apiDefinitionBase60.className = className;
         apiDefinitionBase60.permission = 'authorization';
-        apiDefinitionBase60.url = '/api/v1/table/' + className.toLowerCase() + '/list-one';
+        apiDefinitionBase60.url = '/api/v1/table/' + util.uncapFirst(className) + '/list-one';
         apiDefinitionBase60.maxRemoveSize = 10000;
         apiDefinitionBase60.httpType = 'POST';
         apiDefinitionBase60.recordInputParams = false;
@@ -522,7 +522,7 @@ export class InitModelIteratorItem extends MainIteratorItemHandler<Model_7_0, an
         apiDefinitionBase60.methodName = 'pageList';
         apiDefinitionBase60.className = className;
         apiDefinitionBase60.permission = 'authorization';
-        apiDefinitionBase60.url = '/api/v1/table/' + className.toLowerCase() + '/page-list';
+        apiDefinitionBase60.url = '/api/v1/table/' + util.uncapFirst(className) + '/page-list';
         apiDefinitionBase60.maxRemoveSize = 10000;
         apiDefinitionBase60.httpType = 'POST';
         apiDefinitionBase60.recordInputParams = false;
@@ -585,7 +585,7 @@ export class InitModelIteratorItem extends MainIteratorItemHandler<Model_7_0, an
         apiDefinitionBase60.methodName = 'fuzzyPageList';
         apiDefinitionBase60.className = className;
         apiDefinitionBase60.permission = 'authorization';
-        apiDefinitionBase60.url = '/api/v1/table/' + className.toLowerCase() + '/fuzzy-page-list';
+        apiDefinitionBase60.url = '/api/v1/table/' + util.uncapFirst(className) + '/fuzzy-page-list';
         apiDefinitionBase60.maxRemoveSize = 10000;
         apiDefinitionBase60.httpType = 'POST';
         apiDefinitionBase60.recordInputParams = false;
@@ -645,7 +645,7 @@ export class InitModelIteratorItem extends MainIteratorItemHandler<Model_7_0, an
         apiDefinitionBase60.methodName = 'updateBatch';
         apiDefinitionBase60.className = className;
         apiDefinitionBase60.permission = 'authorization';
-        apiDefinitionBase60.url = '/api/v1/table/' + className.toLowerCase() + '/update-batch';
+        apiDefinitionBase60.url = '/api/v1/table/' + util.uncapFirst(className) + '/update-batch';
         apiDefinitionBase60.maxRemoveSize = 10000;
         apiDefinitionBase60.httpType = 'PUT';
         apiDefinitionBase60.recordInputParams = false;
@@ -693,7 +693,7 @@ export class InitModelIteratorItem extends MainIteratorItemHandler<Model_7_0, an
         apiDefinitionBase60.methodName = 'saveOrUpdate';
         apiDefinitionBase60.className = className;
         apiDefinitionBase60.permission = 'authorization';
-        apiDefinitionBase60.url = '/api/v1/table/' + className.toLowerCase() + '/save-or-update';
+        apiDefinitionBase60.url = '/api/v1/table/' + util.uncapFirst(className) + '/save-or-update';
         apiDefinitionBase60.maxRemoveSize = 10000;
         apiDefinitionBase60.httpType = 'POST';
         apiDefinitionBase60.recordInputParams = false;
@@ -741,7 +741,7 @@ export class InitModelIteratorItem extends MainIteratorItemHandler<Model_7_0, an
         apiDefinitionBase60.methodName = 'findByIds';
         apiDefinitionBase60.className = className;
         apiDefinitionBase60.permission = 'authorization';
-        apiDefinitionBase60.url = '/api/v1/table/' + className.toLowerCase() + '/find-by-ids';
+        apiDefinitionBase60.url = '/api/v1/table/' + util.uncapFirst(className) + '/find-by-ids';
         apiDefinitionBase60.maxRemoveSize = 10000;
         apiDefinitionBase60.httpType = 'POST';
         apiDefinitionBase60.recordInputParams = false;
@@ -783,7 +783,7 @@ export class InitModelIteratorItem extends MainIteratorItemHandler<Model_7_0, an
         apiDefinitionBase60.methodName = 'downloadTemplate';
         apiDefinitionBase60.className = className;
         apiDefinitionBase60.permission = 'authorization';
-        apiDefinitionBase60.url = '/api/v1/table/' + className.toLowerCase() + '/download-template';
+        apiDefinitionBase60.url = '/api/v1/table/' + util.uncapFirst(className) + '/download-template';
         apiDefinitionBase60.maxRemoveSize = 10000;
         apiDefinitionBase60.httpType = 'POST';
         apiDefinitionBase60.recordInputParams = false;
@@ -812,7 +812,7 @@ export class InitModelIteratorItem extends MainIteratorItemHandler<Model_7_0, an
         apiDefinitionBase60.methodName = 'treeList';
         apiDefinitionBase60.className = className;
         apiDefinitionBase60.permission = 'authorization';
-        apiDefinitionBase60.url = '/api/v1/table/' + className.toLowerCase() + '/tree-list';
+        apiDefinitionBase60.url = '/api/v1/table/' + util.uncapFirst(className) + '/tree-list';
         apiDefinitionBase60.maxRemoveSize = 10000;
         apiDefinitionBase60.httpType = 'POST';
         apiDefinitionBase60.recordInputParams = false;
@@ -869,7 +869,7 @@ export class InitModelIteratorItem extends MainIteratorItemHandler<Model_7_0, an
         apiDefinitionBase60.methodName = 'universalSelection';
         apiDefinitionBase60.className = className;
         apiDefinitionBase60.permission = 'authorization';
-        apiDefinitionBase60.url = '/api/v1/table/' + className.toLowerCase() + '/universal-selection';
+        apiDefinitionBase60.url = '/api/v1/table/' + util.uncapFirst(className) + '/universal-selection';
         apiDefinitionBase60.maxRemoveSize = 10000;
         apiDefinitionBase60.httpType = 'POST';
         apiDefinitionBase60.recordInputParams = false;
@@ -925,7 +925,7 @@ export class InitModelIteratorItem extends MainIteratorItemHandler<Model_7_0, an
         apiDefinitionBase60.methodName = 'list';
         apiDefinitionBase60.className = className;
         apiDefinitionBase60.permission = 'authorization';
-        apiDefinitionBase60.url = '/api/v1/table/' + className.toLowerCase() + '/list';
+        apiDefinitionBase60.url = '/api/v1/table/' + util.uncapFirst(className) + '/list';
         apiDefinitionBase60.maxRemoveSize = 10000;
         apiDefinitionBase60.httpType = 'POST';
         apiDefinitionBase60.recordInputParams = false;
@@ -988,7 +988,7 @@ export class InitModelIteratorItem extends MainIteratorItemHandler<Model_7_0, an
         apiDefinitionBase60.methodName = 'fuzzyList';
         apiDefinitionBase60.className = className;
         apiDefinitionBase60.permission = 'authorization';
-        apiDefinitionBase60.url = '/api/v1/table/' + className.toLowerCase() + '/fuzzy-list';
+        apiDefinitionBase60.url = '/api/v1/table/' + util.uncapFirst(className) + '/fuzzy-list';
         apiDefinitionBase60.maxRemoveSize = 10000;
         apiDefinitionBase60.httpType = 'POST';
         apiDefinitionBase60.recordInputParams = false;
@@ -1048,7 +1048,7 @@ export class InitModelIteratorItem extends MainIteratorItemHandler<Model_7_0, an
         apiDefinitionBase60.methodName = 'saveBatch';
         apiDefinitionBase60.className = className;
         apiDefinitionBase60.permission = 'authorization';
-        apiDefinitionBase60.url = '/api/v1/table/' + className.toLowerCase() + '/save-batch';
+        apiDefinitionBase60.url = '/api/v1/table/' + util.uncapFirst(className) + '/save-batch';
         apiDefinitionBase60.maxRemoveSize = 10000;
         apiDefinitionBase60.httpType = 'POST';
         apiDefinitionBase60.recordInputParams = false;
@@ -1096,7 +1096,7 @@ export class InitModelIteratorItem extends MainIteratorItemHandler<Model_7_0, an
         apiDefinitionBase60.methodName = 'importExcel';
         apiDefinitionBase60.className = className;
         apiDefinitionBase60.permission = 'authorization';
-        apiDefinitionBase60.url = '/api/v1/table/' + className.toLowerCase() + '/import-excel';
+        apiDefinitionBase60.url = '/api/v1/table/' + util.uncapFirst(className) + '/import-excel';
         apiDefinitionBase60.maxRemoveSize = 10000;
         apiDefinitionBase60.httpType = 'POST';
         apiDefinitionBase60.recordInputParams = false;
@@ -1144,7 +1144,7 @@ export class InitModelIteratorItem extends MainIteratorItemHandler<Model_7_0, an
         apiDefinitionBase60.methodName = 'importExcel';
         apiDefinitionBase60.className = className;
         apiDefinitionBase60.permission = 'authorization';
-        apiDefinitionBase60.url = '/api/v1/table/' + className.toLowerCase() + '/import-excel/big-data';
+        apiDefinitionBase60.url = '/api/v1/table/' + util.uncapFirst(className) + '/import-excel/big-data';
         apiDefinitionBase60.maxRemoveSize = 10000;
         apiDefinitionBase60.httpType = 'POST';
         apiDefinitionBase60.recordInputParams = false;
@@ -1192,7 +1192,7 @@ export class InitModelIteratorItem extends MainIteratorItemHandler<Model_7_0, an
         apiDefinitionBase60.methodName = 'export';
         apiDefinitionBase60.className = className;
         apiDefinitionBase60.permission = 'authorization';
-        apiDefinitionBase60.url = '/api/v1/table/' + className.toLowerCase() + '/export';
+        apiDefinitionBase60.url = '/api/v1/table/' + util.uncapFirst(className) + '/export';
         apiDefinitionBase60.maxRemoveSize = 10000;
         apiDefinitionBase60.httpType = 'POST';
         apiDefinitionBase60.recordInputParams = false;
@@ -1255,7 +1255,7 @@ export class InitModelIteratorItem extends MainIteratorItemHandler<Model_7_0, an
         apiDefinitionBase60.methodName = 'flowApproval';
         apiDefinitionBase60.className = className;
         apiDefinitionBase60.permission = 'authorization';
-        apiDefinitionBase60.url = '/api/v1/table/' + className.toLowerCase() + '/flow-approval';
+        apiDefinitionBase60.url = '/api/v1/table/' + util.uncapFirst(className) + '/flow-approval';
         apiDefinitionBase60.maxRemoveSize = 10000;
         apiDefinitionBase60.httpType = 'POST';
         apiDefinitionBase60.recordInputParams = false;
@@ -1300,7 +1300,7 @@ export class InitModelIteratorItem extends MainIteratorItemHandler<Model_7_0, an
         apiDefinitionBase60.methodName = 'startFlow';
         apiDefinitionBase60.className = className;
         apiDefinitionBase60.permission = 'authorization';
-        apiDefinitionBase60.url = '/api/v1/table/' + className.toLowerCase() + '/start-flow';
+        apiDefinitionBase60.url = '/api/v1/table/' + util.uncapFirst(className) + '/start-flow';
         apiDefinitionBase60.maxRemoveSize = 10000;
         apiDefinitionBase60.httpType = 'POST';
         apiDefinitionBase60.recordInputParams = false;
@@ -1346,7 +1346,7 @@ export class InitModelIteratorItem extends MainIteratorItemHandler<Model_7_0, an
         apiDefinitionBase60.methodName = 'processStart';
         apiDefinitionBase60.className = className;
         apiDefinitionBase60.permission = 'authorization';
-        apiDefinitionBase60.url = '/api/v1/table/' + className.toLowerCase() + '/process-start';
+        apiDefinitionBase60.url = '/api/v1/table/' + util.uncapFirst(className) + '/process-start';
         apiDefinitionBase60.maxRemoveSize = 10000;
         apiDefinitionBase60.httpType = 'POST';
         apiDefinitionBase60.recordInputParams = false;
@@ -1392,7 +1392,7 @@ export class InitModelIteratorItem extends MainIteratorItemHandler<Model_7_0, an
         apiDefinitionBase60.methodName = 'processTaskHandle';
         apiDefinitionBase60.className = className;
         apiDefinitionBase60.permission = 'authorization';
-        apiDefinitionBase60.url = '/api/v1/table/' + className.toLowerCase() + '/process-task-handle';
+        apiDefinitionBase60.url = '/api/v1/table/' + util.uncapFirst(className) + '/process-task-handle';
         apiDefinitionBase60.maxRemoveSize = 10000;
         apiDefinitionBase60.httpType = 'POST';
         apiDefinitionBase60.recordInputParams = false;
@@ -1438,7 +1438,7 @@ export class InitModelIteratorItem extends MainIteratorItemHandler<Model_7_0, an
         apiDefinitionBase60.methodName = 'processTasks';
         apiDefinitionBase60.className = className;
         apiDefinitionBase60.permission = 'authorization';
-        apiDefinitionBase60.url = '/api/v1/table/' + className.toLowerCase() + '/process-tasks/{id}';
+        apiDefinitionBase60.url = '/api/v1/table/' + util.uncapFirst(className) + '/process-tasks/{id}';
         apiDefinitionBase60.maxRemoveSize = 10000;
         apiDefinitionBase60.httpType = 'GET';
         apiDefinitionBase60.recordInputParams = false;
@@ -1468,7 +1468,7 @@ export class InitModelIteratorItem extends MainIteratorItemHandler<Model_7_0, an
         apiDefinitionBase60.methodName = 'processChart';
         apiDefinitionBase60.className = className;
         apiDefinitionBase60.permission = 'authorization';
-        apiDefinitionBase60.url = '/api/v1/table/' + className.toLowerCase() + '/process-chart/{id}';
+        apiDefinitionBase60.url = '/api/v1/table/' + util.uncapFirst(className) + '/process-chart/{id}';
         apiDefinitionBase60.maxRemoveSize = 10000;
         apiDefinitionBase60.httpType = 'GET';
         apiDefinitionBase60.recordInputParams = false;
@@ -1498,7 +1498,7 @@ export class InitModelIteratorItem extends MainIteratorItemHandler<Model_7_0, an
         apiDefinitionBase60.methodName = 'processStatus';
         apiDefinitionBase60.className = className;
         apiDefinitionBase60.permission = 'authorization';
-        apiDefinitionBase60.url = '/api/v1/table/' + className.toLowerCase() + '/process-status/{id}';
+        apiDefinitionBase60.url = '/api/v1/table/' + util.uncapFirst(className) + '/process-status/{id}';
         apiDefinitionBase60.maxRemoveSize = 10000;
         apiDefinitionBase60.httpType = 'GET';
         apiDefinitionBase60.recordInputParams = false;
@@ -1528,7 +1528,7 @@ export class InitModelIteratorItem extends MainIteratorItemHandler<Model_7_0, an
         apiDefinitionBase60.methodName = 'processPerms';
         apiDefinitionBase60.className = className;
         apiDefinitionBase60.permission = 'authorization';
-        apiDefinitionBase60.url = '/api/v1/table/' + className.toLowerCase() + '/process-perms';
+        apiDefinitionBase60.url = '/api/v1/table/' + util.uncapFirst(className) + '/process-perms';
         apiDefinitionBase60.maxRemoveSize = 10000;
         apiDefinitionBase60.httpType = 'POST';
         apiDefinitionBase60.recordInputParams = false;
@@ -1573,7 +1573,7 @@ export class InitModelIteratorItem extends MainIteratorItemHandler<Model_7_0, an
         apiDefinitionBase60.methodName = 'deleteByIds';
         apiDefinitionBase60.className = className;
         apiDefinitionBase60.permission = 'authorization';
-        apiDefinitionBase60.url = '/api/v1/table/' + className.toLowerCase() + '/delete-by-ids';
+        apiDefinitionBase60.url = '/api/v1/table/' + util.uncapFirst(className) + '/delete-by-ids';
         apiDefinitionBase60.maxRemoveSize = 10000;
         apiDefinitionBase60.httpType = 'POST';
         apiDefinitionBase60.recordInputParams = false;
@@ -1602,7 +1602,7 @@ export class InitModelIteratorItem extends MainIteratorItemHandler<Model_7_0, an
         apiDefinitionBase60.methodName = 'deleteByParam';
         apiDefinitionBase60.className = className;
         apiDefinitionBase60.permission = 'authorization';
-        apiDefinitionBase60.url = '/api/v1/table/' + className.toLowerCase() + '/delete-by-param';
+        apiDefinitionBase60.url = '/api/v1/table/' + util.uncapFirst(className) + '/delete-by-param';
         apiDefinitionBase60.maxRemoveSize = 10000;
         apiDefinitionBase60.httpType = 'POST';
         apiDefinitionBase60.recordInputParams = false;
@@ -1650,7 +1650,7 @@ export class InitModelIteratorItem extends MainIteratorItemHandler<Model_7_0, an
         apiDefinitionBase60.methodName = 'advanceList';
         apiDefinitionBase60.className = className;
         apiDefinitionBase60.permission = 'authorization';
-        apiDefinitionBase60.url = '/api/v1/table/' + className.toLowerCase() + '/advance-list';
+        apiDefinitionBase60.url = '/api/v1/table/' + util.uncapFirst(className) + '/advance-list';
         apiDefinitionBase60.maxRemoveSize = 10000;
         apiDefinitionBase60.httpType = 'POST';
         apiDefinitionBase60.recordInputParams = false;
@@ -1710,7 +1710,7 @@ export class InitModelIteratorItem extends MainIteratorItemHandler<Model_7_0, an
         apiDefinitionBase60.methodName = 'findById';
         apiDefinitionBase60.className = className;
         apiDefinitionBase60.permission = 'authorization';
-        apiDefinitionBase60.url = '/api/v1/table/' + className.toLowerCase() + '/{id}';
+        apiDefinitionBase60.url = '/api/v1/table/' + util.uncapFirst(className) + '/{id}';
         apiDefinitionBase60.maxRemoveSize = 10000;
         apiDefinitionBase60.httpType = 'GET';
         apiDefinitionBase60.recordInputParams = false;
@@ -1755,7 +1755,7 @@ export class InitModelIteratorItem extends MainIteratorItemHandler<Model_7_0, an
         apiDefinitionBase60.methodName = 'advanceListCount';
         apiDefinitionBase60.className = className;
         apiDefinitionBase60.permission = 'authorization';
-        apiDefinitionBase60.url = '/api/v1/table/' + className.toLowerCase() + '/advance-list-count';
+        apiDefinitionBase60.url = '/api/v1/table/' + util.uncapFirst(className) + '/advance-list-count';
         apiDefinitionBase60.maxRemoveSize = 10000;
         apiDefinitionBase60.httpType = 'POST';
         apiDefinitionBase60.recordInputParams = false;
@@ -1812,7 +1812,7 @@ export class InitModelIteratorItem extends MainIteratorItemHandler<Model_7_0, an
         apiDefinitionBase60.methodName = 'deleteById';
         apiDefinitionBase60.className = className;
         apiDefinitionBase60.permission = 'authorization';
-        apiDefinitionBase60.url = '/api/v1/table/' + className.toLowerCase() + '/{id}';
+        apiDefinitionBase60.url = '/api/v1/table/' + util.uncapFirst(className) + '/{id}';
         apiDefinitionBase60.maxRemoveSize = 10000;
         apiDefinitionBase60.httpType = 'DELETE';
         apiDefinitionBase60.recordInputParams = false;
@@ -1841,7 +1841,7 @@ export class InitModelIteratorItem extends MainIteratorItemHandler<Model_7_0, an
         apiDefinitionBase60.methodName = 'advancePageList';
         apiDefinitionBase60.className = className;
         apiDefinitionBase60.permission = 'authorization';
-        apiDefinitionBase60.url = '/api/v1/table/' + className.toLowerCase() + '/advance-page-list';
+        apiDefinitionBase60.url = '/api/v1/table/' + util.uncapFirst(className) + '/advance-page-list';
         apiDefinitionBase60.maxRemoveSize = 10000;
         apiDefinitionBase60.httpType = 'POST';
         apiDefinitionBase60.recordInputParams = false;
@@ -1902,7 +1902,7 @@ export class InitModelIteratorItem extends MainIteratorItemHandler<Model_7_0, an
         apiDefinitionBase60.methodName = 'advanceExport';
         apiDefinitionBase60.className = className;
         apiDefinitionBase60.permission = 'authorization';
-        apiDefinitionBase60.url = '/api/v1/table/' + className.toLowerCase() + '/advance-export';
+        apiDefinitionBase60.url = '/api/v1/table/' + util.uncapFirst(className) + '/advance-export';
         apiDefinitionBase60.maxRemoveSize = 10000;
         apiDefinitionBase60.httpType = 'POST';
         apiDefinitionBase60.recordInputParams = false;
@@ -1963,7 +1963,7 @@ export class InitModelIteratorItem extends MainIteratorItemHandler<Model_7_0, an
         apiDefinitionBase60.methodName = 'update';
         apiDefinitionBase60.className = className;
         apiDefinitionBase60.permission = 'authorization';
-        apiDefinitionBase60.url = '/api/v1/table/' + className.toLowerCase();
+        apiDefinitionBase60.url = '/api/v1/table/' + util.uncapFirst(className);
         apiDefinitionBase60.maxRemoveSize = 10000;
         apiDefinitionBase60.httpType = 'PUT';
         apiDefinitionBase60.recordInputParams = false;
@@ -2012,7 +2012,7 @@ export class InitModelIteratorItem extends MainIteratorItemHandler<Model_7_0, an
         apiDefinitionBase60.methodName = 'save';
         apiDefinitionBase60.className = className;
         apiDefinitionBase60.permission = 'authorization';
-        apiDefinitionBase60.url = '/api/v1/table/' + className.toLowerCase();
+        apiDefinitionBase60.url = '/api/v1/table/' + util.uncapFirst(className);
         apiDefinitionBase60.maxRemoveSize = 10000;
         apiDefinitionBase60.httpType = 'POST';
         apiDefinitionBase60.recordInputParams = false;
