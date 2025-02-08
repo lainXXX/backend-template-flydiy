@@ -1043,7 +1043,7 @@ if (table.modelUniqueIndex) { -%>
                     return true;
                 }
             -%>
-                <%_ if (field.nullable && !field.isSys) { -%>
+                <%_ if (!field.nullable && !field.isSys) { -%>
         List<<%- importFormClassName %>> <%- util.uncapFirst(field.fieldName)%>NotNullCollect = forms.stream()
                 .filter(importExcelForm ->
                         ObjUtil.isEmpty(importExcelForm.get<%- util.capFirst(field.fieldName) %>())
