@@ -98,7 +98,7 @@ export class InitProject extends MainHandler {
         projectInfo.dbAccount = project.code;
         projectInfo.workId = project.workId;
         projectInfo.isSyncDict = true;
-        if (project.templateCode === 'server-runtime' || project.templateCode === 'server-runtime-mda') {
+        if (project.templateCode === 'server-runtime' || project.templateCode === 'server-runtime-mda' || project.templateCode === 'server-monolithic-mda') {
             projectInfo.templateCode = 'server-runtime';
         } else {
             projectInfo.templateCode = project.templateCode;
