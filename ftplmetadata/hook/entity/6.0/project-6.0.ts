@@ -23,6 +23,7 @@ export class ProjectInfo_6_0 {
     frameworkVersion: string;
     parentFrameworkVersion: string;
     modelVersionType: string;
+    isMonolithic: boolean; // 是否是单体
 }
 
 export type ComponentType = 'auto' | 'ext' | 'auto-api' | 'ext-api';

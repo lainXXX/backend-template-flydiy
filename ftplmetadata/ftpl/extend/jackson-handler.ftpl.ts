@@ -56,16 +56,19 @@ export class JacksonHandlerFtpl extends MainHandler {
             auditorRefHandlerImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.system.KernelByUserNamesQuery;`);
             auditorRefHandlerImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.system.KernelUserVO;`);
         }
-        // 生成审计人渲染引用处理器实现类
-        await fs.writeFile(`${autoSourceBasePath}/extend/web/jackson/handler/toref/AuditorRenderToRefHandlerImpl.java`, await ejs.render(
-            await fs.getFtplEjs(`/${autoEjsBasePath}/extend/web/jackson/handler/toref/AuditorRenderToRefHandlerImpl.ftpl.ejs`),
-            {
-                templateCode: templateCode,
-                baseDependence: baseDependence,
-                basePackage: basePackage,
-                auditorRefHandlerImports: auditorRefHandlerImports,
-                util: util,
-            }));
+
+        if (!projectInfo.isMonolithic) {
+            // 生成审计人渲染引用处理器实现类
+            await fs.writeFile(`${autoSourceBasePath}/extend/web/jackson/handler/toref/AuditorRenderToRefHandlerImpl.java`, await ejs.render(
+                await fs.getFtplEjs(`/${autoEjsBasePath}/extend/web/jackson/handler/toref/AuditorRenderToRefHandlerImpl.ftpl.ejs`),
+                {
+                    templateCode: templateCode,
+                    baseDependence: baseDependence,
+                    basePackage: basePackage,
+                    auditorRefHandlerImports: auditorRefHandlerImports,
+                    util: util,
+                }));
+        }
 
         if (templateCode === 'server-runtime') {
 

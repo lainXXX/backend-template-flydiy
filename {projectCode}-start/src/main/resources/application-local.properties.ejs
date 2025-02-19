@@ -9,7 +9,11 @@ spring.cloud.nacos.discovery.metadata.type=autoapp
 ## 注册元数据，默认设置本机IP
 spring.cloud.nacos.discovery.metadata.region=[ip]
 # Nacos 服务发现配置
+<%_ if (MD.projectInfo.isMonolithic) { -%>
+spring.cloud.nacos.discovery.enabled=true
+<%_ } else { -%>
 spring.cloud.nacos.discovery.enabled=false
+<%_ } -%>
 ## 调试用，响应头增加本服务的响应信息
 spring.application.strategy.request.info.enabled=true
 spring.application.strategy.service.header.priority=false
@@ -134,7 +138,11 @@ lowcode.runtime.security.authentication.filter.enabled=true
 lowcode.runtime.security.authentication.provider.satoken.enabled=true
 
 # 接口鉴权是否开启，开启后需要在请求头（Authorization）传token。注：如果开启了mock那么这里开启也没有用，所以需要关闭mock才会生效
+<%_ if (MD.projectInfo.isMonolithic) { -%>
+lowcode.runtime.security.authorization.aspect.enabled=false
+<%_ } else { -%>
 lowcode.runtime.security.authorization.aspect.enabled=true
+<%_ } -%>
 
 # 内部调用-feign调用，是否开启内部调用
 lowcode.runtime.security.inner.aspect.enabled=true

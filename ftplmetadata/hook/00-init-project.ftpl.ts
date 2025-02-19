@@ -99,6 +99,9 @@ export class InitProject extends MainHandler {
         projectInfo.workId = project.workId;
         projectInfo.isSyncDict = true;
         if (project.templateCode === 'server-runtime' || project.templateCode === 'server-runtime-mda' || project.templateCode === 'server-monolithic-mda') {
+            if (project.templateCode === 'server-monolithic-mda' || project.isMonolithic) {
+                projectInfo.isMonolithic = true;
+            }
             projectInfo.templateCode = 'server-runtime';
         } else {
             projectInfo.templateCode = project.templateCode;
