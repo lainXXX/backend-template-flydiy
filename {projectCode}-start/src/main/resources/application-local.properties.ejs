@@ -37,6 +37,7 @@ spring.redis.port=<%- MD.templateConfig.localRedisPort %>
 spring.redis.password=<%- MD.templateConfig.redisPassword %>
 spring.redis.database=<%- MD.templateConfig.redisDatabase %>
 
+<%_ if (MD.projectInfo.isMonolithic) { -%>
 # RMQ配置
 spring.rabbitmq.host=192.168.0.20
 spring.rabbitmq.port=5672
@@ -54,6 +55,7 @@ spring.rabbitmq.listener.simple.acknowledge-mode=manual
 # 开启消息队列
 lowcode.poicenter.rabbitmq.listener.enabled=true
 
+<%_ } -%>
 # 数据源
 spring.datasource.dynamic.seata=false
 spring.datasource.dynamic.primary=master
