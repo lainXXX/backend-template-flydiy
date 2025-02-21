@@ -394,10 +394,6 @@ export class TableRelationIteratorItemFtpl extends MainIteratorItemHandler<Model
         // serviceImpl
         basePackage = projectInfo.basePackage + ".auto.service.master.impl";
 
-        tableRelationServiceImports.push('import cn.flydiy.cloud.plugin.flowcenter.constant.ProcessStatusEnum;');
-        tableRelationServiceImports.push('import cn.flydiy.cloud.plugin.flowcenter.feign.FlowCenterFeignClient;');
-        tableRelationServiceImports.push('import cn.flydiy.cloud.plugin.flowcenter.pojo.vo.ProcessHandlerParamsVo;');
-        tableRelationServiceImports.push('import cn.flydiy.cloud.plugin.flowcenter.pojo.vo.ProcessOperationVO;');
         tableRelationServiceImports.push(`import ${projectInfo.basePackage}.auto.util.DataCheckUtil;`);
         tableRelationServiceImports.push(`import ${projectInfo.basePackage}.auto.util.DataCheckUtil.Pair;`);
         tableRelationServiceImports.push(`import ${projectInfo.basePackage}.auto.util.${className}SearchUtil;`);
@@ -407,6 +403,10 @@ export class TableRelationIteratorItemFtpl extends MainIteratorItemHandler<Model
         tableRelationServiceImports.push(`import ${projectInfo.basePackage}.auto.convert.master.*;`);
 
         if (projectInfo.templateCode === 'server-runtime' && !projectInfo.isMonolithic) {
+            tableRelationServiceImports.push('import cn.flydiy.cloud.plugin.flowcenter.constant.ProcessStatusEnum;');
+            tableRelationServiceImports.push('import cn.flydiy.cloud.plugin.flowcenter.feign.FlowCenterFeignClient;');
+            tableRelationServiceImports.push('import cn.flydiy.cloud.plugin.flowcenter.pojo.vo.ProcessHandlerParamsVo;');
+            tableRelationServiceImports.push('import cn.flydiy.cloud.plugin.flowcenter.pojo.vo.ProcessOperationVO;');
             tableRelationServiceImports.push(`import cn.flydiy.cloud.plugin.process.engine.support.pojo.form.TaskHandleForm;`);
             tableRelationServiceImports.push(`import cn.flydiy.cloud.plugin.process.engine.support.enums.TaskHandleActionEnum;`);
             tableRelationServiceImports.push(`import cn.flydiy.cloud.plugin.process.engine.support.pojo.query.TaskListQuery;`);
@@ -426,6 +426,8 @@ export class TableRelationIteratorItemFtpl extends MainIteratorItemHandler<Model
             tableRelationServiceImports.push(`import cn.flydiy.cloud.base.response.ResponseInfo;`);
             tableRelationServiceImports.push(`import org.springframework.transaction.interceptor.TransactionAspectSupport;`);
             tableRelationServiceImports.push(`import ${projectInfo.basePackage}.auto.util.${className}ProcessStructUtil;`);
+            tableRelationServiceImports.push("import cn.flydiy.cloud.plugin.process.engine.support.pojo.query.ProcessNodeModelActionQuery;");
+            tableRelationServiceImports.push("import cn.flydiy.cloud.plugin.process.engine.support.pojo.dto.*;");
         }
 
         let importName = null;
@@ -1293,28 +1295,30 @@ export class TableRelationIteratorItemFtpl extends MainIteratorItemHandler<Model
                     tableRelationClassNamePrefix: tableRelationClassNamePrefix
                 }));
 
-        let processPermsImports: string[] = [];
-        processPermsImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.system.ProcessPermsParameterCriteria;`);
-        let processPermsRelationClassName = className + 'ProcessPerms';
-        await fs.writeFile(`${autoSourceApiBasePath}/pojo/query/master/${className}ProcessPermsQuery.java`,
-            await ejs.render(
-                await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/query/master/Process_Perms_Table_RelationQuery.ftpl.ejs`),
-                {
-                    table: table,
-                    projectInfo: projectInfo,
-                    className: className,
-                    idType: idType,
-                    masterPrimaryKeyField: masterPrimaryKeyField,
-                    baseDependence: baseDependence,
-                    basePackage: basePackage,
-                    processPermsImports: processPermsImports,
-                    util: util,
-                    fn: fn,
-                    tableClassNamePrefix: tableClassNamePrefix,
-                    tableRelationClassNamePrefix: tableRelationClassNamePrefix,
-                    tableRelationClassName: processPermsRelationClassName
-                }));
+        if (!projectInfo.isMonolithic) {
+            let processPermsImports: string[] = [];
+            processPermsImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.system.ProcessPermsParameterCriteria;`);
+            let processPermsRelationClassName = className + 'ProcessPerms';
+            await fs.writeFile(`${autoSourceApiBasePath}/pojo/query/master/${className}ProcessPermsQuery.java`,
+                await ejs.render(
+                    await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/query/master/Process_Perms_Table_RelationQuery.ftpl.ejs`),
+                    {
+                        table: table,
+                        projectInfo: projectInfo,
+                        className: className,
+                        idType: idType,
+                        masterPrimaryKeyField: masterPrimaryKeyField,
+                        baseDependence: baseDependence,
+                        basePackage: basePackage,
+                        processPermsImports: processPermsImports,
+                        util: util,
+                        fn: fn,
+                        tableClassNamePrefix: tableClassNamePrefix,
+                        tableRelationClassNamePrefix: tableRelationClassNamePrefix,
+                        tableRelationClassName: processPermsRelationClassName
+                    }));
 
+        }
         // queryRule
         basePackage = projectInfo.basePackage + ".auto.pojo.query.master.rule";
         let queryRuleImports: string[] = [];

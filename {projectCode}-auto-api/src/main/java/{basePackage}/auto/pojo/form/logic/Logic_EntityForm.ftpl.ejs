@@ -44,9 +44,8 @@ import com.fasterxml.jackson.annotation.JsonProperty;
     <%_})
 } -%>
 
-
-<%_ if (base.apiType === 'WORK_FLOW_APPROVAL') {-%>
-    import cn.flydiy.cloud.plugin.flowcenter.pojo.vo.ProcessOperationVO;
+<%_ if (base.apiType === 'WORK_FLOW_APPROVAL' && !projectInfo.isMonolithic) {-%>
+import cn.flydiy.cloud.plugin.flowcenter.pojo.vo.ProcessOperationVO;
 <% } -%>
 
 /**
@@ -459,7 +458,7 @@ inputParams.forEach(inputParam => {
     }
 });
 -%>
-    <%_ if (base.apiType == 'PROCESS_TASK_HANDLE') {-%>
+    <%_ if (base.apiType == 'PROCESS_TASK_HANDLE' && !projectInfo.isMonolithic) {-%>
     /**
      * 流程任务操作参数
      */

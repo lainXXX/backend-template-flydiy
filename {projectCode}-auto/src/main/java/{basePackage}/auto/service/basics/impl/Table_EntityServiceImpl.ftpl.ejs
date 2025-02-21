@@ -145,6 +145,7 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- pojoPOClass
     private AutoAddressRefMapper autoAddressRefMapper;
 
 <%_ } -%>
+<%_ if (!projectInfo.isMonolithic) { -%>
     @Resource
     private FlowCenterFeignClient flowCenterFeignClient;
 
@@ -153,6 +154,7 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- pojoPOClass
 
     private static final String FLOW_STATE_START = "PAUTH";
 
+<%_ } -%>
 <%_ if (projectInfo.modelVersionType == "1") { -%>
     @Resource
     private DataSourceTransactionManager dataSourceTransactionManager;
