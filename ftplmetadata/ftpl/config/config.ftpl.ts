@@ -119,12 +119,14 @@ export class ConfigFtpl extends MainHandler {
                 baseDependence: baseDependence
             }));
 
-        // 流程配置类所需的导包
-        let processImports: string[] = [];
-        processImports.push(`import ${projectInfo.basePackage}.auto.listener.ProcessEventListenerImpl;`);
-        processImports.push(`import ${projectInfo.basePackage}.auto.listener.BusinessDataUpdateListenerImpl;`);
         // 生成流程配置类
-        if (projectInfo.templateCode === 'server-runtime') {
+        if (projectInfo.templateCode === 'server-runtime' && !projectInfo.isMonolithic) {
+
+            // 流程配置类所需的导包
+            let processImports: string[] = [];
+            processImports.push(`import ${projectInfo.basePackage}.auto.listener.ProcessEventListenerImpl;`);
+            processImports.push(`import ${projectInfo.basePackage}.auto.listener.BusinessDataUpdateListenerImpl;`);
+
             await fs.writeFile(`${autoSourceBasePath}/config/ProcessConfig.java`, await ejs.render(
                 await fs.getFtplEjs(`/${autoEjsBasePath}/config/ProcessConfig.ftpl.ejs`),
                 {

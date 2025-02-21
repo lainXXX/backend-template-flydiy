@@ -596,7 +596,7 @@ api.apiDefinitions.forEach(apiDefinition => {
 
     }
 
-<%_ } else if (apiType === 'START_WORK_FLOW') { -%>
+<%_ } else if (apiType === 'START_WORK_FLOW' && !projectInfo.isMonolithic) { -%>
     public ResponseInfo<Object> <%- methodName %>(@RequestBody <%- util.capFirst(logicClassNamePrefix + className) + util.capFirst(methodName) -%>DTO <%- inObject %>) {
     <%_ if(inObject){ -%>
         SecurityUtils.getLoginUser().ifPresent(_loginUser_ -> {

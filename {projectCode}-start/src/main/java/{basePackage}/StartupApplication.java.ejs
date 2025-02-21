@@ -19,13 +19,35 @@ import org.springframework.boot.autoconfigure.domain.EntityScan;
  * @author 飞速低代码平台
  */
 @EnableSwagger2
-<%_ if (MD.projectInfo.templateCode === 'server-runtime') { -%>
+<%_ if (MD.projectInfo.templateCode === 'server-runtime' && !projectInfo.isMonolithic) { -%>
 @EnableProcessEngine
 <%_ } -%>
 <%_ if (MD.projectInfo.isMonolithic) { -%>
 @EnableRuntimeLocalEngine
-@MapperScan("com.flydiy.example.auto.dao")
-<%_ } -%>
+@MapperScan(basePackages = {
+        "<%- MD.projectInfo.basePackage %>.auto.dao",
+        "cn.flydiy.cloud.poicenter.mapper",
+        "cn.flydiy.cloud.storage.dao"
+})
+@EntityScan(basePackages = {
+        "<%- MD.projectInfo.basePackage %>.auto.pojo.po",
+        "<%- MD.projectInfo.basePackage %>.ext.pojo.po",
+        "cn.flydiy.cloud.poicenter.pojo.po",
+        "cn.flydiy.cloud.storage.pojo.po"
+})
+@EnableFeignClients(basePackages = {
+        "<%- MD.projectInfo.basePackage %>.auto.api",
+        "<%- MD.projectInfo.basePackage %>.auto.config",
+        "<%- MD.projectInfo.basePackage %>.ext.api",
+        "cn.flydiy.cloud.poicenter.common.feign",
+        "cn.flydiy.cloud.storage.common.feign"
+})
+@SpringBootApplication(scanBasePackages = {
+        "<%- MD.projectInfo.basePackage %>",
+        "cn.flydiy.cloud.poicenter",
+        "cn.flydiy.cloud.storage"
+})
+<%_ } else { -%>
 @EntityScan(basePackages = {
         "<%- MD.projectInfo.basePackage %>.auto.pojo.po",
         "<%- MD.projectInfo.basePackage %>.ext.pojo.po",
@@ -36,6 +58,7 @@ import org.springframework.boot.autoconfigure.domain.EntityScan;
         "<%- MD.projectInfo.basePackage %>.ext.api",
 })
 @SpringBootApplication
+<%_ } -%>
 public class StartupApplication {
 
     public static void main(String[] args) {

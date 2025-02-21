@@ -29,8 +29,7 @@ public class TenantLineHandlerImpl implements TenantLineHandler {
     private List<String> overridingIgnoreTables;
 
     private static final Set<String> DEFAULT_IGNORE_TABLES = CollUtil.newHashSet(
-            "t_dict_data",
-            "t_dict_type",
+            <%_ if (projectInfo.isMonolithic) { -%>
             "t_account_history",
             "t_account",
             "t_app",
@@ -106,7 +105,14 @@ public class TenantLineHandlerImpl implements TenantLineHandler {
             "t_user",
             "t_user_role_ref",
             "t_workflow_model_template",
-            "t_workflow_model_template_ref"
+            "t_workflow_model_template_ref",
+            "t_poi_excel_task",
+            "t_poi_reliable_message",
+            "t_file",
+            "t_oss",
+            <%_ } -%>
+            "t_dict_data",
+            "t_dict_type"
     );
 
     public Expression getTenantId() {

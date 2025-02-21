@@ -221,7 +221,7 @@ export class LogicServiceFtpl extends MainHandler {
                 logicServiceImplImports.push(`import ${projectInfo.basePackage}.auto.pojo.domain.*;`);
             }
 
-            if (hasWorkflow) {
+            if (hasWorkflow && !projectInfo.isMonolithic) {
                 logicServiceImports.push('import cn.flydiy.cloud.plugin.flowcenter.constant.ProcessStatusEnum;');
                 logicServiceImports.push('import cn.flydiy.cloud.plugin.flowcenter.feign.WorkflowFeignClient;');
                 logicServiceImports.push('import cn.flydiy.cloud.plugin.flowcenter.pojo.vo.ProcessHandlerParamsVo;');

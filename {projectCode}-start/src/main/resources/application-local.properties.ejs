@@ -37,6 +37,23 @@ spring.redis.port=<%- MD.templateConfig.localRedisPort %>
 spring.redis.password=<%- MD.templateConfig.redisPassword %>
 spring.redis.database=<%- MD.templateConfig.redisDatabase %>
 
+# RMQ配置
+spring.rabbitmq.host=192.168.0.20
+spring.rabbitmq.port=5672
+spring.rabbitmq.username=admin
+spring.rabbitmq.password=admin
+spring.rabbitmq.virtual-host=test
+# 开启发送确认
+spring.rabbitmq.publisher-confirm-type=correlated
+# 开启发送失败退回
+spring.rabbitmq.publisher-returns=true
+# 开启ACK
+spring.rabbitmq.listener.direct.acknowledge-mode=manual
+spring.rabbitmq.listener.simple.acknowledge-mode=manual
+
+# 开启消息队列
+lowcode.poicenter.rabbitmq.listener.enabled=true
+
 # 数据源
 spring.datasource.dynamic.seata=false
 spring.datasource.dynamic.primary=master

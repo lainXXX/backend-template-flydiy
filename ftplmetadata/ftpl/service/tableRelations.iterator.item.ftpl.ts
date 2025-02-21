@@ -69,10 +69,12 @@ export class TableRelationIteratorItemFtpl extends MainIteratorItemHandler<Model
 
         // controller
         let tableRelationControllerImports: string[] = [];
-        if (workFlow) {
+
+        if (workFlow && !projectInfo.isMonolithic) {
             tableRelationControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.form.master.${className}StartMasterFlowForm;`);
         }
-        if (projectInfo.templateCode === 'server-runtime') {
+
+        if (projectInfo.templateCode === 'server-runtime' && !projectInfo.isMonolithic) {
             tableRelationControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.form.master.${className}ProcessStartForm;`);
             tableRelationControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.form.master.${className}ProcessTaskHandleForm;`);
             tableRelationControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.master.${className}ProcessStartVO;`);
@@ -82,6 +84,7 @@ export class TableRelationIteratorItemFtpl extends MainIteratorItemHandler<Model
             tableRelationControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.master.${className}ProcessPermsVO;`);
             tableRelationControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.master.${className}ProcessPermsQuery;`);
         }
+
         tableRelationControllerImports.push(`import ${projectInfo.basePackage}.auto.service.master.${className}Service;`);
         tableRelationControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.form.master.${className}SaveForm;`);
         tableRelationControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.form.master.${className}UpdateForm;`);
@@ -316,10 +319,11 @@ export class TableRelationIteratorItemFtpl extends MainIteratorItemHandler<Model
         basePackage = projectInfo.basePackage + ".auto.service.master";
 
         let tableRelationServiceImports: string[] = [];
-        if (workFlow) {
+
+        if (workFlow && !projectInfo.isMonolithic) {
             tableRelationServiceImports.push(`import ${projectInfo.basePackage}.auto.pojo.form.master.${className}StartMasterFlowForm;`);
         }
-        if (projectInfo.templateCode === 'server-runtime') {
+        if (projectInfo.templateCode === 'server-runtime' && !projectInfo.isMonolithic) {
             tableRelationServiceImports.push(`import ${projectInfo.basePackage}.auto.pojo.form.master.${className}ProcessStartForm;`);
             tableRelationServiceImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.master.${className}ProcessPermsQuery;`);
             tableRelationServiceImports.push(`import ${projectInfo.basePackage}.auto.pojo.form.master.${className}ProcessTaskHandleForm;`);
@@ -329,6 +333,7 @@ export class TableRelationIteratorItemFtpl extends MainIteratorItemHandler<Model
             tableRelationServiceImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.master.${className}ProcessStatusVO;`);
             tableRelationServiceImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.master.${className}ProcessPermsVO;`);
         }
+
         tableRelationServiceImports.push(`import ${projectInfo.basePackage}.auto.pojo.po.${masterClassName}PO;`);
         tableRelationServiceImports.push(`import ${projectInfo.basePackage}.auto.service.basics.${masterClassName}Service;`);
         tableRelationServiceImports.push(`import ${projectInfo.basePackage}.auto.dao.${util.capFirst(table.code)}Mapper;`);
@@ -401,7 +406,7 @@ export class TableRelationIteratorItemFtpl extends MainIteratorItemHandler<Model
         tableRelationServiceImports.push(`import ${projectInfo.basePackage}.auto.plugin.master.*;`);
         tableRelationServiceImports.push(`import ${projectInfo.basePackage}.auto.convert.master.*;`);
 
-        if (projectInfo.templateCode === 'server-runtime') {
+        if (projectInfo.templateCode === 'server-runtime' && !projectInfo.isMonolithic) {
             tableRelationServiceImports.push(`import cn.flydiy.cloud.plugin.process.engine.support.pojo.form.TaskHandleForm;`);
             tableRelationServiceImports.push(`import cn.flydiy.cloud.plugin.process.engine.support.enums.TaskHandleActionEnum;`);
             tableRelationServiceImports.push(`import cn.flydiy.cloud.plugin.process.engine.support.pojo.query.TaskListQuery;`);
@@ -615,6 +620,7 @@ export class TableRelationIteratorItemFtpl extends MainIteratorItemHandler<Model
             tableRelationServiceImports.push(`import ${projectInfo.basePackage}.auto.pojo.common.AddressFieldInfo;`);
             tableRelationServiceImports.push(`import ${projectInfo.basePackage}.auto.convert.system.AddressFieldInfoConvert;`);
         }
+
         await fs.writeFile(`${autoSourceBasePath}/service/master/impl/${className}ServiceImpl.java`, await ejs.render(
             await fs.getFtplEjs(`/${autoEjsBasePath}/service/master/impl/Table_RelationServiceImpl.ftpl.ejs`),
             {
@@ -730,7 +736,7 @@ export class TableRelationIteratorItemFtpl extends MainIteratorItemHandler<Model
         basePackage = projectInfo.basePackage + ".auto.plugin.master";
 
         let tableRelationPluginImports: string[] = [];
-        if (workFlow) {
+        if (workFlow && !projectInfo.isMonolithic) {
             tableRelationPluginImports.push(`import ${projectInfo.basePackage}.auto.pojo.form.master.${className}StartMasterFlowForm;`);
         }
         tableRelationPluginImports.push(`import ${projectInfo.basePackage}.auto.plugin.basics.${tableClassNamePrefix + masterClassName}Plugin;`);
@@ -754,7 +760,7 @@ export class TableRelationIteratorItemFtpl extends MainIteratorItemHandler<Model
         tableRelationPluginImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.basics.${util.capFirst(table.code)}ExportVO;`);
 
 
-        if (projectInfo.templateCode === 'server-runtime') {
+        if (projectInfo.templateCode === 'server-runtime' && !projectInfo.isMonolithic) {
             tableRelationPluginImports.push(`import ${projectInfo.basePackage}.auto.pojo.form.master.${className}ProcessStartForm;`);
             tableRelationPluginImports.push(`import ${projectInfo.basePackage}.auto.pojo.form.master.${className}ProcessTaskHandleForm;`);
         }
@@ -817,7 +823,7 @@ export class TableRelationIteratorItemFtpl extends MainIteratorItemHandler<Model
             })
         }
 
-        if (workFlow) {
+        if (workFlow && !projectInfo.isMonolithic) {
             tableRelationConvertImports.push(`import ${projectInfo.basePackage}.auto.pojo.form.master.${className}StartMasterFlowForm;`);
             if (table.children && table.children.length > 0) {
                 table.children.forEach(child => {
@@ -828,7 +834,7 @@ export class TableRelationIteratorItemFtpl extends MainIteratorItemHandler<Model
             }
         }
 
-        if (projectInfo.templateCode === 'server-runtime') {
+        if (projectInfo.templateCode === 'server-runtime' && !projectInfo.isMonolithic) {
             tableRelationConvertImports.push(`import ${projectInfo.basePackage}.auto.pojo.form.master.${className}ProcessStartForm;`);
             tableRelationConvertImports.push(`import ${projectInfo.basePackage}.auto.pojo.form.master.${className}ProcessTaskHandleForm;`);
             if (table.children && table.children.length > 0) {
@@ -901,7 +907,7 @@ export class TableRelationIteratorItemFtpl extends MainIteratorItemHandler<Model
                 tableRelationClassNamePrefix: tableRelationClassNamePrefix
             }));
 
-        if (projectInfo.templateCode === 'server-runtime') {
+        if (projectInfo.templateCode === 'server-runtime' && !projectInfo.isMonolithic) {
             let processStructUtilClassName = className + 'ProcessStructUtil';
             await fs.writeFile(`${autoSourceBasePath}/util/${processStructUtilClassName}.java`,
                 await ejs.render(
@@ -1092,7 +1098,7 @@ export class TableRelationIteratorItemFtpl extends MainIteratorItemHandler<Model
 //                     }));
 //         }
 
-        if (projectInfo.templateCode === 'server-runtime') {
+        if (projectInfo.templateCode === 'server-runtime' && !projectInfo.isMonolithic) {
 
             let processTaskHandleClassName = className + 'ProcessTaskHandle';
             // let processTaskHandleRelationClassName = tableRelationClassName + 'ProcessTaskHandle';
@@ -1336,7 +1342,7 @@ export class TableRelationIteratorItemFtpl extends MainIteratorItemHandler<Model
                     tableClassNamePrefix: tableClassNamePrefix,
                     tableRelationClassNamePrefix: tableRelationClassNamePrefix
                 }));
-//
+
         // vo
         basePackage = projectInfo.basePackage + ".auto.pojo.vo.master";
         let tableRelationVOImports: string[] = [];
@@ -1440,7 +1446,7 @@ export class TableRelationIteratorItemFtpl extends MainIteratorItemHandler<Model
                     tableRelationClassNamePrefix: tableRelationClassNamePrefix
                 }));
 
-        if (projectInfo.templateCode === 'server-runtime') {
+        if (projectInfo.templateCode === 'server-runtime' && !projectInfo.isMonolithic) {
 
             let processChartClassNameVO = className + 'ProcessChart';
             await fs.writeFile(`${autoSourceApiBasePath}/pojo/vo/master/${processChartClassNameVO}VO.java`,

@@ -171,7 +171,7 @@ export class SystemPojoFtpl extends MainHandler {
                     util: util,
                 }));
 
-        if (projectInfo.templateCode === 'server-runtime') {
+        if (projectInfo.templateCode === 'server-runtime' && !projectInfo.isMonolithic) {
             await fs.writeFile(`${autoSourceBasePath}/pojo/po/FlowDoneAssigneePO.java`,
                 await ejs.render(
                     await fs.getFtplEjs(`/${autoEjsBasePath}/pojo/po/FlowDoneAssigneePO.ftpl.ejs`),
@@ -218,7 +218,7 @@ export class SystemPojoFtpl extends MainHandler {
                     {basePackage: basePackage}));
         }
 
-        if (projectInfo.templateCode === 'server-runtime') {
+        if (projectInfo.templateCode === 'server-runtime' && !projectInfo.isMonolithic) {
             await fs.writeFile(`${autoSourceApiBasePath}/pojo/vo/system/Task.java`,
                 await ejs.render(
                     await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/vo/system/FlowTaskVO.ftpl.ejs`),

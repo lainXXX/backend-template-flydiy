@@ -48,10 +48,30 @@
             <artifactId>flycloud-plugin-data-sharding-jdbc-starter</artifactId>
         </dependency>
         <%_ } -%>
-        <%_ if (MD.projectInfo.templateCode === 'server-runtime') { -%>
+        <%_ if (MD.projectInfo.templateCode === 'server-runtime' && !projectInfo.isMonolithic) { -%>
         <dependency>
             <groupId>cn.flydiy.cloud</groupId>
             <artifactId>flycloud-plugin-process-engine-starter</artifactId>
+        </dependency>
+        <%_ } -%>
+        <%_ if (projectInfo.isMonolithic) { -%>
+        <!-- 运行时内置的公共本地功能 runtime local -->
+        <dependency>
+            <groupId>com.flydiy.cloud</groupId>
+            <artifactId>lowcode-runtime-local-starter</artifactId>
+            <version>7.21.1-SNAPSHOT</version>
+        </dependency>
+        <!-- 存储中心的公共本地功能 storage local -->
+        <dependency>
+            <groupId>cn.flydiy.cloud</groupId>
+            <artifactId>storage-local-starter</artifactId>
+            <version>7.21.1-SNAPSHOT</version>
+        </dependency>
+        <!-- POI-Center的公共本地功能 poicenter local -->
+        <dependency>
+            <groupId>cn.flydiy.cloud</groupId>
+            <artifactId>poicenter-local-starter</artifactId>
+            <version>7.21.1-SNAPSHOT</version>
         </dependency>
         <%_ } -%>
     </dependencies>

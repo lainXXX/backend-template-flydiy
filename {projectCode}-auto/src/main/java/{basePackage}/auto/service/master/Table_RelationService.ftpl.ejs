@@ -175,7 +175,7 @@ public interface <%- className %>Service extends CrudService<<%- masterClassName
      */
     boolean deleteById(<%- idType %> id);
 
-    <%_ if (workFlow) { -%>
+    <%_ if (workFlow && !projectInfo.isMonolithic) { -%>
     /**
      * 开启流程
      *
@@ -185,7 +185,7 @@ public interface <%- className %>Service extends CrudService<<%- masterClassName
     <%- idType %> startMasterFlow(<%- className %>StartMasterFlowForm form);
 
     <%_ } -%>
-    <%_ if (projectInfo.templateCode === 'server-runtime') { -%>
+    <%_ if (projectInfo.templateCode === 'server-runtime' && !projectInfo.isMonolithic) { -%>
     /**
      * 启动流程
      *
