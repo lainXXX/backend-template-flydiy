@@ -128,7 +128,7 @@ export class ConfigFtpl extends MainHandler {
                     baseDependence: baseDependence
                 }));
             await fs.writeFile(`${this.in.projectCode}-auto/src/main/java/cn/dev33/satoken/oauth2/logic/SaOAuth2Consts.java`, await ejs.render(
-                await fs.getFtplEjs(`/${this.in.projectCode}-auto/src/main/java/cn/dev33/satoken/oauth2/logic/SaOAuth2Consts.ftpl.ejs`),
+                await fs.getFtplEjs(`/{projectCode}-auto/src/main/java/cn/dev33/satoken/oauth2/logic/SaOAuth2Consts.ftpl.ejs`),
                 {
                     projectInfo: projectInfo,
                     basePackage: basePackage,
