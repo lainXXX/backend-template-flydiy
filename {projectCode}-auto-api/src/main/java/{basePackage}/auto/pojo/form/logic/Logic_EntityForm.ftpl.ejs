@@ -75,10 +75,10 @@ public class <%- util.capFirst(className) %> extends FORM implements Serializabl
     inputParams.forEach(inputParam => {
     inputParam.propertyName = fn.getVarRawName(inputParam.propertyName);
     let importPropType = inputParam.propertyType == 'Enum' ? (entityName + util.capFirst(inputParam.propertyName) + 'Enum') : inputParam.propertyType
-    if (inputParam.fieldType === 'OBJECT' && !inputParam.refModelCode) {
+    if (inputParam.fieldType === 'OBJECT' && !inputParam.refModelCode && inputParam.entityAttrId) {
         importPropType = 'JsonNode';
         inputParam.dataDomainId = 'JSON';
-    }-%>
+    } -%>
     /**
      * <%- inputParam.propertyDisplayName %>
      */
@@ -124,7 +124,8 @@ public class <%- util.capFirst(className) %> extends FORM implements Serializabl
      */
 <%_inputParam.propertyName = fn.getVarRawName(inputParam.propertyName);
     inputParam.realTypeName = fn.getVarRawName(inputParam.realTypeName);
-    if (inputParam.fieldType === 'OBJECT' && !inputParam.refModelCode && inputParam.propertyName !== '__PROCESSSTARTPARAMETER__') {
+    if (inputParam.fieldType === 'OBJECT' && !inputParam.refModelCode && inputParam.propertyName !== '__PROCESSSTARTPARAMETER__'
+            && inputParam.entityAttrId) {
         inputParam.propertyType = 'JsonNode';
     }
         // 添加入参的固定值规则
@@ -285,7 +286,8 @@ inputParams.forEach(inputParam => {
          */
     <%_children.propertyName = fn.getVarRawName(children.propertyName);
         children.realTypeName = fn.getVarRawName(children.realTypeName);
-        if (children.fieldType === 'OBJECT' && !children.refModelCode && children.propertyName !== '__PROCESSSTARTPARAMETER__') {
+        if (children.fieldType === 'OBJECT' && !children.refModelCode && children.propertyName !== '__PROCESSSTARTPARAMETER__'
+                && children.entityAttrId) {
             children.propertyType = 'JsonNode';
         }
         if (children.propertyType === 'Object') {
@@ -384,10 +386,11 @@ inputParams.forEach(inputParam => {
             const sonChildrens = children.children;
             sonChildrens.forEach(sonChildren => {
                 sonChildren.propertyName = fn.getVarRawName(sonChildren.propertyName);
-                if (sonChildren.fieldType === 'OBJECT' && !sonChildren.refModelCode && children.propertyName !== '__PROCESSSTARTPARAMETER__') {
+                if (sonChildren.fieldType === 'OBJECT' && !sonChildren.refModelCode
+                        && children.propertyName !== '__PROCESSSTARTPARAMETER__' && sonChildren.entityAttrId) {
                     sonChildren.propertyType = 'JsonNode'
                     sonChildren.dataDomainId = 'JSON';
-                }-%>
+                } -%>
                 /**
                  * <%- sonChildren.propertyDisplayName %>
                  */
