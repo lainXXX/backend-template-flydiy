@@ -70,7 +70,7 @@ if ((base.apiType === 'EXPORT' || base.apiType === 'NEW_EXPORT' || base.apiType 
 inputParams.forEach(inputParam => {
     inputParam.propertyName = fn.getVarRawName(inputParam.propertyName);
     inputParam.realTypeName = fn.getVarRawName(inputParam.realTypeName);
-    if (inputParam.fieldType === 'OBJECT' && !inputParam.refModelCode) {
+    if (inputParam.fieldType === 'OBJECT' && !inputParam.refModelCode && inputParam.entityAttrId) {
         inputParam.propertyType = 'JsonNode';
         inputParam.dataDomainId = 'JSON';
     }
@@ -210,7 +210,7 @@ if (inputParam.propertyType === 'Object') {
         childrens.forEach(children => {
         children.propertyName = fn.getVarRawName(children.propertyName);
         children.realTypeName = fn.getVarRawName(children.realTypeName);
-        if (children.fieldType === 'OBJECT' && !children.refModelCode) {
+        if (children.fieldType === 'OBJECT' && !children.refModelCode && children.entityAttrId) {
             children.propertyType = 'JsonNode';
         }
         if (children.propertyType === 'Object') {
@@ -317,10 +317,10 @@ if (inputParam.propertyType === 'Object') {
         const sonChildrens = children.children;
         sonChildrens.forEach(sonChildren => {
             sonChildren.propertyName = fn.getVarRawName(sonChildren.propertyName);
-            if (sonChildren.fieldType === 'OBJECT' && !sonChildren.refModelCode) {
+            if (sonChildren.fieldType === 'OBJECT' && !sonChildren.refModelCode && sonChildren.entityAttrId) {
                 sonChildren.propertyType = 'JsonNode';
                 sonChildren.dataDomainId = 'JSON';
-            }-%>
+            } -%>
             /**
              * <%- sonChildren.propertyDisplayName %>
              */
