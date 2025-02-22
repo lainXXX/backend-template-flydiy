@@ -119,6 +119,16 @@ export class ConfigFtpl extends MainHandler {
                 baseDependence: baseDependence
             }));
 
+        if (projectInfo.templateCode === 'server-runtime' && projectInfo.isMonolithic) {
+            await fs.writeFile(`${autoSourceBasePath}/config/SingleAuthenticationProvider.java`, await ejs.render(
+                await fs.getFtplEjs(`/${autoEjsBasePath}/config/SingleAuthenticationProvider.ftpl.ejs`),
+                {
+                    projectInfo: projectInfo,
+                    basePackage: basePackage,
+                    baseDependence: baseDependence
+                }));
+        }
+
         // 生成流程配置类
         if (projectInfo.templateCode === 'server-runtime' && !projectInfo.isMonolithic) {
 
