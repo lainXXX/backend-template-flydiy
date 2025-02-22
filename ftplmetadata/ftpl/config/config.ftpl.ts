@@ -127,6 +127,13 @@ export class ConfigFtpl extends MainHandler {
                     basePackage: basePackage,
                     baseDependence: baseDependence
                 }));
+            await fs.writeFile(`${this.in.projectCode}-auto/src/main/java/cn/dev33/satoken/oauth2/logic/SaOAuth2Consts.java`, await ejs.render(
+                await fs.getFtplEjs(`/${this.in.projectCode}-auto/src/main/java/cn/dev33/satoken/oauth2/logic/SaOAuth2Consts.ftpl.ejs`),
+                {
+                    projectInfo: projectInfo,
+                    basePackage: basePackage,
+                    baseDependence: baseDependence
+                }));
         }
 
         // 生成流程配置类
