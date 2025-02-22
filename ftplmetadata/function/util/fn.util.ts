@@ -390,7 +390,7 @@ export class FN {
      */
     static getColumn = (projectInfo, field: Field_6_0) => {
 
-        let columnDefinition = '@Column(name = ' + '"' + field.columnName + '"';
+        let columnDefinition = '@Column(name = ' + '"`' + field.columnName + '`"';
 
         // 页面没配置则默认为true(仅系统字段)
         if (field.isSysColumn && field.notNull != undefined && field.notNull != null) {
