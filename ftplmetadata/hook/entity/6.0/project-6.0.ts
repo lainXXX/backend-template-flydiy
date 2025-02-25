@@ -84,6 +84,11 @@ export class TemplateConfig_6_0 {
     redisPassword: string;//redis密码
     redisDatabase: string;//redis数据库
     noneBasicController: boolean // 是否生成basic controller
+    rabbitMqHost:string
+    rabbitMqPort:string
+    rabbitMqUsername:string
+    rabbitMqPassword:string
+    rabbitVirtualHost:string
 }
 
 export class SecurityConfig_6_0 {

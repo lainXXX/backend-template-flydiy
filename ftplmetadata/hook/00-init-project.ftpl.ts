@@ -182,6 +182,14 @@ export class InitProject extends MainHandler {
         templateConfig.redisDatabase = properties.get("redisDatabase");
         templateConfig.noneBasicController = properties.get("noneBasicController") === 'true';
 
+        if (project.isMonolithic) {
+            templateConfig.rabbitMqHost = properties.get("rabbitMqHost");
+            templateConfig.rabbitMqPort = properties.get("rabbitMqPort");
+            templateConfig.rabbitMqUsername = properties.get("rabbitMqUsername");
+            templateConfig.rabbitMqPassword = properties.get("rabbitMqPassword");
+            templateConfig.rabbitVirtualHost = properties.get("rabbitVirtualHost");
+        }
+
         const securityConfig = new SecurityConfig_6_0();
         securityConfig.securityApptoken = properties.get("securityApptoken");
         securityConfig.jwtPublickey = properties.get("jwtPublickey");
