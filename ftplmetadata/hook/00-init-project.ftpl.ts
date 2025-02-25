@@ -188,6 +188,17 @@ export class InitProject extends MainHandler {
             templateConfig.rabbitMqUsername = properties.get("rabbitMqUsername");
             templateConfig.rabbitMqPassword = properties.get("rabbitMqPassword");
             templateConfig.rabbitVirtualHost = properties.get("rabbitVirtualHost");
+
+            // oss 存储配置
+            templateConfig.storageOssCode = properties.get("storageOssCode");
+            templateConfig.storageOssType = properties.get("storageOssType");
+            templateConfig.storageOssAccessKeyId = properties.get("storageOssAccessKeyId");
+            templateConfig.storageOssAccessKeySecret = properties.get("storageOssAccessKeySecret");
+            templateConfig.storageOssBucket = properties.get("storageOssBucket");
+            templateConfig.storageOssEndPoint = properties.get("storageOssEndPoint");
+            templateConfig.storageOssInternalEndPoint = properties.get("storageOssInternalEndPoint");
+            templateConfig.storageOssPrefix = properties.get("storageOssPrefix");
+            templateConfig.storageOssExpiryTime = properties.get("storageOssExpiryTime");
         }
 
         const securityConfig = new SecurityConfig_6_0();

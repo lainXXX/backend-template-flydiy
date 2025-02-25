@@ -89,6 +89,16 @@ export class TemplateConfig_6_0 {
     rabbitMqUsername:string
     rabbitMqPassword:string
     rabbitVirtualHost:string
+    // oss 存储配置
+    storageOssCode:string
+    storageOssType:string
+    storageOssAccessKeyId:string
+    storageOssAccessKeySecret:string
+    storageOssBucket:string
+    storageOssEndPoint:string
+    storageOssInternalEndPoint:string
+    storageOssPrefix:string
+    storageOssExpiryTime:string
 }
 
 export class SecurityConfig_6_0 {
