@@ -37,25 +37,6 @@ spring.redis.port=<%- MD.templateConfig.localRedisPort %>
 spring.redis.password=<%- MD.templateConfig.redisPassword %>
 spring.redis.database=<%- MD.templateConfig.redisDatabase %>
 
-<%_ if (MD.projectInfo.isMonolithic) { -%>
-# RMQ配置
-spring.rabbitmq.host=<%- MD.templateConfig.rabbitMqHost %>
-spring.rabbitmq.port=<%- MD.templateConfig.rabbitMqPort %>
-spring.rabbitmq.username=<%- MD.templateConfig.rabbitMqUsername %>
-spring.rabbitmq.password=<%- MD.templateConfig.rabbitMqPassword %>
-spring.rabbitmq.virtual-host=<%- MD.templateConfig.rabbitVirtualHost %>
-# 开启发送确认
-spring.rabbitmq.publisher-confirm-type=correlated
-# 开启发送失败退回
-spring.rabbitmq.publisher-returns=true
-# 开启ACK
-spring.rabbitmq.listener.direct.acknowledge-mode=manual
-spring.rabbitmq.listener.simple.acknowledge-mode=manual
-
-# 开启消息队列
-lowcode.poicenter.rabbitmq.listener.enabled=true
-
-<%_ } -%>
 # 数据源
 spring.datasource.dynamic.seata=false
 spring.datasource.dynamic.primary=master
