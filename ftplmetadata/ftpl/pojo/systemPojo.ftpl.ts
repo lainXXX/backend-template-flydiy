@@ -171,7 +171,7 @@ export class SystemPojoFtpl extends MainHandler {
                     util: util,
                 }));
 
-        if (projectInfo.templateCode === 'server-runtime') {
+        if (projectInfo.templateCode === 'server-runtime' && !projectInfo.isMonolithic) {
             await fs.writeFile(`${autoSourceBasePath}/pojo/po/FlowDoneAssigneePO.java`,
                 await ejs.render(
                     await fs.getFtplEjs(`/${autoEjsBasePath}/pojo/po/FlowDoneAssigneePO.ftpl.ejs`),
@@ -218,15 +218,10 @@ export class SystemPojoFtpl extends MainHandler {
                     {basePackage: basePackage}));
         }
 
-        if (projectInfo.templateCode === 'server-runtime') {
+        if (projectInfo.templateCode === 'server-runtime' && !projectInfo.isMonolithic) {
             await fs.writeFile(`${autoSourceApiBasePath}/pojo/vo/system/Task.java`,
                 await ejs.render(
                     await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/vo/system/FlowTaskVO.ftpl.ejs`),
-                    {basePackage: basePackage}));
-
-            await fs.writeFile(`${autoSourceApiBasePath}/pojo/vo/system/GetDictByCodesVO.java`,
-                await ejs.render(
-                    await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/vo/system/GetDictByCodesVO.ftpl.ejs`),
                     {basePackage: basePackage}));
 
             await fs.writeFile(`${autoSourceApiBasePath}/pojo/vo/system/TaskPerms.java`,
@@ -312,6 +307,11 @@ export class SystemPojoFtpl extends MainHandler {
                 await ejs.render(
                     await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/query/system/ListDictDataByTypeCodeQuery.ftpl.ejs`),
                     {basePackage: basePackage}));
+
+            await fs.writeFile(`${autoSourceApiBasePath}/pojo/vo/system/GetDictByCodesVO.java`,
+                await ejs.render(
+                    await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/vo/system/GetDictByCodesVO.ftpl.ejs`),
+                    {basePackage: projectInfo.basePackage + ".auto.pojo.vo.system"}));
         }
 
         await fs.writeFile(`${autoSourceApiBasePath}/pojo/query/system/AdvancedSearchQuery.java`,

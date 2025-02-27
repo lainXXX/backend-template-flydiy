@@ -680,6 +680,7 @@ public interface <%- className %>Plugin {
      */
     default void <%- 'beforeOn' + 'Save' + 'Form' %>(<%- className %>Form form, String methodName, Map<String, Object> context) {}
 
+    <%_ if (!projectInfo.isMonolithic) { -%>
     /**
      * 保存数据之前的操作
      * 共有一处调用该方法：
@@ -734,6 +735,7 @@ public interface <%- className %>Plugin {
      * @param context    上下文
      */
     default void <%- 'afterOn' + 'ProcessTaskHandle' + 'Form' %>(<%- className %>ProcessTaskHandleForm form, String methodName, Map<String, Object> context) {}
+    <%_ } -%>
 
     /**
      * 更新数据之前的操作

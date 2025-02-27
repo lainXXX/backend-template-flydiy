@@ -74,8 +74,6 @@ import cn.flydiy.cloud.data.mybatis.service.impl.CrudServiceImpl;
 import cn.flydiy.cloud.base.exception.plugin.ValidatorException;
 import cn.flydiy.cloud.base.exception.plugin.enums.ValidatorExceptionEnum;
 import cn.flydiy.cloud.data.mybatis.wrapper.MPJLambdaWrapper;
-import cn.flydiy.cloud.plugin.process.engine.support.pojo.dto.*;
-import cn.flydiy.cloud.plugin.process.engine.support.pojo.query.ProcessNodeModelActionQuery;
 import org.apache.commons.collections4.CollectionUtils;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
@@ -131,7 +129,7 @@ let optimisticLockType = null
     @Resource
     private ExcelTemplate excelTemplate;
 
-<%_ if (projectInfo.templateCode === 'server-runtime') { -%>
+<%_ if (projectInfo.templateCode === 'server-runtime' && !projectInfo.isMonolithic) { -%>
     @Resource
     private ProcessEngineFeignClient processEngineFeignClient;
 
@@ -164,7 +162,7 @@ let optimisticLockType = null
     private MultiDeptRefMapper multiDeptRefMapper;
 
 <%_ } -%>
-<%_ if (workFlow) { -%>
+<%_ if (workFlow && !projectInfo.isMonolithic) { -%>
     @Resource
     private FlowCenterFeignClient flowCenterFeignClient;
 
@@ -3119,7 +3117,7 @@ table.children.forEach(child => {
         return true;
     }
 
-    <%_ if (workFlow) { -%>
+    <%_ if (workFlow && !projectInfo.isMonolithic) { -%>
     @Override
     @Transactional(rollbackFor = Exception.class)
     public <%- idType %> startMasterFlow(<%- className %>StartMasterFlowForm form) {
@@ -3253,7 +3251,7 @@ table.children.forEach(child => {
     }
 
 <%_ } -%>
-<%_ if (projectInfo.templateCode === 'server-runtime') { -%>
+<%_ if (projectInfo.templateCode === 'server-runtime' && !projectInfo.isMonolithic) { -%>
     @Override
     @Transactional(rollbackFor = Exception.class)
     public <%- className %>ProcessStartVO processStart(<%- className %>ProcessStartForm form) {
