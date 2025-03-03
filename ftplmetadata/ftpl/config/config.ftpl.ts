@@ -119,12 +119,31 @@ export class ConfigFtpl extends MainHandler {
                 baseDependence: baseDependence
             }));
 
-        // 流程配置类所需的导包
-        let processImports: string[] = [];
-        processImports.push(`import ${projectInfo.basePackage}.auto.listener.ProcessEventListenerImpl;`);
-        processImports.push(`import ${projectInfo.basePackage}.auto.listener.BusinessDataUpdateListenerImpl;`);
+        if (projectInfo.templateCode === 'server-runtime' && projectInfo.isMonolithic) {
+            await fs.writeFile(`${autoSourceBasePath}/config/SingleAuthenticationProvider.java`, await ejs.render(
+                await fs.getFtplEjs(`/${autoEjsBasePath}/config/SingleAuthenticationProvider.ftpl.ejs`),
+                {
+                    projectInfo: projectInfo,
+                    basePackage: basePackage,
+                    baseDependence: baseDependence
+                }));
+            await fs.writeFile(`${this.in.projectCode}-auto/src/main/java/cn/dev33/satoken/oauth2/logic/SaOAuth2Consts.java`, await ejs.render(
+                await fs.getFtplEjs(`/{projectCode}-auto/src/main/java/cn/dev33/satoken/oauth2/logic/SaOAuth2Consts.ftpl.ejs`),
+                {
+                    projectInfo: projectInfo,
+                    basePackage: basePackage,
+                    baseDependence: baseDependence
+                }));
+        }
+
         // 生成流程配置类
-        if (projectInfo.templateCode === 'server-runtime') {
+        if (projectInfo.templateCode === 'server-runtime' && !projectInfo.isMonolithic) {
+
+            // 流程配置类所需的导包
+            let processImports: string[] = [];
+            processImports.push(`import ${projectInfo.basePackage}.auto.listener.ProcessEventListenerImpl;`);
+            processImports.push(`import ${projectInfo.basePackage}.auto.listener.BusinessDataUpdateListenerImpl;`);
+
             await fs.writeFile(`${autoSourceBasePath}/config/ProcessConfig.java`, await ejs.render(
                 await fs.getFtplEjs(`/${autoEjsBasePath}/config/ProcessConfig.ftpl.ejs`),
                 {

@@ -10,6 +10,9 @@ import <%- basePackage %>.auto.service.connector.ConnectorService;
 import cn.hutool.core.util.StrUtil;
 import cn.flydiy.cloud.common.utils.RequestContext;
 import org.springframework.beans.factory.annotation.Autowired;
+<%_ if (projectInfo.isMonolithic) { -%>
+import org.springframework.beans.factory.annotation.Qualifier;
+<%_ } -%>
 import org.springframework.stereotype.Service;
 import lombok.extern.slf4j.Slf4j;
 import com.alibaba.fastjson.JSON;
@@ -36,6 +39,9 @@ import java.util.List;
 public class ConnectorServiceImpl implements ConnectorService {
 
     @Autowired
+    <%_ if (projectInfo.isMonolithic) { -%>
+    @Qualifier("pluginRestTemplate")
+    <%_ } -%>
     RestTemplate loadBalanced;
 
     private final String HEADER_FLY = "header-";

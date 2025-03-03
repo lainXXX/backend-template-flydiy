@@ -260,7 +260,7 @@ public interface <%- className %>Service extends CrudService<<%- pojoPOClassName
      */
     Long advanceListCount(<%- className %>AdvanceListCountCriteria query);
 
-    <%_ if (table.modelConfig && table.modelConfig.enableWorkflow) { -%>
+    <%_ if (table.modelConfig && table.modelConfig.enableWorkflow && !projectInfo.isMonolithic) { -%>
     /**
      * 启动流程
      *
@@ -327,6 +327,7 @@ public interface <%- className %>Service extends CrudService<<%- pojoPOClassName
      */
     Long getAdvanceExportTotal(<%- className %>AdvanceExportCriteria query);
 
+    <%_ if (!projectInfo.isMonolithic) { -%>
     /**
      * 新版启动流程
      *
@@ -387,6 +388,7 @@ public interface <%- className %>Service extends CrudService<<%- pojoPOClassName
      */
     <%- className %>ProcessPermsVO processPerms(<%- className %>ProcessPermsQuery query);
 
+    <%_ } -%>
     /**
      * 根据模式导入
      *

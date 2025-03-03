@@ -169,7 +169,7 @@ public interface <%- logicPluginType %> {
     default void <%- 'afterOn' + methodNameUpper %>(<%- outParamType %> outData, String methodName) {}
 
         <%_ }
-        if (apiType == 'UPDATE' || apiType == 'PROCESS_TASK_HANDLE') { -%>
+        if (apiType == 'UPDATE' || (apiType == 'PROCESS_TASK_HANDLE' && !projectInfo.isMonolithic)) { -%>
     /**
      * 更新数据前的操作
      * 共有一处调用该方法：
@@ -281,7 +281,7 @@ public interface <%- logicPluginType %> {
     default void <%- 'beforeOn' + methodNameUpper %>(List<<%- pojoClassName + 'Form' %>> forms, String methodName) {}
 
         <%_ }
-        if (apiType == 'SAVE_OR_UPDATE' || apiType == 'PROCESS_START') { -%>
+        if (apiType == 'SAVE_OR_UPDATE' || (!projectInfo.isMonolithic && apiType == 'PROCESS_START')) { -%>
     /**
      * 新增或更新数据前的操作
      * 共有一处调用该方法：
@@ -325,7 +325,7 @@ public interface <%- logicPluginType %> {
     default void <%- 'afterOn' + methodNameUpper %>(<%- outParamType %> outData, String methodName) {}
 
         <%_ }
-        if (apiType == 'FINDONE' || apiType == 'PROCESS_CHART' || apiType == 'PROCESS_STATUS' || apiType == 'PROCESS_PERMS') { -%>
+        if (apiType == 'FINDONE' || ((apiType == 'PROCESS_CHART' || apiType == 'PROCESS_STATUS' || apiType == 'PROCESS_PERMS') && !projectInfo.isMonolithic)) { -%>
     /**
      * 查询数据之前的操作
      * 共有一处调用该方法：
@@ -348,7 +348,7 @@ public interface <%- logicPluginType %> {
     default void <%- 'beforeOn' + methodNameUpper %>(<%- inParamType %> id, String methodName) {}
 
         <%_ }
-        if (apiType == 'BATCH_FINDONE' || apiType == 'PROCESS_TASKS') { -%>
+        if (apiType == 'BATCH_FINDONE' || (apiType == 'PROCESS_TASKS' && !projectInfo.isMonolithic)) { -%>
     /**
      * 查询数据之前的操作
      * 共有一处调用该方法：
@@ -509,9 +509,7 @@ public interface <%- logicPluginType %> {
                 || apiType == 'ADVANCE_SEARCH'
                 || apiType == 'ADVANCE_FINDONE_BY_PARAM'
                 || apiType == 'ADVANCE_FINDALL'
-                || apiType == 'PROCESS_CHART'
-                || apiType == 'PROCESS_STATUS'
-                || apiType == 'PROCESS_PERMS') { -%>
+                || ((apiType == 'PROCESS_CHART' || apiType == 'PROCESS_STATUS' || apiType == 'PROCESS_PERMS') && !projectInfo.isMonolithic)) { -%>
     /**
      * 查询数据之后的操作（单条记录）
      * 共有一处调用该方法：
@@ -586,7 +584,7 @@ public interface <%- logicPluginType %> {
             || apiType == 'ADVANCE_SEARCH'
             || apiType == 'ADVANCE_FINDALL'
             || apiType == 'ADVANCE_EXPORT'
-            || apiType == 'PROCESS_TASKS') { -%>
+            || (apiType == 'PROCESS_TASKS' && !projectInfo.isMonolithic)) { -%>
 
     /**
      * 查询数据之后的操作（多条记录）
@@ -730,7 +728,7 @@ if (apiType == 'NEW_IMPORT' ) { -%>
     default void <%- 'beforeOn' + methodNameUpper %>(<%- criteriaClassName %> query, String methodName) {}
 
         <%_ }
-        if (apiType == 'WORK_FLOW_APPROVAL') { -%>
+        if (apiType == 'WORK_FLOW_APPROVAL' && !projectInfo.isMonolithic) { -%>
     /**
      * 保存数据之前的操作
      * 共有一处调用该方法：
@@ -774,7 +772,7 @@ if (apiType == 'NEW_IMPORT' ) { -%>
     default void <%- 'afterOn' + methodNameUpper %>(<%- outParamType %> outData, String methodName) {}
 
         <%_ }
-        if (apiType == 'START_WORK_FLOW' ) { -%>
+        if (apiType == 'START_WORK_FLOW' && !projectInfo.isMonolithic) { -%>
     /**
      * 保存数据之前的操作
      * 共有一处调用该方法：

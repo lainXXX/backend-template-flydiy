@@ -16,6 +16,8 @@ export class Project {
     parentFrameworkVersion: string;
     workId: string;
     modelVersionType: string;
+    isMonolithic: boolean;
+
 }
 
 //平台配置

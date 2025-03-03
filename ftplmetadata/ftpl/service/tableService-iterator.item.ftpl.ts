@@ -117,23 +117,26 @@ export class TableServiceIteratorItemFtpl extends MainIteratorItemHandler<Model_
         entityServiceImprots.push(`import ${projectInfo.basePackage}.auto.pojo.query.basics.${className}ExportQuery;`);
         entityServiceImprots.push(`import ${projectInfo.basePackage}.auto.pojo.vo.basics.${className}ExportVO;`);
         entityServiceImprots.push(`import ${projectInfo.basePackage}.auto.pojo.vo.basics.${className}AdvanceExportVO;`);
-        entityServiceImprots.push(`import cn.flydiy.cloud.plugin.flowcenter.pojo.vo.ProcessHandlerParamsVo;`);
-        entityServiceImprots.push(`import ${projectInfo.basePackage}.auto.pojo.form.basics.ApprovalForm;`);
-        entityServiceImprots.push(`import ${projectInfo.basePackage}.auto.pojo.form.basics.${className}ProcessStartForm;`);
-        entityServiceImprots.push(`import ${projectInfo.basePackage}.auto.pojo.vo.basics.${className}ProcessStartVO;`);
-        entityServiceImprots.push(`import ${projectInfo.basePackage}.auto.pojo.form.basics.${className}ProcessTaskHandleForm;`);
-        entityServiceImprots.push(`import ${projectInfo.basePackage}.auto.pojo.vo.basics.${className}ProcessTasksVO;`);
-        entityServiceImprots.push(`import ${projectInfo.basePackage}.auto.pojo.vo.basics.${className}ProcessChartVO;`);
-        entityServiceImprots.push(`import ${projectInfo.basePackage}.auto.pojo.vo.basics.${className}ProcessStatusVO;`);
-        entityServiceImprots.push(`import ${projectInfo.basePackage}.auto.pojo.vo.basics.${className}ProcessPermsVO;`);
-        entityServiceImprots.push(`import ${projectInfo.basePackage}.auto.pojo.query.basics.${className}ProcessPermsQuery;`);
         entityServiceImprots.push(`import ${projectInfo.basePackage}.auto.pojo.criteria.${className}AdvancePageListCriteria;`);
         entityServiceImprots.push(`import ${projectInfo.basePackage}.auto.pojo.criteria.${className}AdvanceListOneCriteria;`);
         entityServiceImprots.push(`import ${projectInfo.basePackage}.auto.pojo.criteria.${className}AdvanceListCriteria;`);
         entityServiceImprots.push(`import ${projectInfo.basePackage}.auto.pojo.criteria.${className}AdvanceListCountCriteria;`);
         entityServiceImprots.push(`import ${projectInfo.basePackage}.auto.pojo.criteria.${className}AdvanceExportCriteria;`);
-        entityServiceImprots.push(`import ${projectInfo.basePackage}.auto.pojo.form.basics.${className}DTO;`);
         entityServiceImprots.push(`import ${projectInfo.basePackage}.auto.pojo.query.basics.${className}FuzzyQuery;`);
+
+        if (!projectInfo.isMonolithic) {
+            entityServiceImprots.push(`import cn.flydiy.cloud.plugin.flowcenter.pojo.vo.ProcessHandlerParamsVo;`);
+            entityServiceImprots.push(`import ${projectInfo.basePackage}.auto.pojo.form.basics.ApprovalForm;`);
+            entityServiceImprots.push(`import ${projectInfo.basePackage}.auto.pojo.form.basics.${className}ProcessStartForm;`);
+            entityServiceImprots.push(`import ${projectInfo.basePackage}.auto.pojo.vo.basics.${className}ProcessStartVO;`);
+            entityServiceImprots.push(`import ${projectInfo.basePackage}.auto.pojo.form.basics.${className}ProcessTaskHandleForm;`);
+            entityServiceImprots.push(`import ${projectInfo.basePackage}.auto.pojo.vo.basics.${className}ProcessTasksVO;`);
+            entityServiceImprots.push(`import ${projectInfo.basePackage}.auto.pojo.vo.basics.${className}ProcessChartVO;`);
+            entityServiceImprots.push(`import ${projectInfo.basePackage}.auto.pojo.vo.basics.${className}ProcessStatusVO;`);
+            entityServiceImprots.push(`import ${projectInfo.basePackage}.auto.pojo.vo.basics.${className}ProcessPermsVO;`);
+            entityServiceImprots.push(`import ${projectInfo.basePackage}.auto.pojo.query.basics.${className}ProcessPermsQuery;`);
+            entityServiceImprots.push(`import ${projectInfo.basePackage}.auto.pojo.form.basics.${className}DTO;`);
+        }
 
         if (projectInfo.modelVersionType == "1") {
             entityServiceImprots.push(`import ${projectInfo.basePackage}.auto.pojo.form.basics.${className}SaveByModeForm;`);
@@ -225,41 +228,43 @@ export class TableServiceIteratorItemFtpl extends MainIteratorItemHandler<Model_
         entityServiceImplImprots.push(`import ${projectInfo.basePackage}.auto.pojo.criteria.${className}AdvanceListCriteria;`);
         entityServiceImplImprots.push(`import ${projectInfo.basePackage}.auto.pojo.criteria.${className}AdvanceListCountCriteria;`);
         entityServiceImplImprots.push(`import ${projectInfo.basePackage}.auto.pojo.criteria.${className}AdvanceExportCriteria;`);
-        entityServiceImplImprots.push(`import ${projectInfo.basePackage}.auto.util.${className}ProcessStructUtil;`);
-        entityServiceImplImprots.push(`import ${projectInfo.basePackage}.auto.pojo.form.basics.${className}ProcessStartForm;`);
-        entityServiceImplImprots.push(`import ${projectInfo.basePackage}.auto.pojo.vo.basics.${className}ProcessStartVO;`);
         entityServiceImplImprots.push(`import cn.flydiy.cloud.common.io.PropertiesUtils;`);
         entityServiceImplImprots.push(`import com.baomidou.mybatisplus.core.metadata.TableInfoHelper;`);
-        entityServiceImplImprots.push(`import cn.flydiy.cloud.plugin.process.engine.support.enums.BusinessRefTypeEnum;`);
-        entityServiceImplImprots.push(`import cn.flydiy.cloud.plugin.process.engine.support.pojo.query.ProcessStatusQuery;`);
-        entityServiceImplImprots.push(`import cn.flydiy.cloud.plugin.process.engine.support.pojo.dto.ProcessStartedResultDTO;`);
-        entityServiceImplImprots.push(`import cn.flydiy.cloud.plugin.process.engine.support.pojo.dto.ProcessStatusDTO;`);
-        entityServiceImplImprots.push(`import cn.flydiy.cloud.plugin.process.engine.support.pojo.form.ProcessStartForm;`);
-        entityServiceImplImprots.push(`import cn.flydiy.cloud.base.enums.StatusCodeEnum;`);
         entityServiceImplImprots.push(`import cn.hutool.json.JSONUtil;`);
-        entityServiceImplImprots.push(`import ${projectInfo.basePackage}.auto.pojo.form.basics.${className}ProcessTaskHandleForm;`);
-        entityServiceImplImprots.push(`import cn.flydiy.cloud.plugin.process.engine.support.pojo.form.TaskHandleForm;`);
-        entityServiceImplImprots.push(`import cn.flydiy.cloud.plugin.process.engine.support.enums.TaskHandleActionEnum;`);
-        entityServiceImplImprots.push(`import ${projectInfo.basePackage}.auto.pojo.vo.basics.${className}ProcessTasksVO;`);
-        entityServiceImplImprots.push(`import cn.flydiy.cloud.plugin.process.engine.support.pojo.query.TaskListQuery;`);
-        entityServiceImplImprots.push(`import cn.flydiy.cloud.plugin.process.engine.support.pojo.dto.TaskListDTO;`);
-        entityServiceImplImprots.push(`import ${projectInfo.basePackage}.auto.pojo.vo.basics.${className}ProcessChartVO;`);
-        entityServiceImplImprots.push(`import cn.flydiy.cloud.plugin.process.engine.support.pojo.query.ProcessChartQuery;`);
-        entityServiceImplImprots.push(`import cn.flydiy.cloud.plugin.process.engine.support.pojo.dto.ProcessChartDTO;`);
-        entityServiceImplImprots.push(`import ${projectInfo.basePackage}.auto.pojo.vo.basics.${className}ProcessStatusVO;`);
-        entityServiceImplImprots.push(`import ${projectInfo.basePackage}.auto.pojo.vo.basics.${className}ProcessPermsVO;`);
-        entityServiceImplImprots.push(`import ${projectInfo.basePackage}.auto.pojo.query.basics.${className}ProcessPermsQuery;`);
-        entityServiceImplImprots.push(`import cn.flydiy.cloud.plugin.process.engine.support.pojo.query.ProcessNodeModelActionQuery;`);
-        entityServiceImplImprots.push(`import cn.flydiy.cloud.plugin.process.engine.support.pojo.dto.ProcessNodeModelActionPermsDTO;`);
         entityServiceImplImprots.push(`import cn.flydiy.cloud.common.utils.TreeUtil;`);
         entityServiceImplImprots.push(`import com.fasterxml.jackson.databind.ObjectMapper;`);
-        entityServiceImplImprots.push(`import cn.flydiy.cloud.plugin.flowcenter.constant.ProcessStatusEnum;`);
-        entityServiceImplImprots.push(`import cn.flydiy.cloud.plugin.flowcenter.feign.FlowCenterFeignClient;`);
-        entityServiceImplImprots.push(`import cn.flydiy.cloud.plugin.flowcenter.service.FlowCenterService;`);
-        entityServiceImplImprots.push(`import cn.flydiy.cloud.plugin.flowcenter.pojo.vo.ProcessHandlerParamsVo;`);
-        entityServiceImplImprots.push(`import cn.flydiy.cloud.plugin.flowcenter.pojo.vo.ProcessOperationVO;`);
-        entityServiceImplImprots.push(`import ${projectInfo.basePackage}.auto.pojo.form.basics.ApprovalForm;`);
 
+        if (!projectInfo.isMonolithic) {
+            entityServiceImplImprots.push(`import cn.flydiy.cloud.plugin.flowcenter.constant.ProcessStatusEnum;`);
+            entityServiceImplImprots.push(`import cn.flydiy.cloud.plugin.flowcenter.feign.FlowCenterFeignClient;`);
+            entityServiceImplImprots.push(`import cn.flydiy.cloud.plugin.flowcenter.service.FlowCenterService;`);
+            entityServiceImplImprots.push(`import cn.flydiy.cloud.plugin.flowcenter.pojo.vo.ProcessHandlerParamsVo;`);
+            entityServiceImplImprots.push(`import cn.flydiy.cloud.plugin.flowcenter.pojo.vo.ProcessOperationVO;`);
+            entityServiceImplImprots.push(`import ${projectInfo.basePackage}.auto.pojo.form.basics.ApprovalForm;`);
+            entityServiceImplImprots.push(`import ${projectInfo.basePackage}.auto.pojo.form.basics.${className}ProcessTaskHandleForm;`);
+            entityServiceImplImprots.push(`import cn.flydiy.cloud.plugin.process.engine.support.pojo.form.TaskHandleForm;`);
+            entityServiceImplImprots.push(`import cn.flydiy.cloud.plugin.process.engine.support.enums.TaskHandleActionEnum;`);
+            entityServiceImplImprots.push(`import ${projectInfo.basePackage}.auto.pojo.vo.basics.${className}ProcessTasksVO;`);
+            entityServiceImplImprots.push(`import cn.flydiy.cloud.plugin.process.engine.support.pojo.query.TaskListQuery;`);
+            entityServiceImplImprots.push(`import cn.flydiy.cloud.plugin.process.engine.support.pojo.dto.TaskListDTO;`);
+            entityServiceImplImprots.push(`import ${projectInfo.basePackage}.auto.pojo.vo.basics.${className}ProcessChartVO;`);
+            entityServiceImplImprots.push(`import cn.flydiy.cloud.plugin.process.engine.support.pojo.query.ProcessChartQuery;`);
+            entityServiceImplImprots.push(`import cn.flydiy.cloud.plugin.process.engine.support.pojo.dto.ProcessChartDTO;`);
+            entityServiceImplImprots.push(`import ${projectInfo.basePackage}.auto.pojo.vo.basics.${className}ProcessStatusVO;`);
+            entityServiceImplImprots.push(`import ${projectInfo.basePackage}.auto.pojo.vo.basics.${className}ProcessPermsVO;`);
+            entityServiceImplImprots.push(`import ${projectInfo.basePackage}.auto.pojo.query.basics.${className}ProcessPermsQuery;`);
+            entityServiceImplImprots.push(`import cn.flydiy.cloud.plugin.process.engine.support.pojo.query.ProcessNodeModelActionQuery;`);
+            entityServiceImplImprots.push(`import cn.flydiy.cloud.plugin.process.engine.support.pojo.dto.ProcessNodeModelActionPermsDTO;`);
+            entityServiceImplImprots.push(`import cn.flydiy.cloud.plugin.process.engine.support.enums.BusinessRefTypeEnum;`);
+            entityServiceImplImprots.push(`import cn.flydiy.cloud.plugin.process.engine.support.pojo.query.ProcessStatusQuery;`);
+            entityServiceImplImprots.push(`import cn.flydiy.cloud.plugin.process.engine.support.pojo.dto.ProcessStartedResultDTO;`);
+            entityServiceImplImprots.push(`import cn.flydiy.cloud.plugin.process.engine.support.pojo.dto.ProcessStatusDTO;`);
+            entityServiceImplImprots.push(`import cn.flydiy.cloud.plugin.process.engine.support.pojo.form.ProcessStartForm;`);
+            entityServiceImplImprots.push(`import cn.flydiy.cloud.base.enums.StatusCodeEnum;`);
+            entityServiceImplImprots.push(`import ${projectInfo.basePackage}.auto.util.${className}ProcessStructUtil;`);
+            entityServiceImplImprots.push(`import ${projectInfo.basePackage}.auto.pojo.form.basics.${className}ProcessStartForm;`);
+            entityServiceImplImprots.push(`import ${projectInfo.basePackage}.auto.pojo.vo.basics.${className}ProcessStartVO;`);
+        }
 
         if (projectInfo.templateCode === 'server-runtime') {
             entityServiceImplImprots.push(`import ${projectInfo.basePackage}.auto.extend.datascope.RuntimeDataSocpeFieldFilterUtil;`);
@@ -575,14 +580,17 @@ export class TableServiceIteratorItemFtpl extends MainIteratorItemHandler<Model_
         entityPluginImprots.push(`import ${projectInfo.basePackage}.auto.pojo.query.basics.${className + "Export"}Query;`);
         entityPluginImprots.push(`import ${projectInfo.basePackage}.auto.pojo.vo.basics.${className + "Export"}VO;`);
         entityPluginImprots.push(`import ${projectInfo.basePackage}.auto.pojo.vo.basics.${className + "AdvanceExport"}VO;`);
-        entityPluginImprots.push(`import ${projectInfo.basePackage}.auto.pojo.form.basics.${className + "ProcessStart"}Form;`);
-        entityPluginImprots.push(`import ${projectInfo.basePackage}.auto.pojo.vo.basics.${className + "ProcessStart"}VO;`);
-        entityPluginImprots.push(`import ${projectInfo.basePackage}.auto.pojo.form.basics.${className + "ProcessTaskHandle"}Form;`);
         entityPluginImprots.push(`import ${projectInfo.basePackage}.auto.pojo.criteria.${className + "AdvancePageList"}Criteria;`);
         entityPluginImprots.push(`import ${projectInfo.basePackage}.auto.pojo.criteria.${className + "AdvanceListOne"}Criteria;`);
         entityPluginImprots.push(`import ${projectInfo.basePackage}.auto.pojo.criteria.${className + "AdvanceList"}Criteria;`);
         entityPluginImprots.push(`import ${projectInfo.basePackage}.auto.pojo.criteria.${className + "AdvanceListCount"}Criteria;`);
         entityPluginImprots.push(`import ${projectInfo.basePackage}.auto.pojo.criteria.${className + "AdvanceExport"}Criteria;`);
+
+        if (!projectInfo.isMonolithic) {
+            entityPluginImprots.push(`import ${projectInfo.basePackage}.auto.pojo.form.basics.${className + "ProcessStart"}Form;`);
+            entityPluginImprots.push(`import ${projectInfo.basePackage}.auto.pojo.vo.basics.${className + "ProcessStart"}VO;`);
+            entityPluginImprots.push(`import ${projectInfo.basePackage}.auto.pojo.form.basics.${className + "ProcessTaskHandle"}Form;`);
+        }
 
         // Mybatis_EntityPlugin
         await fs.writeFile(`${autoSourceBasePath}/plugin/basics/${className}Plugin.java`, await ejs.render(
@@ -618,9 +626,10 @@ export class TableServiceIteratorItemFtpl extends MainIteratorItemHandler<Model_
             convertImprots.push(`import ${projectInfo.basePackage}.auto.pojo.vo.logic.${treeClassName};`);
         }
 
-        convertImprots.push(`import ${projectInfo.basePackage}.auto.pojo.form.basics.${className + "ProcessStart"}Form;`);
-        convertImprots.push(`import ${projectInfo.basePackage}.auto.pojo.form.basics.${className + "ProcessTaskHandle"}Form;`);
-
+        if (!projectInfo.isMonolithic) {
+            convertImprots.push(`import ${projectInfo.basePackage}.auto.pojo.form.basics.${className + "ProcessStart"}Form;`);
+            convertImprots.push(`import ${projectInfo.basePackage}.auto.pojo.form.basics.${className + "ProcessTaskHandle"}Form;`);
+        }
         // convert
         await fs.writeFile(`${autoSourceBasePath}/convert/basics/${className}Convert.java`, await ejs.renderFtplEjs(
             `/${autoEjsBasePath}/convert/basics/Table_EntityConvert.ftpl.ejs`,
@@ -793,61 +802,64 @@ export class TableServiceIteratorItemFtpl extends MainIteratorItemHandler<Model_
                     util: util,
                 }));
 
-        // 新版流程任务操作（form生成）
-        inParamType = util.capFirst(entityName) + 'ProcessTaskHandleForm';
-        basePackage = projectInfo.basePackage + ".auto.pojo.form.basics";
-        await fs.writeFile(`${autoSourceApiBasePath}/pojo/form/basics/${inParamType}.java`,
-            await ejs.render(
-                await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/form/basics/Process_Task_Handle_Table_Form.ftpl.ejs`),
-                {
-                    basePackage: basePackage,
-                    projectInfo: projectInfo,
-                    entityName: entityName,
-                    poClassName: poClassName,
-                    moduleType: moduleType,
-                    table: table,
-                    baseDependence: baseDependence,
-                    inParamType: inParamType,
-                    tableFormImports: commonImports,
-                    util: util,
-                }));
-        //
-        // 新版启动流程处理（form生成）
-        inParamType = util.capFirst(entityName) + 'ProcessStartForm';
-        basePackage = projectInfo.basePackage + ".auto.pojo.form.basics";
-        await fs.writeFile(`${autoSourceApiBasePath}/pojo/form/basics/${inParamType}.java`,
-            await ejs.render(
-                await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/form/basics/Start_Process_Table_Form.ftpl.ejs`),
-                {
-                    basePackage: basePackage,
-                    projectInfo: projectInfo,
-                    entityName: entityName,
-                    poClassName: poClassName,
-                    moduleType: moduleType,
-                    table: table,
-                    baseDependence: baseDependence,
-                    inParamType: inParamType,
-                    tableFormImports: commonImports,
-                    util: util,
-                }));
+        if (!projectInfo.isMonolithic) {
+            // 新版流程任务操作（form生成）
+            inParamType = util.capFirst(entityName) + 'ProcessTaskHandleForm';
+            basePackage = projectInfo.basePackage + ".auto.pojo.form.basics";
+            await fs.writeFile(`${autoSourceApiBasePath}/pojo/form/basics/${inParamType}.java`,
+                await ejs.render(
+                    await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/form/basics/Process_Task_Handle_Table_Form.ftpl.ejs`),
+                    {
+                        basePackage: basePackage,
+                        projectInfo: projectInfo,
+                        entityName: entityName,
+                        poClassName: poClassName,
+                        moduleType: moduleType,
+                        table: table,
+                        baseDependence: baseDependence,
+                        inParamType: inParamType,
+                        tableFormImports: commonImports,
+                        util: util,
+                    }));
 
-        //生成获取模型结构信息工具类(util获取结构生成)
-        let inParamUtilType = util.capFirst(entityName) + 'ProcessStructUtil';
-        await fs.writeFile(`${autoSourceBasePath}/util/${inParamUtilType}.java`,
-            await ejs.render(
-                await fs.getFtplEjs(`/${autoEjsBasePath}/util/Table_ProcessStructUtil.ftpl.ejs`),
-                {
-                    basePackage: projectInfo.basePackage + ".auto.util",
-                    projectInfo: projectInfo,
-                    entityName: entityName,
-                    poClassName: poClassName,
-                    moduleType: moduleType,
-                    table: table,
-                    baseDependence: baseDependence,
-                    className: inParamUtilType,
-                    tableFormImports: commonImports,
-                    util: util,
-                }));
+            // 新版启动流程处理（form生成）
+            inParamType = util.capFirst(entityName) + 'ProcessStartForm';
+            basePackage = projectInfo.basePackage + ".auto.pojo.form.basics";
+            await fs.writeFile(`${autoSourceApiBasePath}/pojo/form/basics/${inParamType}.java`,
+                await ejs.render(
+                    await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/form/basics/Start_Process_Table_Form.ftpl.ejs`),
+                    {
+                        basePackage: basePackage,
+                        projectInfo: projectInfo,
+                        entityName: entityName,
+                        poClassName: poClassName,
+                        moduleType: moduleType,
+                        table: table,
+                        baseDependence: baseDependence,
+                        inParamType: inParamType,
+                        tableFormImports: commonImports,
+                        util: util,
+                    }));
+
+            // 生成获取模型结构信息工具类(util获取结构生成)
+            let inParamUtilType = util.capFirst(entityName) + 'ProcessStructUtil';
+            await fs.writeFile(`${autoSourceBasePath}/util/${inParamUtilType}.java`,
+                await ejs.render(
+                    await fs.getFtplEjs(`/${autoEjsBasePath}/util/Table_ProcessStructUtil.ftpl.ejs`),
+                    {
+                        basePackage: projectInfo.basePackage + ".auto.util",
+                        projectInfo: projectInfo,
+                        entityName: entityName,
+                        poClassName: poClassName,
+                        moduleType: moduleType,
+                        table: table,
+                        baseDependence: baseDependence,
+                        className: inParamUtilType,
+                        tableFormImports: commonImports,
+                        util: util,
+                    }));
+
+        }
 
         // 默认Query对象
         inParamType = util.capFirst(entityName) + 'Query';
@@ -943,27 +955,29 @@ export class TableServiceIteratorItemFtpl extends MainIteratorItemHandler<Model_
                     isDownloadTemplate: true,
                 }));
 
-        // 新版流程权限操作Query对象
         let processPermsImports: string[] = [];
-        processPermsImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.system.ProcessPermsParameterCriteria;`);
-        inParamType = util.capFirst(entityName) + 'ProcessPermsQuery';
-        basePackage = projectInfo.basePackage + ".auto.pojo.query.basics";
-        await fs.writeFile(`${autoSourceApiBasePath}/pojo/query/basics/${inParamType}.java`,
-            await ejs.render(
-                await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/query/basics/Process_Perms_Table_Query.ftpl.ejs`),
-                {
-                    basePackage: basePackage,
-                    projectInfo: projectInfo,
-                    entityName: entityName,
-                    poClassName: poClassName,
-                    moduleType: moduleType,
-                    table: table,
-                    baseDependence: baseDependence,
-                    inParamType: inParamType,
-                    idType: idType,
-                    processPermsImports: processPermsImports,
-                    util: util,
-                }));
+        if (!projectInfo.isMonolithic) {
+            // 新版流程权限操作Query对象
+            processPermsImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.system.ProcessPermsParameterCriteria;`);
+            inParamType = util.capFirst(entityName) + 'ProcessPermsQuery';
+            basePackage = projectInfo.basePackage + ".auto.pojo.query.basics";
+            await fs.writeFile(`${autoSourceApiBasePath}/pojo/query/basics/${inParamType}.java`,
+                await ejs.render(
+                    await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/query/basics/Process_Perms_Table_Query.ftpl.ejs`),
+                    {
+                        basePackage: basePackage,
+                        projectInfo: projectInfo,
+                        entityName: entityName,
+                        poClassName: poClassName,
+                        moduleType: moduleType,
+                        table: table,
+                        baseDependence: baseDependence,
+                        inParamType: inParamType,
+                        idType: idType,
+                        processPermsImports: processPermsImports,
+                        util: util,
+                    }));
+        }
 
         // 高级查询Query
         let advanceQueryImports: string[] = [];
@@ -1167,100 +1181,102 @@ export class TableServiceIteratorItemFtpl extends MainIteratorItemHandler<Model_
                     util: util,
                 }));
 
-        outParamType = util.capFirst(entityName) + 'ProcessPermsVO';
-        processPermsImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.system.TaskPerms;`);
-        await fs.writeFile(`${autoSourceApiBasePath}/pojo/vo/basics/${outParamType}.java`,
-            await ejs.render(
-                await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/vo/basics/Process_Perms_VO.ftpl.ejs`),
-                {
-                    enableTreeList: enableTreeList,
-                    basePackage: basePackage,
-                    entityName: entityName,
-                    poClassName: poClassName,
-                    table: table,
-                    projectInfo: projectInfo,
-                    baseDependence: baseDependence,
-                    processPermsImports: processPermsImports,
-                    outParamType: outParamType,
-                    util: util,
-                    fn: fn2
-                }));
+        if (!projectInfo.isMonolithic) {
+            outParamType = util.capFirst(entityName) + 'ProcessPermsVO';
+            processPermsImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.system.TaskPerms;`);
+            await fs.writeFile(`${autoSourceApiBasePath}/pojo/vo/basics/${outParamType}.java`,
+                await ejs.render(
+                    await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/vo/basics/Process_Perms_VO.ftpl.ejs`),
+                    {
+                        enableTreeList: enableTreeList,
+                        basePackage: basePackage,
+                        entityName: entityName,
+                        poClassName: poClassName,
+                        table: table,
+                        projectInfo: projectInfo,
+                        baseDependence: baseDependence,
+                        processPermsImports: processPermsImports,
+                        outParamType: outParamType,
+                        util: util,
+                        fn: fn2
+                    }));
 
-        outParamType = util.capFirst(entityName) + 'ProcessStatusVO';
+            outParamType = util.capFirst(entityName) + 'ProcessStatusVO';
 
-        await fs.writeFile(`${autoSourceApiBasePath}/pojo/vo/basics/${outParamType}.java`,
-            await ejs.render(
-                await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/vo/basics/Process_Status_VO.ftpl.ejs`),
-                {
-                    enableTreeList: enableTreeList,
-                    basePackage: basePackage,
-                    entityName: entityName,
-                    poClassName: poClassName,
-                    table: table,
-                    projectInfo: projectInfo,
-                    baseDependence: baseDependence,
-                    outParamType: outParamType,
-                    tableVOImports: voConcatImports,
-                    util: util,
-                    fn: fn2
-                }));
+            await fs.writeFile(`${autoSourceApiBasePath}/pojo/vo/basics/${outParamType}.java`,
+                await ejs.render(
+                    await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/vo/basics/Process_Status_VO.ftpl.ejs`),
+                    {
+                        enableTreeList: enableTreeList,
+                        basePackage: basePackage,
+                        entityName: entityName,
+                        poClassName: poClassName,
+                        table: table,
+                        projectInfo: projectInfo,
+                        baseDependence: baseDependence,
+                        outParamType: outParamType,
+                        tableVOImports: voConcatImports,
+                        util: util,
+                        fn: fn2
+                    }));
 
-        outParamType = util.capFirst(entityName) + 'ProcessChartVO';
+            outParamType = util.capFirst(entityName) + 'ProcessChartVO';
 
-        await fs.writeFile(`${autoSourceApiBasePath}/pojo/vo/basics/${outParamType}.java`,
-            await ejs.render(
-                await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/vo/basics/Process_Chart_Table_VO.ftpl.ejs`),
-                {
-                    enableTreeList: enableTreeList,
-                    basePackage: basePackage,
-                    entityName: entityName,
-                    poClassName: poClassName,
-                    table: table,
-                    projectInfo: projectInfo,
-                    baseDependence: baseDependence,
-                    outParamType: outParamType,
-                    tableVOImports: voConcatImports,
-                    util: util,
-                    fn: fn2
-                }));
+            await fs.writeFile(`${autoSourceApiBasePath}/pojo/vo/basics/${outParamType}.java`,
+                await ejs.render(
+                    await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/vo/basics/Process_Chart_Table_VO.ftpl.ejs`),
+                    {
+                        enableTreeList: enableTreeList,
+                        basePackage: basePackage,
+                        entityName: entityName,
+                        poClassName: poClassName,
+                        table: table,
+                        projectInfo: projectInfo,
+                        baseDependence: baseDependence,
+                        outParamType: outParamType,
+                        tableVOImports: voConcatImports,
+                        util: util,
+                        fn: fn2
+                    }));
 
-        outParamType = util.capFirst(entityName) + 'ProcessTasksVO';
+            outParamType = util.capFirst(entityName) + 'ProcessTasksVO';
 
-        await fs.writeFile(`${autoSourceApiBasePath}/pojo/vo/basics/${outParamType}.java`,
-            await ejs.render(
-                await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/vo/basics/Process_Tasks_Table_VO.ftpl.ejs`),
-                {
-                    enableTreeList: enableTreeList,
-                    basePackage: basePackage,
-                    entityName: entityName,
-                    poClassName: poClassName,
-                    table: table,
-                    projectInfo: projectInfo,
-                    baseDependence: baseDependence,
-                    outParamType: outParamType,
-                    tableVOImports: voConcatImports,
-                    util: util,
-                    fn: fn2
-                }));
+            await fs.writeFile(`${autoSourceApiBasePath}/pojo/vo/basics/${outParamType}.java`,
+                await ejs.render(
+                    await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/vo/basics/Process_Tasks_Table_VO.ftpl.ejs`),
+                    {
+                        enableTreeList: enableTreeList,
+                        basePackage: basePackage,
+                        entityName: entityName,
+                        poClassName: poClassName,
+                        table: table,
+                        projectInfo: projectInfo,
+                        baseDependence: baseDependence,
+                        outParamType: outParamType,
+                        tableVOImports: voConcatImports,
+                        util: util,
+                        fn: fn2
+                    }));
 
-        outParamType = util.capFirst(entityName) + 'ProcessStartVO';
+            outParamType = util.capFirst(entityName) + 'ProcessStartVO';
 
-        await fs.writeFile(`${autoSourceApiBasePath}/pojo/vo/basics/${outParamType}.java`,
-            await ejs.render(
-                await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/vo/basics/Start_Process_Table_VO.ftpl.ejs`),
-                {
-                    enableTreeList: enableTreeList,
-                    basePackage: basePackage,
-                    entityName: entityName,
-                    poClassName: poClassName,
-                    table: table,
-                    projectInfo: projectInfo,
-                    baseDependence: baseDependence,
-                    outParamType: outParamType,
-                    tableVOImports: voConcatImports,
-                    util: util,
-                    fn: fn2
-                }));
+            await fs.writeFile(`${autoSourceApiBasePath}/pojo/vo/basics/${outParamType}.java`,
+                await ejs.render(
+                    await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/vo/basics/Start_Process_Table_VO.ftpl.ejs`),
+                    {
+                        enableTreeList: enableTreeList,
+                        basePackage: basePackage,
+                        entityName: entityName,
+                        poClassName: poClassName,
+                        table: table,
+                        projectInfo: projectInfo,
+                        baseDependence: baseDependence,
+                        outParamType: outParamType,
+                        tableVOImports: voConcatImports,
+                        util: util,
+                        fn: fn2
+                    }));
+        }
 
         // DTO对象
         basePackage = projectInfo.basePackage + ".auto.pojo.form.basics";
@@ -1406,23 +1422,25 @@ export class TableServiceIteratorItemFtpl extends MainIteratorItemHandler<Model_
                 )
             )
 
-            let tablFlowVOImports: string[] = [];
-            tablFlowVOImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.system.Task;`);
-            tablFlowVOImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.system.TaskPerms;`);
-            apiClassName = util.capFirst(entityName) + "ModelFlowVO";
-            await fs.writeFile(`${autoSourceApiBasePath}/pojo/vo/mda/${apiClassName}.java`,
-                await ejs.render(
-                    await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/vo/mda/Table_Advance_Flow_VO.ftpl.ejs`),
-                    {
-                        basePackage: basePackage,
-                        extendClassName: className,
-                        apiClassName: apiClassName,
-                        util: util,
-                        tablFlowVOImports: commonImports
-                    }
+            if (!projectInfo.isMonolithic) {
+                let tablFlowVOImports: string[] = [];
+                tablFlowVOImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.system.Task;`);
+                tablFlowVOImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.system.TaskPerms;`);
+                apiClassName = util.capFirst(entityName) + "ModelFlowVO";
+                await fs.writeFile(`${autoSourceApiBasePath}/pojo/vo/mda/${apiClassName}.java`,
+                    await ejs.render(
+                        await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/vo/mda/Table_Advance_Flow_VO.ftpl.ejs`),
+                        {
+                            basePackage: basePackage,
+                            extendClassName: className,
+                            apiClassName: apiClassName,
+                            util: util,
+                            tablFlowVOImports: commonImports
+                        }
+                    )
                 )
-            )
 
+            }
             // Form对象
             basePackage = projectInfo.basePackage + ".auto.pojo.form.mda";
             let tableByModeFormImports: string[] = [];
@@ -1449,23 +1467,25 @@ export class TableServiceIteratorItemFtpl extends MainIteratorItemHandler<Model_
                 )
             )
 
-            apiClassName = util.capFirst(entityName) + "ModelFlowForm";
-            await fs.writeFile(`${autoSourceApiBasePath}/pojo/form/mda/${apiClassName}.java`,
-                await ejs.render(
-                    await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/form/mda/Table_Advance_Flow_Form.ftpl.ejs`),
-                    {
-                        basePackage: basePackage,
-                        entityName: entityName,
-                        extendClassName: className,
-                        apiClassName: apiClassName,
-                        util: util,
-                        apiType: apiType,
-                        tableByModeFormImports: tableByModeFormImports,
-                        table: table,
-                        optionArray: optionArray
-                    }
+            if (!projectInfo.isMonolithic) {
+                apiClassName = util.capFirst(entityName) + "ModelFlowForm";
+                await fs.writeFile(`${autoSourceApiBasePath}/pojo/form/mda/${apiClassName}.java`,
+                    await ejs.render(
+                        await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/form/mda/Table_Advance_Flow_Form.ftpl.ejs`),
+                        {
+                            basePackage: basePackage,
+                            entityName: entityName,
+                            extendClassName: className,
+                            apiClassName: apiClassName,
+                            util: util,
+                            apiType: apiType,
+                            tableByModeFormImports: tableByModeFormImports,
+                            table: table,
+                            optionArray: optionArray
+                        }
+                    )
                 )
-            )
+            }
         }
     }
 }
