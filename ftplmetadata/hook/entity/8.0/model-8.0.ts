@@ -262,7 +262,7 @@ export class Model_Field_V2 {
     /**
      * 生成代码相关配置信息
      */
-    codeConfig: string;
+    codeConfig: CodeConfig;
 
     /**
      * 关联应用
@@ -868,6 +868,8 @@ export class Model_Field_8_0 {
      */
     sort: number;
 
+    codeConfig: CodeConfig;
+
 }
 
 export class ExtendJson_8_0 {
@@ -955,6 +957,23 @@ export class ColumnConfigAddress {
     // streetName: string; // 街
     // detail: string; // 详细地址
     // addrAllPath: string; // 全路径地址
+}
+
+export class CodeConfig {
+    fill: string;
+    annotation: CodeConfigAnnotation;
+    encryptionConfig: CodeConfigEncryptionConfig;
+}
+
+export class CodeConfigAnnotation {
+    type: string; // 方式 cover覆盖 append追加
+    name: String; // 注解名称，多个逗号分隔
+}
+
+export class CodeConfigEncryptionConfig {
+    showType: string; // 加密类型，例如RSA
+    type: String; // 类型，例如 nomal
+    value: String; //值，例如rsa
 }
 
 export class Model_Config_Extend_Json {

@@ -213,8 +213,8 @@ fields.forEach(field =>{
     /**
      * <%- field.displayName %>
      */
-    <%_ if (field.extendJson && field.extendJson.annotation && field.extendJson.annotation.name) {
-        let annotationJson = field.extendJson.annotation;
+    <%_ if (field.codeConfig && field.codeConfig.annotation && field.codeConfig.annotation.name) {
+        let annotationJson = field.codeConfig.annotation;
         if (annotationJson.type == 'cover') {
             annotationCover = true;
         } else if (annotationJson.type == 'append') {
@@ -290,11 +290,11 @@ fields.forEach(field =>{
     @TableField(value = "`<%- field.columnName %>`")
             <%_ } else { -%>
         <%_
-        if (field.extendJson != undefined && field.extendJson != null) {
-            if (field.extendJson.fill != undefined
-            && field.extendJson.fill != null
-            && field.extendJson.fill != '') {
-                fill = ', fill = ' + field.extendJson.fill;
+        if (field.codeConfig != undefined && field.codeConfig != null) {
+            if (field.codeConfig.fill != undefined
+            && field.codeConfig.fill != null
+            && field.codeConfig.fill != '') {
+                fill = ', fill = ' + field.codeConfig.fill;
             }
         }
         if (field.fieldType === 'ARRAY') {
@@ -303,12 +303,12 @@ fields.forEach(field =>{
         if (field.fieldType === 'OBJECT') {
             typeHandler = ', typeHandler = JacksonTypeHandler.class'
         }
-        if (field.extendJson && field.extendJson.encryptionConf && field.extendJson.encryptionConf.type) {
-            let encryptionConfJson = field.extendJson.encryptionConf;
+        if (field.codeConfig && field.codeConfig.encryptionConfig && field.codeConfig.encryptionConfig.type) {
+            let encryptionConfJson = field.codeConfig.encryptionConfig;
             if (encryptionConfJson.type === 'normal'){
-                typeHandler = ', typeHandler = '+ encryptionPackage + '.auto.common.mybatis.type.encrypt.'+ util.capFirst(field.extendJson.encryptionConf.value) + 'EncryptTypeHandler.class'
+                typeHandler = ', typeHandler = '+ encryptionPackage + '.auto.common.mybatis.type.encrypt.'+ util.capFirst(field.codeConfig.encryptionConfig.value) + 'EncryptTypeHandler.class'
             }else if (encryptionConfJson.type === 'custom'){
-                typeHandler = ', typeHandler = ' + field.extendJson.encryptionConf.value + '.class'
+                typeHandler = ', typeHandler = ' + field.codeConfig.encryptionConfig.value + '.class'
             }
         }
 
