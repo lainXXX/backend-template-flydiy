@@ -101,7 +101,7 @@ if (entityMetadata.extendJson && entityMetadata.extendJson.annotation && entityM
 @javax.persistence.Table(indexes = {
     <%_ index.forEach ((item, size) => {
         const columnList = item.columns && item.columns.length > 0
-                ? item.columns.map(column => column.columnName).join(",")
+                ? item.columns.map(column => '`' + column.columnName + '`').join(",")
                 : ""; -%>
         <%_ if (size == index.length - 1) { -%>
             @Index(name = "<%- item.name %>", columnList = "<%- columnList %>", unique = <%- item.isUnique %>)
