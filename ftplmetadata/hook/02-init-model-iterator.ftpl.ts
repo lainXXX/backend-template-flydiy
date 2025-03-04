@@ -145,6 +145,7 @@ export class InitModelIterator extends MainIteratorHandler<Model_V2, any, ModelO
         fieldMetadata.dataRangeConfig = modelField.dataRangeConfig;
         fieldMetadata.extendJson = modelField.extendJson;
         fieldMetadata.sort = modelField.sort;
+        fieldMetadata.codeConfig = modelField.codeConfig;
 
         // 字段翻译
         const modelFieldConfigMetadata: ModelFieldConfig = new ModelFieldConfig();
