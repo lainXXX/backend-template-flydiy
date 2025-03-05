@@ -1,3 +1,6 @@
+<%_
+const databaseSplitChar = fn.getDatabaseSplitChar();
+-%>
 package <%- basePackage %>;
 
 import cn.flydiy.cloud.data.mybatis.pojo.po.BasePO;
@@ -36,180 +39,180 @@ public class DictDataPO extends BasePO<String> {
      */
     @Id
     @Comment("id")
-    @Column(name = "`id`", nullable = false, length = 32)
+    @Column(name = "<%- databaseSplitChar %>id<%- databaseSplitChar %>", nullable = false, length = 32)
     private String id;
 
     /**
      * 应用id
      */
-    @TableField(value = "`work_id`")
+    @TableField(value = "<%- databaseSplitChar %>work_id<%- databaseSplitChar %>")
     @Comment("应用id")
-    @Column(name = "`work_id`", nullable = true, length = 32)
+    @Column(name = "<%- databaseSplitChar %>work_id<%- databaseSplitChar %>", nullable = true, length = 32)
     private String workId;
 
     /**
      * 字典类型ID
      */
-    @TableField(value = "`dict_type_id`")
+    @TableField(value = "<%- databaseSplitChar %>dict_type_id<%- databaseSplitChar %>")
     @Comment("字典类型ID")
-    @Column(name = "`dict_type_id`", nullable = false, length = 32)
+    @Column(name = "<%- databaseSplitChar %>dict_type_id<%- databaseSplitChar %>", nullable = false, length = 32)
     private String dictTypeId;
 
     /**
      * 字典键值
      */
-    @TableField(value = "`code`")
+    @TableField(value = "<%- databaseSplitChar %>code<%- databaseSplitChar %>")
     @Comment("字典键值")
-    @Column(name = "`code`", nullable = true, length = 128)
+    @Column(name = "<%- databaseSplitChar %>code<%- databaseSplitChar %>", nullable = true, length = 128)
     private String code;
 
     /**
      * 字典标签
      */
-    @TableField(value = "`name`")
+    @TableField(value = "<%- databaseSplitChar %>name<%- databaseSplitChar %>")
     @Comment("字典标签")
-    @Column(name = "`name`", nullable = true, length = 128)
+    @Column(name = "<%- databaseSplitChar %>name<%- databaseSplitChar %>", nullable = true, length = 128)
     private String name;
 
     /**
      * 描述
      */
-    @TableField(value = "`description`")
+    @TableField(value = "<%- databaseSplitChar %>description<%- databaseSplitChar %>")
     @Comment("描述")
-    @Column(name = "`description`", nullable = true, length = 512)
+    @Column(name = "<%- databaseSplitChar %>description<%- databaseSplitChar %>", nullable = true, length = 512)
     private String description;
 
     /**
      * 系统内置（1是 0否）
      */
-    @TableField(value = "`is_sys`")
+    @TableField(value = "<%- databaseSplitChar %>is_sys<%- databaseSplitChar %>")
     @Comment("系统内置（1是 0否）")
-    @Column(name = "`is_sys`", nullable = true, length = 1)
+    @Column(name = "<%- databaseSplitChar %>is_sys<%- databaseSplitChar %>", nullable = true, length = 1)
     @ColumnDefault("0")
     private String isSys;
 
     /**
      * 是否删除（0:否 1:是）
      */
-    @TableField(value = "`is_deleted`")
+    @TableField(value = "<%- databaseSplitChar %>is_deleted<%- databaseSplitChar %>")
     @TableLogicField(value = "0", delval = "1")
     @Comment("是否删除（0:否 1:是）")
-    @Column(name = "`is_deleted`", nullable = false, length = 1)
+    @Column(name = "<%- databaseSplitChar %>is_deleted<%- databaseSplitChar %>", nullable = false, length = 1)
     @ColumnDefault("0")
     private String isDeleted;
 
     /**
      * 父节点ID
      */
-    @TableField(value = "`parent_id`")
+    @TableField(value = "<%- databaseSplitChar %>parent_id<%- databaseSplitChar %>")
     @Comment("父节点ID")
-    @Column(name = "`parent_id`", nullable = false, length = 32)
+    @Column(name = "<%- databaseSplitChar %>parent_id<%- databaseSplitChar %>", nullable = false, length = 32)
     private String parentId;
 
     /**
      * 所有父级编号,用英文逗号隔开
      */
-    @TableField(value = "`parent_ids`")
+    @TableField(value = "<%- databaseSplitChar %>parent_ids<%- databaseSplitChar %>")
     @Comment("所有父级编号,用英文逗号隔开")
-    @Column(name = "`parent_ids`", nullable = true, length = 1024)
+    @Column(name = "<%- databaseSplitChar %>parent_ids<%- databaseSplitChar %>", nullable = true, length = 1024)
     private String parentIds;
 
     /**
      * 本级排序号（升序）
      */
-    @TableField(value = "`tree_sort`")
+    @TableField(value = "<%- databaseSplitChar %>tree_sort<%- databaseSplitChar %>")
     @Comment("本级排序号（升序）")
-    @Column(name = "`tree_sort`", nullable = true, length = 11)
+    @Column(name = "<%- databaseSplitChar %>tree_sort<%- databaseSplitChar %>", nullable = true, length = 11)
     private Integer treeSort;
 
     /**
      * 所有级别排序号
      */
-    @TableField(value = "`tree_sorts`")
+    @TableField(value = "<%- databaseSplitChar %>tree_sorts<%- databaseSplitChar %>")
     @Comment("所有级别排序号")
-    @Column(name = "`tree_sorts`", nullable = true, length = 100)
+    @Column(name = "<%- databaseSplitChar %>tree_sorts<%- databaseSplitChar %>", nullable = true, length = 100)
     private String treeSorts;
 
     /**
      * 左值
      */
-    @TableField(value = "`tree_left`")
+    @TableField(value = "<%- databaseSplitChar %>tree_left<%- databaseSplitChar %>")
     @Comment("左值")
-    @Column(name = "`tree_left`", nullable = true, length = 11)
+    @Column(name = "<%- databaseSplitChar %>tree_left<%- databaseSplitChar %>", nullable = true, length = 11)
     private Integer treeLeft;
 
     /**
      * 右值
      */
-    @TableField(value = "`tree_right`")
+    @TableField(value = "<%- databaseSplitChar %>tree_right<%- databaseSplitChar %>")
     @Comment("右值")
-    @Column(name = "`tree_right`", nullable = true, length = 11)
+    @Column(name = "<%- databaseSplitChar %>tree_right<%- databaseSplitChar %>", nullable = true, length = 11)
     private Integer treeRight;
 
     /**
      * 是否最末级(1:是 0:否)
      */
-    @TableField(value = "`tree_leaf`")
+    @TableField(value = "<%- databaseSplitChar %>tree_leaf<%- databaseSplitChar %>")
     @Comment("是否最末级(1:是 0:否)")
-    @Column(name = "`tree_leaf`", nullable = true, length = 1)
+    @Column(name = "<%- databaseSplitChar %>tree_leaf<%- databaseSplitChar %>", nullable = true, length = 1)
     private String treeLeaf;
 
     /**
      * 层次级别
      */
-    @TableField(value = "`tree_level`")
+    @TableField(value = "<%- databaseSplitChar %>tree_level<%- databaseSplitChar %>")
     @Comment("层次级别")
-    @Column(name = "`tree_level`", nullable = true, length = 11)
+    @Column(name = "<%- databaseSplitChar %>tree_level<%- databaseSplitChar %>", nullable = true, length = 11)
     private Integer treeLevel;
 
     /**
      * 全节点名，用/隔开
      */
-    @TableField(value = "`tree_names`")
+    @TableField(value = "<%- databaseSplitChar %>tree_names<%- databaseSplitChar %>")
     @Comment("全节点名，用/隔开")
-    @Column(name = "`tree_names`", nullable = true, length = 1024)
+    @Column(name = "<%- databaseSplitChar %>tree_names<%- databaseSplitChar %>", nullable = true, length = 1024)
     private String treeNames;
 
     /**
      * 备注信息
      */
-    @TableField(value = "`remarks`")
+    @TableField(value = "<%- databaseSplitChar %>remarks<%- databaseSplitChar %>")
     @Comment("备注信息")
-    @Column(name = "`remarks`", nullable = true, length = 500)
+    @Column(name = "<%- databaseSplitChar %>remarks<%- databaseSplitChar %>", nullable = true, length = 500)
     private String remarks;
 
     /**
      * 创建人
      */
-    @TableField(value = "`created_by`", fill = FieldFill.INSERT)
+    @TableField(value = "<%- databaseSplitChar %>created_by<%- databaseSplitChar %>", fill = FieldFill.INSERT)
     @Comment("创建人")
-    @Column(name = "`created_by`", nullable = false, length = 64)
+    @Column(name = "<%- databaseSplitChar %>created_by<%- databaseSplitChar %>", nullable = false, length = 64)
     private String createdBy;
 
     /**
      * 创建时间
      */
     @Temporal(TemporalType.TIMESTAMP)
-    @TableField(value = "`created_date`", fill = FieldFill.INSERT)
+    @TableField(value = "<%- databaseSplitChar %>created_date<%- databaseSplitChar %>", fill = FieldFill.INSERT)
     @Comment("创建时间")
-    @Column(name = "`created_date`", nullable = false, length = 0)
+    @Column(name = "<%- databaseSplitChar %>created_date<%- databaseSplitChar %>", nullable = false, length = 0)
     private Date createdDate;
 
     /**
      * 最后更新人
      */
-    @TableField(value = "`last_modified_by`", fill = FieldFill.INSERT_UPDATE)
+    @TableField(value = "<%- databaseSplitChar %>last_modified_by<%- databaseSplitChar %>", fill = FieldFill.INSERT_UPDATE)
     @Comment("最后更新人")
-    @Column(name = "`last_modified_by`", nullable = false, length = 64)
+    @Column(name = "<%- databaseSplitChar %>last_modified_by<%- databaseSplitChar %>", nullable = false, length = 64)
     private String lastModifiedBy;
 
     /**
      * 最后更新时间
      */
     @Temporal(TemporalType.TIMESTAMP)
-    @TableField(value = "`last_modified_date`", fill = FieldFill.INSERT_UPDATE)
+    @TableField(value = "<%- databaseSplitChar %>last_modified_date<%- databaseSplitChar %>", fill = FieldFill.INSERT_UPDATE)
     @Comment("最后更新时间")
-    @Column(name = "`last_modified_date`", nullable = false, length = 0)
+    @Column(name = "<%- databaseSplitChar %>last_modified_date<%- databaseSplitChar %>", nullable = false, length = 0)
     private Date lastModifiedDate;
 
     public DictDataPO() {
