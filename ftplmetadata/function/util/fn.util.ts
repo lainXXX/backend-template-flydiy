@@ -1003,4 +1003,11 @@ export class FN {
         return null;
     };
 
+    static getDatabaseSplitChar = (databaseType: any) => {
+        if (databaseType === 'mysql') {
+            return '`';
+        } else {
+            return '\\\"';
+        }
+    };
 }
