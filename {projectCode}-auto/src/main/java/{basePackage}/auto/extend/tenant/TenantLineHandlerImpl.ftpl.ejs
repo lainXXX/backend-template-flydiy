@@ -1,3 +1,6 @@
+<%_
+const databaseSplitChar = fn.getDatabaseSplitChar();
+-%>
 package <%- basePackage %>;
 
 import cn.flydiy.cloud.common.utils.TenantContext;
@@ -145,6 +148,6 @@ public class TenantLineHandlerImpl implements TenantLineHandler {
 
     @Override
     public String getTenantIdColumn() {
-        return "`tenant_id`";
+        return "<%- databaseSplitChar %>tenant_id<%- databaseSplitChar %>";
     }
 }

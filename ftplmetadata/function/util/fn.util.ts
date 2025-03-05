@@ -1003,4 +1003,19 @@ export class FN {
         return null;
     };
 
+    /**
+     * 根据数据库类型，获取数据库分隔符
+     *      PostgreSQL、DM、Oracle 的查询时使用双引号："
+     *      MySQL、TiDB 时默认使用反引号：`
+     * @param databaseType
+     * @return 数据库分隔符
+     */
+    static getDatabaseSplitChar = (databaseType: any) => {
+        let dbType = util.toLowerCase(databaseType);
+        if (dbType === 'mysql' || dbType === 'tidb') {
+            return '`';
+        } else {
+            return '\\\"';
+        }
+    };
 }
