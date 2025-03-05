@@ -1,3 +1,6 @@
+<%_
+const databaseSplitChar = fn.getDatabaseSplitChar();
+-%>
 package <%- basePackage %>;
 
 import cn.flydiy.cloud.data.mybatis.pojo.po.BasePO;
@@ -31,86 +34,86 @@ public class AdvancedSearchPO extends BasePO<String> {
      * 主键id
      */
     @Id
-    @TableId(type = IdType.ASSIGN_UUID, value = "`id`")
+    @TableId(type = IdType.ASSIGN_UUID, value = "<%- databaseSplitChar %>id<%- databaseSplitChar %>")
     @Comment("主键")
-    @Column(name = "`id`", nullable = false, length = 32, scale = 0)
+    @Column(name = "<%- databaseSplitChar %>id<%- databaseSplitChar %>", nullable = false, length = 32, scale = 0)
     private String id;
 
     /**
      * 创建人
      */
     @CreatedBy
-    @TableField(value = "`created_by`", fill = FieldFill.INSERT)
+    @TableField(value = "<%- databaseSplitChar %>created_by<%- databaseSplitChar %>", fill = FieldFill.INSERT)
     @Comment("创建人")
-    @Column(name = "`created_by`", nullable = true, length = 64, scale = 0)
+    @Column(name = "<%- databaseSplitChar %>created_by<%- databaseSplitChar %>", nullable = true, length = 64, scale = 0)
     private String createdBy;
 
     /**
      * 创建时间
      */
     @CreatedDate
-    @TableField(value = "`created_date`", fill = FieldFill.INSERT)
+    @TableField(value = "<%- databaseSplitChar %>created_date<%- databaseSplitChar %>", fill = FieldFill.INSERT)
     @Temporal(TemporalType.TIMESTAMP)
     @Comment("创建时间")
-    @Column(name = "`created_date`", nullable = true, length = 0, scale = 0)
+    @Column(name = "<%- databaseSplitChar %>created_date<%- databaseSplitChar %>", nullable = true, length = 0, scale = 0)
     private Date createdDate;
 
     /**
      * 最后更新人
      */
     @LastModifiedBy
-    @TableField(value = "`last_modified_by`", fill = FieldFill.INSERT_UPDATE)
+    @TableField(value = "<%- databaseSplitChar %>last_modified_by<%- databaseSplitChar %>", fill = FieldFill.INSERT_UPDATE)
     @Comment("最后更新人")
-    @Column(name = "`last_modified_by`", nullable = true, length = 64, scale = 0)
+    @Column(name = "<%- databaseSplitChar %>last_modified_by<%- databaseSplitChar %>", nullable = true, length = 64, scale = 0)
     private String lastModifiedBy;
 
     /**
      * 最后更新时间
      */
     @LastModifiedDate
-    @TableField(value = "`last_modified_date`", fill = FieldFill.INSERT_UPDATE)
+    @TableField(value = "<%- databaseSplitChar %>last_modified_date<%- databaseSplitChar %>", fill = FieldFill.INSERT_UPDATE)
     @Temporal(TemporalType.TIMESTAMP)
     @Comment("最后更新时间")
-    @Column(name = "`last_modified_date`", nullable = true, length = 0, scale = 0)
+    @Column(name = "<%- databaseSplitChar %>last_modified_date<%- databaseSplitChar %>", nullable = true, length = 0, scale = 0)
     private Date lastModifiedDate;
 
     /**
      * 租户id
      */
-    @TableField(value = "`tenant_id`")
+    @TableField(value = "<%- databaseSplitChar %>tenant_id<%- databaseSplitChar %>")
     @Comment("租户id")
-    @Column(name = "`tenant_id`", nullable = true, length = 64, scale = 0)
+    @Column(name = "<%- databaseSplitChar %>tenant_id<%- databaseSplitChar %>", nullable = true, length = 64, scale = 0)
     private String tenantId;
 
     /**
      * 编码
      */
-    @TableField(value = "`code`")
+    @TableField(value = "<%- databaseSplitChar %>code<%- databaseSplitChar %>")
     @Comment("编码")
-    @Column(name = "`code`", nullable = true, length = 512, scale = 0)
+    @Column(name = "<%- databaseSplitChar %>code<%- databaseSplitChar %>", nullable = true, length = 512, scale = 0)
     private String code;
 
     /**
      * 名称
      */
-    @TableField(value = "`name`")
+    @TableField(value = "<%- databaseSplitChar %>name<%- databaseSplitChar %>")
     @Comment("名称")
-    @Column(name = "`name`", nullable = true, length = 255, scale = 0)
+    @Column(name = "<%- databaseSplitChar %>name<%- databaseSplitChar %>", nullable = true, length = 255, scale = 0)
     private String name;
 
     /**
      * 搜索条件
      */
     @Comment("搜索条件")
-    @Column(name = "`content`", columnDefinition = "json DEFAULT NULL")
+    @Column(name = "<%- databaseSplitChar %>content<%- databaseSplitChar %>", columnDefinition = "json DEFAULT NULL")
     private String content;
 
     /**
      * 用户账号
      */
-    @TableField(value = "`account`")
+    @TableField(value = "<%- databaseSplitChar %>account<%- databaseSplitChar %>")
     @Comment("用户账号")
-    @Column(name = "`account`", nullable = true, length = 255, scale = 0)
+    @Column(name = "<%- databaseSplitChar %>account<%- databaseSplitChar %>", nullable = true, length = 255, scale = 0)
     private String account;
 
     public AdvancedSearchPO() {
