@@ -404,8 +404,8 @@ export class FN {
      * @param field
      */
     static getColumn = (projectInfo, field: Model_Field_8_0) => {
-
-        let columnDefinition = '@Column(name = ' + '"`' + field.columnName + '`"';
+        let databaseSplitChar = FN.getDatabaseSplitChar(projectInfo.databaseType);
+        let columnDefinition = '@Column(name = ' + '"' + databaseSplitChar + field.columnName + databaseSplitChar + '"';
 
         // 页面没配置则默认为true
         if (field.isSys && field.nullable != undefined && field.nullable != null) {
