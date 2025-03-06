@@ -1,3 +1,6 @@
+<%_
+const databaseSplitChar = fn.getDatabaseSplitChar();
+-%>
 package <%- basePackage %>;
 
 import cn.flydiy.cloud.common.utils.TenantContext;
@@ -28,13 +31,98 @@ public class TenantLineHandlerImpl implements TenantLineHandler {
     @Value("#{'${mybatis-plus-ext.inner-interceptor.tenant.lowcode-line-handle.props.overriding-ignore-tables:}'.split(',')}")
     private List<String> overridingIgnoreTables;
 
-    <%_ if (projectInfo.templateCode !== 'server-runtime') { -%>
     private static final Set<String> DEFAULT_IGNORE_TABLES = CollUtil.newHashSet(
-        "t_dict_data", "t_dict_type"
+            <%_ if (projectInfo.isMonolithic) { -%>
+            "t_account_history",
+            "t_account",
+            "t_app",
+            "t_app_service_ref",
+            "t_category_openapi_ref",
+            "t_category",
+            "t_category_tree",
+            "t_config_definition",
+            "t_config",
+            "t_data_scope",
+            "t_dict_data",
+            "t_dict_type",
+            "t_employee",
+            "t_i18n",
+            "t_login_log",
+            "t_menu_page_ref",
+            "t_menu",
+            "t_menu_resource_ref",
+            "t_message_log",
+            "t_kafka_event",
+            "t_model_column",
+            "t_model_form_compute_rule",
+            "t_model_form_required_rule",
+            "t_model_form_submit_rule",
+            "t_model",
+            "t_model_sequence_rule",
+            "t_msg_center_receive_record",
+            "t_msg_center_send_record",
+            "t_notify_channel_config",
+            "t_open_ability",
+            "t_openapi_credential",
+            "t_openapi_credential_ref",
+            "t_open_app_grant_authority_ref",
+            "t_open_app",
+            "t_operate_log",
+            "t_org",
+            "t_page_action_api_ref",
+            "t_page_action",
+            "t_page_api_ref",
+            "t_page",
+            "t_permission_group_api_ref",
+            "t_permission_group_menu_ref",
+            "t_permission_group_page_action_ref",
+            "t_permission_group",
+            "t_platform_permission_group",
+            "t_platform_permission_group_resource_ref",
+            "t_platform_permission_group_user_ref",
+            "t_reliable_message",
+            "t_resource",
+            "t_role_common_org_scope",
+            "t_role_dept_org_scope",
+            "t_role_permission_group_ref",
+            "t_role",
+            "t_role_user_org_scope",
+            "t_service",
+            "t_social_config_app_ref",
+            "t_social_login_config",
+            "t_tenant_app_ref",
+            "t_tenant",
+            "t_tenant_sso_client_ref",
+            "t_third_sync_config",
+            "t_third_sync_employee",
+            "t_third_sync_log",
+            "t_third_sync_org",
+            "t_third_sync_org_temp",
+            "t_third_sync_user",
+            "t_user_app_ref",
+            "t_user_attribute_config",
+            "t_user_attribute",
+            "t_user_org_employment_ref",
+            "t_user_org_ref",
+            "t_user_org_scope",
+            "t_user",
+            "t_user_role_ref",
+            "t_workflow_model_template",
+            "t_workflow_model_template_ref",
+            "t_poi_excel_task",
+            "t_poi_reliable_message",
+            "t_file",
+            "t_oss",
+            "t_job_group",
+            "t_job_info",
+            "t_job_log",
+            "t_job_log_report",
+            "t_job_log_glue",
+            <%_ } -%>
+            "t_dict_data",
+            "t_dict_type"
     );
 
-    <%_ } -%>
-    @Override
     public Expression getTenantId() {
         // 从上下文取
         String tenantId = TenantContext.getTenantId();
@@ -46,7 +134,6 @@ public class TenantLineHandlerImpl implements TenantLineHandler {
 
     @Override
     public boolean ignoreTable(String tableName) {
-        <%_ if (projectInfo.templateCode !== 'server-runtime') { -%>
         Set<String> rs = CollUtil.newHashSet(DEFAULT_IGNORE_TABLES);
         if (CollUtil.isNotEmpty(extensionIgnoreTables) && StrUtil.isNotEmpty(extensionIgnoreTables.get(0))) {
             rs.addAll(extensionIgnoreTables);
@@ -57,13 +144,10 @@ public class TenantLineHandlerImpl implements TenantLineHandler {
         }
 
         return rs.contains(tableName);
-        <%_ } else { -%>
-        return false;
-        <%_ } -%>
     }
 
     @Override
     public String getTenantIdColumn() {
-        return "`tenant_id`";
+        return "<%- databaseSplitChar %>tenant_id<%- databaseSplitChar %>";
     }
 }

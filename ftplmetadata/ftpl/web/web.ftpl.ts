@@ -170,29 +170,29 @@ export class WebFtpl extends MainHandler {
                     basicControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.criteria.${className + "AdvanceExport"}Criteria;`);
                 }
 
-                if (skipControllers.indexOf('WORK_FLOW_APPROVAL') == -1) {
+                if (skipControllers.indexOf('WORK_FLOW_APPROVAL') == -1 && !projectInfo.isMonolithic) {
                     basicControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.form.basics.ApprovalForm;`);
                 }
-                if (skipControllers.indexOf('PROCESS_START') == -1) {
+                if (skipControllers.indexOf('PROCESS_START') == -1 && !projectInfo.isMonolithic) {
                     basicControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.form.basics.${className}ProcessStartForm;`);
                     basicControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.basics.${className}ProcessStartVO;`);
                 }
-                if (skipControllers.indexOf('PROCESS_TASK_HANDLE') == -1) {
+                if (skipControllers.indexOf('PROCESS_TASK_HANDLE') == -1 && !projectInfo.isMonolithic) {
                     basicControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.form.basics.${className}ProcessTaskHandleForm;`);
                 }
-                if (skipControllers.indexOf('PROCESS_TASKS') == -1) {
+                if (skipControllers.indexOf('PROCESS_TASKS') == -1 && !projectInfo.isMonolithic) {
                     basicControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.basics.${className}ProcessTasksVO;`);
                 }
-                if (skipControllers.indexOf('PROCESS_CHART') == -1) {
+                if (skipControllers.indexOf('PROCESS_CHART') == -1 && !projectInfo.isMonolithic) {
                     basicControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.basics.${className}ProcessChartVO;`);
                 }
-                if (skipControllers.indexOf('PROCESS_STATUS') == -1) {
+                if (skipControllers.indexOf('PROCESS_STATUS') == -1 && !projectInfo.isMonolithic) {
                     basicControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.basics.${className}ProcessStatusVO;`);
                 }
                 if (skipControllers.indexOf('UNIVERSAL_SELECTION') == -1) {
                     basicControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.basics.${className}UniversalSelectionQuery;`);
                 }
-                if (skipControllers.indexOf('PROCESS_PERMS') == -1) {
+                if (skipControllers.indexOf('PROCESS_PERMS') == -1 && !projectInfo.isMonolithic) {
                     basicControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.basics.${className}ProcessPermsVO;`);
                     basicControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.basics.${className}ProcessPermsQuery;`);
                 }
@@ -330,14 +330,16 @@ export class WebFtpl extends MainHandler {
                     }));
             }
         }
-        await fs.writeFile(`${autoSourceBasePath}/web/system/AiGCController.java`, await ejs.renderFtplEjs(
-            `/${autoEjsBasePath}/web/system/AiGCController.ftpl.ejs`,
-            {
-                projectInfo: projectInfo,
-                baseDependence: baseDependence,
-                basePackage: basePackage,
-                util: util,
-            }));
+        if (!projectInfo.isMonolithic) {
+            await fs.writeFile(`${autoSourceBasePath}/web/system/AiGCController.java`, await ejs.renderFtplEjs(
+                `/${autoEjsBasePath}/web/system/AiGCController.ftpl.ejs`,
+                {
+                    projectInfo: projectInfo,
+                    baseDependence: baseDependence,
+                    basePackage: basePackage,
+                    util: util,
+                }));
+        }
 
         if (apis !== null && apis.length !== 0) {
             // logicController
@@ -377,7 +379,6 @@ export class WebFtpl extends MainHandler {
                 const apiHasAdvanceQuery = api.apiDefinitions.filter(m => this.fn.isInputObjectForm(m.base.apiType) === 'advance_query').some(m => m.inputParams.length);
                 if (apiHasAdvanceQuery) {
                 }
-
 
                 let isGenerate = false;
                 let isGenerateApi = false;

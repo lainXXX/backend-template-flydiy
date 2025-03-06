@@ -67,7 +67,7 @@ import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import org.javers.core.diff.Change;
 import org.springframework.transaction.interceptor.TransactionAspectSupport;
-<%_ if (projectInfo.templateCode === 'server-runtime') { -%>
+<%_ if (projectInfo.templateCode === 'server-runtime' && !projectInfo.isMonolithic) { -%>
 import cn.flydiy.cloud.plugin.process.engine.support.feign.ProcessEngineFeignClient;
 <%_ } -%>
 <%_ if (projectInfo.modelVersionType == "1") { -%>
@@ -108,7 +108,7 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- pojoPOClass
 
         <%_ }) -%>
     <%_ } -%>
-<%_ if (projectInfo.templateCode === 'server-runtime') { -%>
+<%_ if (projectInfo.templateCode === 'server-runtime' && !projectInfo.isMonolithic) { -%>
     @Resource
     private ProcessEngineFeignClient processEngineFeignClient;
 
@@ -145,6 +145,7 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- pojoPOClass
     private AutoAddressRefMapper autoAddressRefMapper;
 
 <%_ } -%>
+<%_ if (!projectInfo.isMonolithic) { -%>
     @Resource
     private FlowCenterFeignClient flowCenterFeignClient;
 
@@ -153,6 +154,7 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- pojoPOClass
 
     private static final String FLOW_STATE_START = "PAUTH";
 
+<%_ } -%>
 <%_ if (projectInfo.modelVersionType == "1") { -%>
     @Resource
     private DataSourceTransactionManager dataSourceTransactionManager;
@@ -1043,7 +1045,7 @@ if (table.modelUniqueIndex) { -%>
                     return true;
                 }
             -%>
-                <%_ if (field.nullable && !field.isSys) { -%>
+                <%_ if (!field.nullable && !field.isSys) { -%>
         List<<%- importFormClassName %>> <%- util.uncapFirst(field.fieldName)%>NotNullCollect = forms.stream()
                 .filter(importExcelForm ->
                         ObjUtil.isEmpty(importExcelForm.get<%- util.capFirst(field.fieldName) %>())
@@ -2868,6 +2870,7 @@ if (table.modelUniqueIndex) { -%>
         return count;
     }
 
+    <%_ if (!projectInfo.isMonolithic) { -%>
     @Override
     @Transactional(rollbackFor = Exception.class)
     public <%- className %>ProcessStartVO processStart(<%- className %>ProcessStartForm form) {
@@ -3326,7 +3329,8 @@ if (table.modelUniqueIndex) { -%>
         return null;
     }
 
-    <%_ if (table.modelConfig && table.modelConfig.enableWorkflow) { -%>
+    <%_ } -%>
+    <%_ if (table.modelConfig && table.modelConfig.enableWorkflow && !projectInfo.isMonolithic) { -%>
     @Override
     @Transactional(rollbackFor = Exception.class)
     public ResponseInfo<<%- defaultObjectClassName %>> startFlow(<%- className %>DTO dto) {
