@@ -30,6 +30,12 @@ public class DataEncryptionProperties {
     @NestedConfigurationProperty
     private Rsa rsa = new Rsa();
 
+    /**
+    * Sm4加密配置
+    */
+    @NestedConfigurationProperty
+    private Sm4 sm4 = new Sm4();
+
     @Data
     public static class Aes {
 
@@ -65,4 +71,13 @@ public class DataEncryptionProperties {
 
     }
 
+    @Data
+    public static class Sm4 {
+
+        /**
+        * 多个版本的秘钥（K：版本 V：秘钥）
+        */
+        private TreeMap<String, String> keyMap = new TreeMap<>();
+
+    }
 }
