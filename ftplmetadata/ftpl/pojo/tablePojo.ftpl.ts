@@ -21,6 +21,7 @@ export class TablePojoFtpl extends MainHandler {
     fn: {
         getPrimaryKey: any,
         getColumn: any,
+        getDatabaseSplitChar: any,
     }
 
     init(MD: any) {
@@ -35,8 +36,8 @@ export class TablePojoFtpl extends MainHandler {
         this.fn = {
             getPrimaryKey: (className: any) => FN.getPrimaryKey(this.in.tables, className),
             getColumn: (field: Field_6_0) => FN.getColumn(MD.projectInfo, field),
+            getDatabaseSplitChar: ()  => FN.getDatabaseSplitChar(MD.projectInfo.databaseType),
         }
-
     }
 
     async action() {
@@ -96,6 +97,7 @@ export class TablePojoFtpl extends MainHandler {
                                 className: enumClassName,
                                 field: field,
                                 util: util,
+                                fn: this.fn
                             }));
                 }
             }

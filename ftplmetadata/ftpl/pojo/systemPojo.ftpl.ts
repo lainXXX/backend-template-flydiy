@@ -1,5 +1,7 @@
 import {ejs, fs, util} from '@flydiy/sandbox';
 import {MainHandler} from "../../handler.interface";
+import {FN} from "../../function/util/fn.util";
+import {Field_6_0} from "../../hook/entity/6.0/model-6.0";
 
 export function register() {
     return new SystemPojoFtpl();
@@ -16,6 +18,12 @@ export class SystemPojoFtpl extends MainHandler {
         basePackage: any,
     }
 
+    fn: {
+        getPrimaryKey: any,
+        getColumn: any,
+        getDatabaseSplitChar: any,
+    }
+
     init(MD: any) {
         this.in = {
             projectInfo: MD.projectInfo,
@@ -25,6 +33,11 @@ export class SystemPojoFtpl extends MainHandler {
             basePackage: MD.basePackage,
         }
 
+        this.fn = {
+            getPrimaryKey: (className: any) => FN.getPrimaryKey(this.in.tables, className),
+            getColumn: (field: Field_6_0) => FN.getColumn(MD.projectInfo, field),
+            getDatabaseSplitChar: ()  => FN.getDatabaseSplitChar(MD.projectInfo.databaseType),
+        }
     }
 
     async action() {
@@ -52,6 +65,7 @@ export class SystemPojoFtpl extends MainHandler {
                     baseDependence: baseDependence,
                     basePackage: basePackage,
                     util: util,
+                    fn: this.fn
                 }));
 
         // sequence rule
@@ -63,6 +77,7 @@ export class SystemPojoFtpl extends MainHandler {
                     baseDependence: baseDependence,
                     basePackage: basePackage,
                     util: util,
+                    fn: this.fn
                 }));
 
         // user multi
@@ -80,6 +95,7 @@ export class SystemPojoFtpl extends MainHandler {
                     fieldComment: "用户ID",
                     tableField: "user_id",
                     util: util,
+                    fn: this.fn
                 }));
 
         // dept multi
@@ -97,6 +113,7 @@ export class SystemPojoFtpl extends MainHandler {
                     fieldComment: "部门ID",
                     tableField: "dept_id",
                     util: util,
+                    fn: this.fn
                 }));
 
         // attachment field
@@ -107,7 +124,8 @@ export class SystemPojoFtpl extends MainHandler {
                     projectInfo: projectInfo,
                     baseDependence: baseDependence,
                     basePackage: basePackage,
-                    util: util
+                    util: util,
+                    fn: this.fn
                 }));
 
         if (projectInfo.isSyncDict) {
@@ -121,6 +139,7 @@ export class SystemPojoFtpl extends MainHandler {
                             baseDependence: baseDependence,
                             basePackage: basePackage,
                             util: util,
+                            fn: this.fn
                         }));
 
             // dict data
@@ -133,6 +152,7 @@ export class SystemPojoFtpl extends MainHandler {
                             baseDependence: baseDependence,
                             basePackage: basePackage,
                             util: util,
+                            fn: this.fn
                         }));
             }
         }
@@ -145,6 +165,7 @@ export class SystemPojoFtpl extends MainHandler {
                     baseDependence: baseDependence,
                     basePackage: basePackage,
                     util: util,
+                    fn: this.fn
                 }));
 
         if (projectInfo.templateCode === 'server-runtime') {
@@ -155,7 +176,8 @@ export class SystemPojoFtpl extends MainHandler {
                         projectInfo: projectInfo,
                         baseDependence: baseDependence,
                         basePackage: basePackage,
-                        util: util
+                        util: util,
+                        fn: this.fn
                     }));
 
             await fs.writeFile(`${autoSourceBasePath}/pojo/po/FlowTodoAssigneePO.java`,
@@ -165,7 +187,8 @@ export class SystemPojoFtpl extends MainHandler {
                         projectInfo: projectInfo,
                         baseDependence: baseDependence,
                         basePackage: basePackage,
-                        util: util
+                        util: util,
+                        fn: this.fn
                     }));
         }
 
@@ -179,7 +202,8 @@ export class SystemPojoFtpl extends MainHandler {
                     tables: tables,
                     baseDependence: baseDependence,
                     basePackage: basePackage,
-                    util: util
+                    util: util,
+                    fn: this.fn
                 }));
 
         await fs.writeFile(`${autoSourceApiBasePath}/pojo/vo/system/package-info.java`,
@@ -248,6 +272,7 @@ export class SystemPojoFtpl extends MainHandler {
                     baseDependence: baseDependence,
                     basePackage: basePackage,
                     util: util,
+                    fn: this.fn
                 }));
 
         await fs.writeFile(`${autoSourceApiBasePath}/pojo/query/system/FindSequenceQueryRule.java`,
@@ -258,6 +283,7 @@ export class SystemPojoFtpl extends MainHandler {
                     baseDependence: baseDependence,
                     basePackage: basePackage,
                     util: util,
+                    fn: this.fn
                 }));
 
         await fs.writeFile(`${autoSourceApiBasePath}/pojo/query/system/package-info.java`,
@@ -274,7 +300,8 @@ export class SystemPojoFtpl extends MainHandler {
                         tables: tables,
                         baseDependence: baseDependence,
                         basePackage: basePackage,
-                        util: util
+                        util: util,
+                        fn: this.fn
                     }));
         }
 
