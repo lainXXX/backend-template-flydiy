@@ -1,3 +1,6 @@
+<%_
+const databaseSplitChar = fn.getDatabaseSplitChar();
+-%>
 package <%- basePackage %>;
 
 import cn.flydiy.cloud.data.mybatis.pojo.po.BasePO;
@@ -28,50 +31,50 @@ public class AppOperateLogPO extends BasePO<Long> {
     * 主键id
     */
     @Id
-    @TableId(type = IdType.AUTO, value = "`id`")
+    @TableId(type = IdType.AUTO, value = "<%- databaseSplitChar %>id<%- databaseSplitChar %>")
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Comment("主键")
-    @Column(name = "`id`", nullable = false, precision = 19, scale = 0)
+    @Column(name = "<%- databaseSplitChar %>id<%- databaseSplitChar %>", nullable = false, precision = 19, scale = 0)
     private Long id;
 
     /**
     * 操作类型
     */
-    @TableField(value = "`operator_type`")
+    @TableField(value = "<%- databaseSplitChar %>operator_type<%- databaseSplitChar %>")
     @Comment("操作类型")
-    @Column(name = "`operator_type`", nullable = false, length = 20)
+    @Column(name = "<%- databaseSplitChar %>operator_type<%- databaseSplitChar %>", nullable = false, length = 20)
     private String operatorType;
 
     /**
     * 系统名称
     */
-    @TableField(value = "`system_name`")
+    @TableField(value = "<%- databaseSplitChar %>system_name<%- databaseSplitChar %>")
     @Comment("系统名称")
-    @Column(name = "`system_name`", nullable = false, length = 64)
+    @Column(name = "<%- databaseSplitChar %>system_name<%- databaseSplitChar %>", nullable = false, length = 64)
     private String systemName;
 
     /**
     * 业务
     */
-    @TableField(value = "`business`")
+    @TableField(value = "<%- databaseSplitChar %>business<%- databaseSplitChar %>")
     @Comment("业务")
-    @Column(name = "`business`", nullable = false, length = 64)
+    @Column(name = "<%- databaseSplitChar %>business<%- databaseSplitChar %>", nullable = false, length = 64)
     private String business;
 
     /**
     * 异常信息
     */
-    @TableField(value = "`error`")
+    @TableField(value = "<%- databaseSplitChar %>error<%- databaseSplitChar %>")
     @Comment("异常信息")
-    @Column(name = "`error`", nullable = true, length = 1000)
+    @Column(name = "<%- databaseSplitChar %>error<%- databaseSplitChar %>", nullable = true, length = 1000)
     private String error;
 
     /**
     * 操作人
     */
-    @TableField(value = "`created_by`", fill = FieldFill.INSERT)
+    @TableField(value = "<%- databaseSplitChar %>created_by<%- databaseSplitChar %>", fill = FieldFill.INSERT)
     @Comment("操作人")
-    @Column(name = "`created_by`", nullable = false, length = 64)
+    @Column(name = "<%- databaseSplitChar %>created_by<%- databaseSplitChar %>", nullable = false, length = 64)
     private String createdBy;
 
     /**
@@ -79,72 +82,72 @@ public class AppOperateLogPO extends BasePO<Long> {
     */
     @Temporal(TemporalType.TIMESTAMP)
     @Comment("操作时间")
-    @TableField(value = "`created_date`", fill = FieldFill.INSERT)
-    @Column(name = "`created_date`", nullable = false, length = 0)
+    @TableField(value = "<%- databaseSplitChar %>created_date<%- databaseSplitChar %>", fill = FieldFill.INSERT)
+    @Column(name = "<%- databaseSplitChar %>created_date<%- databaseSplitChar %>", nullable = false, length = 0)
     private Date createdDate;
 
     /**
     * 请求url
     */
-    @TableField(value = "`url`")
+    @TableField(value = "<%- databaseSplitChar %>url<%- databaseSplitChar %>")
     @Comment("请求url")
-    @Column(name = "`url`", nullable = false, length = 64)
+    @Column(name = "<%- databaseSplitChar %>url<%- databaseSplitChar %>", nullable = false, length = 64)
     private String url;
 
     /**
     * 参数json
     */
-    @TableField(value = "`param`")
+    @TableField(value = "<%- databaseSplitChar %>param<%- databaseSplitChar %>")
     @Comment("参数json")
-    @Column(name = "`param`", nullable = false, length = 1000)
+    @Column(name = "<%- databaseSplitChar %>param<%- databaseSplitChar %>", nullable = false, length = 1000)
     private String param;
 
     /**
     * 操作状态（1：成功，0：失败）
     */
-    @TableField(value = "`operator_status`")
+    @TableField(value = "<%- databaseSplitChar %>operator_status<%- databaseSplitChar %>")
     @Comment("操作状态（1：成功，0：失败）")
-    @Column(name = "`operator_status`", nullable = false, length = 1)
+    @Column(name = "<%- databaseSplitChar %>operator_status<%- databaseSplitChar %>", nullable = false, length = 1)
     private Integer operatorStatus;
 
     /**
     * api名称
     */
-    @TableField(value = "`api_name`")
+    @TableField(value = "<%- databaseSplitChar %>api_name<%- databaseSplitChar %>")
     @Comment("api名称")
-    @Column(name = "`api_name`", nullable = false, length = 64)
+    @Column(name = "<%- databaseSplitChar %>api_name<%- databaseSplitChar %>", nullable = false, length = 64)
     private String apiName;
 
     /**
     * 应用名称
     */
-    @TableField(value = "`application_name`")
+    @TableField(value = "<%- databaseSplitChar %>application_name<%- databaseSplitChar %>")
     @Comment("应用名称")
-    @Column(name = "`application_name`", nullable = false, length = 64)
+    @Column(name = "<%- databaseSplitChar %>application_name<%- databaseSplitChar %>", nullable = false, length = 64)
     private String applicationName;
 
     /**
     * 表名
     */
-    @TableField(value = "`table_name`")
+    @TableField(value = "<%- databaseSplitChar %>table_name<%- databaseSplitChar %>")
     @Comment("表名")
-    @Column(name = "`table_name`", nullable = false, length = 1000)
+    @Column(name = "<%- databaseSplitChar %>table_name<%- databaseSplitChar %>", nullable = false, length = 1000)
     private String tableName;
 
     /**
     * 租户id
     */
-    @TableField(value = "`tenant_id`")
+    @TableField(value = "<%- databaseSplitChar %>tenant_id<%- databaseSplitChar %>")
     @Comment("租户id")
-    @Column(name ="`tenant_id`", nullable = true, length = 64, scale = 0)
+    @Column(name ="<%- databaseSplitChar %>tenant_id<%- databaseSplitChar %>", nullable = true, length = 64, scale = 0)
     private String tenantId;
 
     /**
     * 日志
     */
-    @TableField(value = "`log`")
+    @TableField(value = "<%- databaseSplitChar %>log<%- databaseSplitChar %>")
     @Comment("日志")
-    @Column(name = "`log`", nullable = false, columnDefinition = "TEXT")
+    @Column(name = "<%- databaseSplitChar %>log<%- databaseSplitChar %>", nullable = false, columnDefinition = "TEXT")
     private String log;
 
     public AppOperateLogPO() {
