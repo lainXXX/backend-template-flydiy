@@ -1,0 +1,166 @@
+<%# 定义页面模版变量 -%>
+<%_ const basePackage = projectInfo.basePackage -%>
+package <%- basePackage %>.auto.common.mybatis.type.encrypt.securer;
+
+import cn.flydiy.cloud.data.mybatis.typehandler.base.encrypt.securer.Securer;
+import <%- basePackage %>.auto.common.properties.DataEncryptionProperties;
+import lombok.extern.slf4j.Slf4j;
+import org.bouncycastle.jce.provider.BouncyCastleProvider;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.context.properties.EnableConfigurationProperties;
+import org.springframework.stereotype.Component;
+
+import javax.crypto.Cipher;
+import javax.crypto.spec.GCMParameterSpec;
+import javax.crypto.spec.SecretKeySpec;
+import java.nio.charset.StandardCharsets;
+import java.security.Security;
+import java.util.Base64;
+import java.util.Map;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+
+
+/**
+* sm4数据加密器
+*
+* @author 飞速低代码平台
+*/
+@Slf4j
+@Component
+@EnableConfigurationProperties(DataEncryptionProperties.class)
+public class Sm4Securer implements Securer {
+    static {
+        // 添加Bouncy Castle provider
+        Security.addProvider(new BouncyCastleProvider());
+    }
+
+    /**
+    * 初始化向量
+    */
+    private static final String IV = "qwertyuiopas2356";
+
+    /**
+    * 加密算法
+    */
+    public static final String ALGORITHM = "SM4";
+
+    /**
+    * 加密工作模式：GCM
+    * 数据填充模式：PKCS5Padding
+    */
+    public static final String ALGORITHM_MODEL_GCM_PADDING = "SM4/GCM/NoPadding";
+
+    /**
+    * 随机数的长度
+    */
+    public static final int NONCE_LENGTH = 128;
+
+    /**
+    * 数据加密配置
+    */
+    @Autowired
+    private DataEncryptionProperties properties;
+
+    /**
+    * 加密版本匹配正则
+    */
+    private final Pattern pattern = Pattern.compile("\\{sm4:(v\\d+)\\}(.+)");
+
+    @Override
+    public String name() {
+        return "sm4";
+    }
+
+    @Override
+    public String encrypt(String rawText) {
+        if (properties.getSm4().getKeyMap() == null || properties.getSm4().getKeyMap().isEmpty()) {
+            log.warn("请配置数据SM4加密方式的秘钥, 配置键为lowcode.data-encryption.sm4.key-map");
+            throw new RuntimeException("请配置数据SM4加密方式的秘钥！");
+        }
+
+        // 最新的秘钥
+        Map.Entry<String, String> entry = properties.getSm4().getKeyMap().lastEntry();
+        String version = entry.getKey();
+        String key = entry.getValue();
+
+        try {
+            // 加密后的原密文
+            String cipherText = encryptWithGCM(rawText, key, IV);
+            // 最终存储格式为 {加密方式:版本}密文，例如：{sm4:v1}U2FsdGVkX1+vE+DmL69tN7UyOFvSiD+6KKaOiA1QEaw=
+            return String.format("{%s:%s}%s", name(), version, cipherText);
+        } catch (Exception e) {
+            log.error("数据SM4加密失败 ==> rawText: {}", rawText, e);
+            throw new RuntimeException("数据SM4加密失败！");
+        }
+    }
+
+    /**
+    * 使用SM4-GCM模式加密
+    *
+    * @param plainText 需要加密的内容
+    * @param key  密钥字节数组
+    * @param iv   初始化向量字节数组
+    * @return 加密之后的内容
+    * @throws Exception 加密过程中可能发生的异常
+    */
+    private String encryptWithGCM(String plainText,  String key, String iv) throws Exception {
+        byte[] keyBytes = key.getBytes();
+        byte[] ivBytes = iv.getBytes();
+        SecretKeySpec sm4Key = new SecretKeySpec(keyBytes, ALGORITHM);
+        GCMParameterSpec ivSpec = new GCMParameterSpec(NONCE_LENGTH, ivBytes);
+
+        Cipher cipher = Cipher.getInstance(ALGORITHM_MODEL_GCM_PADDING, "BC");
+        cipher.init(Cipher.ENCRYPT_MODE, sm4Key, ivSpec);
+        byte[] encryptedBytes = cipher.doFinal(plainText.getBytes(StandardCharsets.UTF_8));
+        return Base64.getEncoder().encodeToString(encryptedBytes);
+    }
+
+    @Override
+    public String decrypt(String cipherText) {
+        if (properties.getSm4().getKeyMap() == null || properties.getSm4().getKeyMap().isEmpty()) {
+            log.warn("请配置数据SM4加密方式的秘钥, 配置键为lowcode.data-encryption.sm4.key-map");
+            throw new RuntimeException("请配置数据SM4加密方式的秘钥！");
+        }
+
+        // 使用正则匹配
+        Matcher m = pattern.matcher(cipherText);
+        if (m.find()) {
+            try {
+                String version = m.group(1);
+                String extractedText = m.group(2);
+                String key = properties.getSm4().getKeyMap().get(version);
+                // 解密后的明文
+                return decryptWithGCM(extractedText, key, IV);
+            } catch (Exception e) {
+                log.error("数据SM4解密失败 ==> cipherText: {}", cipherText, e);
+                throw new RuntimeException("数据SM4解密失败！");
+            }
+        } else {
+            log.warn("未找到与之匹配的秘钥 ==> cipherText: {}", cipherText);
+            // 不解密
+            return cipherText;
+        }
+    }
+
+    /**
+    * 使用SM4-GCM模式解密
+    *
+    * @param cipherText 需要解密的内容
+    * @param key   密钥字节数组
+    * @param iv    初始化向量字节数据
+    * @return 解密之后内容
+    * @throws Exception 解密过程中可能发生的异常
+    */
+    private String decryptWithGCM(String cipherText, String key, String iv) throws Exception {
+        byte[] keyBytes = key.getBytes();
+        byte[] ivBytes = iv.getBytes();
+        SecretKeySpec sm4Key = new SecretKeySpec(keyBytes, ALGORITHM);
+        GCMParameterSpec ivSpec = new GCMParameterSpec(NONCE_LENGTH, ivBytes);
+
+        Cipher cipher = Cipher.getInstance(ALGORITHM_MODEL_GCM_PADDING, "BC");
+        cipher.init(Cipher.DECRYPT_MODE, sm4Key, ivSpec);
+        byte[] decryptedBytes = cipher.doFinal(Base64.getDecoder().decode(cipherText));
+        return new String(decryptedBytes, StandardCharsets.UTF_8);
+    }
+}
