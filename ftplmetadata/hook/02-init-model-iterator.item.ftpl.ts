@@ -262,7 +262,7 @@ export class InitModelIteratorItem extends MainIteratorItemHandler<Model_V2, any
                             }
 
                             // 递归构建子模型的关系
-                            if (depth < maxDepth) {
+                            if (depth < maxDepth && child.relationType === ModelFieldBizTypeEnum.RELATION_MS_MASTER) {
                                 const childModelFieldList: Model_Field_8_0[] = modelFieldRecord[child.id];
                                 if (childModelFieldList && childModelFieldList.length > 0) {
                                     parentModelCodeList.push(child.code);
@@ -274,9 +274,9 @@ export class InitModelIteratorItem extends MainIteratorItemHandler<Model_V2, any
                 }
                 // 将构建的子模型添加到子模型列表中
                 children.push(child);
-                // 将子模型列表设置到当前模型的子模型属性中
-                model.children = children;
             }
         }
+        // 将子模型列表设置到当前模型的子模型属性中
+        model.children = children;
     }
 }
