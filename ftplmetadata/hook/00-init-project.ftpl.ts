@@ -181,7 +181,7 @@ export class InitProject extends MainHandler {
         templateConfig.localRedisPort = properties.get("localRedisPort");
         templateConfig.redisPassword = properties.get("redisPassword");
         templateConfig.redisDatabase = properties.get("redisDatabase");
-        templateConfig.remoteStarterThirdArtifactId = properties.get("remoteStarterThirdArtifactId") === 'true';
+        templateConfig.remoteStarterThirdArtifactId = properties.get("remoteStarterThirdArtifactId");
         templateConfig.noneBasicController = properties.get("noneBasicController") === 'true';
 
         if (project.isMonolithic) {

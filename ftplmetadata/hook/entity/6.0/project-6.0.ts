@@ -101,7 +101,7 @@ export class TemplateConfig_6_0 {
     storageOssPrefix:string
     storageOssExpiryTime:string
     // 其他配置
-    remoteStarterThirdArtifactId: boolean;//是否集成第三方
+    remoteStarterThirdArtifactId: string;//第三方artifactId
 }
 
 export class SecurityConfig_6_0 {
