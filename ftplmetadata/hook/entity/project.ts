@@ -17,7 +17,7 @@ export class Project {
     workId: string;
     modelVersionType: string;
     isMonolithic: boolean;
-    isThird: number;
+    isThird: boolean;
 }
 
 //平台配置

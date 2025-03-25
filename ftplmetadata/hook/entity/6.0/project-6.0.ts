@@ -24,7 +24,7 @@ export class ProjectInfo_6_0 {
     parentFrameworkVersion: string;
     modelVersionType: string;
     isMonolithic: boolean; // 是否是单体
-    isThird: number; // 是否集成第三方
+    isThird: boolean; // 是否集成第三方
 }
 
 export type ComponentType = 'auto' | 'ext' | 'auto-api' | 'ext-api';
