@@ -3,8 +3,26 @@
 package <%- basePackage %>.auto.service.common;
 
 import cn.flydiy.cloud.base.data.service.BaseService;
+<%_ if (!projectInfo.isMonolithic) { -%>
+import cn.flydiy.cloud.base.response.data.PageData;
+import cn.flydiy.cloud.runtime.rpc.dict.req.query.GetDictByCodesQuery;
+import cn.flydiy.cloud.runtime.rpc.dict.req.query.ListDictDataByTypeCodeQuery;
+import cn.flydiy.cloud.runtime.rpc.dict.req.query.PlatformDictDataListQuery;
+import cn.flydiy.cloud.runtime.rpc.dict.req.query.PlatformSimpleListQuery;
+import cn.flydiy.cloud.runtime.rpc.dict.res.vo.DictDataListVO;
+import cn.flydiy.cloud.runtime.rpc.dict.res.vo.GetDictByCodesVO;
+import cn.flydiy.cloud.runtime.rpc.i18n.req.query.I18nDefinitionQuery;
+import cn.flydiy.cloud.runtime.rpc.i18n.req.query.I18nTranslListQuery;
+import cn.flydiy.cloud.runtime.rpc.i18n.res.vo.I18nDefinitionVO;
+import cn.flydiy.cloud.runtime.rpc.i18n.res.vo.I18nTranslVO;
+<%_ } -%>
 import com.flydiy.example.auto.pojo.query.common.CommonDataQuery;
 import com.flydiy.example.auto.pojo.vo.common.CommonDataVO;
+
+<%_ if (!projectInfo.isMonolithic) { -%>
+import java.util.List;
+import java.util.Map;
+<%_ } -%>
 
 /**
  * Service层接口定义
@@ -21,4 +39,69 @@ public interface CommonService extends BaseService {
      */
     CommonDataVO query(CommonDataQuery query);
 
+    <%_ if (!projectInfo.isMonolithic) { -%>
+    /**
+     * 查询字典数据
+     *
+     * @param query 查询参数
+     * @return 字典数据
+     */
+    List<DictDataListVO> getListData(PlatformDictDataListQuery query);
+
+    /**
+     * 查询字典数据
+     *
+     * @param query 查询参数
+     * @return 字典数据
+     */
+    PageData<DictDataListVO> getDictByCode(PlatformDictDataListQuery query);
+
+    /**
+     * 查询字典数据
+     *
+     * @param query 查询参数
+     * @return 字典数据
+     */
+    Map<String, Map<Object, String>> getSimpleList(PlatformSimpleListQuery query);
+
+    /**
+     * 根据字典code查字典数据
+     *
+     * @param query 查询条件
+     * @return 字典树列表
+     */
+    PageData<GetDictByCodesVO> getByCodes(GetDictByCodesQuery query);
+
+    /**
+     * 根据字典类型code查字典数据
+     *
+     * @param query 查询条件
+     * @return 字典树列表
+     */
+    List<GetDictByCodesVO> listByTypeCode(ListDictDataByTypeCodeQuery query);
+
+    /**
+     * 查询国际化数据
+     *
+     * @param query 查询参数
+     * @return 国际化数据
+     */
+    List<I18nDefinitionVO> getDefinition(I18nDefinitionQuery query);
+
+    /**
+     * 查询国际化翻译数据
+     *
+     * @param query 查询参数
+     * @return 国际化翻译数据
+     */
+    List<I18nTranslVO> translList(I18nTranslListQuery query);
+
+    /**
+     * 查询国际化翻译数据
+     *
+     * @param lang 查询参数
+     * @return 国际化翻译数据
+     */
+    String getLangs(String lang);
+    <%_ } -%>
 }

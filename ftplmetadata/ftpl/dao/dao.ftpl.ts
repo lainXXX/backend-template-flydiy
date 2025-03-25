@@ -89,27 +89,35 @@ export class DaoFtpl extends MainHandler {
                 util: util,
             }));
 
-        // 生成字典相关的Mapper
-        if (projectInfo.isSyncDict) {
-            if (projectInfo.templateCode !== 'server-runtime') {
-                await fs.writeFile(`${autoSourceBasePath}/dao/DictDataMapper.java`, await ejs.render(
-                    await fs.getFtplEjs(`/${autoEjsBasePath}/dao/DictDataMapper.ftpl.ejs`),
-                    {
-                        basePackage: basePackage,
-                        projectInfo: projectInfo,
-                        baseDependence: baseDependence,
-                        util: util,
-                    }));
+        if (projectInfo.templateCode === 'server-runtime' && !projectInfo.isMonolithic) {
+            // 生成字典相关的Mapper
+            await fs.writeFile(`${autoSourceBasePath}/dao/DictDataMapper.java`, await ejs.render(
+                await fs.getFtplEjs(`/${autoEjsBasePath}/dao/DictDataMapper.ftpl.ejs`),
+                {
+                    basePackage: basePackage,
+                    projectInfo: projectInfo,
+                    baseDependence: baseDependence,
+                    util: util,
+                }));
 
-                await fs.writeFile(`${autoSourceBasePath}/dao/DictTypeMapper.java`, await ejs.render(
-                    await fs.getFtplEjs(`/${autoEjsBasePath}/dao/DictTypeMapper.ftpl.ejs`),
-                    {
-                        basePackage: basePackage,
-                        projectInfo: projectInfo,
-                        baseDependence: baseDependence,
-                        util: util,
-                    }));
-            }
+            await fs.writeFile(`${autoSourceBasePath}/dao/DictTypeMapper.java`, await ejs.render(
+                await fs.getFtplEjs(`/${autoEjsBasePath}/dao/DictTypeMapper.ftpl.ejs`),
+                {
+                    basePackage: basePackage,
+                    projectInfo: projectInfo,
+                    baseDependence: baseDependence,
+                    util: util,
+                }));
+
+            // 生成国际化配置的Mapper
+            await fs.writeFile(`${autoSourceBasePath}/dao/I18nMapper.java`, await ejs.render(
+                await fs.getFtplEjs(`/${autoEjsBasePath}/dao/I18nMapper.ftpl.ejs`),
+                {
+                    basePackage: basePackage,
+                    projectInfo: projectInfo,
+                    baseDependence: baseDependence,
+                    util: util,
+                }));
         }
 
         // 生成用户多选的Mapper
@@ -177,6 +185,7 @@ export class DaoFtpl extends MainHandler {
                 multiField: "StringValue",
                 util: util,
             }));
+
     }
 
 }

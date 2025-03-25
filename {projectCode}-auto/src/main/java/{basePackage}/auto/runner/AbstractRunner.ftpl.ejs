@@ -1,0 +1,63 @@
+package <%- basePackage %>;
+
+import cn.flydiy.cloud.common.utils.RequestContext;
+import com.google.common.util.concurrent.*;
+
+import java.util.concurrent.Callable;
+import java.util.concurrent.Executors;
+
+/**
+ * 启动项执行器（抽象）
+ *
+ * @author 飞速低代码平台
+ */
+public abstract class AbstractRunner {
+
+    /**
+     * 这里使用带监听可缓存复用的线程池
+     */
+    protected static final ListeningExecutorService executorService = MoreExecutors.listeningDecorator(Executors.newCachedThreadPool());
+
+    /**
+     * 单线程-顺序执行连接池
+     */
+    protected static final ListeningExecutorService singleExecutorService = MoreExecutors.listeningDecorator(Executors.newSingleThreadExecutor());
+
+    /**
+     * 提交执行
+     *
+     * @param callable 线程
+     */
+    public void submit(Callable<Void> callable) {
+        ListenableFuture<Void> listenableFuture = executorService.submit(callable);
+        addCallback(listenableFuture, executorService);
+    }
+
+    /**
+     * 顺序提交执行 有序
+     *
+     * @param callable 线程
+     */
+    public void orderSubmit(Callable<Void> callable) {
+        ListenableFuture<Void> listenableFuture = singleExecutorService.submit(callable);
+        addCallback(listenableFuture, singleExecutorService);
+    }
+
+    private void addCallback(ListenableFuture<Void> listenableFuture, ListeningExecutorService executorService) {
+        // 回调函数在ListenableFuture实例执行的线程将上执行FutureCallback操作，即任务将在调用者的线程上运行
+        Futures.addCallback(listenableFuture, new FutureCallback<Void>() {
+            @Override
+            public void onSuccess(Void result) {
+                // 统一清除上下文
+                RequestContext.removeContext();
+            }
+
+            @Override
+            public void onFailure(Throwable t) {
+                // 统一清除上下文
+                RequestContext.removeContext();
+            }
+        }, executorService);
+    }
+
+}

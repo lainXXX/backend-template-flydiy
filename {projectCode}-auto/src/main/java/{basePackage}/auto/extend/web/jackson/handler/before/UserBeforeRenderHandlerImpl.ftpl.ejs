@@ -8,9 +8,15 @@ import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.map.MapUtil;
 import cn.hutool.core.util.StrUtil;
 import cn.hutool.extra.spring.SpringUtil;
+<%_ if (projectInfo.isThird) { -%>
+import cn.flydiy.cloud.runtime.api.adapter.third.ThirdOrgEmpUserAdapterEndpoint;
+import cn.flydiy.cloud.runtime.rpc.user.req.query.PlatformSelectEmpUserFindByUserIdQuery;
+import cn.flydiy.cloud.runtime.rpc.user.res.vo.EmpUserGetOneVO;
+<%_ } else { -%>
 <%_ userBeforeHandlerImports.forEach(userBeforeHandlerImport => { -%>
 <%- userBeforeHandlerImport %>
 <%_ }) -%>
+<%_ }  -%>
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 
@@ -49,7 +55,11 @@ public class UserBeforeRenderHandlerImpl implements BeforeRenderHandler {
             return;
         }
 
+        <%_ if (projectInfo.isThird) { -%>
+        ThirdOrgEmpUserAdapterEndpoint thirdOrgEmpUserAdapterEndpoint = SpringUtil.getBean(ThirdOrgEmpUserAdapterEndpoint.class);
+        <%_ } else { -%>
         RuntimeOrgApi runtimeOrgApi = SpringUtil.getBean(RuntimeOrgApi.class);
+        <%_ } -%>
 
         // 人员多选
         PlatformSelectEmpUserFindByUserIdQuery query = new PlatformSelectEmpUserFindByUserIdQuery();
@@ -58,7 +68,11 @@ public class UserBeforeRenderHandlerImpl implements BeforeRenderHandler {
         ResponseInfo<List<EmpUserGetOneVO>> responseInfo;
 
         try {
+            <%_ if (projectInfo.isThird) { -%>
+            responseInfo = thirdOrgEmpUserAdapterEndpoint.selectEmpByUserId(tenantId, query);
+            <%_ } else { -%>
             responseInfo = runtimeOrgApi.getEmpByIds(tenantId, query);
+            <%_ } -%>
         } catch (Exception e) {
             log.error(e.getMessage());
             return;

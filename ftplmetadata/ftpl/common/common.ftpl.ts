@@ -52,6 +52,7 @@ export class CommonFtpl extends MainHandler {
             {
                 basePackage: basePackage,
                 commonDataImports: commonDataImports,
+                projectInfo: projectInfo,
             }));
 
         // 公共数据 service
@@ -66,12 +67,20 @@ export class CommonFtpl extends MainHandler {
         let commonServiceImplImports: string[] = [];
         let runtimeExcelHandlerImports: string[] = [];
         runtimeExcelHandlerImports.push(`import ${projectInfo.basePackage}.auto.api.system.RuntimeDictApi;`);
+        if (!projectInfo.isMonolithic) {
+            commonServiceImplImports.push(`import ${projectInfo.basePackage}.auto.dao.DictDataMapper;`);
+            commonServiceImplImports.push(`import ${projectInfo.basePackage}.auto.dao.DictTypeMapper;`);
+            commonServiceImplImports.push(`import ${projectInfo.basePackage}.auto.dao.I18nMapper;`);
+            commonServiceImplImports.push(`import ${projectInfo.basePackage}.auto.pojo.po.DictDataPO;`);
+            commonServiceImplImports.push(`import ${projectInfo.basePackage}.auto.pojo.po.DictTypePO;`);
+            commonServiceImplImports.push(`import ${projectInfo.basePackage}.auto.pojo.po.I18nPO;`);
+        }
+        commonServiceImplImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.common.CommonDataQuery;`);
         commonServiceImplImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.system.DataScopeQuery;`);
-        commonServiceImplImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.common.CommonDataVO;`);
         commonServiceImplImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.system.DictsQuery;`);
+        commonServiceImplImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.common.CommonDataVO;`);
         commonServiceImplImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.system.DataScopeVO;`);
         commonServiceImplImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.system.DictVO;`);
-        commonServiceImplImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.common.CommonDataQuery;`);
         commonServiceImplImports.push(`import ${projectInfo.basePackage}.auto.service.common.CommonService;`);
         await fs.writeFile(`${autoSourceBasePath}/service/common/impl/CommonServiceImpl.java`, await ejs.renderFtplEjs(
             `/${autoEjsBasePath}/service/common/impl/CommonServiceImpl.ftpl.ejs`,
