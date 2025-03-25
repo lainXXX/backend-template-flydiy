@@ -1,0 +1,106 @@
+package <%- basePackage %>;
+
+import cn.flydiy.cloud.base.context.User;
+import cn.flydiy.cloud.base.lock.DistributedLockTemplate;
+import cn.flydiy.cloud.common.utils.SecurityUtils;
+import cn.hutool.core.io.FileUtil;
+import cn.hutool.core.io.resource.ResourceUtil;
+import cn.hutool.core.util.CharsetUtil;
+import cn.hutool.json.JSONArray;
+import cn.hutool.json.JSONObject;
+import cn.hutool.json.JSONUtil;
+import com.baomidou.mybatisplus.core.toolkit.Wrappers;
+import com.flydiy.example.auto.dao.I18nMapper;
+import com.flydiy.example.auto.pojo.po.I18nPO;
+import lombok.RequiredArgsConstructor;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.context.event.ApplicationReadyEvent;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.context.event.EventListener;
+import org.springframework.core.annotation.Order;
+import org.springframework.jdbc.datasource.DataSourceTransactionManager;
+import org.springframework.transaction.TransactionDefinition;
+import org.springframework.transaction.TransactionStatus;
+
+import java.util.ArrayList;
+import java.util.List;
+
+@Configuration
+@RequiredArgsConstructor(onConstructor = @__(@Autowired))
+public class SystemI18nInitializer extends AbstractRunner {
+    private static final Logger logger = LoggerFactory.getLogger(SystemI18nInitializer.class);
+    private static final String I18N_JSON_PATH = "metadata/I18n.json";
+
+    // 依赖注入
+    private final DistributedLockTemplate lockTemplate;
+
+    private final I18nMapper ii8nMapper;
+
+    private final DataSourceTransactionManager dataSourceTransactionManager;
+    private final TransactionDefinition transactionDefinition;
+
+    @Order(80)
+    @EventListener(ApplicationReadyEvent.class)
+    public void initSystemConfig() {
+
+        SecurityUtils.setLoginUser(User.ROBOT);
+
+        // 获取锁占用时间10秒，等待20秒
+        lockTemplate.execute("RUNTIME-SYSTEM-DO-APP-I18N", 20000, 10000, () -> {
+            logger.info("==================开始初始化I18n数据=====================");
+            // 读取JSON文件
+            String json = FileUtil.readString(ResourceUtil.getResource(I18N_JSON_PATH), CharsetUtil.CHARSET_UTF_8);
+            JSONArray jsonArray = JSONUtil.parseArray(json);
+            if (!jsonArray.isEmpty()) {
+                // 开启事务
+                TransactionStatus menuDeleteSaveTransactionStatus = dataSourceTransactionManager.getTransaction(transactionDefinition);
+                List<I18nPO> i18nPOS = new ArrayList<>();
+                initI18n(jsonArray, i18nPOS);
+                try {
+                    // 全删全增
+                    ii8nMapper.delete(Wrappers.<I18nPO>lambdaQuery());
+                    for (I18nPO i18nPO : i18nPOS) {
+                        ii8nMapper.insert(i18nPO);
+                    }
+                    // 提交事务
+                    dataSourceTransactionManager.commit(menuDeleteSaveTransactionStatus);
+                    logger.info("初始化I18n数据成功！！！");
+                } catch (Exception e) {
+                    logger.error("初始化I18n数据失败！！！");
+                    logger.error(e.getMessage(), e);
+                    // 事务回滚
+                    dataSourceTransactionManager.rollback(menuDeleteSaveTransactionStatus);
+                }
+            }
+            return null;
+        }, () -> null);
+
+    }
+
+    /**
+     * json转I18n
+     *
+     * @param jsonArray
+     * @param i18nPOS
+     */
+    private void initI18n(JSONArray jsonArray, List<I18nPO> i18nPOS) {
+        for (Object o : jsonArray) {
+            JSONObject jsonObject = (JSONObject) o;
+            I18nPO i18nPO = new I18nPO();
+            i18nPO.setId(jsonObject.getStr("id"));
+            i18nPO.setType(jsonObject.getStr("type"));
+            i18nPO.setWorkId(jsonObject.getStr("workId"));
+            i18nPO.setServiceCode(jsonObject.getStr("projectCode"));
+            i18nPO.setLang(jsonObject.getStr("lang"));
+            i18nPO.setSort(jsonObject.getInt("sort"));
+            i18nPO.setLangName(jsonObject.getStr("langName"));
+            i18nPO.setTranslKey(jsonObject.getStr("translkey"));
+            i18nPO.setTranslValue(jsonObject.getStr("translvalue"));
+            i18nPO.setSource("CUSTOM");
+            i18nPOS.add(i18nPO);
+        }
+    }
+
+}

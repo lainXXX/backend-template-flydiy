@@ -67,6 +67,7 @@ export class JacksonHandlerFtpl extends MainHandler {
                     basePackage: basePackage,
                     auditorRefHandlerImports: auditorRefHandlerImports,
                     util: util,
+                    projectInfo: projectInfo,
                 }));
         }
 
@@ -88,6 +89,7 @@ export class JacksonHandlerFtpl extends MainHandler {
                     basePackage: basePackage,
                     enumRefHandlerImports: enumRefHandlerImports,
                     util: util,
+                    projectInfo: projectInfo,
                 }));
 
             // 生成字典渲染引用处理器所需导包
@@ -104,6 +106,7 @@ export class JacksonHandlerFtpl extends MainHandler {
                     appCode: appCode,
                     dictRefHandlerImports: dictRefHandlerImports,
                     util: util,
+                    projectInfo: projectInfo,
                 }));
 
             // 生成人员多选渲染引用处理器所需导包
@@ -120,6 +123,7 @@ export class JacksonHandlerFtpl extends MainHandler {
                     basePackage: basePackage,
                     empRefHandlerImports: empRefHandlerImports,
                     util: util,
+                    projectInfo: projectInfo,
                 }));
 
             // 组织（部门）多选渲染引用处理器所需导包
@@ -136,6 +140,7 @@ export class JacksonHandlerFtpl extends MainHandler {
                     basePackage: basePackage,
                     orgRefHandlerImports: orgRefHandlerImports,
                     util: util,
+                    projectInfo: projectInfo,
                 }));
 
             // 生成引用渲染引用处理器实现类
@@ -181,6 +186,7 @@ export class JacksonHandlerFtpl extends MainHandler {
                 basePackage: basePackage,
                 orgBeforeHandlerImports: orgBeforeHandlerImports,
                 util: util,
+                projectInfo: projectInfo,
             }));
 
         // 生成人员多选渲染前置处理器实现所需导包
@@ -197,6 +203,7 @@ export class JacksonHandlerFtpl extends MainHandler {
                 basePackage: basePackage,
                 userBeforeHandlerImports: userBeforeHandlerImports,
                 util: util,
+                projectInfo: projectInfo,
             }));
 
         basePackage = projectInfo.basePackage + ".auto.extend";

@@ -74,7 +74,8 @@ export class ExcelHandlerFtpl extends MainHandler {
                         appCode: appCode,
                         runtimeExcelHandlerImports: runtimeExcelHandlerImports,
                         util: util,
-                        fn: this.fn
+                        fn: this.fn,
+                        projectInfo: projectInfo,
                     }));
 
             } else {
