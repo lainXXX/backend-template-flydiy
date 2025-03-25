@@ -83,6 +83,7 @@ export class QueryRunnerFtpl extends DatabaseMetadataHandler {
             "type, " +
             "code, " +
             "name, " +
+            "description, " +
             "data_type AS dataType, " +
             "parent_id AS parentId, " +
             "is_sys AS isSys " +
@@ -108,6 +109,7 @@ export class QueryRunnerFtpl extends DatabaseMetadataHandler {
             "dict_type_id AS dictTypeId, " +
             "code, " +
             "name, " +
+            "description, " +
             "parent_id AS parentId, " +
             "tree_sort AS treeSort, " +
             "is_sys AS isSys " +
