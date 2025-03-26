@@ -12,7 +12,7 @@ import cn.flydiy.cloud.runtime.mda.bean.ModelField;
 import cn.flydiy.cloud.runtime.mda.bean.ModelRule;
 import cn.flydiy.cloud.runtime.mda.bean.Model;
 import cn.flydiy.cloud.runtime.mda.share.MdaStore;
-<%_ if (!projectInfo.isMonolithic) { -%>
+<%_ if (projectInfo.isThird) { -%>
 import cn.flydiy.cloud.base.response.data.PageData;
 import cn.flydiy.cloud.runtime.rpc.common.constants.CodeConstant;
 import cn.flydiy.cloud.runtime.rpc.common.enums.*;
@@ -84,7 +84,7 @@ public class CommonServiceImpl extends BaseServiceImpl implements CommonService 
     @Autowired
     private MdaStore mdaStore;
 
-    <%_ if (!projectInfo.isMonolithic) { -%>
+    <%_ if (projectInfo.isThird) { -%>
     @Autowired
     private DictTypeMapper dictTypeMapper;
 
@@ -127,7 +127,7 @@ public class CommonServiceImpl extends BaseServiceImpl implements CommonService 
         List<CommonDataVO.Dict> dicts = new ArrayList<>();
         if (CollUtil.isNotEmpty(dictCodes)) {
 
-            <%_ if (!projectInfo.isMonolithic) { -%>
+            <%_ if (projectInfo.isThird) { -%>
             // 查询字典列表
             dicts = getDictMeta(dictCodes);
             <%_ } else { -%>
@@ -238,7 +238,7 @@ public class CommonServiceImpl extends BaseServiceImpl implements CommonService 
         return null;
     }
 
-    <%_ if (!projectInfo.isMonolithic) { -%>
+    <%_ if (projectInfo.isThird) { -%>
     @Override
     public List<DictDataListVO> getListData(PlatformDictDataListQuery query) {
         List<DictDataListVO> dictDataListVOS = new ArrayList<>();

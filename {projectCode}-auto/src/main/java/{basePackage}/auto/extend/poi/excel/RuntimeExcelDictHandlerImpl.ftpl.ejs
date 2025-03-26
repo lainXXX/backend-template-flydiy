@@ -2,7 +2,7 @@ package <%- basePackage %>;
 
 import cn.flydiy.cloud.base.response.ResponseInfo;
 import cn.flydiy.cloud.core.utils.SpringContext;
-<%_ if (!projectInfo.isMonolithic) { -%>
+<%_ if (projectInfo.isThird) { -%>
 import cn.flydiy.cloud.runtime.rpc.dict.req.query.ListDictDataByTypeCodeQuery;
 import cn.flydiy.cloud.runtime.rpc.dict.res.vo.GetDictByCodesVO;
 import com.flydiy.example.auto.service.common.CommonService;
@@ -166,7 +166,7 @@ public class ExcelDictHandlerImpl implements IExcelDictHandler {
         ListDictDataByTypeCodeQuery query = new ListDictDataByTypeCodeQuery();
         query.setAppCode("<%- appCode %>");
         query.setTypeCode(dictCode);
-        <%_ if (!projectInfo.isMonolithic) { -%>
+        <%_ if (projectInfo.isThird) { -%>
         CommonService commonService = SpringContext.getBean(CommonService.class);
 
         List<GetDictByCodesVO> dataList = commonService.listByTypeCode(query);

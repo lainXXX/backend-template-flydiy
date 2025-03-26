@@ -6,7 +6,7 @@ import cn.flydiy.cloud.core.utils.SpringContext;
 import cn.flydiy.cloud.web.jackson.RenderToRefHandler;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.map.MapUtil;
-<%_ if (!projectInfo.isMonolithic) { -%>
+<%_ if (projectInfo.isThird) { -%>
 import cn.flydiy.cloud.runtime.rpc.dict.req.query.GetDictByCodesQuery;
 import cn.flydiy.cloud.runtime.rpc.dict.res.vo.GetDictByCodesVO;
 import com.flydiy.example.auto.service.common.CommonService;
@@ -53,7 +53,7 @@ public class DictRenderToRefHandlerImpl implements RenderToRefHandler {
         GetDictByCodesQuery query = new GetDictByCodesQuery();
         query.setAppCode("<%- appCode %>");
         query.setDataCodes(dictCodes);
-        <%_ if (!projectInfo.isMonolithic) { -%>
+        <%_ if (projectInfo.isThird) { -%>
         CommonService commonService = SpringContext.getBean(CommonService.class);
 
         // 调用运行态接口

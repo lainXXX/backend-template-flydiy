@@ -35,7 +35,7 @@ export class DaoFtpl extends MainHandler {
         const autoSourceBasePath = `${this.in.projectCode}-auto/src/main/java/${this.in.basePackage}/auto`;
 
         let basePackage = projectInfo.basePackage + ".auto.runner";
-        if (projectInfo.templateCode === 'server-runtime' && !projectInfo.isMonolithic) {
+        if (projectInfo.isThird) {
             // 生成AbstractRunner
             await fs.writeFile(`${autoSourceBasePath}/runner/AbstractRunner.java`, await ejs.render(
                 await fs.getFtplEjs(`/${autoEjsBasePath}/runner/AbstractRunner.ftpl.ejs`),
