@@ -67,7 +67,7 @@ export class CommonFtpl extends MainHandler {
         let commonServiceImplImports: string[] = [];
         let runtimeExcelHandlerImports: string[] = [];
         runtimeExcelHandlerImports.push(`import ${projectInfo.basePackage}.auto.api.system.RuntimeDictApi;`);
-        if (!projectInfo.isMonolithic) {
+        if (projectInfo.isThird) {
             commonServiceImplImports.push(`import ${projectInfo.basePackage}.auto.dao.DictDataMapper;`);
             commonServiceImplImports.push(`import ${projectInfo.basePackage}.auto.dao.DictTypeMapper;`);
             commonServiceImplImports.push(`import ${projectInfo.basePackage}.auto.dao.I18nMapper;`);
