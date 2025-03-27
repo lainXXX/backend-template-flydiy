@@ -3,7 +3,10 @@ package <%- basePackage %>;
 import cn.flydiy.cloud.base.response.ResponseInfo;
 <%_ if (projectInfo.isThird) { -%>
 import cn.flydiy.cloud.common.utils.TenantContext;
+import cn.flydiy.cloud.common.utils.RequestContext;
+import cn.flydiy.cloud.runtime.api.adapter.local.LocalOrgEmpUserAdapterEndpoint;
 import cn.flydiy.cloud.runtime.api.adapter.third.ThirdOrgEmpUserAdapterEndpoint;
+import cn.flydiy.cloud.runtime.rpc.common.constants.SsoConstant;
 import cn.flydiy.cloud.runtime.rpc.org.req.query.OrgInnerListQuery;
 import cn.flydiy.cloud.runtime.rpc.org.res.dto.OrgInnerListDTO;
 import cn.flydiy.cloud.runtime.rpc.user.req.form.EmpUserInnerSaveForm;
@@ -14,6 +17,7 @@ import cn.flydiy.cloud.runtime.rpc.user.res.dto.EmpUserInnerGetByIdDTO;
 import cn.flydiy.cloud.runtime.rpc.user.res.dto.EmpUserInnerGetListByUsernameDTO;
 import cn.flydiy.cloud.runtime.rpc.user.res.dto.EmpUserInnerListDTO;
 import cn.hutool.core.bean.BeanUtil;
+import cn.hutool.core.util.StrUtil;
 import com.flydiy.example.auto.pojo.form.system.EmpUserSaveForm;
 import com.flydiy.example.auto.pojo.form.system.EmpUserUpdateForm;
 import com.flydiy.example.auto.pojo.query.system.EmpByUserNamesQuery;
@@ -33,6 +37,9 @@ import cn.flydiy.cloud.common.utils.TenantContext;
 <%_ }  -%>
 import org.springframework.stereotype.Service;
 
+<%_ if (projectInfo.isThird) { -%>
+import javax.servlet.http.HttpServletRequest;
+<%_ } -%>
 import javax.annotation.Resource;
 import java.util.ArrayList;
 import java.util.List;
@@ -50,12 +57,24 @@ public class RemoteUserApiServiceImpl implements RemoteUserApiService {
     @Autowired
     private ThirdOrgEmpUserAdapterEndpoint thirdOrgEmpUserAdapterEndpoint;
 
+    @Lazy
+    @Autowired
+    private LocalOrgEmpUserAdapterEndpoint localOrgEmpUserAdapterEndpoint;
+
     @Override
     public String saveEmpUser(EmpUserSaveForm form) {
         try {
             String tenantId = TenantContext.getTenantId();
             EmpUserInnerSaveForm empUserInnerSaveForm = BeanUtil.copyProperties(form, EmpUserInnerSaveForm.class);
-            ResponseInfo<String> responseInfo = thirdOrgEmpUserAdapterEndpoint.saveEmpUserInner(tenantId, empUserInnerSaveForm);
+            ResponseInfo<String> responseInfo;
+            HttpServletRequest request = RequestContext.getContext().getRequest();
+            String centerService = request.getHeader(SsoConstant.HEADER_X_FLY_CENTER_SERVICE);
+            // 如果中心化服务为第三方
+            if (StrUtil.equals(centerService, SsoConstant.THIRD_PARTY_FLAG)) {
+                responseInfo = thirdOrgEmpUserAdapterEndpoint.saveEmpUserInner(tenantId, empUserInnerSaveForm);
+            } else {
+                responseInfo = localOrgEmpUserAdapterEndpoint.saveEmpUserInner(tenantId, empUserInnerSaveForm);
+            }
             return responseInfo.getData();
         } catch (Exception ex) {
             throw new RuntimeException("创建用户出错，请检查！" + ex.getMessage());
@@ -67,7 +86,15 @@ public class RemoteUserApiServiceImpl implements RemoteUserApiService {
         try {
             String tenantId = TenantContext.getTenantId();
             EmpUserInnerUpdateForm empUserInnerUpdateForm = BeanUtil.copyProperties(form, EmpUserInnerUpdateForm.class);
-            ResponseInfo<Boolean> responseInfo = thirdOrgEmpUserAdapterEndpoint.updateEmpUserInner(tenantId, empUserInnerUpdateForm);
+            ResponseInfo<Boolean> responseInfo;
+            HttpServletRequest request = RequestContext.getContext().getRequest();
+            String centerService = request.getHeader(SsoConstant.HEADER_X_FLY_CENTER_SERVICE);
+            // 如果中心化服务为第三方
+            if (StrUtil.equals(centerService, SsoConstant.THIRD_PARTY_FLAG)) {
+                responseInfo = thirdOrgEmpUserAdapterEndpoint.updateEmpUserInner(tenantId, empUserInnerUpdateForm);
+            } else {
+                responseInfo = localOrgEmpUserAdapterEndpoint.updateEmpUserInner(tenantId, empUserInnerUpdateForm);
+            }
             return responseInfo.getData();
         } catch (Exception ex) {
             throw new RuntimeException("更新用户出错，请检查！" + ex.getMessage());
@@ -78,7 +105,15 @@ public class RemoteUserApiServiceImpl implements RemoteUserApiService {
     public Boolean empUserExists(String userId) {
         try {
             String tenantId = TenantContext.getTenantId();
-            ResponseInfo<Boolean> responseInfo = thirdOrgEmpUserAdapterEndpoint.empUserInnerExists(tenantId, userId);
+            ResponseInfo<Boolean> responseInfo;
+            HttpServletRequest request = RequestContext.getContext().getRequest();
+            String centerService = request.getHeader(SsoConstant.HEADER_X_FLY_CENTER_SERVICE);
+            // 如果中心化服务为第三方
+            if (StrUtil.equals(centerService, SsoConstant.THIRD_PARTY_FLAG)) {
+                responseInfo = thirdOrgEmpUserAdapterEndpoint.empUserInnerExists(tenantId, userId);
+            } else {
+                responseInfo = localOrgEmpUserAdapterEndpoint.empUserInnerExists(tenantId, userId);
+            }
             return responseInfo.getData();
         } catch (Exception ex) {
             throw new RuntimeException("获取该用户是否存在出错，请检查！" + ex.getMessage());
@@ -89,7 +124,15 @@ public class RemoteUserApiServiceImpl implements RemoteUserApiService {
     public EmpUserGetByIdVO getEmpUserById(String userId) {
         try {
             String tenantId = TenantContext.getTenantId();
-            ResponseInfo<EmpUserInnerGetByIdDTO> responseInfo = thirdOrgEmpUserAdapterEndpoint.getEmpUserInnerById(tenantId, userId);
+            ResponseInfo<EmpUserInnerGetByIdDTO> responseInfo;
+            HttpServletRequest request = RequestContext.getContext().getRequest();
+            String centerService = request.getHeader(SsoConstant.HEADER_X_FLY_CENTER_SERVICE);
+            // 如果中心化服务为第三方
+            if (StrUtil.equals(centerService, SsoConstant.THIRD_PARTY_FLAG)) {
+                responseInfo = thirdOrgEmpUserAdapterEndpoint.getEmpUserInnerById(tenantId, userId);
+            } else {
+                responseInfo = localOrgEmpUserAdapterEndpoint.getEmpUserInnerById(tenantId, userId);
+            }
             EmpUserGetByIdVO result = new EmpUserGetByIdVO();
             if (responseInfo.getData() != null) {
                 result = BeanUtil.copyProperties(responseInfo.getData(), EmpUserGetByIdVO.class);
@@ -105,7 +148,15 @@ public class RemoteUserApiServiceImpl implements RemoteUserApiService {
     public String getLoginEmpUserId() {
         try {
             String tenantId = TenantContext.getTenantId();
-            ResponseInfo<String> responseInfo = thirdOrgEmpUserAdapterEndpoint.getLoginEmpUserIdInner(tenantId);
+            ResponseInfo<String> responseInfo;
+            HttpServletRequest request = RequestContext.getContext().getRequest();
+            String centerService = request.getHeader(SsoConstant.HEADER_X_FLY_CENTER_SERVICE);
+            // 如果中心化服务为第三方
+            if (StrUtil.equals(centerService, SsoConstant.THIRD_PARTY_FLAG)) {
+                responseInfo = thirdOrgEmpUserAdapterEndpoint.getLoginEmpUserIdInner(tenantId);
+            } else {
+                responseInfo = localOrgEmpUserAdapterEndpoint.getLoginEmpUserIdInner(tenantId);
+            }
             return responseInfo.getData();
         } catch (Exception ex) {
             throw new RuntimeException("获取当前登录用户的用户ID出错，请检查！" + ex.getMessage());
@@ -116,7 +167,15 @@ public class RemoteUserApiServiceImpl implements RemoteUserApiService {
     public Boolean disableEmpUser(String userId) {
         try {
             String tenantId = TenantContext.getTenantId();
-            ResponseInfo<Boolean> responseInfo = thirdOrgEmpUserAdapterEndpoint.disableEmpUserInner(tenantId, userId);
+            ResponseInfo<Boolean> responseInfo;
+            HttpServletRequest request = RequestContext.getContext().getRequest();
+            String centerService = request.getHeader(SsoConstant.HEADER_X_FLY_CENTER_SERVICE);
+            // 如果中心化服务为第三方
+            if (StrUtil.equals(centerService, SsoConstant.THIRD_PARTY_FLAG)) {
+                responseInfo = thirdOrgEmpUserAdapterEndpoint.disableEmpUserInner(tenantId, userId);
+            } else {
+                responseInfo = localOrgEmpUserAdapterEndpoint.disableEmpUserInner(tenantId, userId);
+            }
             return responseInfo.getData();
         } catch (Exception ex) {
             throw new RuntimeException("根据用户ID锁定用户出错，请检查！" + ex.getMessage());
@@ -127,7 +186,15 @@ public class RemoteUserApiServiceImpl implements RemoteUserApiService {
     public Boolean enableEmpUser(String userId) {
         try {
             String tenantId = TenantContext.getTenantId();
-            ResponseInfo<Boolean> responseInfo = thirdOrgEmpUserAdapterEndpoint.enableEmpUserInner(tenantId, userId);
+            ResponseInfo<Boolean> responseInfo;
+            HttpServletRequest request = RequestContext.getContext().getRequest();
+            String centerService = request.getHeader(SsoConstant.HEADER_X_FLY_CENTER_SERVICE);
+            // 如果中心化服务为第三方
+            if (StrUtil.equals(centerService, SsoConstant.THIRD_PARTY_FLAG)) {
+                responseInfo = thirdOrgEmpUserAdapterEndpoint.enableEmpUserInner(tenantId, userId);
+            } else {
+                responseInfo = localOrgEmpUserAdapterEndpoint.enableEmpUserInner(tenantId, userId);
+            }
             return responseInfo.getData();
         } catch (Exception ex) {
             throw new RuntimeException("解除用户的锁定状态出错，请检查！" + ex.getMessage());
@@ -138,7 +205,15 @@ public class RemoteUserApiServiceImpl implements RemoteUserApiService {
     public String getEmpUserStatus(String userId) {
         try {
             String tenantId = TenantContext.getTenantId();
-            ResponseInfo<String> responseInfo = thirdOrgEmpUserAdapterEndpoint.getEmpUserInnerStatus(tenantId, userId);
+            ResponseInfo<String> responseInfo;
+            HttpServletRequest request = RequestContext.getContext().getRequest();
+            String centerService = request.getHeader(SsoConstant.HEADER_X_FLY_CENTER_SERVICE);
+            // 如果中心化服务为第三方
+            if (StrUtil.equals(centerService, SsoConstant.THIRD_PARTY_FLAG)) {
+                responseInfo = thirdOrgEmpUserAdapterEndpoint.getEmpUserInnerStatus(tenantId, userId);
+            } else {
+                responseInfo = localOrgEmpUserAdapterEndpoint.getEmpUserInnerStatus(tenantId, userId);
+            }
             return responseInfo.getData();
         } catch (Exception ex) {
             throw new RuntimeException("获取用户的锁定状态出错，请检查！" + ex.getMessage());
@@ -150,7 +225,15 @@ public class RemoteUserApiServiceImpl implements RemoteUserApiService {
         try {
             String tenantId = TenantContext.getTenantId();
             EmpUserInnerListQuery empUserInnerListQuery = BeanUtil.copyProperties(query, EmpUserInnerListQuery.class);
-            ResponseInfo<List<EmpUserInnerListDTO>> responseInfo = thirdOrgEmpUserAdapterEndpoint.getEmpUserInnerList(tenantId, empUserInnerListQuery);
+            ResponseInfo<List<EmpUserInnerListDTO>> responseInfo;
+            HttpServletRequest request = RequestContext.getContext().getRequest();
+            String centerService = request.getHeader(SsoConstant.HEADER_X_FLY_CENTER_SERVICE);
+            // 如果中心化服务为第三方
+            if (StrUtil.equals(centerService, SsoConstant.THIRD_PARTY_FLAG)) {
+                responseInfo = thirdOrgEmpUserAdapterEndpoint.getEmpUserInnerList(tenantId, empUserInnerListQuery);
+            } else {
+                responseInfo = localOrgEmpUserAdapterEndpoint.getEmpUserInnerList(tenantId, empUserInnerListQuery);
+            }
             List<EmpUserListVO> result = new ArrayList<>();
             if (responseInfo.getData() != null) {
                 result = BeanUtil.copyToList(responseInfo.getData(), EmpUserListVO.class);
@@ -166,7 +249,15 @@ public class RemoteUserApiServiceImpl implements RemoteUserApiService {
         try {
             String tenantId = TenantContext.getTenantId();
             EmpUserInnerGetListByUsernameQuery empUserInnerGetListByUsernameQuery = BeanUtil.copyProperties(query, EmpUserInnerGetListByUsernameQuery.class);
-            ResponseInfo<List<EmpUserInnerGetListByUsernameDTO>> responseInfo = thirdOrgEmpUserAdapterEndpoint.getInnerListByUsernames(tenantId, empUserInnerGetListByUsernameQuery);
+            ResponseInfo<List<EmpUserInnerGetListByUsernameDTO>> responseInfo;
+            HttpServletRequest request = RequestContext.getContext().getRequest();
+            String centerService = request.getHeader(SsoConstant.HEADER_X_FLY_CENTER_SERVICE);
+            // 如果中心化服务为第三方
+            if (StrUtil.equals(centerService, SsoConstant.THIRD_PARTY_FLAG)) {
+                responseInfo = thirdOrgEmpUserAdapterEndpoint.getInnerListByUsernames(tenantId, empUserInnerGetListByUsernameQuery);
+            } else {
+                responseInfo = localOrgEmpUserAdapterEndpoint.getInnerListByUsernames(tenantId, empUserInnerGetListByUsernameQuery);
+            }
             List<EmpUserListVO> result = new ArrayList<>();
             if (responseInfo.getData() != null) {
                 result = BeanUtil.copyToList(responseInfo.getData(), EmpUserListVO.class);
@@ -182,7 +273,15 @@ public class RemoteUserApiServiceImpl implements RemoteUserApiService {
         try {
             String tenantId = TenantContext.getTenantId();
             OrgInnerListQuery orgInnerListQuery = BeanUtil.copyProperties(query, OrgInnerListQuery.class);
-            ResponseInfo<List<OrgInnerListDTO>> responseInfo = thirdOrgEmpUserAdapterEndpoint.getOrgInnerList(tenantId, orgInnerListQuery);
+            ResponseInfo<List<OrgInnerListDTO>> responseInfo;
+            HttpServletRequest request = RequestContext.getContext().getRequest();
+            String centerService = request.getHeader(SsoConstant.HEADER_X_FLY_CENTER_SERVICE);
+            // 如果中心化服务为第三方
+            if (StrUtil.equals(centerService, SsoConstant.THIRD_PARTY_FLAG)) {
+                responseInfo = thirdOrgEmpUserAdapterEndpoint.getOrgInnerList(tenantId, orgInnerListQuery);
+            } else {
+                responseInfo = localOrgEmpUserAdapterEndpoint.getOrgInnerList(tenantId, orgInnerListQuery);
+            }
             List<OrgListVO> result = new ArrayList<>();
             if (responseInfo.getData() != null) {
                 result = BeanUtil.copyToList(responseInfo.getData(), OrgListVO.class);
@@ -197,7 +296,15 @@ public class RemoteUserApiServiceImpl implements RemoteUserApiService {
     public EmpUserGetByIdVO getEmpUserDirectLeaderByUserId(String userId) {
         try {
             String tenantId = TenantContext.getTenantId();
-            ResponseInfo<EmpUserInnerGetByIdDTO> responseInfo = thirdOrgEmpUserAdapterEndpoint.getEmpUserInnerDirectLeaderByUserId(tenantId, userId);
+            ResponseInfo<EmpUserInnerGetByIdDTO> responseInfo;
+            HttpServletRequest request = RequestContext.getContext().getRequest();
+            String centerService = request.getHeader(SsoConstant.HEADER_X_FLY_CENTER_SERVICE);
+            // 如果中心化服务为第三方
+            if (StrUtil.equals(centerService, SsoConstant.THIRD_PARTY_FLAG)) {
+                responseInfo = thirdOrgEmpUserAdapterEndpoint.getEmpUserInnerDirectLeaderByUserId(tenantId, userId);
+            } else {
+                responseInfo = localOrgEmpUserAdapterEndpoint.getEmpUserInnerDirectLeaderByUserId(tenantId, userId);
+            }
             EmpUserGetByIdVO result = new EmpUserGetByIdVO();
             if (responseInfo.getData() != null) {
                 result = BeanUtil.copyProperties(responseInfo.getData(), EmpUserGetByIdVO.class);
