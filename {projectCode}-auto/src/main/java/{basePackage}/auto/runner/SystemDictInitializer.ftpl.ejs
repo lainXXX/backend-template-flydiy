@@ -3,9 +3,11 @@ package <%- basePackage %>;
 import cn.flydiy.cloud.base.context.User;
 import cn.flydiy.cloud.base.lock.DistributedLockTemplate;
 import cn.flydiy.cloud.common.utils.SecurityUtils;
+import cn.flydiy.cloud.runtime.rpc.common.constants.CodeConstant;
 import cn.hutool.core.io.FileUtil;
 import cn.hutool.core.io.resource.ResourceUtil;
 import cn.hutool.core.util.CharsetUtil;
+import cn.hutool.core.util.StrUtil;
 import cn.hutool.json.JSONArray;
 import cn.hutool.json.JSONObject;
 import cn.hutool.json.JSONUtil;
@@ -131,6 +133,11 @@ public class SystemDictInitializer extends AbstractRunner {
         for (Object o : jsonArray) {
             JSONObject jsonObject = (JSONObject) o;
             DictDataPO dictDataPO = new DictDataPO();
+            tring parentId = jsonObject.getStr("parentId");
+            // 跳过根节点
+            if (StrUtil.equals(parentId, CodeConstant.ROOT_ID)) {
+                continue;
+            }
             dictDataPO.setId(jsonObject.getStr("id"));
             dictDataPO.setWorkId(jsonObject.getStr("workId"));
             dictDataPO.setDictTypeId(jsonObject.getStr("dictTypeId"));
@@ -154,6 +161,10 @@ public class SystemDictInitializer extends AbstractRunner {
         for (Object o : jsonArray) {
             JSONObject jsonObject = (JSONObject) o;
             DictTypePO dictTypePO = new DictTypePO();
+            String type = jsonObject.getStr("type");
+            if (!StrUtil.equals(type, "DICT_TYPE")) {
+                continue;
+            }
             dictTypePO.setId(jsonObject.getStr("id"));
             dictTypePO.setWorkId(jsonObject.getStr("workId"));
             dictTypePO.setType(jsonObject.getStr("type"));
