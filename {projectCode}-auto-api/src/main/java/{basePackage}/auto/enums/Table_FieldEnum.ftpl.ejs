@@ -66,6 +66,21 @@ public enum <%- className %> implements <%- interfaceType %>, IEnum {
         return null;
     }
 
+    /**
+    * 根据编码获取枚举
+    *
+    * @param code 枚举编码
+    * @return 枚举
+    */
+    public static <%- className %> getEnumByCode(String code) {
+        for (<%- className %> value : <%- className %>.values()) {
+            if (StrUtil.equals(code, value.getCode())) {
+                return value;
+            }
+        }
+        return null;
+    }
+
     @Override
     public String enumName() {
         return "<%- option.name %>";
