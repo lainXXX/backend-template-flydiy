@@ -24,6 +24,7 @@ export class ProjectInfo_6_0 {
     parentFrameworkVersion: string;
     modelVersionType: string;
     isMonolithic: boolean; // 是否是单体
+    isThird: boolean; // 是否集成第三方
 }
 
 export type ComponentType = 'auto' | 'ext' | 'auto-api' | 'ext-api';
@@ -99,6 +100,8 @@ export class TemplateConfig_6_0 {
     storageOssInternalEndPoint:string
     storageOssPrefix:string
     storageOssExpiryTime:string
+    // 其他配置
+    remoteStarterThirdArtifactId: string;//第三方artifactId
 }
 
 export class SecurityConfig_6_0 {

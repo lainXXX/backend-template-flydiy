@@ -6,9 +6,15 @@ import cn.flydiy.cloud.core.utils.SpringContext;
 import cn.flydiy.cloud.web.jackson.RenderToRefHandler;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.map.MapUtil;
+<%_ if (projectInfo.isThird) { -%>
+import cn.flydiy.cloud.runtime.rpc.dict.req.query.GetDictByCodesQuery;
+import cn.flydiy.cloud.runtime.rpc.dict.res.vo.GetDictByCodesVO;
+import com.flydiy.example.auto.service.common.CommonService;
+<%_ } else { -%>
 <%_ dictRefHandlerImports.forEach(dictRefHandlerImport => { -%>
 <%- dictRefHandlerImport %>
 <%_ }) -%>
+<%_ } -%>
 import org.springframework.stereotype.Component;
 
 import java.util.ArrayList;
@@ -47,11 +53,19 @@ public class DictRenderToRefHandlerImpl implements RenderToRefHandler {
         GetDictByCodesQuery query = new GetDictByCodesQuery();
         query.setAppCode("<%- appCode %>");
         query.setDataCodes(dictCodes);
+        <%_ if (projectInfo.isThird) { -%>
+        CommonService commonService = SpringContext.getBean(CommonService.class);
+
+        // 调用运行态接口
+        PageData<GetDictByCodesVO> data = commonService.getByCodes(query);
+        <%_ } else { -%>
         RuntimeDictApi runtimeDictApi = SpringContext.getBean(RuntimeDictApi.class);
 
         // 调用运行态接口
         ResponseInfo<PageData<GetDictByCodesVO>> responseInfo = runtimeDictApi.getByCodes(query);
         PageData<GetDictByCodesVO> data = responseInfo.getData();
+        <%_ } -%>
+
         List<GetDictByCodesVO> dataRows = data.getRows();
         if (CollUtil.isNotEmpty(dataRows)) {
             // 根据typeId分组

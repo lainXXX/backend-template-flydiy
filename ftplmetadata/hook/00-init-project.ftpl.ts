@@ -109,6 +109,7 @@ export class InitProject extends MainHandler {
         projectInfo.frameworkVersion = project.frameworkVersion;
         projectInfo.parentFrameworkVersion = project.parentFrameworkVersion;
         projectInfo.modelVersionType = project.modelVersionType;
+        projectInfo.isThird = project.isThird
 
         const baseDependence = new BaseDependence_6_0();
         baseDependence.shaId = project.sha;
@@ -180,6 +181,7 @@ export class InitProject extends MainHandler {
         templateConfig.localRedisPort = properties.get("localRedisPort");
         templateConfig.redisPassword = properties.get("redisPassword");
         templateConfig.redisDatabase = properties.get("redisDatabase");
+        templateConfig.remoteStarterThirdArtifactId = properties.get("remoteStarterThirdArtifactId");
         templateConfig.noneBasicController = properties.get("noneBasicController") === 'true';
 
         if (project.isMonolithic) {

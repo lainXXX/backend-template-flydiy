@@ -1,0 +1,180 @@
+package <%- basePackage %>;
+
+import cn.flydiy.cloud.base.context.User;
+import cn.flydiy.cloud.base.lock.DistributedLockTemplate;
+import cn.flydiy.cloud.common.utils.SecurityUtils;
+import cn.flydiy.cloud.runtime.rpc.common.constants.CodeConstant;
+import cn.hutool.core.io.FileUtil;
+import cn.hutool.core.io.resource.ResourceUtil;
+import cn.hutool.core.util.CharsetUtil;
+import cn.hutool.core.util.StrUtil;
+import cn.hutool.json.JSONArray;
+import cn.hutool.json.JSONObject;
+import cn.hutool.json.JSONUtil;
+import com.baomidou.mybatisplus.core.toolkit.Wrappers;
+import com.flydiy.example.auto.dao.DictDataMapper;
+import com.flydiy.example.auto.dao.DictTypeMapper;
+import com.flydiy.example.auto.pojo.po.DictDataPO;
+import com.flydiy.example.auto.pojo.po.DictTypePO;
+import lombok.RequiredArgsConstructor;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.context.event.ApplicationReadyEvent;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.context.event.EventListener;
+import org.springframework.core.annotation.Order;
+import org.springframework.jdbc.datasource.DataSourceTransactionManager;
+import org.springframework.transaction.TransactionDefinition;
+import org.springframework.transaction.TransactionStatus;
+
+import java.util.ArrayList;
+import java.util.List;
+
+@Configuration
+@RequiredArgsConstructor(onConstructor = @__(@Autowired))
+public class SystemDictInitializer extends AbstractRunner {
+    private static final Logger logger = LoggerFactory.getLogger(SystemDictInitializer.class);
+    private static final String DICT_TYPE_JSON_PATH = "metadata/DictType.json";
+    private static final String DICT_DATA_JSON_PATH = "metadata/DictData.json";
+
+    // 依赖注入
+    private final DistributedLockTemplate lockTemplate;
+
+    private final DictTypeMapper dictTypeMapper;
+
+    private final DictDataMapper dictDataMapper;
+
+    private final DataSourceTransactionManager dataSourceTransactionManager;
+    private final TransactionDefinition transactionDefinition;
+
+    @Order(80)
+    @EventListener(ApplicationReadyEvent.class)
+    public void initSystemConfig() {
+
+        submit(() -> {
+            SecurityUtils.setLoginUser(User.ROBOT);
+
+            // 获取锁占用时间10秒，等待20秒
+            lockTemplate.execute("RUNTIME-SYSTEM-DO-APP-DICT-TYPE", 20000, 10000, () -> {
+                logger.info("==================开始初始化DictType数据=====================");
+                // 读取JSON文件
+                String json = FileUtil.readString(ResourceUtil.getResource(DICT_TYPE_JSON_PATH), CharsetUtil.CHARSET_UTF_8);
+                JSONArray jsonArray = JSONUtil.parseArray(json);
+                if (!jsonArray.isEmpty()) {
+                    // 开启事务
+                    TransactionStatus menuDeleteSaveTransactionStatus = dataSourceTransactionManager.getTransaction(transactionDefinition);
+                    List<DictTypePO> dictTypePOS = new ArrayList<>();
+                    initDictType(jsonArray, dictTypePOS);
+                    try {
+                        // 全删全增
+                        dictTypeMapper.delete(Wrappers.<DictTypePO>lambdaQuery());
+                        for (DictTypePO dictTypePO : dictTypePOS) {
+                            dictTypeMapper.insert(dictTypePO);
+                        }
+                        // 提交事务
+                        dataSourceTransactionManager.commit(menuDeleteSaveTransactionStatus);
+                        logger.info("初始化DictType数据成功！！！");
+                    } catch (Exception e) {
+                        logger.error("初始化DictType数据失败！！！");
+                        logger.error(e.getMessage(), e);
+                        // 事务回滚
+                        dataSourceTransactionManager.rollback(menuDeleteSaveTransactionStatus);
+                    }
+                }
+                return null;
+            }, () -> null);
+            return null;
+        });
+
+        orderSubmit(() -> {
+            SecurityUtils.setLoginUser(User.ROBOT);
+
+            // 获取锁占用时间10秒，等待20秒
+            lockTemplate.execute("RUNTIME-SYSTEM-DO-APP-DICT-DATA", 20000, 10000, () -> {
+                logger.info("==================开始初始化DictData数据=====================");
+                // 读取JSON文件
+                String json = FileUtil.readString(ResourceUtil.getResource(DICT_DATA_JSON_PATH), CharsetUtil.CHARSET_UTF_8);
+                JSONArray jsonArray = JSONUtil.parseArray(json);
+                if (!jsonArray.isEmpty()) {
+                    // 开启事务
+                    TransactionStatus menuDeleteSaveTransactionStatus = dataSourceTransactionManager.getTransaction(transactionDefinition);
+                    List<DictDataPO> dictDataPOS = new ArrayList<>();
+                    initDictData(jsonArray, dictDataPOS);
+                    try {
+                        // 全删全增
+                        dictDataMapper.delete(Wrappers.<DictDataPO>lambdaQuery());
+                        for (DictDataPO dictDataPO : dictDataPOS) {
+                            dictDataMapper.insert(dictDataPO);
+                        }
+                        // 提交事务
+                        dataSourceTransactionManager.commit(menuDeleteSaveTransactionStatus);
+                        logger.info("初始化DictData数据成功！！！");
+                    } catch (Exception e) {
+                        logger.error("初始化DictData数据失败！！！");
+                        logger.error(e.getMessage(), e);
+                        // 事务回滚
+                        dataSourceTransactionManager.rollback(menuDeleteSaveTransactionStatus);
+                    }
+                }
+                return null;
+            }, () -> null);
+            return null;
+        });
+    }
+
+    /**
+     * json转DictDataPO
+     *
+     * @param jsonArray
+     * @param dictDataPOS
+     */
+    private void initDictData(JSONArray jsonArray, List<DictDataPO> dictDataPOS) {
+        for (Object o : jsonArray) {
+            JSONObject jsonObject = (JSONObject) o;
+            DictDataPO dictDataPO = new DictDataPO();
+            String parentId = jsonObject.getStr("parentId");
+            // 跳过根节点
+            if (StrUtil.equals(parentId, CodeConstant.ROOT_ID)) {
+                continue;
+            }
+            dictDataPO.setId(jsonObject.getStr("id"));
+            dictDataPO.setWorkId(jsonObject.getStr("workId"));
+            dictDataPO.setDictTypeId(jsonObject.getStr("dictTypeId"));
+            dictDataPO.setCode(jsonObject.getStr("code"));
+            dictDataPO.setName(jsonObject.getStr("name"));
+            dictDataPO.setParentId(jsonObject.getStr("parentId"));
+            dictDataPO.setTreeSort(jsonObject.getInt("treeSort"));
+            dictDataPO.setIsSys(jsonObject.getStr("isSys"));
+            dictDataPO.setIsDeleted("0");
+            dictDataPOS.add(dictDataPO);
+        }
+    }
+
+    /**
+     * json转DictType
+     *
+     * @param jsonArray
+     * @param dictTypePOS
+     */
+    private void initDictType(JSONArray jsonArray, List<DictTypePO> dictTypePOS) {
+        for (Object o : jsonArray) {
+            JSONObject jsonObject = (JSONObject) o;
+            DictTypePO dictTypePO = new DictTypePO();
+            String type = jsonObject.getStr("type");
+            if (!StrUtil.equals(type, "DICT_TYPE")) {
+                continue;
+            }
+            dictTypePO.setId(jsonObject.getStr("id"));
+            dictTypePO.setWorkId(jsonObject.getStr("workId"));
+            dictTypePO.setType(jsonObject.getStr("type"));
+            dictTypePO.setCode(jsonObject.getStr("code"));
+            dictTypePO.setName(jsonObject.getStr("name"));
+            dictTypePO.setDataType(jsonObject.getStr("dataType"));
+            dictTypePO.setParentId(jsonObject.getStr("parentId"));
+            dictTypePO.setIsSys(jsonObject.getStr("isSys"));
+            dictTypePO.setIsDeleted("0");
+            dictTypePOS.add(dictTypePO);
+        }
+    }
+}

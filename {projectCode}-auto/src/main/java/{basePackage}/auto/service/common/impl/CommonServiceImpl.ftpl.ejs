@@ -11,13 +11,34 @@ import cn.flydiy.cloud.common.utils.TenantContext;
 import cn.flydiy.cloud.runtime.mda.bean.ModelField;
 import cn.flydiy.cloud.runtime.mda.bean.ModelRule;
 import cn.flydiy.cloud.runtime.mda.bean.Model;
-import cn.flydiy.cloud.runtime.mda.bean.ModelVisualAngle;
 import cn.flydiy.cloud.runtime.mda.share.MdaStore;
+<%_ if (projectInfo.isThird) { -%>
+import cn.flydiy.cloud.base.response.data.PageData;
+import cn.flydiy.cloud.runtime.rpc.common.constants.CodeConstant;
+import cn.flydiy.cloud.runtime.rpc.common.enums.*;
+import cn.flydiy.cloud.runtime.rpc.dict.req.query.GetDictByCodesQuery;
+import cn.flydiy.cloud.runtime.rpc.dict.req.query.ListDictDataByTypeCodeQuery;
+import cn.flydiy.cloud.runtime.rpc.dict.req.query.PlatformDictDataListQuery;
+import cn.flydiy.cloud.runtime.rpc.dict.req.query.PlatformSimpleListQuery;
+import cn.flydiy.cloud.runtime.rpc.dict.res.vo.DictDataListVO;
+import cn.flydiy.cloud.runtime.rpc.dict.res.vo.GetDictByCodesVO;
+import cn.flydiy.cloud.runtime.rpc.i18n.req.query.I18nDefinitionQuery;
+import cn.flydiy.cloud.runtime.rpc.i18n.req.query.I18nTranslListQuery;
+import cn.flydiy.cloud.runtime.rpc.i18n.res.vo.I18nDefinitionVO;
+import cn.flydiy.cloud.runtime.rpc.i18n.res.vo.I18nTranslVO;
+import cn.hutool.core.collection.CollectionUtil;
+import cn.hutool.core.date.DateUtil;
+import cn.hutool.core.map.MapUtil;
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import com.baomidou.mybatisplus.core.toolkit.Wrappers;
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.google.common.collect.Maps;
+import org.joda.time.DateTime;
+<%_ } -%>
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.collection.CollUtil;
-import cn.hutool.core.util.ArrayUtil;
-import cn.hutool.core.util.EnumUtil;
-import cn.hutool.core.util.ReflectUtil;
+import cn.hutool.core.util.*;
 <%_ runtimeExcelHandlerImports.forEach(runtimeExcelHandlerImport => { -%>
 <%- runtimeExcelHandlerImport %>
 <%_ }) -%>
@@ -31,11 +52,7 @@ import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Service;
 
 import java.lang.reflect.Method;
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
+import java.util.*;
 import java.util.stream.Collectors;
 
 /**
@@ -52,9 +69,11 @@ public class CommonServiceImpl extends BaseServiceImpl implements CommonService 
      */
     private final static Map<String, CommonDataVO.Enum> ENUM_MAP = new HashMap<>();
 
+    <%_ if (!projectInfo.isThird) { -%>
     @Lazy
     @Autowired
     private RuntimeDictApi runtimeDictApi;
+    <%_ } -%>
 
     @Value("${lowcode.work.name:}")
     private String appCode;
@@ -64,6 +83,19 @@ public class CommonServiceImpl extends BaseServiceImpl implements CommonService 
 
     @Autowired
     private MdaStore mdaStore;
+
+    <%_ if (projectInfo.isThird) { -%>
+    @Autowired
+    private DictTypeMapper dictTypeMapper;
+
+    @Lazy
+    @Autowired
+    private DictDataMapper dictDataMapper;
+
+    @Lazy
+    @Autowired
+    private I18nMapper i18nMapper;
+    <%_ } -%>
 
     @Override
     public CommonDataVO query(CommonDataQuery query) {
@@ -95,6 +127,10 @@ public class CommonServiceImpl extends BaseServiceImpl implements CommonService 
         List<CommonDataVO.Dict> dicts = new ArrayList<>();
         if (CollUtil.isNotEmpty(dictCodes)) {
 
+            <%_ if (projectInfo.isThird) { -%>
+            // 查询字典列表
+            dicts = getDictMeta(dictCodes);
+            <%_ } else { -%>
             // 构建查询条件
             DictsQuery dictsQuery = new DictsQuery();
             dictsQuery.setAppCode(appCode);
@@ -105,6 +141,7 @@ public class CommonServiceImpl extends BaseServiceImpl implements CommonService 
             if (dictsResponseInfo != null && StatusCodeEnum.SUCCESS.getCode().equals(dictsResponseInfo.getStatusCode())) {
                 dicts = BeanUtil.copyToList(dictsResponseInfo.getData(), CommonDataVO.Dict.class);
             }
+            <%_ } -%>
         }
         result.setDicts(dicts);
 
@@ -201,6 +238,419 @@ public class CommonServiceImpl extends BaseServiceImpl implements CommonService 
         return null;
     }
 
+    <%_ if (projectInfo.isThird) { -%>
+    @Override
+    public List<DictDataListVO> getListData(PlatformDictDataListQuery query) {
+        List<DictDataListVO> dictDataListVOS = new ArrayList<>();
+        List<DictTypePO> dictTypePOS = dictTypeMapper.selectList(new QueryWrapper<DictTypePO>().lambda()
+                .eq(DictTypePO::getCode, query.getDictTypeCode())
+                .eq(DictTypePO::getType, DictTypeEnum.DICT_TYPE.getValue()));
+        String dictTypeId = null;
+        if (CollUtil.isNotEmpty(dictTypePOS)) {
+            List<String> dictTypeIds = dictTypePOS.stream().map(DictTypePO::getId).collect(Collectors.toList());
+            dictTypeId = CollUtil.getFirst(dictTypeIds);
+        }
+
+        // 内置流程字典类型(type code不存库表)
+        if (SysDictTypeEnum.FLOW_STATUS.getCode().equals(query.getDictTypeCode())) {
+            dictTypeId = SysDictTypeEnum.FLOW_STATUS.getId();
+        }
+
+        List<DictDataPO> dictDataPOS = dictDataMapper.selectList(new QueryWrapper<DictDataPO>().lambda()
+                .eq(dictTypeId != null, DictDataPO::getDictTypeId, dictTypeId)
+                .orderByAsc(DictDataPO::getTreeSort));
+        dictDataListVOS = BeanUtil.copyToList(dictDataPOS, DictDataListVO.class);
+        return dictDataListVOS;
+    }
+
+    @Override
+    public PageData<DictDataListVO> getDictByCode(PlatformDictDataListQuery query) {
+        List<DictDataListVO> dictDataListVOS = new ArrayList<>();
+        List<DictTypePO> dictTypePOS = dictTypeMapper.selectList(new QueryWrapper<DictTypePO>().lambda()
+                .eq(DictTypePO::getCode, query.getDictTypeCode())
+                .eq(DictTypePO::getType, DictTypeEnum.DICT_TYPE.getValue()));
+        String dictTypeId = null;
+        if (CollUtil.isNotEmpty(dictTypePOS)) {
+            List<String> dictTypeIds = dictTypePOS.stream().map(DictTypePO::getId).collect(Collectors.toList());
+            dictTypeId = CollUtil.getFirst(dictTypeIds);
+        }
+
+        List<DictDataPO> dictDataPOS = dictDataMapper.selectList(new QueryWrapper<DictDataPO>().lambda()
+                .eq(dictTypeId != null, DictDataPO::getDictTypeId, dictTypeId)
+                .orderByAsc(DictDataPO::getTreeSort));
+        dictDataListVOS = BeanUtil.copyToList(dictDataPOS, DictDataListVO.class);
+        PageData<DictDataListVO> pageResultVO = new PageData<>();
+        pageResultVO.setRows(dictDataListVOS);
+        return pageResultVO;
+    }
+
+    @Override
+    public Map<String, Map<Object, String>> getSimpleList(PlatformSimpleListQuery query) {
+        List<String> dictTypeCodes = query.getDictTypeCodes();
+        if (CollUtil.isEmpty(dictTypeCodes)) {
+            return Maps.newHashMap();
+        }
+        List<String> filterCodes = dictTypeCodes.stream().filter(StrUtil::isNotBlank).collect(Collectors.toList());
+        if (CollUtil.isEmpty(filterCodes)) {
+            return Maps.newHashMap();
+        }
+        List<DictTypePO> dictTypePOS = dictTypeMapper.selectList(new QueryWrapper<DictTypePO>().lambda()
+                .in(DictTypePO::getCode, filterCodes)
+                .eq(DictTypePO::getType, DictTypeEnum.DICT_TYPE.getValue()));
+
+        if (CollUtil.isEmpty(dictTypePOS)) {
+            return Maps.newHashMap();
+        }
+
+        // 内置字典类型
+        List<DictTypePO> sysDictTypeList = dictTypeMapper.selectList(new QueryWrapper<DictTypePO>().lambda()
+                .eq(DictTypePO::getIsSys, YesOrNoEnum.YES.getValue()));
+        // 内置流程状态字典不存库的，得加上
+        DictTypePO dictTypePO = new DictTypePO();
+        dictTypePO.setId(SysDictTypeEnum.FLOW_STATUS.getId());
+        dictTypePO.setCode(SysDictTypeEnum.FLOW_STATUS.getCode());
+        dictTypePO.setName(SysDictTypeEnum.FLOW_STATUS.getName());
+        dictTypePO.setType(SysDictTypeEnum.FLOW_STATUS.getType());
+        dictTypePO.setIsSys(YesOrNoEnum.YES.getValue());
+        dictTypePO.setIsDeleted("0");
+        dictTypePO.setCreatedBy(CodeConstant.ADMIN_CODE);
+        dictTypePO.setCreatedDate(DateUtil.date());
+        dictTypePO.setLastModifiedBy(CodeConstant.ADMIN_CODE);
+        dictTypePO.setLastModifiedDate(DateUtil.date());
+
+        sysDictTypeList.add(dictTypePO);
+        if (CollUtil.isNotEmpty(sysDictTypeList)) {
+            for (DictTypePO dictType : sysDictTypeList) {
+                if (dictTypePOS.stream().noneMatch(t -> t.getId().equals(dictType.getId()))
+                        && dictTypePOS.stream().noneMatch(t -> t.getCode().equals(SysDictTypeEnum.FLOW_STATUS.getCode()))
+                        && filterCodes.contains(dictType.getCode())) {
+                    dictTypePOS.add(dictType);
+                }
+            }
+        }
+
+        List<String> dictTypeIds = dictTypePOS.stream().map(DictTypePO::getId).collect(Collectors.toList());
+
+        List<DictDataPO> dictDataPOS = dictDataMapper.selectList(new QueryWrapper<DictDataPO>().lambda()
+                .in(DictDataPO::getDictTypeId, dictTypeIds)
+                .orderByDesc(DictDataPO::getLastModifiedDate));
+        // 内置字典数据
+        List<DictDataPO> sysDictDataPOS = dictDataMapper.selectList(new QueryWrapper<DictDataPO>().lambda()
+                .eq(DictDataPO::getIsSys, YesOrNoEnum.YES.getValue())
+                .orderByDesc(DictDataPO::getLastModifiedDate));
+        if (CollUtil.isNotEmpty(sysDictDataPOS)) {
+            dictDataPOS.addAll(sysDictDataPOS);
+        }
+
+        if (CollUtil.isEmpty(dictDataPOS)) {
+            return Maps.newHashMap();
+        }
+        // 过滤出字典类型为空的字典数据
+        dictDataPOS = dictDataPOS.stream().filter(dictData -> dictData.getDictTypeId() != null).collect(Collectors.toList());
+        // dictDatas根据ID字段进行去重
+        List<DictDataPO> disDictData = new ArrayList<>();
+        Set<String> dictDataIds = new HashSet<>();
+        for (DictDataPO dictData : dictDataPOS) {
+            if (dictDataIds.contains(dictData.getId())) {
+                continue;
+            }
+            disDictData.add(dictData);
+            dictDataIds.add(dictData.getId());
+        }
+        Map<String, Map<Object, String>> result = new HashMap<>();
+        for (DictTypePO dictType : dictTypePOS) {
+            List<DictDataPO> dictDataList = disDictData.stream().filter(data -> data.getDictTypeId().equals(dictType.getId())).collect(Collectors.toList());
+            Map<Object, String> itemMap = new HashMap<>();
+            for (DictDataPO dictData : dictDataList) {
+                if (DictDataTypeEnum.NUMBER.getValue().equals(dictType.getDataType()) && NumberUtil.isNumber(dictData.getCode())) {
+                    itemMap.put(Integer.valueOf(dictData.getCode()), dictData.getName());
+                } else {
+                    itemMap.put(dictData.getCode(), dictData.getName());
+                }
+            }
+            result.put(dictType.getCode(), itemMap);
+        }
+        return result;
+    }
+
+    @Override
+    public PageData<GetDictByCodesVO> getByCodes(GetDictByCodesQuery query) {
+        List<DictDataPO> dictDataPos = dictDataMapper.logicSelectList(Wrappers.<DictDataPO>lambdaQuery()
+                .in(CollUtil.isNotEmpty(query.getDataCodes()), DictDataPO::getCode, query.getDataCodes())
+                .orderByDesc(DictDataPO::getLastModifiedDate));
+        //排序
+        dictDataPos = dictDataPos.stream().sorted(Comparator.comparing(DictDataPO::getTreeSort)).collect(Collectors.toList());
+        if (CollUtil.isEmpty(dictDataPos)) {
+            PageData<GetDictByCodesVO> pageResultVO = new PageData<>();
+            pageResultVO.setRows(new ArrayList<>());
+            return pageResultVO;
+        }
+        List<GetDictByCodesVO> dictDataListVOS = new ArrayList<>();
+        dictDataListVOS = BeanUtil.copyToList(dictDataPos, GetDictByCodesVO.class);
+
+        // 根据typeId查询对应typeCode并赋值
+        Set<String> typeIds = dictDataListVOS.stream().map(GetDictByCodesVO::getDictTypeId).collect(Collectors.toSet());
+
+        List<DictTypePO> dictTypePOS = new ArrayList<>();
+        dictTypePOS =dictTypeMapper.logicSelectBatchIds(typeIds);
+        // 设置typeCode、过滤掉没有typeCode的记录
+        Map<String, String> dictTypeMap = dictTypePOS.stream().collect(Collectors.toMap(t -> t.getId(), t -> t.getCode()));
+
+        // 循环设置字典类型编码
+        dictDataListVOS.forEach(t -> t.setDictTypeCode(dictTypeMap.get(t.getDictTypeId())));
+
+        // 如果是流程状态字典 & DictType表没有找到对应记录，则设置默认code为flow_status
+        dictDataListVOS.forEach(t -> {
+            if (StrUtil.isBlank(t.getDictTypeCode()) && SysDictTypeEnum.FLOW_STATUS.getId().equals(t.getDictTypeId())) {
+                t.setDictTypeCode(SysDictTypeEnum.FLOW_STATUS.getCode());
+            }
+        });
+
+        dictDataListVOS = dictDataListVOS.stream().filter(t -> StrUtil.isNotBlank(t.getDictTypeCode())).collect(Collectors.toList());
+
+        // 范围统一数据结构data.rows
+        PageData<GetDictByCodesVO> pageResultVO = new PageData<>();
+        pageResultVO.setRows(dictDataListVOS);
+        return pageResultVO;
+    }
+
+    @Override
+    public List<GetDictByCodesVO> listByTypeCode(ListDictDataByTypeCodeQuery query) {
+        List<GetDictByCodesVO> dictDataListVOS = new ArrayList<>();
+
+        String dictTypeId = "";
+
+        if (StrUtil.equals(SysDictTypeEnum.SYS.getCode(), query.getTypeCode())) {
+            dictTypeId = SysDictTypeEnum.SYS.getId();
+        } else if (StrUtil.equals(SysDictTypeEnum.FLOW_STATUS.getCode(), query.getTypeCode())) {
+            dictTypeId = SysDictTypeEnum.FLOW_STATUS.getId();
+        } else {
+            List<DictTypePO> dictTypePOS = dictTypeMapper.logicSelectList(Wrappers.<DictTypePO>lambdaQuery()
+                    .eq(DictTypePO::getCode, query.getTypeCode()));
+            if (CollUtil.isEmpty(dictTypePOS)) {
+                dictTypeId = CollUtil.getFirst(dictTypePOS).getId();
+            }
+
+        }
+
+        if (ObjUtil.isEmpty(dictTypeId)) {
+            return dictDataListVOS;
+        }
+
+        List<DictDataPO> dictDataPOS = dictDataMapper.logicSelectList(Wrappers.<DictDataPO>lambdaQuery()
+                .eq(DictDataPO::getDictTypeId, dictTypeId)
+                .orderByDesc(DictDataPO::getLastModifiedDate));
+
+        if (CollUtil.isEmpty(dictDataPOS)) {
+            return dictDataListVOS;
+        }
+
+        dictDataListVOS = BeanUtil.copyToList(dictDataPOS, GetDictByCodesVO.class);
+
+        return dictDataListVOS;
+    }
+
+    @Override
+    public List<I18nDefinitionVO> getDefinition(I18nDefinitionQuery query) {
+        List<I18nPO> i18nPOS = i18nMapper.selectList(new QueryWrapper<I18nPO>().lambda()
+                .groupBy(I18nPO::getLang));
+        if (CollUtil.isNotEmpty(i18nPOS)) {
+            List<I18nDefinitionVO> i18nDefinitionVOS = BeanUtil.copyToList(i18nPOS, I18nDefinitionVO.class);
+            return i18nDefinitionVOS;
+        }
+        return new ArrayList<>();
+    }
+
+    @Override
+    public List<I18nTranslVO> translList(I18nTranslListQuery query) {
+        List<Map<String, Object>> records = i18nMapper.selectMaps(Wrappers.<I18nPO>query()
+                .select(
+                        "id",
+                        "service_code AS serviceCode",
+                        "lang",
+                        "transl_key AS translKey",
+                        "sort",
+                        "description",
+                        // 这个函数对分组数据进行拼接，例如：zh_CN,你好世界;en_US,hello world
+                        "GROUP_CONCAT(lang, '<|,|>', transl_value, '<|,|>') AS translValues",
+                        "created_by AS createdBy",
+                        "created_date AS createdDate",
+                        "last_modified_by AS lastModifiedBy",
+                        "last_modified_date AS lastModifiedDate",
+                        "remarks"
+                )
+                .eq("service_code", query.getServiceCode())
+                .eq(StrUtil.isNotBlank(query.getLang()), "lang", query.getLang())
+                .eq("type", I18nTypeEnum.TRANSL.getValue())
+                .groupBy("transl_Key")
+                .orderByAsc("sort")
+        );
+
+        // 查询字典语言
+        List<Map<String, Object>> dictsList = i18nMapper.selectMaps(Wrappers.<I18nPO>query()
+                .select(
+                        "id",
+                        "service_code AS serviceCode",
+                        "lang",
+                        "transl_key AS translKey",
+                        "sort",
+                        "description",
+                        // 这个函数对分组数据进行拼接，例如：zh_CN,你好世界;en_US,hello world
+                        "GROUP_CONCAT(lang, '<|,|>', transl_value, '<|,|>') AS translValues",
+                        "created_by AS createdBy",
+                        "created_date AS createdDate",
+                        "last_modified_by AS lastModifiedBy",
+                        "last_modified_date AS lastModifiedDate",
+                        "remarks"
+                )
+                .eq("type", I18nTypeEnum.TRANSL.getValue())
+                .isNull("service_code")
+                .eq("lang", query.getLang())
+                .groupBy("transl_Key")
+                .orderByAsc("sort")
+        );
+        records.addAll(dictsList);
+
+        // 包装下返回结构
+        List<I18nTranslVO> voList = new ArrayList<>();
+        if (CollUtil.isEmpty(records)) {
+            return voList;
+        }
+
+        for (Map<String, Object> record : records) {
+            // 这里的分隔符要和sql中的一致
+            List<String> splitList = StrUtil.split(String.valueOf(record.get("translValues")), "<|,|>,");
+            if (CollUtil.isNotEmpty(splitList)) {
+                for (String splitValue : splitList) {
+                    List<String> translValue = StrUtil.split(splitValue, "<|,|>");
+                    if (CollUtil.isEmpty(translValue) || StrUtil.equals(splitValue, "null")) {
+                        continue;
+                    }
+                    I18nTranslVO vo = new I18nTranslVO();
+                    vo.setTranslKey(String.valueOf(record.get("translKey")));
+                    vo.setLang(CollUtil.getFirst(translValue));
+                    vo.setTranslValue(translValue.get(1));
+                    // 时间处理
+                    DateTime createdDate = DateTime.parse(String.valueOf(record.get("createdDate")));
+                    vo.setCreatedDate(createdDate.toDate());
+                    voList.add(vo);
+                }
+            }
+        }
+
+        // 处理key相同的情况
+        List<I18nTranslVO> result = new ArrayList<>();
+        Map<String, List<I18nTranslVO>> i18nTranslVoMap = voList.stream().collect(Collectors.groupingBy(I18nTranslVO::getTranslKey));
+        for (Map.Entry<String, List<I18nTranslVO>> entry : i18nTranslVoMap.entrySet()) {
+            List<I18nTranslVO> value = entry.getValue();
+            if (value.size() > 1) {
+                // 有重复的key
+                // 按照时间排序
+                List<I18nTranslVO> collect = value.stream().sorted(Comparator.comparing(I18nTranslVO::getCreatedDate).reversed()).collect(Collectors.toList());
+                // 取最新的
+                I18nTranslVO i18nTranslVO = CollUtil.getFirst(collect);
+                result.add(i18nTranslVO);
+            } else {
+                result.addAll(value);
+            }
+        }
+        return result;
+    }
+
+    @Override
+    public String getLangs(String lang) {
+        List<I18nPO> i18nPOS = i18nMapper.selectList(new QueryWrapper<I18nPO>().lambda()
+                .isNull(I18nPO::getWorkId)
+                .isNull(I18nPO::getServiceCode)
+                .eq(I18nPO::getLang, lang)
+                .eq(I18nPO::getType, I18nTypeEnum.DEFINITION.getValue())
+                .isNotNull(I18nPO::getTranslKey));
+        Map<String, Object> langMap = i18nPOS.stream().collect(Collectors.toMap(I18nPO::getTranslKey, I18nPO::getLangName));
+        return parseMapToJson(langMap);
+    }
+
+    /**
+     * map转json
+     *
+     * @param map map
+     * @return json
+     */
+    public String parseMapToJson(Map<String, Object> map) {
+        if (CollectionUtil.isEmpty(map)) {
+            return StrUtil.EMPTY;
+        }
+        Map<String, Object> nestedMap = new HashMap<>();
+        for (Map.Entry<String, Object> entry : map.entrySet()) {
+            String key = entry.getKey();
+            String[] keys = key.split("\\.");
+            Map<String, Object> currentMap = nestedMap;
+            for (int i = 0; i < keys.length - 1; i++) {
+                String nestedKey = keys[i];
+                currentMap.putIfAbsent(nestedKey, new HashMap<String, Object>());
+                currentMap = (Map<String, Object>) currentMap.get(nestedKey);
+            }
+            currentMap.put(keys[keys.length - 1], entry.getValue());
+        }
+        try {
+            ObjectMapper objectMapper = new ObjectMapper();
+            return objectMapper.writeValueAsString(nestedMap);
+        } catch (JsonProcessingException e) {
+            e.printStackTrace();
+        }
+        return StrUtil.EMPTY;
+    }
+
+    private List<CommonDataVO.Dict> getDictMeta(List<String> dictCodes) {
+
+        // 先查字典类型
+        List<DictTypePO> dictTypePOS = dictTypeMapper.selectList(new QueryWrapper<DictTypePO>().lambda()
+                .in(DictTypePO::getCode, dictCodes)
+                .eq(DictTypePO::getType, DictTypeEnum.DICT_TYPE.getValue()));
+        // 提取所有的字典类型IDS
+        List<String> dictTypeIds = dictTypePOS.stream().map(DictTypePO::getId).collect(Collectors.toList());
+        // 再查出关联的字典数据
+        List<DictDataPO> dictDataPOS = dictDataMapper.selectList(new QueryWrapper<DictDataPO>().lambda()
+                .in(DictDataPO::getDictTypeId, dictTypeIds));
+        // dictDatas 根据 DictTypeId 进行分组
+        Map<String, List<DictDataPO>> dictDataMap = MapUtil.newHashMap();
+        if (CollUtil.isNotEmpty(dictDataPOS)) {
+            for (DictDataPO dictData : dictDataPOS) {
+                List<DictDataPO> list = dictDataMap.get(dictData.getDictTypeId());
+                if (list == null) {
+                    list = CollUtil.newArrayList();
+                }
+                list.add(dictData);
+                dictDataMap.put(dictData.getDictTypeId(), list);
+            }
+        }
+
+        List<CommonDataVO.Dict> dictVOList = new ArrayList<>();
+        if (CollUtil.isNotEmpty(dictTypePOS)) {
+            for (DictTypePO dictType : dictTypePOS) {
+                CommonDataVO.Dict dictVO = new CommonDataVO.Dict();
+                dictVO.setDictTypeCode(dictType.getCode());
+                dictVO.setDictTypeName(dictType.getName());
+
+                List<DictDataPO> dictDatasByDictTypeId = dictDataMap.get(dictType.getId());
+                if (CollUtil.isNotEmpty(dictDatasByDictTypeId)) {
+                    dictVO.setOptions(dictDatasByDictTypeId.stream().map(v -> {
+                        CommonDataVO.Dict.DictOption option = new CommonDataVO.Dict.DictOption();
+                        option.setId(v.getId());
+                        option.setDictCode(v.getCode());
+                        option.setDictName(v.getName());
+                        option.setParentId(v.getParentId());
+                        return option;
+                    }).collect(Collectors.toList()));
+                }
+                dictVOList.add(dictVO);
+            }
+
+        }
+
+        return dictVOList;
+    }
+    <%_ } -%>
+
     /**
      * 获取模型字段权限信息
      * @param dataScopeQuery
@@ -209,6 +659,7 @@ public class CommonServiceImpl extends BaseServiceImpl implements CommonService 
     private Map<String, CommonDataVO.DataScope> getDataScope(DataScopeQuery dataScopeQuery) {
         Map<String, CommonDataVO.DataScope> dataScopeMap = new HashMap<>();
         List<DataScopeVO> dataScopeVOS = new ArrayList<>();
+        <%_ if (!projectInfo.isThird) { -%>
         try {
             ResponseInfo<List<DataScopeVO>> responseInfo = runtimeDictApi.queryDataScope(dataScopeQuery);
             if (responseInfo != null && StatusCodeEnum.SUCCESS.getCode().equals(responseInfo.getStatusCode())) {
@@ -217,6 +668,7 @@ public class CommonServiceImpl extends BaseServiceImpl implements CommonService 
         } catch (Exception e) {
             log.error("获取模型字段权限信息失败：{}", e);
         }
+        <%_ } -%>
         Set<String> modelCodes = dataScopeQuery.getModelCodes();
         if (CollUtil.isEmpty(dataScopeVOS)) {
             for (String modelCode : modelCodes) {

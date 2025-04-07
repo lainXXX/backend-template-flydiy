@@ -155,9 +155,9 @@ export class SystemPojoFtpl extends MainHandler {
                     fn: this.fn
                 }));
 
-        if (projectInfo.isSyncDict) {
+        if (projectInfo.isSyncDict || projectInfo.isThird) {
             // dict type
-            if (projectInfo.templateCode !== 'server-runtime') {
+            if (projectInfo.templateCode !== 'server-runtime' || projectInfo.isThird) {
                 await fs.writeFile(`${autoSourceBasePath}/pojo/po/DictTypePO.java`,
                     await ejs.render(
                         await fs.getFtplEjs(`/${autoEjsBasePath}/pojo/po/DictTypePO.ftpl.ejs`),
@@ -181,6 +181,19 @@ export class SystemPojoFtpl extends MainHandler {
                             fn: this.fn
                         }));
             }
+        }
+
+        if (projectInfo.isThird) {
+        await fs.writeFile(`${autoSourceBasePath}/pojo/po/I18nPO.java`,
+            await ejs.render(
+                await fs.getFtplEjs(`/${autoEjsBasePath}/pojo/po/I18nPO.ftpl.ejs`),
+                {
+                    projectInfo: projectInfo,
+                    baseDependence: baseDependence,
+                    basePackage: basePackage,
+                    util: util,
+                    fn: this.fn
+                }));
         }
 
         await fs.writeFile(`${autoSourceBasePath}/pojo/po/AdvancedSearchPO.java`,
