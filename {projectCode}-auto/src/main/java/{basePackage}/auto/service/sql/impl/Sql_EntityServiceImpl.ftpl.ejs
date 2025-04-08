@@ -4,6 +4,9 @@ import cn.flydiy.cloud.base.response.data.PageData;
 import cn.flydiy.cloud.plugin.poi.ExcelTemplate;
 import cn.hutool.core.collection.CollUtil;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+<%_ if (projectInfo.isDubbo) { -%>
+import org.apache.dubbo.config.annotation.DubboService;
+<%_ } -%>
 import org.springframework.stereotype.Service;
 import cn.flydiy.cloud.plugin.poi.entity.ColHeader;
 <%_ if (sqlEntityMappeImprots != null && sqlEntityMappeImprots.length > 0) { -%>
@@ -25,6 +28,9 @@ import java.util.Map;
  * @author 飞速低代码平台
  */
 @Service
+<%_ if (projectInfo.isDubbo) { -%>
+@DubboService
+<%_ } -%>
 public class <%-util.capFirst(logicClassNamePrefix + data.className) %>SqlServiceImpl implements <%-util.capFirst(logicClassNamePrefix + data.className) %>SqlService {
 
     @Resource

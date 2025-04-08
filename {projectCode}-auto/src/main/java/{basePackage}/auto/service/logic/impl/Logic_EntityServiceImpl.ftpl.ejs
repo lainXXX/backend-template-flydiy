@@ -27,6 +27,9 @@ import cn.flydiy.cloud.base.exception.plugin.enums.PoiExceptionEnum;
 import cn.flydiy.cloud.plugin.flowcenter.pojo.vo.ProcessOperationVO;
 import cn.afterturn.easypoi.excel.entity.enmus.ExcelType;
 import cn.hutool.core.collection.CollUtil;
+<%_ if (projectInfo.isDubbo) { -%>
+import org.apache.dubbo.config.annotation.DubboService;
+<%_ } -%>
 import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpMethod;
@@ -97,6 +100,9 @@ import cn.flydiy.cloud.common.utils.SecurityUtils;
  * @author 飞速低代码平台
  */
 @Service
+<%_ if (projectInfo.isDubbo) { -%>
+@DubboService
+<%_ } -%>
 public class <%- logicServiceType + 'Impl' %> implements <%- logicServiceType %> {
 
     @Resource
