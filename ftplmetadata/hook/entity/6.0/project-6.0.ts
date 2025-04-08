@@ -25,6 +25,7 @@ export class ProjectInfo_6_0 {
     modelVersionType: string;
     isMonolithic: boolean; // 是否是单体
     isThird: boolean; // 是否集成第三方
+    isDubbo: boolean; // 是否是dubbo
 }
 
 export type ComponentType = 'auto' | 'ext' | 'auto-api' | 'ext-api';

@@ -18,6 +18,7 @@ export class Project {
     modelVersionType: string;
     isMonolithic: boolean;
     isThird: boolean;
+    isDubbo: boolean;
 }
 
 //平台配置
