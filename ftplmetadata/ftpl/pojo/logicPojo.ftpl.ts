@@ -140,26 +140,6 @@ export class LogicPojoFtpl extends MainHandler {
                                         fn: this.fn
                                     }));
 
-                            if (base.apiType === 'START_WORK_FLOW') {
-                                let apiClassName = util.capFirst(logicClassNamePrefix) + util.capFirst(base.className) + util.capFirst(base.methodName);
-                                await fs.writeFile(`${autoSourceApiBasePath}/pojo/form/logic/${apiClassName}DTO.java`,
-                                    await ejs.render(
-                                        await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/form/logic/Logic_EntityDTO.ftpl.ejs`),
-                                        {
-                                            apiDefinition: apiDefinition,
-                                            projectInfo: projectInfo,
-                                            entityName: entityName,
-                                            moduleType: moduleType,
-                                            tables: tables,
-                                            baseDependence: baseDependence,
-                                            basePackage: basePackage,
-                                            apiClassName: apiClassName,
-                                            logicImports: commonImports,
-                                            logicClassNamePrefix: logicClassNamePrefix,
-                                            util: util,
-                                        }));
-                            }
-
                         } else {
 
                             let basePackage = projectInfo.basePackage + ".auto.pojo.query.logic";

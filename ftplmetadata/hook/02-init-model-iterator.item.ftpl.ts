@@ -287,12 +287,6 @@ export class InitModelIteratorItem extends MainIteratorItemHandler<Model_7_0, an
             tableInfo.apiDefinitions.push(this.getProcessStatusFlowApi(table.className, fields));
             tableInfo.apiDefinitions.push(this.getProcessPermsFlowApi(table.className, fields));
         }
-        if (model.enableWorkflow === '1') {
-            const api1 = this.getStartFlowApi(table.className, fields);
-            const api2 = this.getApprovalFlowApi(table.className, fields);
-            tableInfo.apiDefinitions.push(api1);
-            tableInfo.apiDefinitions.push(api2);
-        }
 
         return {
             "tables": tableInfo
@@ -1238,97 +1232,6 @@ export class InitModelIteratorItem extends MainIteratorItemHandler<Model_7_0, an
             outParam60.dataDomainId = field.dataDomainId;
             outParam60.dictCode = field.dictCode;
             downloadTemplate.outParams.push(outParam60);
-        }
-        return downloadTemplate;
-    }
-
-    /**
-     * 流程审批
-     * @param className
-     */
-    private getApprovalFlowApi(className: string, fields: Field_6_0[]): ApiDefinition_6_0 {
-        const downloadTemplate = new ApiDefinition_6_0();
-        downloadTemplate.exposeApi = '0';
-        const apiDefinitionBase60 = new ApiDefinitionBase_6_0();
-        apiDefinitionBase60.recordOutputParams = false;
-        apiDefinitionBase60.maxPageSize = 10000;
-        apiDefinitionBase60.methodName = 'flowApproval';
-        apiDefinitionBase60.className = className;
-        apiDefinitionBase60.permission = 'authorization';
-        apiDefinitionBase60.url = '/api/v1/table/' + className.toLowerCase() + '/flow-approval';
-        apiDefinitionBase60.maxRemoveSize = 10000;
-        apiDefinitionBase60.httpType = 'POST';
-        apiDefinitionBase60.recordInputParams = false;
-        apiDefinitionBase60.enableLog = false;
-        apiDefinitionBase60.relatedClassName = className;
-        apiDefinitionBase60.methodDisplayName = '流程审批';
-        apiDefinitionBase60.apiType = 'WORK_FLOW_APPROVAL';
-        apiDefinitionBase60.status = 'FINISH';
-        apiDefinitionBase60.status = 'FINISH';
-        downloadTemplate.base = apiDefinitionBase60;
-        downloadTemplate.inputParams = [];
-        downloadTemplate.apiOrders = [];
-        downloadTemplate.outParams = [];
-        for (const field of fields) {
-            const inputParam60 = new InputParam_6_0();
-            inputParam60.buildIn = false;
-            inputParam60.propertyDisplayName = field.columnDisplayName;
-            inputParam60.searchRule = "equals";
-            inputParam60.relatedPropertyName = field.propertyName;
-            inputParam60.validateRule = '';
-            inputParam60.requestType = 'BODY';
-            inputParam60.array = false;
-            inputParam60.children = [];
-            inputParam60.notNull = false;
-            inputParam60.propertyName = field.propertyName;
-            inputParam60.propertyType = field.propertyType;
-            downloadTemplate.inputParams.push(inputParam60);
-        }
-        return downloadTemplate;
-    }
-
-    /**
-     * 启动流程
-     * @param className
-     */
-    private getStartFlowApi(className: string, fields: Field_6_0[]): ApiDefinition_6_0 {
-        const downloadTemplate = new ApiDefinition_6_0();
-        downloadTemplate.exposeApi = '0';
-        const apiDefinitionBase60 = new ApiDefinitionBase_6_0();
-        apiDefinitionBase60.recordOutputParams = false;
-        apiDefinitionBase60.maxPageSize = 10000;
-        apiDefinitionBase60.methodName = 'startFlow';
-        apiDefinitionBase60.className = className;
-        apiDefinitionBase60.permission = 'authorization';
-        apiDefinitionBase60.url = '/api/v1/table/' + className.toLowerCase() + '/start-flow';
-        apiDefinitionBase60.maxRemoveSize = 10000;
-        apiDefinitionBase60.httpType = 'POST';
-        apiDefinitionBase60.recordInputParams = false;
-        apiDefinitionBase60.enableLog = false;
-        apiDefinitionBase60.relatedClassName = className;
-        apiDefinitionBase60.methodDisplayName = '启动流程';
-        apiDefinitionBase60.apiType = 'START_WORK_FLOW';
-        apiDefinitionBase60.status = 'FINISH';
-        apiDefinitionBase60.status = 'FINISH';
-        downloadTemplate.base = apiDefinitionBase60;
-        downloadTemplate.inputParams = [];
-        downloadTemplate.apiOrders = [];
-        downloadTemplate.outParams = [];
-        for (const field of fields) {
-            const inputParam60 = new InputParam_6_0();
-            inputParam60.buildIn = false;
-            inputParam60.propertyDisplayName = field.columnDisplayName;
-            inputParam60.searchRule = "equals";
-            inputParam60.relatedPropertyName = field.propertyName;
-            inputParam60.validateRule = '';
-            inputParam60.requestType = 'BODY';
-            inputParam60.array = false;
-            inputParam60.children = [];
-            inputParam60.notNull = false;
-            inputParam60.propertyName = field.propertyName;
-            inputParam60.propertyType = field.propertyType;
-            inputParam60.dataDomainId = field.dataDomainId;
-            downloadTemplate.inputParams.push(inputParam60);
         }
         return downloadTemplate;
     }

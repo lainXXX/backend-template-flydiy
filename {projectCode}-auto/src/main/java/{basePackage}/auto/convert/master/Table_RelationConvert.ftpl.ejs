@@ -357,55 +357,6 @@ public class <%- className %>Convert {
         <%_ }
     }) -%>
 
-<%_ if (workFlow) { -%>
-    /**
-     * Form转PO对象，流程启动
-     *
-     * @param source 流程Form对象
-     * @return PO对象
-     */
-    public static <%- util.capFirst(masterClassName) %>PO toPo(<%- className %>StartMasterFlowForm source) {
-        if (source == null) {
-            return null;
-        }
-        <%- util.capFirst(masterClassName) %>PO target = new <%- util.capFirst(masterClassName) %>PO();
-        <%_ masterTableInfo.fields.forEach(field => {
-            const columnConfig = field.columnConfig;
-            if (columnConfig && columnConfig.translate && columnConfig.translate.modelColumn) {
-                return;
-            } -%>
-        target.set<%- util.capFirst(field.propertyName) %>(source.get<%- util.capFirst(field.propertyName) %>());
-        <%_ }) -%>
-        return target;
-    }
-
-    <%_ fn.distinctForm(tableRelation.children).forEach(children => { -%>
-        <%_ if (children.relationType == 'LIST_REF' || children.relationType == 'REF_REF') { -%>
-    /**
-     * Form转PO对象，流程启动
-     *
-     * @param source 流程Form对象
-     * @return PO对象
-     */
-    public static <%- util.capFirst(children.slaveClassName) %>PO toPo(<%- className %>StartMasterFlow<%- util.capFirst(children.slaveClassName) %>Form source) {
-        if (source == null) {
-            return null;
-        }
-        <%- util.capFirst(children.slaveClassName) %>PO target = new <%- util.capFirst(children.slaveClassName) %>PO();
-        <%_ const slaveTableInfo = fn.getTable(children.slaveClassName) -%>
-        <%_ slaveTableInfo.fields.forEach(field => {
-            const columnConfig = field.columnConfig;
-            if (columnConfig && columnConfig.translate && columnConfig.translate.modelColumn) {
-                return;
-            } -%>
-        target.set<%- util.capFirst(field.propertyName) %>(source.get<%- util.capFirst(field.propertyName) %>());
-        <%_ }) -%>
-        return target;
-    }
-
-        <%_ } -%>
-    <%_ }) -%>
-<%_ } -%>
     /**
      * PO转VO对象
      *

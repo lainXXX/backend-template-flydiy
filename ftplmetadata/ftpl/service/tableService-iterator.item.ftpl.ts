@@ -124,10 +124,7 @@ export class TableServiceIteratorItemFtpl extends MainIteratorItemHandler<TableI
             if (apiType == 'ADVANCE_EXPORT') {
                 entityServiceImprots.push(`import ${projectInfo.basePackage}.auto.pojo.vo.basics.${pojoClassName}VO;`);
             }
-            if (apiType == 'WORK_FLOW_APPROVAL') {
-                entityServiceImprots.push(`import cn.flydiy.cloud.plugin.flowcenter.pojo.vo.ProcessHandlerParamsVo;`);
-                entityServiceImprots.push(`import ${projectInfo.basePackage}.auto.pojo.form.basics.ApprovalForm;`);
-            }
+
             if (apiType == 'PROCESS_START') {
                 entityServiceImprots.push(`import ${projectInfo.basePackage}.auto.pojo.form.basics.${pojoClassName}Form;`);
                 entityServiceImprots.push(`import ${projectInfo.basePackage}.auto.pojo.vo.basics.${className}ProcessStartVO;`);
@@ -229,8 +226,6 @@ export class TableServiceIteratorItemFtpl extends MainIteratorItemHandler<TableI
         entityServiceImplImprots.push(`import ${projectInfo.basePackage}.auto.util.${className}SearchUtil;`);
         entityServiceImplImprots.push(`import ${projectInfo.basePackage}.auto.util.ExcelTranslateUtil;`);
 
-        let hasWorkFlow = false;
-
         table.apiDefinitions.forEach(apiDefinition => {
 
             const base = apiDefinition.base;
@@ -266,10 +261,6 @@ export class TableServiceIteratorItemFtpl extends MainIteratorItemHandler<TableI
                 || apiType === 'ADVANCE_EXPORT'
             ) {
                 entityServiceImplImprots.push(`import ${projectInfo.basePackage}.auto.pojo.criteria.${pojoClassName}Criteria;`);
-            }
-
-            if (apiType === 'START_WORK_FLOW' || apiType === 'WORK_FLOW_APPROVAL') {
-                hasWorkFlow = true;
             }
 
             if (apiType == 'PROCESS_START') {
@@ -316,15 +307,6 @@ export class TableServiceIteratorItemFtpl extends MainIteratorItemHandler<TableI
 
         });
 
-        if (hasWorkFlow) {
-            entityServiceImplImprots.push(`import com.fasterxml.jackson.databind.ObjectMapper;`);
-            entityServiceImplImprots.push(`import cn.flydiy.cloud.plugin.flowcenter.constant.ProcessStatusEnum;`);
-            entityServiceImplImprots.push(`import cn.flydiy.cloud.plugin.flowcenter.feign.FlowCenterFeignClient;`);
-            entityServiceImplImprots.push(`import cn.flydiy.cloud.plugin.flowcenter.service.FlowCenterService;`);
-            entityServiceImplImprots.push(`import cn.flydiy.cloud.plugin.flowcenter.pojo.vo.ProcessHandlerParamsVo;`);
-            entityServiceImplImprots.push(`import cn.flydiy.cloud.plugin.flowcenter.pojo.vo.ProcessOperationVO;`);
-            entityServiceImplImprots.push(`import ${projectInfo.basePackage}.auto.pojo.form.basics.ApprovalForm;`);
-        }
         if (projectInfo.templateCode === 'server-runtime') {
             entityServiceImplImprots.push(`import ${projectInfo.basePackage}.auto.extend.datascope.RuntimeDataSocpeFieldFilterUtil;`);
         }
@@ -391,7 +373,6 @@ export class TableServiceIteratorItemFtpl extends MainIteratorItemHandler<TableI
             await fs.getFtplEjs(`/${autoEjsBasePath}/service/basics/impl/Table_EntityServiceImpl.ftpl.ejs`),
             {
                 enableTreeList: enableTreeList,
-                hasWorkFlow: hasWorkFlow,
                 basePackage: basePackage,
                 entityServiceImplImprots: entityServiceImplImprots,
                 projectInfo: projectInfo,
@@ -901,8 +882,7 @@ export class TableServiceIteratorItemFtpl extends MainIteratorItemHandler<TableI
                         || base.apiType == 'UPDATE_OPTIMIZE'
                         || base.apiType == 'BATCH_CREATE'
                         || base.apiType == 'BATCH_UPDATE'
-                        || base.apiType == 'SAVE_OR_UPDATE'
-                        || base.apiType == 'START_WORK_FLOW') {
+                        || base.apiType == 'SAVE_OR_UPDATE') {
 
                         hasBasicsForm = true;
                         basicFormApiDefinition = apiDefinition;
@@ -998,30 +978,6 @@ export class TableServiceIteratorItemFtpl extends MainIteratorItemHandler<TableI
                                     processPermsImports: processPermsImports,
                                     util: util,
                                 }));
-                    }
-
-                    // 默认form对象
-                    if (base.apiType == 'WORK_FLOW_APPROVAL') {
-
-                        inParamType = 'ApprovalForm';
-                        basePackage = projectInfo.basePackage + ".auto.pojo.form.basics";
-
-                        await fs.writeFile(`${autoSourceApiBasePath}/pojo/form/basics/${inParamType}.java`,
-                            await ejs.render(
-                                await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/form/basics/Table_Approve_Form.ftpl.ejs`),
-                                {
-                                    basePackage: basePackage,
-                                    apiDefinition: apiDefinition,
-                                    projectInfo: projectInfo,
-                                    entityName: entityName,
-                                    poClassName: poClassName,
-                                    moduleType: moduleType,
-                                    // tables: tables,
-                                    baseDependence: baseDependence,
-                                    apiClassName: inParamType,
-                                    util: util,
-                                }));
-
                     }
 
                     // 默认query对象

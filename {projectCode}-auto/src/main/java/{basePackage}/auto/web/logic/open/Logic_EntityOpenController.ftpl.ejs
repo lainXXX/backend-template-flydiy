@@ -525,35 +525,6 @@ if (projectInfo.templateCode === 'server-runtime') {-%>
 
     }
 
-<%_ } else if (apiType === 'START_WORK_FLOW') {
-if (projectInfo.templateCode === 'server-runtime') {-%>
-    public ResponseInfo<Object> <%- methodName %>(@RequestParam(required = false) String tenantId, @RequestBody <%- util.capFirst(logicClassNamePrefix + className) + util.capFirst(methodName) -%>DTO <%- inObject %>) {
-
-        if (StrUtil.isBlank(tenantId)) {
-            tenantId = RequestContext.getContext().getRequest().getHeader(CommonConstants.TENANT_HEADER);
-            if (StrUtil.isBlank(tenantId)) {
-                throw new RuntimeException("租户tenantId不能为空");
-            }
-        }
-        TenantContext.setTenantId(tenantId);
-    <%_  } else {-%>
-    public ResponseInfo<Object> <%- methodName %>(@RequestBody <%- util.capFirst(logicClassNamePrefix + className) + util.capFirst(methodName) -%>DTO <%- inObject %>) {
-    <%_ }
--%>
-    <%_ if(inObject){ -%>
-
-        // 验证入参
-        ParameterSupport.validateParameter(<%-  inObject %>);
-
-        // 格式化入参
-        ParameterSupport.formatParameter(<%-  inObject %>);
-
-    <%_ } -%>
-        // 调用Service
-        return ResponseInfo.<Object>success().data(<%- logicServiceTypeVarName %>.<%- methodName %>(<%- inCallParams%>));
-    }
-
-
 <%_ } else { -%>
         <%_ if (apiType === 'FINDONE' || apiType === 'ADVANCE_FINDONE_BY_PARAM' || apiType === 'FINDONE_BY_PARAM'
             || apiType === 'BATCH_FINDONE' || apiType === 'TREE_LIST' || apiType === 'ADVANCE_FINDALL'
@@ -586,7 +557,7 @@ if (projectInfo.templateCode === 'server-runtime') {-%>
         ParameterSupport.validateParameter(<%- inObject %>);
 
         <%_ let str = inObjType.substring(inObjType.length-5)
-            if (str != 'Query' && apiType != 'START_WORK_FLOW' && listFlag) { -%>
+            if (str != 'Query' && listFlag) { -%>
         // 验证表单是否完整
         ParameterSupport.validateForm(<%-  inObject %>);
 

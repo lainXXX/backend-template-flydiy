@@ -89,9 +89,6 @@ export class FN {
             case 'BATCH_CREATE':
             case 'BATCH_UPDATE':
             case 'UPDATE_OPTIMIZE':
-            case 'START_WORK_FLOW':
-            case 'START_MASTER_WORK_FLOW':
-            case 'WORK_FLOW_APPROVAL':
             case 'NEW_IMPORT':
             case 'IMPORT':
             case 'PROCESS_START':
@@ -142,9 +139,6 @@ export class FN {
             case 'BATCH_CREATE':
             case 'BATCH_UPDATE':
             case 'UPDATE_OPTIMIZE':
-            case 'START_WORK_FLOW':
-            case 'START_MASTER_WORK_FLOW':
-            case 'WORK_FLOW_APPROVAL':
             case 'NEW_IMPORT' :
             case 'IMPORT':
             case 'PROCESS_START':
@@ -176,9 +170,6 @@ export class FN {
             case 'BATCH_CREATE':
             case 'BATCH_UPDATE':
             case 'UPDATE_OPTIMIZE':
-            case 'START_WORK_FLOW':
-            case 'START_MASTER_WORK_FLOW':
-            case 'WORK_FLOW_APPROVAL':
             case 'NEW_IMPORT' :
             case 'IMPORT':
             case 'PROCESS_TASK_HANDLE':
@@ -291,7 +282,6 @@ export class FN {
             case 'BATCH_CREATE':
             case 'BATCH_UPDATE':
             case 'UPDATE_OPTIMIZE':
-            case 'START_WORK_FLOW':
             case 'NEW_IMPORT' :
             case 'IMPORT':
                 if (subParamName) {

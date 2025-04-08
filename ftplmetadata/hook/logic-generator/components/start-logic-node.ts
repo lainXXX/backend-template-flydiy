@@ -127,8 +127,6 @@ export class StartLogicNode extends LogicNode<StartNodeData> {
                 varRealType = `PageData<${varRealType}>`;
             }
             varCode = `${varRealType} ${varName} = new ${varRealType}();`;
-        } else if (paramType === 'OUTPUT' && logicData.apiType === 'START_WORK_FLOW') {
-            varCode = `ResponseInfo<Object> ${varName} = null;`;
         } else {
             varCode = `${varRealType} ${varName} = null;`;
         }

@@ -436,11 +436,6 @@ export class LogicGenerateUtil {
                                 return `${logicClassName + logicCode + varSuffix}`;
                             }
                         }
-
-                        // 特殊Api的处理方式
-                        if (apiType === 'WORK_FLOW_APPROVAL') {
-                            return 'ApprovalForm';
-                        }
                     }
 
                     return mainAssign
@@ -457,11 +452,6 @@ export class LogicGenerateUtil {
                 default:
                     return logicClassName + logicCode;
             }
-        }
-        // 特殊Api的处理方式
-        if (apiType === 'START_WORK_FLOW') {
-            // 启动流程特殊处理
-            return 'ResponseInfo<Object>';
         }
         return ``;
     }
@@ -640,34 +630,6 @@ export class LogicGenerateUtil {
             // 没有入参参数，不用进行赋值操作
             if (!rowDetail.varParam) {
                 continue;
-            }
-
-            // 审批流程特殊处理
-            if (rowDetail.assignRawName === 'CountersignList' && logicData.apiType === 'WORK_FLOW_APPROVAL') {
-                // inFlowData
-                const mainAssignName = rowDetail.mainAssignName;
-                // CountersignList
-                const assignRawName = this.getVarRawName(LogicManagerUtil.toUpperFirstCase(rowDetail.assignRawName));
-                // varInFlowData
-                const mainVarName = rowDetail.mainVarName;
-                // CountersignList
-                const varRawName = LogicManagerUtil.toUpperFirstCase(rowDetail.varRawName);
-                // 局部变量名称
-                const name = 'countersignListJsonString';
-                LogicManagerUtil.appendWithSpace(logicData.level, ownCode, `if (CollUtil.isNotEmpty(${mainAssignName}.get${assignRawName}())) {`, true);
-                LogicManagerUtil.appendWithSpace(logicData.level + 1, ownCode, `String ${name} = JSON.toJSONString(${mainAssignName}.get${assignRawName}());`, true);
-                LogicManagerUtil.appendWithSpace(logicData.level + 1, ownCode, `${mainVarName}.set${varRawName}(JSON.parseArray(${name}, ProcessOperationVO.Countersign.class));`, true);
-                LogicManagerUtil.appendWithSpace(logicData.level, ownCode, `}`, true);
-                continue;
-            }
-
-            // 启动流程特殊处理
-            if (rowDetail.assignRawName === 'FlowInsertData' && logicData.apiType === 'START_WORK_FLOW') {
-                // 添加参数
-                // 模板做了特殊处理实际不会显示这个参数，这个参数类型为Map<String, String>;
-                const selectAssignees = 'SelectAssignees';
-                const code = `${rowDetail.mainVarName}.set${selectAssignees}(${rowDetail.mainAssignName}.get${selectAssignees}());`;
-                LogicManagerUtil.appendWithSpace(logicData.level, ownCode, code, true);
             }
 
             // 如果为三层以上的对象，不做赋值操作   ----  默认为Object  直接做赋值
@@ -1176,9 +1138,6 @@ export class LogicGenerateUtil {
                 if (this.DEFAULT_FUZZY.includes(logicData.apiType)) {
                     // 模糊查询特殊处理
                     varCode = varCode.replace(/Query/g, 'FuzzyQuery');
-                } else if (logicData.apiType === 'START_WORK_FLOW') {
-                    // 启动流程特殊处理
-                    varCode = varCode.replace(/Form/g, 'DTO');
                 }
                 LogicManagerUtil.appendWithSpace(logicData.level, ownCode, varCode, true);
             }
@@ -1198,18 +1157,7 @@ export class LogicGenerateUtil {
                     row.parentAssignName = row.mainAssignName;
                 }
             }
-            if (logicData.apiType === 'START_WORK_FLOW') {
-                // 启动流程添加独立属性  特殊处理
-                const assignRowDetail = UUIDUtil.deepClone(row.children[0]);
-                const raw = assignRowDetail.assignRawName;
-                const assign = 'SelectAssignees';
-                assignRowDetail.assignRawName = assign;
-                assignRowDetail.assignName = assignRowDetail.assignName.replace(raw, assign);
-                assignRowDetail.assignValue = assignRowDetail.assignValue.replace(raw, assign);
-                assignRowDetail.varName = assignRowDetail.varName.replace(raw, assign);
-                assignRowDetail.varRawName = assignRowDetail.varRawName.replace(raw, assign);
-                row.children.push(assignRowDetail);
-            }
+
             this.assignNestVarList(logicType, ownCode, row.children, logicData, row, nTimesSpace, advancePrefix, callType, level !== undefined ? level + 1 : 0);
             if (mainAssign) {
                 const mainVarName = row.mainVarName;

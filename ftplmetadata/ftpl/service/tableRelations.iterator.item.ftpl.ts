@@ -73,19 +73,12 @@ export class TableRelationIteratorItemFtpl extends MainIteratorItemHandler<Table
         }
 
         const LIST_RELATION_TYPE = ['LIST_REF', 'REF_REF'];
-        // 查询主从表流程字段
-
-        // 屏蔽主从表流程
-        // let workFlow = this.fn.getBizField(masterClassName, "FLOW_STATUS");
-        let workFlow = false;
 
         let basePackage = projectInfo.basePackage + ".auto.web.master";
 
         // controller
         let tableRelationControllerImports: string[] = [];
-        if (workFlow) {
-            tableRelationControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.form.master.${className}StartMasterFlowForm;`);
-        }
+
         if (projectInfo.templateCode === 'server-runtime') {
             tableRelationControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.form.master.${className}ProcessStartForm;`);
             tableRelationControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.form.master.${className}ProcessTaskHandleForm;`);
@@ -296,7 +289,6 @@ export class TableRelationIteratorItemFtpl extends MainIteratorItemHandler<Table
                 projectInfo: projectInfo,
                 className: className,
                 idType: idType,
-                workFlow: workFlow,
                 baseDependence: baseDependence,
                 basePackage: basePackage,
                 skipControllers: skipControllers,
@@ -315,9 +307,7 @@ export class TableRelationIteratorItemFtpl extends MainIteratorItemHandler<Table
         basePackage = projectInfo.basePackage + ".auto.service.master";
 
         let tableRelationServiceImports: string[] = [];
-        if (workFlow) {
-            tableRelationServiceImports.push(`import ${projectInfo.basePackage}.auto.pojo.form.master.${className}StartMasterFlowForm;`);
-        }
+
         if (projectInfo.templateCode === 'server-runtime') {
             tableRelationServiceImports.push(`import ${projectInfo.basePackage}.auto.pojo.form.master.${className}ProcessStartForm;`);
             tableRelationServiceImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.master.${className}ProcessPermsQuery;`);
@@ -359,7 +349,6 @@ export class TableRelationIteratorItemFtpl extends MainIteratorItemHandler<Table
                 tableRelation: tableRelation,
                 projectInfo: projectInfo,
                 className: className,
-                workFlow: workFlow,
                 idType: idType,
                 baseDependence: baseDependence,
                 basePackage: basePackage,
@@ -389,10 +378,6 @@ export class TableRelationIteratorItemFtpl extends MainIteratorItemHandler<Table
         // serviceImpl
         basePackage = projectInfo.basePackage + ".auto.service.master.impl";
 
-        tableRelationServiceImports.push('import cn.flydiy.cloud.plugin.flowcenter.constant.ProcessStatusEnum;');
-        tableRelationServiceImports.push('import cn.flydiy.cloud.plugin.flowcenter.feign.FlowCenterFeignClient;');
-        tableRelationServiceImports.push('import cn.flydiy.cloud.plugin.flowcenter.pojo.vo.ProcessHandlerParamsVo;');
-        tableRelationServiceImports.push('import cn.flydiy.cloud.plugin.flowcenter.pojo.vo.ProcessOperationVO;');
         tableRelationServiceImports.push(`import ${projectInfo.basePackage}.auto.util.DataCheckUtil;`);
         tableRelationServiceImports.push(`import ${projectInfo.basePackage}.auto.util.DataCheckUtil.Pair;`);
         tableRelationServiceImports.push(`import ${projectInfo.basePackage}.auto.util.${className}SearchUtil;`);
@@ -551,7 +536,6 @@ export class TableRelationIteratorItemFtpl extends MainIteratorItemHandler<Table
                 tableRelation: tableRelation,
                 projectInfo: projectInfo,
                 className: className,
-                workFlow: workFlow,
                 idType: idType,
                 masterPrimaryKeyGenerationType: masterPrimaryKeyGenerationType,
                 baseDependence: baseDependence,
@@ -634,9 +618,7 @@ export class TableRelationIteratorItemFtpl extends MainIteratorItemHandler<Table
         basePackage = projectInfo.basePackage + ".auto.plugin.master";
 
         let tableRelationPluginImports: string[] = [];
-        if (workFlow) {
-            tableRelationPluginImports.push(`import ${projectInfo.basePackage}.auto.pojo.form.master.${className}StartMasterFlowForm;`);
-        }
+
         tableRelationPluginImports.push(`import ${projectInfo.basePackage}.auto.plugin.basics.${tableClassNamePrefix + masterClassName}Plugin;`);
         tableRelationPluginImports.push(`import ${projectInfo.basePackage}.auto.pojo.form.master.${className}SaveForm;`);
         tableRelationPluginImports.push(`import ${projectInfo.basePackage}.auto.pojo.form.master.${className}UpdateForm;`);
@@ -670,7 +652,6 @@ export class TableRelationIteratorItemFtpl extends MainIteratorItemHandler<Table
                 projectInfo: projectInfo,
                 className: className,
                 idType: idType,
-                workFlow: workFlow,
                 baseDependence: baseDependence,
                 basePackage: basePackage,
                 tableRelationPluginImports: tableRelationPluginImports,
@@ -727,15 +708,6 @@ export class TableRelationIteratorItemFtpl extends MainIteratorItemHandler<Table
             }
         })
 
-        if (workFlow) {
-            tableRelationConvertImports.push(`import ${projectInfo.basePackage}.auto.pojo.form.master.${className}StartMasterFlowForm;`);
-            tableRelation.children.forEach(children => {
-                if (children.relationType == 'LIST_REF' || children.relationType == 'REF_REF') {
-                    tableRelationConvertImports.push(`import ${projectInfo.basePackage}.auto.pojo.form.master.${className}StartMasterFlowForm.${className}StartMasterFlow${util.capFirst(children.slaveClassName)}Form;`);
-                }
-            })
-        }
-
         tableRelationConvertImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.master.${className}FindByIdsVO;`);
         tableRelation.children.forEach(children => {
             tableRelationConvertImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.master.${className}FindByIdsVO.${className}FindByIds${util.capFirst(children.slaveClassName)}VO;`);
@@ -783,7 +755,6 @@ export class TableRelationIteratorItemFtpl extends MainIteratorItemHandler<Table
                 projectInfo: projectInfo,
                 className: className,
                 idType: idType,
-                workFlow: workFlow,
                 baseDependence: baseDependence,
                 basePackage: basePackage,
                 tableRelationConvertImports: tableRelationConvertImports,
@@ -852,30 +823,9 @@ export class TableRelationIteratorItemFtpl extends MainIteratorItemHandler<Table
                     }));
         }
 
-        // dao
-        basePackage = projectInfo.basePackage + ".auto.dao";
-
         let tableRelationDaoImports: string[] = [];
 
         tableRelationDaoImports.push(`import ${projectInfo.basePackage}.auto.pojo.po.${masterClassName}PO;`);
-
-        // 废弃：不生成每个实体的MasterMapper
-        // await fs.writeFile(`${autoSourceBasePath}/dao/${className}Mapper.java`, await ejs.render(
-        //     await fs.getFtplEjs(`/${autoEjsBasePath}/dao/Table_RelationMapper.ftpl.ejs`),
-        //     {
-        //         tableRelation: tableRelation,
-        //         projectInfo: projectInfo,
-        //         className: className,
-        //         idType: idType,
-        //         baseDependence: baseDependence,
-        //         basePackage: basePackage,
-        //         tableRelationDaoImports: tableRelationDaoImports,
-        //         util: util,
-        //         fn: fn,
-        //         tableClassNamePrefix: tableClassNamePrefix,
-        //         tableRelationClassNamePrefix: tableRelationClassNamePrefix,
-        //         table: table
-        //     }));
 
         // xml
         let namespace = `${projectInfo.basePackage}.auto.dao.${className}Mapper`;
@@ -1008,29 +958,6 @@ export class TableRelationIteratorItemFtpl extends MainIteratorItemHandler<Table
                     tableRelationClassNamePrefix: tableRelationClassNamePrefix,
                     tableRelationClassName: saveOrUpdateTableRelationClassName
                 }));
-
-        if (workFlow) {
-            let startFlowClassName = className + 'StartMasterFlow';
-            let startFlowTableRelationClassName = tableRelationClassName + 'StartMaster'
-            await fs.writeFile(`${autoSourceApiBasePath}/pojo/form/master/${startFlowClassName}Form.java`,
-                await ejs.render(
-                    await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/form/master/Table_RelationForm.ftpl.ejs`),
-                    {
-                        tableRelation: tableRelation,
-                        projectInfo: projectInfo,
-                        className: startFlowClassName,
-                        idType: idType,
-                        masterPrimaryKeyField: masterPrimaryKeyField,
-                        startFlow: true,
-                        baseDependence: baseDependence,
-                        basePackage: basePackage,
-                        util: util,
-                        fn: fn,
-                        tableClassNamePrefix: tableClassNamePrefix,
-                        tableRelationClassNamePrefix: tableRelationClassNamePrefix,
-                        tableRelationClassName: startFlowTableRelationClassName
-                    }));
-        }
 
         if (projectInfo.templateCode === 'server-runtime') {
 

@@ -97,7 +97,6 @@ export class LogicServiceFtpl extends MainHandler {
             const logicServiceType = util.capFirst(logicClassNamePrefix) + api.className + 'LogicService';
             const logicPluginType = util.capFirst(logicClassNamePrefix) + api.className + 'LogicPlugin';
             const hasTableRelation: boolean = tableRelations != null && tableRelations.length > 0;
-            const hasWorkflow = api.apiDefinitions.includes(m => m.apiType === 'START_WORK_FLOW');
             const funcNodes: LogicFuncNode_7_0[] = [];
             const actionNodes: LogicActionNode_7_0[] = [];
 
@@ -220,18 +219,6 @@ export class LogicServiceFtpl extends MainHandler {
             const hasConnector = api.apiDefinitions.filter(m => m.connectorAINodes && m.connectorAINodes.length > 0).length > 0;
             if (hasSqlModels || hasConnector) {
                 logicServiceImplImports.push(`import ${projectInfo.basePackage}.auto.pojo.domain.*;`);
-            }
-
-            if (hasWorkflow) {
-                logicServiceImports.push('import cn.flydiy.cloud.plugin.flowcenter.constant.ProcessStatusEnum;');
-                logicServiceImports.push('import cn.flydiy.cloud.plugin.flowcenter.feign.WorkflowFeignClient;');
-                logicServiceImports.push('import cn.flydiy.cloud.plugin.flowcenter.pojo.vo.ProcessHandlerParamsVo;');
-                logicServiceImports.push('import cn.flydiy.cloud.plugin.flowcenter.pojo.vo.ProcessOperationVO;');
-
-                logicServiceImplImports.push('import cn.flydiy.cloud.plugin.flowcenter.constant.ProcessStatusEnum;');
-                logicServiceImplImports.push('import cn.flydiy.cloud.plugin.flowcenter.feign.WorkflowFeignClient;');
-                logicServiceImplImports.push('import cn.flydiy.cloud.plugin.flowcenter.pojo.vo.ProcessHandlerParamsVo;');
-                logicServiceImplImports.push('import cn.flydiy.cloud.plugin.flowcenter.pojo.vo.ProcessOperationVO;');
             }
 
             let isGenerate = false;
