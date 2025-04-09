@@ -13,10 +13,17 @@
 
     <dependencies>
         <!-- 以下为本项目模块依赖 start -->
-        <dependency>
-            <groupId><%- MD.projectInfo.groupName %></groupId>
-            <artifactId><%- MD.projectInfo.moduleName %>-auto-api</artifactId>
-        </dependency>
+        <%_ if (MD.projectInfo.isDubbo) { -%>
+            <dependency>
+                <groupId><%- MD.projectInfo.groupName %></groupId>
+                <artifactId><%- MD.projectInfo.moduleName %>-auto-facade</artifactId>
+            </dependency>
+        <%_ } else { -%>
+            <dependency>
+                <groupId><%- MD.projectInfo.groupName %></groupId>
+                <artifactId><%- MD.projectInfo.moduleName %>-auto-api</artifactId>
+            </dependency>
+        <%_ } -%>
         <!-- 以上为本项目模块依赖 end -->
         <%_ let conponentDependency = MD.projectInfo.components.auto -%>
         <%_ if(conponentDependency != null && conponentDependency.length > 0) { -%>

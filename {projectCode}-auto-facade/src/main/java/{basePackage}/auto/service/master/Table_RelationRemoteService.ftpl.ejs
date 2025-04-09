@@ -1,0 +1,238 @@
+<%# 定义页面模版变量 -%>
+<%_
+const classNameLower = util.uncapFirst(className)
+const defaultStringClassName = 'String';
+const defaultObjectClassName = 'Object';
+
+const processTasksVOClassName = className + 'ProcessTasksVO';
+
+const masterClassName = util.capFirst(table.code)
+const modelConfig = table.modelConfig;
+-%>
+package <%- basePackage %>;
+
+import java.util.Map;
+import cn.flydiy.cloud.base.request.PageQuery;
+import cn.flydiy.cloud.base.response.data.PageData;
+<%_ if (modelConfig && modelConfig.enableTreeStructure) {-%>
+import cn.flydiy.cloud.data.mybatis.service.SimpleTreeService;
+<%_ } else { -%>
+import cn.flydiy.cloud.data.mybatis.service.CrudService;
+<%_ } -%>
+import cn.flydiy.cloud.plugin.flowcenter.pojo.vo.ProcessHandlerParamsVo;
+import org.springframework.web.multipart.MultipartFile;
+import javax.servlet.http.HttpServletResponse;
+<%_ if (tableRelationServiceImports != null && tableRelationServiceImports.length > 0) { -%>
+    <%_ tableRelationServiceImports.forEach(tableRelationServiceImport => { -%>
+<%- tableRelationServiceImport %>
+    <%_}) -%>
+<%_} -%>
+
+import java.util.List;
+
+/**
+ * Service层接口定义
+ *
+ * @author 飞速低代码平台
+ */
+<%_ if (modelConfig && modelConfig.enableTreeStructure) {-%>
+public interface <%- className %>RemoteService extends SimpleTreeService<<%- masterClassName %>PO, <%- idType %>, <%- util.capFirst(table.code) %>Mapper> {
+<%_ } else { -%>
+public interface <%- className %>RemoteService extends CrudService<<%- masterClassName %>PO, <%- idType %>, <%- util.capFirst(table.code) %>Mapper> {
+<%_ } -%>
+
+    /**
+     * 导出
+     *
+     * @param query 查询对象
+     * @return 数据实体集合
+     */
+    List<<%- masterClassName + 'ExportVO' %>> export(<%- className %>ExportQuery query);
+<%_ if (false){ -%>
+    /**
+     * 导入
+     *
+     * @param file 文件
+     * @return 是否成功
+     */
+    Boolean importExcel(MultipartFile file);
+
+    /**
+     * 下载模板
+     */
+    void downloadTemplate(HttpServletResponse response);
+<%_ } -%>
+    /**
+     * 根据IDS查询
+     *
+     * @param ids 查询的id集合
+     * @return 数据实体集合
+     */
+    List<<%- className + 'FindByIdsVO' %>> findByIds(List<<%- idType %>> ids);
+
+    /**
+     * 根据条件查询数量
+     *
+     * @param query 查询对象
+     * @return 数量
+     */
+    Long listCount(<%- className %>ListCountQuery query);
+
+    /**
+     * 批量更新
+     *
+     * @param forms 更新对象集合
+     * @return 是否成功
+     */
+    boolean updateBatch(List<<%- className + 'UpdateBatchForm' %>> forms);
+
+    /**
+     * 根据ID查询
+     *
+     * @param id 查询的id
+     * @return 数据实体
+     */
+    <%- className %>FindByIdVO findById(<%- idType %> id);
+
+    /**
+     * 不分页列表查询
+     *
+     * @param query 查询对象
+     * @return 数据实体集合
+     */
+    List<<%- className + 'ListVO' %>> list(<%- className %>ListQuery query);
+
+    /**
+     * 根据IDS删除
+     *
+     * @param ids 删除的id集合
+     * @return 是否成功
+     */
+    boolean deleteByIds(List<<%- idType %>> ids);
+
+    /**
+     * 单条记录查询
+     *
+     * @param query 查询对象
+     * @return 数据实体
+     */
+    <%- className %>ListOneVO listOne(<%- className %>ListOneQuery query);
+
+    /**
+     * 单条新增
+     *
+     * @param form 新增对象
+     * @return 数据实体id
+     */
+    <%- idType %> save(<%- className %>SaveForm form);
+
+    /**
+     * 批量新增
+     *
+     * @param forms 新增对象集合
+     * @return 数据实体
+     */
+    List<<%- idType %>> saveBatch(List<<%- className + 'SaveBatchForm' %>> forms);
+
+    /**
+     * 单条更新
+     *
+     * @param form 更新对象
+     * @return 是否成功
+     */
+    boolean update(<%- className %>UpdateForm form);
+
+    /**
+     * 单条新增或更新
+     *
+     * @param form 新增或更新对象
+     * @return 数据实体id
+     */
+    <%- idType %> saveOrUpdate(<%- className %>SaveOrUpdateForm form);
+
+    /**
+     * 根据条件删除
+     *
+     * @param query 删除对象
+     * @return 删除的条数
+     */
+    Long deleteByParam(<%- className %>DeleteByParamQuery query);
+
+    /**
+     * 分页列表查询
+     *
+     * @param query     查询对象
+     * @param pageQuery 分页信息对象
+     * @return 数据实体集合
+     */
+    PageData<<%- className + 'PageListVO' %>> pageList(<%- className %>PageListQuery query, PageQuery pageQuery);
+
+    /**
+     * 根据ID删除数据
+     *
+     * @param id 删除id
+     * @return 是否成功
+     */
+    boolean deleteById(<%- idType %> id);
+
+    <%_ if (workFlow && !projectInfo.isMonolithic) { -%>
+    /**
+     * 开启流程
+     *
+     * @param form 开启流程入参
+     * @return 数据实体id
+     */
+    <%- idType %> startMasterFlow(<%- className %>StartMasterFlowForm form);
+
+    <%_ } -%>
+    <%_ if (projectInfo.templateCode === 'server-runtime' && !projectInfo.isMonolithic) { -%>
+    /**
+     * 启动流程
+     *
+     * @param form 启动流程请求参数
+     * @return 流程启动结果
+     */
+    <%- className %>ProcessStartVO processStart(<%- className %>ProcessStartForm form);
+
+    /**
+     * 流程任务操作
+     *
+     * @param form 流程任务操作请求参数
+     * @return 是否成功
+     */
+    Boolean processTaskHandle(<%- className %>ProcessTaskHandleForm form);
+
+    /**
+     * 查询审批任务列表
+     *
+     * @param id 主键
+     * @return 审批任务列表
+     */
+    List<<%- processTasksVOClassName %>> processTasks(<%- idType %> id);
+
+    /**
+     * 查询流程图
+     *
+     * @param id 主键
+     * @return 流程图信息
+     */
+    <%- className %>ProcessChartVO processChart(<%- idType %> id);
+
+    /**
+     * 查询流程状态
+     *
+     * @param id 主键
+     * @return 流程状态
+     */
+    <%- className %>ProcessStatusVO processStatus(<%- idType %> id);
+
+    /**
+     * 获取节点模型字段权限和操作权限信息
+     *
+     * @param query 获取节点模型字段权限和操作权限信息请求参数
+     * @return 获取节点模型字段权限和操作权限信息
+     */
+    <%- className %>ProcessPermsVO processPerms(<%- className %>ProcessPermsQuery query);
+    <%_ } -%>
+
+}

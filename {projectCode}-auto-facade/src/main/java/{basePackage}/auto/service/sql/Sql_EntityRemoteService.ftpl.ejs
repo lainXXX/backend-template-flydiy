@@ -1,0 +1,94 @@
+package <%- sqlBasePackage %>;
+
+import cn.flydiy.cloud.base.response.data.PageData;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import org.springframework.stereotype.Service;
+import cn.flydiy.cloud.plugin.poi.entity.ColHeader;
+<%_ if (sqlEntityMappeImprots != null && sqlEntityMappeImprots.length > 0) { -%>
+<%_ sqlEntityMappeImprots.forEach(sqlEntityMappeImprot => { -%>
+<%- sqlEntityMappeImprot %>
+<%_ }) -%>
+<%_ } -%>
+
+import javax.servlet.http.HttpServletResponse;
+import java.util.List;
+
+/**
+ * SqlService层接口定义
+ *
+ * @author 飞速低代码平台
+ */
+public interface <%-util.capFirst(logicClassNamePrefix + data.className) %>SqlRemoteService {
+
+    <%_ data.details.forEach(function(apiDefinitionVO){ -%>
+    <%_ if(apiDefinitionVO.sqlInfo.apiType === 'FINDALL'){ -%>
+    /**
+     * 全部查询
+     *
+     * @param query 查询条件
+     * @return 数据实体集合
+     */
+    List<<%-util.capFirst(logicClassNamePrefix + data.className) %><%-util.capFirst(apiDefinitionVO.sqlInfo.name) %>VO> <%-util.uncapFirst(apiDefinitionVO.sqlInfo.name) %>(<%-util.capFirst(logicClassNamePrefix + data.className) %><%-util.capFirst(apiDefinitionVO.sqlInfo.name) %>SqlQuery query);
+
+    <%_ } -%>
+    <%_ if(apiDefinitionVO.sqlInfo.apiType === 'SEARCH'){ -%>
+    /**
+     * 分页查询
+     *
+     * @param page 分页参数
+     * @param query 查询条件
+     * @return 数据实体集合
+     */
+    PageData<<%-util.capFirst(logicClassNamePrefix + data.className) %><%-util.capFirst(apiDefinitionVO.sqlInfo.name) %>VO> <%-util.uncapFirst(apiDefinitionVO.sqlInfo.name) %>(PageData<<%-util.capFirst(logicClassNamePrefix + data.className) %><%-util.capFirst(apiDefinitionVO.sqlInfo.name) %>VO> page, <%-util.capFirst(data.className) %><%-util.capFirst(apiDefinitionVO.sqlInfo.name) %>SqlQuery query);
+
+    <%_ } -%>
+    <%_ if(apiDefinitionVO.sqlInfo.apiType === 'FINDONE_BY_PARAM'){ -%>
+    /**
+     * 单条记录查询
+     *
+     * @param query 查询参数
+     * @return 数据实体
+     */
+    <%-util.capFirst(logicClassNamePrefix + data.className) %><%-util.capFirst(apiDefinitionVO.sqlInfo.name) %>VO <%-util.uncapFirst(apiDefinitionVO.sqlInfo.name) %>(<%-util.capFirst(logicClassNamePrefix + data.className) %><%-util.capFirst(apiDefinitionVO.sqlInfo.name) %>SqlQuery query);
+
+    <%_ } -%>
+    <%_ if(apiDefinitionVO.sqlInfo.apiType === 'EXPORT'){ -%>
+    /**
+     * 全部查询
+     *
+     * @param query 查询参数
+     * @return 导出数据
+     */
+    List<<%-util.capFirst(logicClassNamePrefix + data.className) %><%-util.capFirst(apiDefinitionVO.sqlInfo.name) %>VO> <%-util.uncapFirst(apiDefinitionVO.sqlInfo.name) %>(<%-util.capFirst(logicClassNamePrefix + data.className) %><%-util.capFirst(apiDefinitionVO.sqlInfo.name) %>SqlQuery query);
+
+    /**
+     * 大数据量导出
+     *
+     * @param query 查询参数
+     * @param response 导出数据
+     */
+    void <%-util.uncapFirst(apiDefinitionVO.sqlInfo.name) %>(<%-util.capFirst(logicClassNamePrefix + data.className) %><%-util.capFirst(apiDefinitionVO.sqlInfo.name) %>SqlQuery query, List<ColHeader> headList, HttpServletResponse response);
+
+    <%_ } -%>
+    <%_ if(apiDefinitionVO.sqlInfo.apiType === 'DELETE_BY_PARAM'){ -%>
+    /**
+    * 根据条件删除
+    *
+    * @param query 查询条件
+    * @return 数据实体集合
+    */
+    Long <%-util.uncapFirst(apiDefinitionVO.sqlInfo.name) %>(<%-util.capFirst(logicClassNamePrefix + data.className) %><%-util.capFirst(apiDefinitionVO.sqlInfo.name) %>SqlQuery query);
+
+    <%_ } -%>
+    <%_ if(apiDefinitionVO.sqlInfo.apiType === 'BATCH_UPDATE'){ -%>
+    /**
+    * 批量修改
+    *
+    * @param query 修改条件
+    * @return 数据实体集合
+    */
+    Long <%-util.uncapFirst(apiDefinitionVO.sqlInfo.name) %>(<%-util.capFirst(logicClassNamePrefix + data.className) %><%-util.capFirst(apiDefinitionVO.sqlInfo.name) %>SqlQuery query);
+
+    <%_ } -%>
+    <%_ }) -%>
+}

@@ -1,0 +1,231 @@
+<%_
+// 定义页面模版全局变量
+const className = apiClassName;
+const logicServiceType = logicClassNamePrefix + className + 'LogicRemoteService';
+const logicServiceTypeVarName = util.uncapFirst(logicServiceType);
+const controllerDisplayName = api.displayName;
+const defaultObjectClassName = 'Object';
+const excelExportEntityClassName = 'ExcelExportEntity';
+const BREAK_LINE = '\r\n';
+const PARAM_INPUT_PREFIX = 'in';
+const PARAM_LIST_SUFFIX = 'es';
+-%>
+package <%- basePackage %>;
+
+import cn.flydiy.cloud.base.response.ResponseInfo;
+import org.springframework.web.multipart.MultipartFile;
+import cn.flydiy.cloud.base.request.PageQuery;
+import cn.flydiy.cloud.base.response.data.PageData;
+import cn.afterturn.easypoi.excel.entity.ExportParams;
+import cn.afterturn.easypoi.excel.entity.params.ExcelExportEntity;
+import cn.flydiy.cloud.plugin.flowcenter.pojo.vo.ProcessHandlerParamsVo;
+<%_ if (logicServiceImports != null && logicServiceImports.length > 0) {
+    logicServiceImports.forEach(logicServiceImport => { -%>
+<%- logicServiceImport %>
+    <%_})
+} -%>
+
+import javax.servlet.http.HttpServletResponse;
+import java.util.List;
+import java.util.Map;
+
+/**
+ * Service层接口定义
+ *
+ * @author 飞速低代码平台
+ */
+public interface <%- logicServiceType %> {
+<%# 遍历接口定义，生成对应的控制器方法 %>
+<%_
+let flag = false
+api.apiDefinitions.forEach(apiDefinition => {
+    const base = apiDefinition.base
+    const moduleType = base.moduleType
+    if (base.status === 'UNFINISH'  || base.subType === "SWAGGER" || base.subType === "JOB" || (base.apiType === "DOWNLOAD_TEMPLATE" && moduleType !== 'DTO') || base.subType === "APPLICATION") {
+        return true
+    }
+
+    const methodDisplayName = util.capFirst(base.methodDisplayName)
+    const apiType = base.apiType
+    const subType = base.subType
+    // 生成方法签名
+    const methodName = util.uncapFirst(base.methodName);
+    const methodNameUpper = util.capFirst(base.methodName);
+    const pojoClassName = logicClassNamePrefix + className + methodNameUpper + 'Logic';
+    const flowClassName = logicClassNamePrefix + className + methodNameUpper;
+    const inParams = apiDefinition.inputParams;
+    const outParams = apiDefinition.outParams;
+    let inParamType = '';
+    let inCallParams = '';
+    let outParamType = 'void';
+    // 拼凑Service方法的出入参设置
+    if (apiType === 'EXPORT' || apiType === 'DOWNLOAD_TEMPLATE') {
+        outParamType = 'void';
+    } else  if (apiType === 'IMPORT') {
+        outParamType = `Boolean`;
+    } else {
+        // 生成方法签名的出参，例如：Boolean
+        let outParam = outParams[0];
+        if (outParams && outParams.length > 1) {
+            if (outParams.find(m=>m.propertyName === 'data')) {
+                outParam = outParams.find(m=>m.propertyName === 'data')
+            } else if (outParams.find(m=>m.propertyType === 'Object')) {
+                outParam = outParams.find(m=>m.propertyType === 'Object')
+            }
+        }
+        if (outParam && outParam.array && outParam.propertyType === defaultObjectClassName){
+            // 出参对象的命名
+            let outObjType = logicClassNamePrefix + fn.getOutputObjectRealType(apiType, className, methodName);
+            if (apiType === 'NEW_IMPORT') {
+                outObjType = util.capFirst(className) + util.capFirst(methodName) + 'LogicForm';
+            }
+            outParamType = `List<${outObjType}>`;
+            // 分页查询接口特殊处理：返回值对象的特殊包装类处理：PageData<>
+            const isPaginatedApi = ((apiType === 'SEARCH' || apiType === 'ADVANCE_SEARCH' || apiType === 'FUZZY_SEARCH') && subType !== 'CONNECTOR');
+            if (isPaginatedApi) {
+                // 如果为分页查询，为分页的包装类
+                outParamType = `PageData<${outObjType}>`;
+            }
+        } else if (outParam && outParam.propertyType === defaultObjectClassName){
+            // 出参对象的命名
+            const outObjType = logicClassNamePrefix + fn.getOutputObjectRealType(apiType, className, methodName);
+            outParamType = `${outObjType}`;
+            // 分页查询接口特殊处理：返回值对象的特殊包装类处理：PageData<>
+            const isPaginatedApi = ((apiType === 'SEARCH' || apiType === 'ADVANCE_SEARCH' || apiType === 'FUZZY_SEARCH') && subType !== 'CONNECTOR');
+            if (isPaginatedApi) {
+                // 如果为分页查询，为分页的包装类
+                outParamType = `PageData<${outObjType}>`;
+            }
+        } else if (outParam && outParam.array){
+            outParamType = `List<${outParam.propertyType}>`;
+        } else if (outParam){
+            outParamType = `${outParam.propertyType}`;
+        }
+        // 生成方法签名的入参，例如：UserMasterQuery query, String pageSize, String pageIndex
+        const inParamTypeList = [];
+        const inCallParamList = [];
+        if (inParams && inParams.length > 0) {
+            inParams.forEach(m => {
+                const lowerPropertyName = PARAM_INPUT_PREFIX + util.capFirst(m.propertyName);
+                if(m.array && m.propertyType === defaultObjectClassName){
+                    // 入参对象的命名
+                    const inObjType = logicClassNamePrefix + fn.getInputObjectRealType(apiType, className, methodName);
+                    inParamTypeList.push(`List<${inObjType}> ${lowerPropertyName + PARAM_LIST_SUFFIX}`);
+                    inCallParamList.push(`     * @param ${lowerPropertyName + PARAM_LIST_SUFFIX} ${m.propertyDisplayName}`);
+                } else if(m.array){
+                    inParamTypeList.push(`List<${m.propertyType}> ${lowerPropertyName + PARAM_LIST_SUFFIX}`);
+                    inCallParamList.push(`     * @param ${lowerPropertyName + PARAM_LIST_SUFFIX} ${m.propertyDisplayName}`);
+                } else if(m.propertyType === defaultObjectClassName){
+                    // 入参对象的命名
+                    const inObjType = logicClassNamePrefix + fn.getInputObjectRealType(apiType, className, methodName);
+                    inParamTypeList.push(`${inObjType} ${lowerPropertyName}`);
+                    inCallParamList.push(`     * @param ${lowerPropertyName} ${m.propertyDisplayName}`);
+                } else {
+                    inParamTypeList.push(`${m.propertyType} ${lowerPropertyName}`);
+                    inCallParamList.push(`     * @param ${lowerPropertyName} ${m.propertyDisplayName}`);
+                }
+            });
+        }
+        if (base.isExprot || base.apiType === 'EXPORT') {
+            inParamTypeList.push(`HttpServletResponse response`);
+        }
+        if (base.isExprot || base.apiType === 'NEW_IMPORT') {
+            inParamTypeList.push(`ImportResultVO importResultVO`);
+            inCallParamList.push(`     * @param importResultVO 导入结果`);
+        }
+        inParamType = inParamTypeList.join(', ');
+        inCallParams = inCallParamList.join(BREAK_LINE);
+    }
+// 生成Service层的方法签名
+if (apiType === 'EXPORT') {
+-%>
+    /**
+     * <%- methodDisplayName %>
+     *
+     * @param  query
+     * @param  response
+     */
+    void <%- methodName %>(<%- pojoClassName %>Query query, HttpServletResponse response);
+
+<%_ } else if (apiType === 'NEW_EXPORT') { -%>
+    /**
+     * <%- methodDisplayName %>
+     *
+     * @param query        查询入参
+     * @param pageDTO      分页对象
+     * @param colList      表头
+     * @param exportParams 导出参数
+     * @return ExportResultVO
+     */
+    ExportResultVO <%- methodName %>(<%- pojoClassName %>Query query, PageQuery pageDTO, List<<%- excelExportEntityClassName %>> colList, ExportParams exportParams);
+
+<%_ } else if (apiType === 'IMPORT' && moduleType === 'DTO') { -%>
+    /**
+     * <%- methodDisplayName %>
+     *
+     * @param  form
+     * @return 数据实体id
+     */
+    Boolean <%- methodName %>(MultipartFile file);
+
+<%_ } else if (apiType === 'IMPORT') { -%>
+    /**
+     * <%- methodDisplayName %>
+     *
+     * @param  file
+     * @return 数据实体id
+     */
+    Boolean <%- methodName %>(List<<%- pojoClassName + 'Form' %>> form);
+
+<%_ } else if (apiType === 'DOWNLOAD_TEMPLATE' && moduleType === 'DTO') { -%>
+    /**
+     * <%- methodDisplayName %>
+     *
+     * @param  response
+     */
+    void <%- methodName %>(HttpServletResponse response);
+
+<%_ } else if (apiType === 'ADVANCE_EXPORT') { -%>
+    /**
+     * <%- methodDisplayName %>
+     *
+     * @param advance      查询入参
+     * @param pageDTO      分页对象
+     * @param exportParams 导出参数
+     * @return ExportResultVO
+     */
+    ExportResultVO <%- methodName %>(String advance, PageQuery pageDTO, ExportParams exportParams);
+
+<%_  } else if (apiType === 'START_WORK_FLOW' && !projectInfo.isMonolithic) { -%>
+    /**
+     * <%- methodDisplayName %>
+     *
+     * @param  dto
+     * @return 数据实体id
+     */
+    ResponseInfo<<%- defaultObjectClassName %>> <%- methodName %>(<%- flowClassName %>DTO dto);
+
+<%_  } else {-%>
+    /**
+     * <%- methodDisplayName %>
+     *
+<%- inCallParams %>
+     * @return outParamType
+     */
+    <%-  outParamType %> <%- methodName %>(<%- inParamType %>);
+
+<%_ }
+});
+// 生成工作流所需的方法签名  先false关闭
+if (api.workKey && api.workName && api.workTenantId && false) { -%>
+    /**
+     * 修改流程状态（流程）
+     *
+     * @param params
+     * @param status
+     * @return 数据实体id
+     */
+    boolean workflowChangeStateById(ProcessHandlerParamsVo params, String status);
+
+<%_ } -%>
+}

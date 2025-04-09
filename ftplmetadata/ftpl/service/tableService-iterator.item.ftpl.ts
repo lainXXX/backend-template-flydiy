@@ -31,6 +31,8 @@ export class TableServiceIteratorItemFtpl extends MainIteratorItemHandler<Model_
         const autoXmlBasePath = options.autoXmlBasePath;
         const autoSourceApiBasePath = options.autoSourceApiBasePath;
         const autoEjsApiBasePath = options.autoEjsApiBasePath;
+        const autoSourceFacadeBasePath = options.autoSourceFacadeBasePath;
+        const autoEjsFacadeBasePath = options.autoEjsFacadeBasePath;
         const associationModels = ext.associationModels;
 
         // 函数声明
@@ -151,11 +153,17 @@ export class TableServiceIteratorItemFtpl extends MainIteratorItemHandler<Model_
             entityServiceImprots.push(`import ${projectInfo.basePackage}.auto.pojo.vo.basics.${className}FlowVO;`);
         }
 
+        let entityRemoteServiceImprots: string[] = [...entityServiceImprots];
+
         entityServiceImprots.push(`import ${projectInfo.basePackage}.auto.dao.${className}Mapper;`);
         entityServiceImprots.push(`import ${projectInfo.basePackage}.auto.pojo.po.${poClassName}PO;`);
         entityServiceImprots.push(`import ${projectInfo.basePackage}.auto.pojo.form.basics.${className}Form;`);
         entityServiceImprots.push(`import ${projectInfo.basePackage}.auto.pojo.query.basics.${className}Query;`);
         entityServiceImprots.push(`import ${projectInfo.basePackage}.auto.pojo.vo.basics.${className}VO;`);
+
+        entityRemoteServiceImprots.push(`import ${projectInfo.basePackage}.auto.pojo.form.basics.${className}Form;`);
+        entityRemoteServiceImprots.push(`import ${projectInfo.basePackage}.auto.pojo.query.basics.${className}Query;`);
+        entityRemoteServiceImprots.push(`import ${projectInfo.basePackage}.auto.pojo.vo.basics.${className}VO;`);
 
         // service
         await fs.writeFile(`${autoSourceBasePath}/service/basics/${className}Service.java`, await ejs.render(
@@ -173,6 +181,25 @@ export class TableServiceIteratorItemFtpl extends MainIteratorItemHandler<Model_
                 util: util,
                 fn: fn2
             }));
+
+        if (projectInfo.isDubbo) {
+            // remoteService
+            await fs.writeFile(`${autoSourceFacadeBasePath}/service/basics/${className}RemoteService.java`, await ejs.render(
+                await fs.getFtplEjs(`/${autoEjsFacadeBasePath}/service/basics/Table_EntityRemoteService.ftpl.ejs`),
+                {
+                    entityServiceImprots: entityRemoteServiceImprots,
+                    basePackage: basePackage,
+                    projectInfo: projectInfo,
+                    className: className,
+                    poClassName: poClassName,
+                    table: table,
+                    idType: idType,
+                    enableTreeList: enableTreeList,
+                    baseDependence: baseDependence,
+                    util: util,
+                    fn: fn2
+                }));
+        }
 
         let serviceRuleImprots: string[] = [];
         serviceRuleImprots.push(`import ${projectInfo.basePackage}.auto.dao.${className}Mapper;`);
@@ -195,6 +222,28 @@ export class TableServiceIteratorItemFtpl extends MainIteratorItemHandler<Model_
                 baseDependence: baseDependence,
                 util: util
             }));
+
+        let remoteServiceRuleImprots: string[] = [];
+        remoteServiceRuleImprots.push(`import ${projectInfo.basePackage}.auto.pojo.query.basics.rule.${className}QueryRule;`);
+        remoteServiceRuleImprots.push(`import ${projectInfo.basePackage}.auto.pojo.vo.basics.${className}VO;`);
+        remoteServiceRuleImprots.push(`import ${projectInfo.basePackage}.auto.pojo.vo.basics.${className}ExportVO;`);
+        remoteServiceRuleImprots.push(`import ${projectInfo.basePackage}.auto.pojo.vo.basics.${className}AdvanceExportVO;`);
+
+        if (projectInfo.isDubbo) {
+            await fs.writeFile(`${autoSourceFacadeBasePath}/service/basics/${className}RemoteServiceRule.java`, await ejs.render(
+                await fs.getFtplEjs(`/${autoEjsFacadeBasePath}/service/basics/Table_RemoteServiceRule.ftpl.ejs`),
+                {
+                    basePackage: basePackage,
+                    serviceRuleImprots: remoteServiceRuleImprots,
+                    projectInfo: projectInfo,
+                    className: className,
+                    poClassName: poClassName,
+                    table: table,
+                    idType: idType,
+                    baseDependence: baseDependence,
+                    util: util
+                }));
+        }
 
         basePackage = projectInfo.basePackage + ".auto.service.basics.impl";
         let entityServiceImplImprots: string[] = [];
