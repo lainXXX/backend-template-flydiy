@@ -95,6 +95,10 @@ export class SystemServiceFtpl extends MainHandler {
                 util: util,
             }));
 
+        let appOperateLogRemoteServiceImports: string[] = [];
+        appOperateLogRemoteServiceImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.system.AppOperateLogPageListQuery;`);
+        appOperateLogRemoteServiceImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.system.AppOperateLogPageListVO;`);
+
         if (projectInfo.isDubbo) {
             // operate log
             await fs.writeFile(`${autoSourceFacadeBasePath}/service/system/AppOperateLogRemoteService.java`, await ejs.render(
@@ -106,7 +110,7 @@ export class SystemServiceFtpl extends MainHandler {
                     idType: idType,
                     baseDependence: baseDependence,
                     basePackage: basePackage,
-                    appOperateLogServiceImports: appOperateLogServiceImports,
+                    appOperateLogServiceImports: appOperateLogRemoteServiceImports,
                     util: util,
                 }));
 
