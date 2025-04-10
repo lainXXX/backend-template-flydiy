@@ -244,6 +244,9 @@ export class SqlFtpl extends MainHandler {
         sqlEntityMappeImprots.push(`import ${projectInfo.basePackage}.auto.util.ExcelTranslateUtil;`);
         sqlEntityMappeImprots.push(`import ${projectInfo.basePackage}.auto.dao.${util.capFirst(logicClassNamePrefix + obj.className)}SqlMapper;`);
         sqlEntityMappeImprots.push(`import ${projectInfo.basePackage}.auto.service.sql.${util.capFirst(logicClassNamePrefix + obj.className)}SqlService;`)
+        if (projectInfo.isDubbo) {
+            sqlEntityMappeImprots.push(`import ${projectInfo.basePackage}.auto.service.sql.${util.capFirst(logicClassNamePrefix + obj.className)}SqlRemoteService;`)
+        }
         sqlEntityMappeImprots.push(`import ${projectInfo.basePackage}.auto.plugin.master.${util.capFirst(logicClassNamePrefix + obj.className)}SqlPlugin;`)
 
         fs.writeFile(projectCode + '-auto/src/main/java/' + this.in.basePackage + '/auto/service/sql/impl/' + util.capFirst(logicClassNamePrefix + obj.className) + 'SqlServiceImpl.java',

@@ -94,6 +94,9 @@ export class CommonFtpl extends MainHandler {
         commonServiceImplImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.system.DataScopeVO;`);
         commonServiceImplImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.system.DictVO;`);
         commonServiceImplImports.push(`import ${projectInfo.basePackage}.auto.service.common.CommonService;`);
+        if (projectInfo.isDubbo) {
+            commonServiceImplImports.push(`import ${projectInfo.basePackage}.auto.service.common.CommonRemoteService;`);
+        }
         await fs.writeFile(`${autoSourceBasePath}/service/common/impl/CommonServiceImpl.java`, await ejs.renderFtplEjs(
             `/${autoEjsBasePath}/service/common/impl/CommonServiceImpl.ftpl.ejs`,
             {

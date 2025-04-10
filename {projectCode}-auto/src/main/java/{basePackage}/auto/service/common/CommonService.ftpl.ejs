@@ -29,8 +29,12 @@ import java.util.Map;
  *
  * @author 飞速低代码平台
  */
+<%_ if (projectInfo.isDubbo) { -%>
+public interface CommonService extends CommonRemoteService,BaseService {
+<%_ } else {-%>
 public interface CommonService extends BaseService {
-
+<%_ } -%>
+<%_ if (!projectInfo.isDubbo) { -%>
     /**
      * 查询公共数据
      *
@@ -104,4 +108,5 @@ public interface CommonService extends BaseService {
      */
     String getLangs(String lang);
     <%_ } -%>
+<%_ } -%>
 }

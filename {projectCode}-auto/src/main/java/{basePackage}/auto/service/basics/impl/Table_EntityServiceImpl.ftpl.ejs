@@ -96,7 +96,7 @@ import java.util.stream.Collectors;
  */
 @Service
 <%_ if (projectInfo.isDubbo) { -%>
-@DubboService
+@DubboService(interfaceClass = <%- className %>RemoteService.class)
 <%_ } -%>
 <%_ if (modelConfig && modelConfig.enableTreeStructure) { -%>
 public class <%- className %>ServiceImpl extends SimpleTreeServiceImpl<<%- pojoPOClassName %>, <%- idType %>, <%- className %>Mapper> implements <%- className %>Service {
@@ -3030,6 +3030,7 @@ if (table.modelUniqueIndex) { -%>
         return vo;
     }
 
+    <%_ if (!projectInfo.isDubbo) { -%>
     @Override
     public <%- className %>ProcessStartVO processStart(<%- pojoPOClassName %> record, String title, String processDefinitionKey, String processDefinitionId, Integer priority) {
 
@@ -3100,6 +3101,7 @@ if (table.modelUniqueIndex) { -%>
         }
         return vo;
     }
+    <%_ } -%>
 
     @Override
     @Transactional(rollbackFor = Exception.class)

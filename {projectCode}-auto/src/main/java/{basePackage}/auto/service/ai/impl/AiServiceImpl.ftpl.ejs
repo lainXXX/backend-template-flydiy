@@ -6,6 +6,7 @@ import <%- basePackage %>.auto.service.ai.AiService;
 import lombok.extern.slf4j.Slf4j;
 import cn.flydiy.cloud.common.utils.RequestContext;
 <%_ if (projectInfo.isDubbo) { -%>
+import <%- basePackage %>.auto.service.ai.AiRemoteService;
 import org.apache.dubbo.config.annotation.DubboService;
 <%_ } -%>
 import org.springframework.stereotype.Service;
@@ -26,7 +27,7 @@ import java.time.Duration;
 @Slf4j
 @Service
 <%_ if (projectInfo.isDubbo) { -%>
-@DubboService
+@DubboService(interfaceClass = AiRemoteService.class)
 <%_ } -%>
 public class AiServiceImpl implements AiService {
 

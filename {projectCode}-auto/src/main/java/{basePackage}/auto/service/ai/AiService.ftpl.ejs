@@ -7,7 +7,12 @@ package <%- basePackage %>.auto.service.ai;
  *
  * @author 飞速低代码平台
  */
+<%_ if (projectInfo.isDubbo) { -%>
+public interface AiService extends AiRemoteService {
+<%_ } else {-%>
 public interface AiService {
+<%_ } -%>
+<%_ if (!projectInfo.isDubbo) { -%>
 <%_ aicompoments.forEach(aicompoment => {-%>
 
     /**
@@ -22,4 +27,5 @@ public interface AiService {
     String <%- aicompoment.name %>(<%= fn.handleConnectorInputParams(aicompoment.inputParams) %>);
 
 <%_ }); -%>
+<%_ } -%>
 }

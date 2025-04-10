@@ -256,6 +256,9 @@ export class TableServiceIteratorItemFtpl extends MainIteratorItemHandler<Model_
         entityServiceImplImprots.push(`import ${projectInfo.basePackage}.auto.pojo.query.basics.${className}Query;`);
         entityServiceImplImprots.push(`import ${projectInfo.basePackage}.auto.pojo.vo.basics.${className}VO;`);
         entityServiceImplImprots.push(`import ${projectInfo.basePackage}.auto.service.basics.${className}Service;`);
+        if (projectInfo.isDubbo) {
+            entityServiceImplImprots.push(`import ${projectInfo.basePackage}.auto.service.basics.${className}RemoteService;`);
+        }
         entityServiceImplImprots.push(`import ${projectInfo.basePackage}.auto.util.${className}SearchUtil;`);
         entityServiceImplImprots.push(`import ${projectInfo.basePackage}.auto.util.MasterRefUtil;`);
 
@@ -563,6 +566,9 @@ export class TableServiceIteratorItemFtpl extends MainIteratorItemHandler<Model_
         serviceRuleImplImprots.push(`import ${projectInfo.basePackage}.auto.pojo.query.basics.rule.${className}QueryRule;`);
         serviceRuleImplImprots.push(`import ${projectInfo.basePackage}.auto.pojo.vo.basics.${className}VO;`);
         serviceRuleImplImprots.push(`import ${projectInfo.basePackage}.auto.service.basics.${className}ServiceRule;`);
+        if (projectInfo.isDubbo) {
+            serviceRuleImplImprots.push(`import ${projectInfo.basePackage}.auto.service.basics.${className}RemoteServiceRule;`)
+        }
         serviceRuleImplImprots.push(`import ${projectInfo.basePackage}.auto.util.${className}SearchUtil;`);
         serviceRuleImplImprots.push(`import ${projectInfo.basePackage}.auto.util.ObjectIsNotNullUtil;`);
         serviceRuleImplImprots.push(`import ${projectInfo.basePackage}.auto.util.ExcelTranslateUtil;`);

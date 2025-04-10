@@ -4,6 +4,7 @@ const className = apiClassName;
 const classNameLower = util.uncapFirst(className)
 const logicControllerType = className + 'LogicController';
 const logicServiceType = logicClassNamePrefix + className + 'LogicService';
+const logicRemoteServiceType = logicClassNamePrefix + className + 'LogicRemoteService';
 const logicServiceTypeVarName = util.uncapFirst(logicServiceType);
 const controllerDisplayName = api.displayName;
 const DATA_DOMAIN_OBJECT = 'Object';
@@ -101,7 +102,7 @@ import cn.flydiy.cloud.common.utils.SecurityUtils;
  */
 @Service
 <%_ if (projectInfo.isDubbo) { -%>
-@DubboService
+@DubboService(interfaceClass = <%- logicRemoteServiceType %>.class)
 <%_ } -%>
 public class <%- logicServiceType + 'Impl' %> implements <%- logicServiceType %> {
 

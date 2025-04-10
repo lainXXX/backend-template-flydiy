@@ -42,6 +42,10 @@ export class SystemServiceFtpl extends MainHandler {
         const autoEjsBasePath = '{projectCode}-auto/src/main/java/{basePackage}/auto';
         // 代码源文件的基础路径
         const autoSourceBasePath = `${this.in.projectCode}-auto/src/main/java/${this.in.basePackage}/auto`;
+        // Ejs模版文件基础路径facade包
+        const autoEjsFacadeBasePath = '{projectCode}-auto-facade/src/main/java/{basePackage}/auto';
+        // 代码源文件的基础路径facade包
+        const autoSourceFacadeBasePath = `${this.in.projectCode}-auto-facade/src/main/java/${this.in.basePackage}/auto`;
 
         let appOperateLogServiceImports: string[] = [];
         appOperateLogServiceImports.push(`import ${projectInfo.basePackage}.auto.dao.AppOperateLogMapper;`);
@@ -91,6 +95,50 @@ export class SystemServiceFtpl extends MainHandler {
                 util: util,
             }));
 
+        if (projectInfo.isDubbo) {
+            // operate log
+            await fs.writeFile(`${autoSourceFacadeBasePath}/service/system/AppOperateLogRemoteService.java`, await ejs.render(
+                await fs.getFtplEjs(`/${autoEjsFacadeBasePath}/service/system/AppOperateLogRemoteService.ftpl.ejs`),
+                {
+                    tableRelations: tableRelations,
+                    projectInfo: projectInfo,
+                    className: className,
+                    idType: idType,
+                    baseDependence: baseDependence,
+                    basePackage: basePackage,
+                    appOperateLogServiceImports: appOperateLogServiceImports,
+                    util: util,
+                }));
+
+            if (projectInfo.isSyncDict) {
+                if (projectInfo.templateCode !== 'server-runtime') {
+                    await fs.writeFile(`${autoSourceFacadeBasePath}/service/system/DictDataRemoteService.java`, await ejs.render(
+                        await fs.getFtplEjs(`/${autoEjsFacadeBasePath}/service/system/DictDataRemoteService.ftpl.ejs`),
+                        {
+                            tableRelations: tableRelations,
+                            projectInfo: projectInfo,
+                            className: className,
+                            idType: idType,
+                            baseDependence: baseDependence,
+                            basePackage: basePackage,
+                            util: util,
+                        }));
+                }
+            }
+
+            await fs.writeFile(`${autoSourceFacadeBasePath}/service/system/AdvancedSearchRemoteService.java`, await ejs.render(
+                await fs.getFtplEjs(`/${autoEjsFacadeBasePath}/service/system/AdvancedSearchRemoteService.ftpl.ejs`),
+                {
+                    tableRelations: tableRelations,
+                    projectInfo: projectInfo,
+                    className: className,
+                    idType: idType,
+                    baseDependence: baseDependence,
+                    basePackage: basePackage,
+                    util: util,
+                }));
+        }
+
         basePackage = projectInfo.basePackage + ".auto.service.system.impl";
 
         let appOperateLogServiceImplImports: string[] = [];
@@ -99,6 +147,9 @@ export class SystemServiceFtpl extends MainHandler {
         appOperateLogServiceImplImports.push(`import ${projectInfo.basePackage}.auto.dao.AppOperateLogMapper;`);
         appOperateLogServiceImplImports.push(`import ${projectInfo.basePackage}.auto.pojo.po.AppOperateLogPO;`);
         appOperateLogServiceImplImports.push(`import ${projectInfo.basePackage}.auto.service.system.AppOperateLogService;`);
+        if (projectInfo.isDubbo) {
+            appOperateLogServiceImplImports.push(`import ${projectInfo.basePackage}.auto.service.system.AppOperateLogRemoteService;`);
+        }
         appOperateLogServiceImplImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.system.AppOperateLogPageListQuery;`);
         appOperateLogServiceImplImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.system.AppOperateLogPageListVO;`);
 

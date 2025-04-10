@@ -28,8 +28,12 @@ import java.util.List;
  *
  * @author 飞速低代码平台
  */
+<%_ if (projectInfo.isDubbo) { -%>
+public interface <%- className %>ServiceRule extends CrudService<<%- pojoPOClassName %>, <%- idType %>, <%- className %>Mapper>, <%- className %>RemoteServiceRule  {
+<%_ } else {-%>
 public interface <%- className %>ServiceRule extends CrudService<<%- pojoPOClassName %>, <%- idType %>, <%- className %>Mapper> {
-
+<%_ } -%>
+<%_ if (!projectInfo.isDubbo) { -%>
     /**
      * 分页列表查询
      *
@@ -106,5 +110,5 @@ public interface <%- className %>ServiceRule extends CrudService<<%- pojoPOClass
      * @param pageQuery     分页参数
      */
     PageData<<%- exportVOClassName %>> newExport(List<<%- queryRuleClassName %>> queryRuleList, PageQuery pageQuery);
-
+<%_ } -%>
 }
