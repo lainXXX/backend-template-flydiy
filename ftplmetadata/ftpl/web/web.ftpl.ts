@@ -286,33 +286,33 @@ export class WebFtpl extends MainHandler {
                         auditorArray: auditorArray
                     }));
 
-                basePackage = projectInfo.basePackage + ".auto.web.basics.inner";
-
-                await fs.writeFile(`${autoSourceBasePath}/web/basics/inner/${className}InnerController.java`, await ejs.renderFtplEjs(
-                    `/${autoEjsBasePath}/web/basics/inner/Table_EntityInnerController.ftpl.ejs`,
-                    {
-                        enableTreeList: enableTreeList,
-                        projectInfo: projectInfo,
-                        className: className,
-                        originalClassName: originalClassName,
-                        table: tableInfo,
-                        idType: idType,
-                        baseDependence: baseDependence,
-                        basicControllerImports: basicControllerImports,
-                        basePackage: basePackage,
-                        skipControllers: skipControllers,
-                        util: util,
-                        tableClassNamePrefix: util.capFirst(tableClassNamePrefix),
-                        enumFields: enumFields,
-                        auditorFields: auditorFields,
-                        dictFields: dictFields,
-                        staffFields: staffFields,
-                        deptFields: deptFields,
-                        dataScopes: dataScopes,
-                        userArray: userArray,
-                        orgArray: orgArray,
-                        auditorArray: auditorArray
-                    }));
+                // basePackage = projectInfo.basePackage + ".auto.web.basics.inner";
+                //
+                // await fs.writeFile(`${autoSourceBasePath}/web/basics/inner/${className}InnerController.java`, await ejs.renderFtplEjs(
+                //     `/${autoEjsBasePath}/web/basics/inner/Table_EntityInnerController.ftpl.ejs`,
+                //     {
+                //         enableTreeList: enableTreeList,
+                //         projectInfo: projectInfo,
+                //         className: className,
+                //         originalClassName: originalClassName,
+                //         table: tableInfo,
+                //         idType: idType,
+                //         baseDependence: baseDependence,
+                //         basicControllerImports: basicControllerImports,
+                //         basePackage: basePackage,
+                //         skipControllers: skipControllers,
+                //         util: util,
+                //         tableClassNamePrefix: util.capFirst(tableClassNamePrefix),
+                //         enumFields: enumFields,
+                //         auditorFields: auditorFields,
+                //         dictFields: dictFields,
+                //         staffFields: staffFields,
+                //         deptFields: deptFields,
+                //         dataScopes: dataScopes,
+                //         userArray: userArray,
+                //         orgArray: orgArray,
+                //         auditorArray: auditorArray
+                //     }));
             }
 
         }
