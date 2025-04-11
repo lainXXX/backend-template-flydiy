@@ -67,13 +67,15 @@ export class CommonFtpl extends MainHandler {
                 basePackage: basePackage,
             }));
 
-        // 公共数据 remoteService
-        await fs.writeFile(`${autoSourceFacadeBasePath}/service/common/CommonRemoteService.java`, await ejs.renderFtplEjs(
-            `/${autoEjsFacadeBasePath}/service/common/CommonRemoteService.ftpl.ejs`,
-            {
-                projectInfo: projectInfo,
-                basePackage: basePackage,
-            }));
+        if (projectInfo.isDubbo) {
+            // 公共数据 remoteService
+            await fs.writeFile(`${autoSourceFacadeBasePath}/service/common/CommonRemoteService.java`, await ejs.renderFtplEjs(
+                `/${autoEjsFacadeBasePath}/service/common/CommonRemoteService.ftpl.ejs`,
+                {
+                    projectInfo: projectInfo,
+                    basePackage: basePackage,
+                }));
+        }
 
         // 公共数据 CommonServiceImpl
         let commonServiceImplImports: string[] = [];
