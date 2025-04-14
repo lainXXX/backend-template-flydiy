@@ -81,10 +81,10 @@ export class LogicServiceFtpl extends MainHandler {
         const autoEjsBasePath = '{projectCode}-auto/src/main/java/{basePackage}/auto';
         // 代码源文件的基础路径
         const autoSourceBasePath = `${this.in.projectCode}-auto/src/main/java/${this.in.basePackage}/auto`;
-        // Ejs模版文件基础路径
-        const autoEjsFacadeBasePath = '{projectCode}-auto-facade/src/main/java/{basePackage}/auto';
-        // 代码源文件的基础路径
-        const autoSourceFacadeBasePath = `${this.in.projectCode}-auto-facade/src/main/java/${this.in.basePackage}/auto`;
+        // Ejs模版文件基础路径api包
+        const autoEjsApiBasePath = '{projectCode}-auto-api/src/main/java/{basePackage}/auto';
+        // 代码源文件的基础路径api包
+        const autoSourceApiBasePath = `${this.in.projectCode}-auto-api/src/main/java/${this.in.basePackage}/auto`;
 
         if (apis === null || apis.length === 0) {
             return;
@@ -273,8 +273,8 @@ export class LogicServiceFtpl extends MainHandler {
 
                 if (projectInfo.isDubbo) {
 
-                    await fs.writeFile(`${autoSourceFacadeBasePath}/service/logic/${logicRemoteServiceType}.java`, await ejs.render(
-                        await fs.getFtplEjs(`/${autoEjsFacadeBasePath}/service/logic/Logic_EntityRemoteService.ftpl.ejs`),
+                    await fs.writeFile(`${autoSourceApiBasePath}/service/logic/${logicRemoteServiceType}.java`, await ejs.render(
+                        await fs.getFtplEjs(`/${autoEjsApiBasePath}/service/logic/Logic_EntityRemoteService.ftpl.ejs`),
                         {
                             api: api,
                             projectInfo: projectInfo,

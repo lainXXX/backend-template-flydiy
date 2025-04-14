@@ -48,12 +48,6 @@ export class AiFtpl extends MainHandler {
         // 代码源文件的基础路径api包
         const autoSourceApiBasePath = `${this.projectCode}-auto-api/src/main/java/${this.basePackage}/auto`;
 
-        // Ejs模版文件基础路径facade包
-        const autoEjsFacadeBasePath = '{projectCode}-auto-facade/src/main/java/{basePackage}/auto';
-
-        // 代码源文件的基础路径facade包
-        const autoSourceFacadeBasePath = `${this.projectCode}-auto-facade/src/main/java/${this.basePackage}/auto`;
-
         basePackage = projectInfo.basePackage + ".auto.api.system";
 
         if (!projectInfo.isMonolithic) {
@@ -157,8 +151,8 @@ export class AiFtpl extends MainHandler {
                 }));
 
             if (projectInfo.isDubbo) {
-                await fs.writeFile(`${autoSourceFacadeBasePath}/service/system/AiGCRemoteService.java`, await ejs.render(
-                    await fs.getFtplEjs(`/${autoEjsFacadeBasePath}/service/system/AiGCRemoteService.ftpl.ejs`),
+                await fs.writeFile(`${autoSourceApiBasePath}/service/system/AiGCRemoteService.java`, await ejs.render(
+                    await fs.getFtplEjs(`/${autoEjsApiBasePath}/service/system/AiGCRemoteService.ftpl.ejs`),
                     {
                         tableRelations: tableRelations,
                         projectInfo: projectInfo,

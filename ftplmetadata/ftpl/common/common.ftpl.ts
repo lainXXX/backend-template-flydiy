@@ -35,15 +35,10 @@ export class CommonFtpl extends MainHandler {
         const autoEjsBasePath = '{projectCode}-auto/src/main/java/{basePackage}/auto';
         // Ejs模版文件基础路径api包
         const autoEjsApiBasePath = '{projectCode}-auto-api/src/main/java/{basePackage}/auto';
-        // Ejs模版文件基础路径api包
-        const autoEjsFacadeBasePath = '{projectCode}-auto-facade/src/main/java/{basePackage}/auto';
         // 代码源文件的基础路径
         const autoSourceBasePath = `${this.in.projectCode}-auto/src/main/java/${this.in.basePackage}/auto`;
         // 代码源文件的基础路径api包
         const autoSourceApiBasePath = `${this.in.projectCode}-auto-api/src/main/java/${this.in.basePackage}/auto`;
-        // 代码源文件的基础路径facade包
-        const autoSourceFacadeBasePath = `${this.in.projectCode}-auto-facade/src/main/java/${this.in.basePackage}/auto`;
-
 
         // 公共数据 CommonDataController
         basePackage = projectInfo.basePackage + ".auto.web.common";
@@ -69,8 +64,8 @@ export class CommonFtpl extends MainHandler {
 
         if (projectInfo.isDubbo) {
             // 公共数据 remoteService
-            await fs.writeFile(`${autoSourceFacadeBasePath}/service/common/CommonRemoteService.java`, await ejs.renderFtplEjs(
-                `/${autoEjsFacadeBasePath}/service/common/CommonRemoteService.ftpl.ejs`,
+            await fs.writeFile(`${autoSourceApiBasePath}/service/common/CommonRemoteService.java`, await ejs.renderFtplEjs(
+                `/${autoEjsApiBasePath}/service/common/CommonRemoteService.ftpl.ejs`,
                 {
                     projectInfo: projectInfo,
                     basePackage: basePackage,

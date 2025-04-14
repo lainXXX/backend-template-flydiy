@@ -184,8 +184,8 @@ export class TableServiceIteratorItemFtpl extends MainIteratorItemHandler<Model_
 
         if (projectInfo.isDubbo) {
             // remoteService
-            await fs.writeFile(`${autoSourceFacadeBasePath}/service/basics/${className}RemoteService.java`, await ejs.render(
-                await fs.getFtplEjs(`/${autoEjsFacadeBasePath}/service/basics/Table_EntityRemoteService.ftpl.ejs`),
+            await fs.writeFile(`${autoSourceApiBasePath}/service/basics/${className}RemoteService.java`, await ejs.render(
+                await fs.getFtplEjs(`/${autoEjsApiBasePath}/service/basics/Table_EntityRemoteService.ftpl.ejs`),
                 {
                     entityServiceImprots: entityRemoteServiceImprots,
                     basePackage: basePackage,
@@ -230,8 +230,8 @@ export class TableServiceIteratorItemFtpl extends MainIteratorItemHandler<Model_
         remoteServiceRuleImprots.push(`import ${projectInfo.basePackage}.auto.pojo.vo.basics.${className}AdvanceExportVO;`);
 
         if (projectInfo.isDubbo) {
-            await fs.writeFile(`${autoSourceFacadeBasePath}/service/basics/${className}RemoteServiceRule.java`, await ejs.render(
-                await fs.getFtplEjs(`/${autoEjsFacadeBasePath}/service/basics/Table_RemoteServiceRule.ftpl.ejs`),
+            await fs.writeFile(`${autoSourceApiBasePath}/service/basics/${className}RemoteServiceRule.java`, await ejs.render(
+                await fs.getFtplEjs(`/${autoEjsApiBasePath}/service/basics/Table_RemoteServiceRule.ftpl.ejs`),
                 {
                     basePackage: basePackage,
                     serviceRuleImprots: remoteServiceRuleImprots,

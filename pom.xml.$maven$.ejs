@@ -36,7 +36,10 @@
     <modules>
         <module><%- MD.projectInfo.moduleName %>-auto</module>
         <module><%- MD.projectInfo.moduleName %>-auto-api</module>
-        <module><%- MD.projectInfo.moduleName %>-auto-facade</module>
+        <%_ if (MD.projectInfo.isDubbo) { -%>
+        <module><%- MD.projectInfo.moduleName %>-auto-controller</module>
+        <module><%- MD.projectInfo.moduleName %>-auto-controller-start</module>
+        <%_ } -%>
         <module><%- MD.projectInfo.moduleName %>-ext</module>
         <module><%- MD.projectInfo.moduleName %>-ext-api</module>
         <module><%- MD.projectInfo.moduleName %>-start</module>
@@ -76,11 +79,18 @@
                 <artifactId><%- MD.projectInfo.moduleName %>-auto</artifactId>
                 <version>${revision}</version>
             </dependency>
+            <%_ if (MD.projectInfo.isDubbo) { -%>
             <dependency>
                 <groupId><%- MD.projectInfo.groupName %></groupId>
-                <artifactId><%- MD.projectInfo.moduleName %>-auto-facade</artifactId>
+                <artifactId><%- MD.projectInfo.moduleName %>-auto-controller</artifactId>
                 <version>${revision}</version>
             </dependency>
+            <dependency>
+                <groupId><%- MD.projectInfo.groupName %></groupId>
+                <artifactId><%- MD.projectInfo.moduleName %>-auto-controller-start</artifactId>
+                <version>${revision}</version>
+            </dependency>
+            <%_ } -%>
             <dependency>
                 <groupId><%- MD.projectInfo.groupName %></groupId>
                 <artifactId><%- MD.projectInfo.moduleName %>-ext-api</artifactId>

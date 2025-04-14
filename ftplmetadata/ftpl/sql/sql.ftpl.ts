@@ -210,9 +210,9 @@ export class SqlFtpl extends MainHandler {
                     logicClassNamePrefix: logicClassNamePrefix
                 }));
 
-        fs.writeFile(projectCode + '-auto-facade/src/main/java/' + this.in.basePackage + '/auto/service/sql/' + util.capFirst(logicClassNamePrefix + obj.className) + 'SqlRemoteService.java',
+        fs.writeFile(projectCode + '-auto-api/src/main/java/' + this.in.basePackage + '/auto/service/sql/' + util.capFirst(logicClassNamePrefix + obj.className) + 'SqlRemoteService.java',
             await ejs.render(
-                fs.getFtplEjs('/{projectCode}-auto-facade/src/main/java/{basePackage}/auto/service/sql/Sql_EntityRemoteService.ftpl.ejs'),
+                fs.getFtplEjs('/{projectCode}-auto-api/src/main/java/{basePackage}/auto/service/sql/Sql_EntityRemoteService.ftpl.ejs'),
                 {
                     sqlBasePackage: sqlBasePackage,
                     sqlEntityMappeImprots: sqlEntityMappeImprots,

@@ -44,10 +44,10 @@ export class AiServiceFtpl extends MainHandler {
         const autoSourceBasePath = `${this.in.projectCode}-auto/src/main/java/${this.in.basePackage}/auto`;
         // Ejs模版文件基础路径
         const autoEjsBasePath = '{projectCode}-auto/src/main/java/{basePackage}/auto';
-        // 代码源文件的基础路径facade包
-        const autoSourceFacadeBasePath = `${this.in.projectCode}-auto-facade/src/main/java/${this.in.basePackage}/auto`;
-        // Ejs模版文件基础路径facade包
-        const autoEjsFacadeBasePath = '{projectCode}-auto-facade/src/main/java/{basePackage}/auto';
+        // 代码源文件的基础路径api包
+        const autoSourceApiBasePath = `${this.in.projectCode}-auto-api/src/main/java/${this.in.basePackage}/auto`;
+        // Ejs模版文件基础路径api包
+        const autoEjsApiBasePath = '{projectCode}-auto-api/src/main/java/{basePackage}/auto';
 
         if (!projectInfo.isMonolithic) {
 
@@ -71,8 +71,8 @@ export class AiServiceFtpl extends MainHandler {
 
             if (projectInfo.isDubbo) {
                 // service
-                await fs.writeFile(`${autoSourceFacadeBasePath}/service/ai/AiRemoteService.java`, await ejs.render(
-                    await fs.getFtplEjs(`/${autoEjsFacadeBasePath}/service/ai/AiRemoteService.ftpl.ejs`),
+                await fs.writeFile(`${autoSourceApiBasePath}/service/ai/AiRemoteService.java`, await ejs.render(
+                    await fs.getFtplEjs(`/${autoEjsApiBasePath}/service/ai/AiRemoteService.ftpl.ejs`),
                     {
                         projectInfo: projectInfo,
                         aicompoments: aicompoments,

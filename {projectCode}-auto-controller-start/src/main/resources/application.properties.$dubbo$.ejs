@@ -1,0 +1,42 @@
+# 导入配置
+<%_ if (MD.projectInfo.isMonolithic) { -%>
+spring.profiles.include=common,common-auto,fast,apidoc,runtimelocal
+<%_ } else { -%>
+spring.profiles.include=common,common-auto,fast,apidoc,runtimeremote
+<%_ } -%>
+spring.profiles.active=local,local-auto
+
+# 应用名称
+spring.application.name=<%- MD.projectInfo.moduleName %>
+
+# 低代码应用名称和模块名称
+lowcode.work.name=<%- MD.projectInfo.appCode %>
+lowcode.project.name=<%- MD.projectInfo.moduleName %>
+
+# liquibase
+spring.liquibase.enabled=false
+
+# 监控端点配置
+management.endpoints.web.base-path=/management
+management.endpoints.web.exposure.include=health,info,prometheus
+management.endpoint.health.show-details=never
+management.metrics.distribution.percentiles-histogram.all=true
+management.metrics.distribution.percentiles.all=0, 0.5, 0.75, 0.95, 0.99, 1.0
+management.metrics.tags.application=${spring.application.name}
+management.metrics.web.server.request.autotime.enabled=true
+management.info.git.mode=full
+info.project.version=@project.version@
+
+<%_ if (MD.projectInfo.isDubbo) { -%>
+# dubbo
+dubbo.application.name=${spring.application.name}
+dubbo.application.logger=slf4j
+dubbo.application.qos-enable=false
+dubbo.application.check-serializable=false
+dubbo.application.serialize-check-status=WARN
+dubbo.protocol.name=tri
+dubbo.protocol.port=-1
+dubbo.metadata-report.address=nacos://192.168.0.101:30848
+dubbo.registry.address=nacos://192.168.0.101:30848
+dubbo.registry.parameters.namespace=standard
+<%_ } -%>

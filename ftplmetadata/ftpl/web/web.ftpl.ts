@@ -434,6 +434,24 @@ export class WebFtpl extends MainHandler {
                             fn: this.fn,
                             auditorFields: auditorFields
                         }));
+                    if (projectInfo.isDubbo) {
+                        basePackage = projectInfo.basePackage + ".auto.service.logic.inner";
+                        logicControllerImports.push(`import ${projectInfo.basePackage}.auto.api.inner.${util.capFirst(logicClassNamePrefix) + className}InnerApi;`);
+                        await fs.writeFile(`${autoSourceBasePath}/service/logic/inner/${util.capFirst(logicClassNamePrefix) + className}LogicInnerImpl.java`, await ejs.renderFtplEjs(
+                            `/${autoEjsBasePath}/service/logic/inner/Logic_EntityInnerImpl.ftpl.ejs`,
+                            {
+                                api: api,
+                                projectInfo: projectInfo,
+                                baseDependence: baseDependence,
+                                basePackage: basePackage,
+                                apiClassName: className,
+                                logicControllerImports: logicControllerImports,
+                                logicClassNamePrefix: util.capFirst(logicClassNamePrefix),
+                                util: util,
+                                fn: this.fn,
+                                auditorFields: auditorFields
+                            }));
+                    }
                 }
 
                 basePackage = projectInfo.basePackage + ".auto.web.logic.open";
@@ -452,6 +470,24 @@ export class WebFtpl extends MainHandler {
                             fn: this.fn,
                             auditorFields: auditorFields
                         }));
+                    if (projectInfo.isDubbo) {
+                        basePackage = projectInfo.basePackage + ".auto.service.logic.open";
+                        logicControllerImports.push(`import ${projectInfo.basePackage}.auto.api.open.${util.capFirst(logicClassNamePrefix) + className}OpenApi;`);
+                        await fs.writeFile(`${autoSourceBasePath}/service/logic/open/${util.capFirst(logicClassNamePrefix) + className}LogicOpenImpl.java`, await ejs.renderFtplEjs(
+                            `/${autoEjsBasePath}/service/logic/open/Logic_EntityOpenImpl.ftpl.ejs`,
+                            {
+                                api: api,
+                                projectInfo: projectInfo,
+                                baseDependence: baseDependence,
+                                basePackage: basePackage,
+                                apiClassName: className,
+                                logicControllerImports: logicControllerImports,
+                                logicClassNamePrefix: util.capFirst(logicClassNamePrefix),
+                                util: util,
+                                fn: this.fn,
+                                auditorFields: auditorFields
+                            }));
+                    }
                 }
 
                 basePackage = projectInfo.basePackage + ".auto.api.inner";

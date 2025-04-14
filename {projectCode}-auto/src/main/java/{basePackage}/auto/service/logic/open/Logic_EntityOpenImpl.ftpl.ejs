@@ -1,0 +1,616 @@
+<%_
+// 定义页面模版全局变量
+const className = apiClassName;
+const logicControllerType = logicClassNamePrefix + className + 'LogicOpenImpl';
+const logicOpenApiType = logicClassNamePrefix + className + 'OpenApi';
+const logicServiceType = logicClassNamePrefix + className + 'LogicService';
+const logicServiceTypeVarName = util.uncapFirst(logicServiceType);
+const controllerDisplayName = api.displayName;
+const DATA_DOMAIN_OBJECT = 'Object';
+-%>
+package <%- basePackage %>;
+
+import org.apache.poi.ss.usermodel.Workbook;
+import cn.flydiy.cloud.base.constant.CommonConstants;
+import cn.flydiy.cloud.common.utils.RequestContext;
+import cn.flydiy.cloud.common.utils.TenantContext;
+import cn.afterturn.easypoi.excel.ExcelImportUtil;
+import cn.afterturn.easypoi.excel.ExcelExportUtil;
+import cn.afterturn.easypoi.excel.entity.ImportParams;
+import cn.afterturn.easypoi.excel.entity.ExportParams;
+import cn.afterturn.easypoi.excel.entity.params.ExcelExportEntity;
+import cn.afterturn.easypoi.excel.entity.result.ExcelImportResult;
+import cn.afterturn.easypoi.excel.entity.enmus.ExcelType;
+import org.apache.poi.hssf.util.HSSFColor;
+import cn.flydiy.cloud.base.constant.Constant;
+import cn.flydiy.cloud.base.request.PageQuery;
+import cn.flydiy.cloud.base.response.data.PageData;
+import cn.flydiy.cloud.base.response.ResponseInfo;
+import cn.flydiy.cloud.plugin.poi.ExcelTemplate;
+import org.apache.poi.openxml4j.util.ZipSecureFile;
+import cn.flydiy.cloud.plugin.validator.support.ParameterSupport;
+import cn.flydiy.cloud.plugin.validator.rule.RequiredRuleSupport;
+import cn.afterturn.easypoi.handler.inter.IExcelDictHandler;
+<%_ if (projectInfo.templateCode === 'server-runtime') { -%>
+import cn.flydiy.cloud.runtime.support.datascope.annotation.DataScope;
+import cn.flydiy.cloud.runtime.support.security.authorization.registry.PermissionRegistry;
+<%_ } else { -%>
+import cn.flydiy.cloud.plugin.authcenter.processor.IPermissionRegistry;
+import cn.flydiy.cloud.security.annotation.Inner;
+<%_ } -%>
+import cn.flydiy.cloud.log.annotation.WebLog;
+import cn.flydiy.cloud.log.enums.Body;
+import cn.flydiy.cloud.log.enums.Level;
+import cn.hutool.core.collection.CollUtil;
+<%_ if (logicControllerImports != null && logicControllerImports.length > 0) { -%>
+    <%_ logicControllerImports.forEach(logicControllerImport => { -%>
+<%- logicControllerImport %>
+    <%_}) -%>
+<%_} -%>
+import io.swagger.annotations.*;
+import org.springframework.stereotype.Service;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
+import cn.flydiy.cloud.web.jackson.annotation.RenderToRef;
+import cn.flydiy.cloud.web.jackson.annotation.RenderToRefs;
+import cn.hutool.core.util.StrUtil;
+import cn.hutool.core.util.ObjUtil;
+import cn.hutool.core.bean.BeanUtil;
+
+import javax.servlet.http.HttpServletRequest;
+import javax.servlet.http.HttpServletResponse;
+import java.io.ByteArrayOutputStream;
+import javax.annotation.Resource;
+import java.lang.reflect.Field;
+import java.io.IOException;
+import java.util.*;
+import java.util.stream.Collectors;
+
+/**
+ * Controller控制器
+ *
+ * @author 飞速低代码平台
+ */
+@Api(tags = "<%- controllerDisplayName %>")
+@Service
+public class <%- logicControllerType %> implements <%- logicOpenApiType %> {
+
+    @Resource
+    private IExcelDictHandler excelDictHandler;
+
+    @Resource
+    private ExcelTemplate excelTemplate;
+
+    @Resource
+    private <%- logicServiceType %> <%- logicServiceTypeVarName %>;
+<%# 遍历接口定义，生成对应的控制器方法 %>
+<%_
+let flag = false
+api.apiDefinitions.forEach(apiDefinition => {
+    const base = apiDefinition.base
+    if (base.status === 'UNFINISH' || apiDefinition.exposeApi === '0' || apiDefinition.exposeApi === '1' || base.subType === "SWAGGER" || base.subType === "JOB" || base.subType === "APPLICATION" || base.subType === "CONNECTOR") {
+        return true
+    }
+
+    const methodDisplayName = util.capFirst(base.methodDisplayName)
+    const apiType = base.apiType
+    const subType = base.subType
+    const moduleType = base.moduleType
+    const httpType = base.httpType
+    const url = base.url
+    const permission = base.permission;
+    let controllerCustomAnnotationList = [];
+    if (base.controllerCustomAnnotation != null && base.controllerCustomAnnotation.length > 0) {
+        controllerCustomAnnotationList = base.controllerCustomAnnotation;
+    }
+    let auditFields = [];
+    let expression = ''
+    if (auditorFields != null && auditorFields.length > 0) {
+        for (const item of auditorFields) {
+            if (apiType === 'FINDONE' || apiType === 'ADVANCE_FINDONE_BY_PARAM' || apiType === 'FINDONE_BY_PARAM') {
+                auditFields.push('"$.data.' + item + '"')
+                auditFields.push('"$.data.*.' + item + '"')
+                auditFields.push('"$.data.*[*].' + item + '"')
+            } else if (apiType === 'BATCH_FINDONE' || apiType === 'TREE_LIST' || apiType === 'ADVANCE_FINDALL' || apiType === 'FUZZY_FINDALL' || apiType === 'FINDALL') {
+                auditFields.push('"$.data[*].' + item + '"')
+                auditFields.push('"$.data[*].*.' + item + '"')
+                auditFields.push('"$.data[*].*[*].' + item + '"')
+            } else if (apiType === 'SEARCH' || apiType === 'FUZZY_SEARCH' || apiType === 'ADVANCE_SEARCH') {
+                auditFields.push('"$.data.rows[*].' + item + '"')
+                auditFields.push('"$.data.rows[*].*.' + item + '"')
+                auditFields.push('"$.data.rows[*].*[*].' + item + '"')
+            }
+        }
+    }
+    if (auditFields != null && auditFields.length > 0) {
+        expression = auditFields.join(', ');
+    }
+-%>
+    /**
+     * <%- methodDisplayName %>
+     */
+<%_ controllerCustomAnnotationList.forEach(controllerCustomAnnotation => { -%>
+    <%- controllerCustomAnnotation %>
+<%_ }) -%>
+<%_
+    if (base.controllerCustomAnnotationMethod !== 'cover') {
+        // 权限控制：guest、login、DELETE、PUT
+        if (permission === 'guest') {
+-%>
+    <%_ if (projectInfo.templateCode === 'server-runtime') { -%>
+    @cn.flydiy.cloud.runtime.support.security.authorization.annotation.MenuRef(value = {PermissionRegistry.MENU_GUEST_DEFAULT})
+    <%_ } else { -%>
+    @cn.flydiy.cloud.plugin.authcenter.processor.annotation.Resource(value = {IPermissionRegistry.MENU_GUEST_DEFAULT})
+    <%_ } -%>
+<%_
+        }
+        if (permission === 'login') {
+-%>
+    <%_ if (projectInfo.templateCode === 'server-runtime') { -%>
+    @cn.flydiy.cloud.runtime.support.security.authorization.annotation.MenuRef(value = {PermissionRegistry.MENU_LOGIN_DEFAULT})
+    <%_ } else { -%>
+    @cn.flydiy.cloud.plugin.authcenter.processor.annotation.Resource(value = {IPermissionRegistry.MENU_LOGIN_DEFAULT})
+    <%_ } -%>
+<%_     }
+        if (base.enableLog) {
+-%>
+    @WebLog(value = "<%- base.logDescription %>", level = Level.<%- base.logLevel %>, body = Body.JSON, inPrint = <%- base.recordInputParams %>, outPrint = <%- base.recordOutputParams %>)
+    <%_ } -%>
+    @ApiOperation(value = "<%- methodDisplayName %>", extensions = {
+            @Extension(name = "apiBaseParams", properties = {
+                    @ExtensionProperty(name = "apiType", value = "<%- base.apiType %>")
+            })
+    })
+<%_ if (base.subType === 'MODEL' && projectInfo.templateCode === 'server-runtime') {-%>
+    @DataScope(value = <%- base.refModels %>)
+<%_ } -%>
+<%_ if (!projectInfo.isDubbo) { -%>
+<%_// 请求类型：POST、GET、DELETE、PUT
+        if (httpType === 'POST') {
+        -%>
+    @PostMapping({Constant.OPEN_PATH_PREFIX + "<%- url %>"})
+        <%_ } else if (httpType === 'GET') { -%>
+    @GetMapping({Constant.OPEN_PATH_PREFIX + "<%- url %>"})
+        <%_ } else if (httpType === 'DELETE') { -%>
+    @DeleteMapping({Constant.OPEN_PATH_PREFIX + "<%- url %>"})
+        <%_ } else if (httpType === 'PUT') { -%>
+    @PutMapping({Constant.OPEN_PATH_PREFIX + "<%- url %>"})
+        <%_ } -%>
+<%_ }
+    }
+
+    // 生成方法签名
+    const methodName = util.uncapFirst(base.methodName);
+    const methodNameUpper = util.capFirst(base.methodName);
+    const pojoClassName = logicClassNamePrefix + className + methodNameUpper + 'Logic';
+    const inParams = apiDefinition.inputParams;
+    const outParams = apiDefinition.outParams;
+    let inParamType = '';
+    let inCallParams = '';
+    let outParamType = 'void';
+    let returnType = '';
+    let inObjType = '';
+    let listFlag = false;
+    if (apiType === 'EXPORT' || apiType === 'DOWNLOAD_TEMPLATE') {
+        outParamType = 'void';
+    } else  if (apiType === 'IMPORT' || apiType === 'NEW_IMPORT') {
+       outParamType = `ResponseInfo<Boolean>`;
+       returnType = `ResponseInfo.<Boolean>`;
+    } else {
+       // 生成方法签名的出参，例如：ResponseInfo<Boolean>
+        let outParam = outParams[0];
+        if (outParams && outParams.length > 1) {
+            if (outParams.find(m=>m.propertyName === 'data')) {
+                outParam = outParams.find(m=>m.propertyName === 'data')
+            } else if (outParams.find(m=>m.propertyType === 'Object')) {
+                outParam = outParams.find(m=>m.propertyType === 'Object')
+            }
+        }
+       if (outParam && outParam.array && outParam.propertyType === DATA_DOMAIN_OBJECT) {
+           // 出参对象的命名
+           const outObjType = logicClassNamePrefix + fn.getOutputObjectRealType(apiType, className, methodName);
+           outParamType = `ResponseInfo<List<${outObjType}>>`;
+           returnType = `ResponseInfo.<List<${outObjType}>>`;
+           // 分页查询接口特殊处理：返回值对象的特殊包装类处理：PageData<>
+           const isPaginatedApi = (apiType === 'SEARCH' || apiType === 'ADVANCE_SEARCH' || apiType === 'FUZZY_SEARCH');
+           if (isPaginatedApi) {
+               // 如果为分页查询，为分页的包装类
+               outParamType = `ResponseInfo<PageData<${outObjType}>>`;
+               returnType = `ResponseInfo.<PageData<${outObjType}>>`;
+           }
+       } else if (outParam && outParam.array){
+           outParamType = `ResponseInfo<List<${outParam.propertyType}>>`;
+           returnType = `ResponseInfo.<List<${outParam.propertyType}>>`;
+       } else if (outParam && outParam.propertyType === DATA_DOMAIN_OBJECT){
+           // 出参对象的命名
+           const outObjType = logicClassNamePrefix + fn.getOutputObjectRealType(apiType, className, methodName);
+           outParamType = `ResponseInfo<${outObjType}>`;
+           returnType = `ResponseInfo.<${outObjType}>`;
+           // 分页查询接口特殊处理：返回值对象的特殊包装类处理：PageData<>
+           const isPaginatedApi = (apiType === 'SEARCH' || apiType === 'ADVANCE_SEARCH' || apiType === 'FUZZY_SEARCH');
+           if (isPaginatedApi) {
+               // 如果为分页查询，为分页的包装类
+               outParamType = `ResponseInfo<PageData<${outObjType}>>`;
+               returnType = `ResponseInfo.<PageData<${outObjType}>>`;
+           }
+       } else if (outParam){
+           outParamType = `ResponseInfo<${outParam.propertyType}>`;
+           returnType = `ResponseInfo.<${outParam.propertyType}>`;
+       }
+       // 生成方法签名的入参，例如：@RequestBody UserMasterQuery query, @RequestParam String pageSize, @RequestParam String pageIndex
+       var inObject = '';
+       const inParamTypeList = [];
+       const inCallParamList = [];
+
+       if (inParams && inParams.length > 0) {
+           inParams.forEach(m => {
+               const lowerPropertyName = util.uncapFirst(m.propertyName);
+               if (m.array && m.propertyType === DATA_DOMAIN_OBJECT) {
+                   // 入参对象的命名
+                   inObjType = logicClassNamePrefix + fn.getInputObjectRealType(apiType, className, methodName);
+                   inParamTypeList.push(`@RequestBody List<${inObjType}> ${lowerPropertyName}`);
+                   inObject = lowerPropertyName;
+               } else if (m.array) {
+                   inParamTypeList.push(`@RequestBody List<${m.propertyType}> ${lowerPropertyName}`);
+               } else if (m.propertyType === DATA_DOMAIN_OBJECT) {
+                   // 入参对象的命名
+                   inObjType = logicClassNamePrefix + fn.getInputObjectRealType(apiType, className, methodName);
+                   inParamTypeList.push(`@RequestBody ${inObjType} ${lowerPropertyName}`);
+                   inObject = lowerPropertyName;
+                   listFlag = true;
+               } else {
+                   if (m.requestSubType === 'PATH') {
+                       inParamTypeList.push(`@PathVariable ${m.propertyType} ${lowerPropertyName}`);
+                   } else if (m.requestSubType === 'QUERY_STRING'){
+                       inParamTypeList.push(`@ApiParam(name = "${lowerPropertyName}", value = "${m.propertyDisplayName}", required = ${m.notNull}) @RequestParam ${m.propertyType} ${lowerPropertyName}`);
+                   } else if (apiType === 'ADVANCE_SEARCH' || apiType === 'ADVANCE_FINDONE_BY_PARAM' || apiType === 'ADVANCE_FINDALL' || apiType === 'ADVANCE_COUNT_SEARCH'){
+                       inParamTypeList.push(`@RequestBody ${m.propertyType} ${lowerPropertyName}`);
+                   } else {
+                       inParamTypeList.push(`@ApiParam(name = "${lowerPropertyName}", value = "${m.propertyDisplayName}", required = ${m.notNull}) @RequestParam ${m.propertyType} ${lowerPropertyName}`);
+                   }
+               }
+               inCallParamList.push(`${lowerPropertyName}`);
+           });
+       }
+        if (base.isExprot) {
+            inParamTypeList.push(`HttpServletResponse response`);
+            inCallParamList.push(`response`);
+        }
+       inParamType = inParamTypeList.join(', ');
+       inCallParams = inCallParamList.join(', ');
+    }
+    if (apiType === 'EXPORT') {
+        if (projectInfo.templateCode === 'server-runtime') {-%>
+    public void <%- methodName %>(@RequestParam(required = false) String tenantId, @RequestBody <%- pojoClassName %>Query query, HttpServletRequest request, HttpServletResponse response) {
+        if (StrUtil.isBlank(tenantId)) {
+            tenantId = RequestContext.getContext().getRequest().getHeader(CommonConstants.TENANT_HEADER);
+            if (StrUtil.isBlank(tenantId)) {
+                throw new RuntimeException("租户tenantId不能为空");
+            }
+        }
+        TenantContext.setTenantId(tenantId);
+        <%_  } else {-%>
+    public void <%- methodName %>(@RequestBody <%- pojoClassName %>Query query, HttpServletRequest request, HttpServletResponse response) {
+
+        <%_ }
+-%>
+        // 验证入参
+        ParameterSupport.validateParameter(query);
+
+        // 格式化入参
+        ParameterSupport.formatParameter(query);
+
+        // 替换下划线
+        if (CollUtil.isNotEmpty(query.getTitleList())) {
+            query.setTitleList(query.getTitleList().stream().peek(t -> t.setLabel(t.getLabel().replace("_", "-"))).collect(Collectors.toList()));
+        }
+
+        // 调用Service
+        <%- logicServiceTypeVarName %>.<%- methodName %>(query, response);
+    }
+
+<%_ } else if (apiType === 'NEW_EXPORT') {
+    if (projectInfo.templateCode === 'server-runtime') {-%>
+    public ResponseInfo<ExportResultVO> <%- methodName %>(@RequestParam(required = false) String tenantId, PageQuery pageDTO, @RequestBody <%- pojoClassName %>Query query) {
+        if (StrUtil.isBlank(tenantId)) {
+            tenantId = RequestContext.getContext().getRequest().getHeader(CommonConstants.TENANT_HEADER);
+            if (StrUtil.isBlank(tenantId)) {
+                throw new RuntimeException("租户tenantId不能为空");
+            }
+        }
+        TenantContext.setTenantId(tenantId);
+    <%_  } else {-%>
+    public ResponseInfo<ExportResultVO> <%- methodName %>(PageQuery pageDTO, @RequestBody <%- pojoClassName %>Query query) {
+    <%_ }
+-%>
+        // 验证入参
+        ParameterSupport.validateParameter(query);
+
+        // 格式化入参
+        ParameterSupport.formatParameter(query);
+
+        List<ExcelExportEntity> colList = new ArrayList<>();
+
+        ExportParams exportParams = new ExportParams(null, null, ExcelType.XSSF);
+
+        // 表头设置为灰色
+        exportParams.setColor(HSSFColor.HSSFColorPredefined.GREY_50_PERCENT.getIndex());
+
+        // 设置字典处理器
+        exportParams.setDictHandler(excelDictHandler);
+
+        // 替换下划线
+        if (CollUtil.isNotEmpty(query.getTitleList())) {
+            query.setTitleList(query.getTitleList().stream().peek(t -> t.setLabel(t.getLabel().replace("_", "-"))).collect(Collectors.toList()));
+            colList = ExcelTranslateUtil.createExcelExportEntityList(query.getTitleList(), <%- pojoClassName %>VO.class);
+        }
+
+        ExportResultVO exportResultVO = <%- logicServiceTypeVarName %>.export(query, pageDTO, colList, exportParams);
+
+        return ResponseInfo.<ExportResultVO>success(exportResultVO);
+
+    }
+
+<%_ } else if (apiType === 'DOWNLOAD_TEMPLATE' && moduleType === 'DTO') {
+if (projectInfo.templateCode === 'server-runtime') {-%>
+    public void <%- methodName %>(@RequestParam(required = false) String tenantId, HttpServletResponse response) {
+        if (StrUtil.isBlank(tenantId)) {
+            tenantId = RequestContext.getContext().getRequest().getHeader(CommonConstants.TENANT_HEADER);
+            if (StrUtil.isBlank(tenantId)) {
+                throw new RuntimeException("租户tenantId不能为空");
+            }
+        }
+        TenantContext.setTenantId(tenantId);
+<%_  } else {-%>
+    public void <%- methodName %>(HttpServletResponse response) {
+<%_ } -%>
+        // 调用Service
+        <%- logicServiceTypeVarName %>.<%- methodName %>(response);
+    }
+
+<%_ }else if (apiType === 'DOWNLOAD_TEMPLATE') {
+if (projectInfo.templateCode === 'server-runtime') {-%>
+    public void <%- methodName %>(@RequestParam(required = false) String tenantId, @RequestBody <%- pojoClassName %>Query query, HttpServletResponse response) {
+        if (StrUtil.isBlank(tenantId)) {
+            tenantId = RequestContext.getContext().getRequest().getHeader(CommonConstants.TENANT_HEADER);
+            if (StrUtil.isBlank(tenantId)) {
+                throw new RuntimeException("租户tenantId不能为空");
+            }
+        }
+        TenantContext.setTenantId(tenantId);
+    <%_  } else {-%>
+    public void <%- methodName %>(@RequestBody <%- pojoClassName %>Query query, HttpServletResponse response) {
+        <%_ }
+-%>
+        // 替换下划线
+        if (CollUtil.isNotEmpty(query.getTitleList())) {
+            query.setTitleList(query.getTitleList().stream().peek(t -> t.setLabel(t.getLabel().replace("_", "-"))).collect(Collectors.toList()));
+        }
+
+        // 导出表头
+        excelTemplate.exportExcel(response,"<%- methodDisplayName %>",query.getTitleList(), new ArrayList<>(), <%- pojoClassName %>VO.class);
+    }
+
+<%_ } else if (apiType === 'IMPORT'&& moduleType === 'DTO') {
+if (projectInfo.templateCode === 'server-runtime') {-%>
+    public <%-  outParamType %> <%- methodName %>(@RequestParam(required = false) String tenantId, MultipartFile file) {
+        if (StrUtil.isBlank(tenantId)) {
+            tenantId = RequestContext.getContext().getRequest().getHeader(CommonConstants.TENANT_HEADER);
+            if (StrUtil.isBlank(tenantId)) {
+                throw new RuntimeException("租户tenantId不能为空");
+            }
+        }
+        TenantContext.setTenantId(tenantId);
+<%_  } else {-%>
+    public <%-  outParamType %> <%- methodName %>(MultipartFile file) {
+<%_ } -%>
+        // 调用Service
+        return <%- returnType %>success().data(<%- logicServiceTypeVarName %>.<%- methodName %>(file));
+}
+
+<%_ }else if (apiType === 'IMPORT') {
+if (projectInfo.templateCode === 'server-runtime') {-%>
+    public <%-  outParamType %> <%- methodName %>(@RequestParam(required = false) String tenantId, MultipartFile file) {
+        if (StrUtil.isBlank(tenantId)) {
+            tenantId = RequestContext.getContext().getRequest().getHeader(CommonConstants.TENANT_HEADER);
+            if (StrUtil.isBlank(tenantId)) {
+                throw new RuntimeException("租户tenantId不能为空");
+            }
+        }
+        TenantContext.setTenantId(tenantId);
+    <%_  } else {-%>
+    public <%-  outParamType %> <%- methodName %>(MultipartFile file) {
+    <%_ }
+-%>
+        // 导入
+        List<<%- pojoClassName + 'Form' %>> results = excelTemplate.importExcel(file,0,1,<%- pojoClassName %>Form.class);
+
+        // 调用Service
+        return <%- returnType %>success().data(<%- logicServiceTypeVarName %>.<%- methodName %>(results));
+    }
+
+<%_ } else if (apiType === 'NEW_IMPORT') {
+if (projectInfo.templateCode === 'server-runtime') {-%>
+    public ResponseInfo<ImportResultVO> <%- methodName %>(@RequestParam(required = false) String tenantId, @RequestParam MultipartFile file, @RequestParam String importMode) {
+        if (StrUtil.isBlank(tenantId)) {
+            tenantId = RequestContext.getContext().getRequest().getHeader(CommonConstants.TENANT_HEADER);
+            if (StrUtil.isBlank(tenantId)) {
+                throw new RuntimeException("租户tenantId不能为空");
+            }
+        }
+        TenantContext.setTenantId(tenantId);
+    <%_  } else {-%>
+    public ResponseInfo<ImportResultVO> <%- methodName %>(@RequestParam MultipartFile file, @RequestParam(required = false) String importMode, @RequestParam(required = false) String importRuleType) {
+    <%_ }
+-%>
+        ImportResultVO importResultVO = new ImportResultVO();
+
+        // 调整允许压缩的最小比例
+        ZipSecureFile.setMinInflateRatio(0.0001);
+
+        // 解析Excel
+        List<<%- pojoClassName %>Form> importExcelFormList = excelTemplate.importExcel(file, 0, 1, <%- pojoClassName %>Form.class);
+
+        // 过滤空数据
+        List<<%- pojoClassName %>Form> excelFormList = importExcelFormList.stream().filter(importExcelForm -> ObjectIsNotNullUtil.isAllFieldNotNull(importExcelForm)).collect(Collectors.toList());
+
+        // 如果为空则直接返回
+        if (CollUtil.isEmpty(importExcelFormList)) {
+            importResultVO.setCreateSuccessSize(0);
+            importResultVO.setUpdateSuccessSize(0);
+            importResultVO.setFailureSize(0);
+            importResultVO.setImportExcelFailedData(null);
+            return ResponseInfo.<ImportResultVO>success(importResultVO);
+        }
+
+        // 仅解析
+        if (StrUtil.isNotBlank(importRuleType) && importRuleType.equals(ImportRuleEnum.ONLYANALIZE.getValue())) {
+            List<Map<String, Object>> dataList = new ArrayList<>();
+            excelFormList.forEach(el -> {
+                dataList.add(BeanUtil.beanToMap(el));
+            });
+            importResultVO.setDataList(dataList);
+            return ResponseInfo.<ImportResultVO>success(importResultVO);
+        }
+
+        // 解析并存库,默认新增
+        if (StrUtil.isNotBlank(importRuleType) && importRuleType.equals(ImportRuleEnum.ANALIZEANDSAVE.getValue())) {
+            importMode = ImportModeEnum.CREATE.getValue();
+        }
+
+        // 调用Service
+        List<<%- pojoClassName %>Form> failureDataList = <%- logicServiceTypeVarName %>.<%- methodName %>(importMode, excelFormList, importResultVO);
+
+        if (CollUtil.isNotEmpty(failureDataList)) {
+
+            ExportParams exportParams = new ExportParams(null, null, ExcelType.XSSF);
+
+            // 表头设置为灰色
+            exportParams.setColor(HSSFColor.HSSFColorPredefined.GREY_50_PERCENT.getIndex());
+
+            Workbook workbook = ExcelExportUtil.exportExcel(exportParams, <%- pojoClassName %>Form.class, failureDataList);
+
+            try {
+                ByteArrayOutputStream byteArrayOutputStream = new ByteArrayOutputStream();
+                workbook.write(byteArrayOutputStream);
+                byte[] byteArray = byteArrayOutputStream.toByteArray();
+                importResultVO.setImportExcelFailedData(byteArray);
+            } catch (IOException e) {
+                throw new RuntimeException(e);
+            }
+        }
+
+        return ResponseInfo.<ImportResultVO>success(importResultVO);
+    }
+
+<%_ } else if (apiType === 'ADVANCE_EXPORT') {
+if (projectInfo.templateCode === 'server-runtime') {-%>
+    public ResponseInfo<ExportResultVO> <%- methodName %>(@RequestParam(required = false) String tenantId, PageQuery pageDTO, @RequestBody String advance) {
+
+        if (StrUtil.isBlank(tenantId)) {
+            tenantId = RequestContext.getContext().getRequest().getHeader(CommonConstants.TENANT_HEADER);
+            if (StrUtil.isBlank(tenantId)) {
+                throw new RuntimeException("租户tenantId不能为空");
+            }
+        }
+        TenantContext.setTenantId(tenantId);
+    <%_  } else {-%>
+    public ResponseInfo<ExportResultVO> <%- methodName %>(PageQuery pageDTO, @RequestBody String advance) {
+    <%_ }
+-%>
+        ExportParams exportParams = new ExportParams(null, null, ExcelType.XSSF);
+
+        // 设置字典处理器
+        exportParams.setDictHandler(excelDictHandler);
+
+        ExportResultVO exportResultVO = <%- logicServiceTypeVarName %>.<%- methodName %>(advance, pageDTO, exportParams);
+
+        return ResponseInfo.<ExportResultVO>success(exportResultVO);
+
+    }
+
+<%_ } else if (apiType === 'START_WORK_FLOW' && !projectInfo.isMonolithic) {
+if (projectInfo.templateCode === 'server-runtime') {-%>
+    public ResponseInfo<Object> <%- methodName %>(@RequestParam(required = false) String tenantId, @RequestBody <%- util.capFirst(logicClassNamePrefix + className) + util.capFirst(methodName) -%>DTO <%- inObject %>) {
+
+        if (StrUtil.isBlank(tenantId)) {
+            tenantId = RequestContext.getContext().getRequest().getHeader(CommonConstants.TENANT_HEADER);
+            if (StrUtil.isBlank(tenantId)) {
+                throw new RuntimeException("租户tenantId不能为空");
+            }
+        }
+        TenantContext.setTenantId(tenantId);
+    <%_  } else {-%>
+    public ResponseInfo<Object> <%- methodName %>(@RequestBody <%- util.capFirst(logicClassNamePrefix + className) + util.capFirst(methodName) -%>DTO <%- inObject %>) {
+    <%_ }
+-%>
+    <%_ if(inObject){ -%>
+
+        // 验证入参
+        ParameterSupport.validateParameter(<%-  inObject %>);
+
+        // 格式化入参
+        ParameterSupport.formatParameter(<%-  inObject %>);
+
+    <%_ } -%>
+        // 调用Service
+        return ResponseInfo.<Object>success().data(<%- logicServiceTypeVarName %>.<%- methodName %>(<%- inCallParams%>));
+    }
+
+
+<%_ } else { -%>
+        <%_ if (apiType === 'FINDONE' || apiType === 'ADVANCE_FINDONE_BY_PARAM' || apiType === 'FINDONE_BY_PARAM'
+            || apiType === 'BATCH_FINDONE' || apiType === 'TREE_LIST' || apiType === 'ADVANCE_FINDALL'
+            || apiType === 'FUZZY_FINDALL' || apiType === 'FINDALL' || apiType === 'SEARCH' || apiType === 'FUZZY_SEARCH'
+            || apiType === 'ADVANCE_SEARCH') {
+        -%>
+    @RenderToRefs(
+            value = {
+                    @RenderToRef(type = "auditor", expression = {<%- expression %>})
+            }
+    )
+        <%_ }
+        if (projectInfo.templateCode === 'server-runtime') {-%>
+    public <%- outParamType %> <%- methodName %>(@RequestParam(required = false) String tenantId<%_ if (inParamType && inParamType.trim()) { -%>, <%- inParamType %><% } %>) {
+
+        if (StrUtil.isBlank(tenantId)) {
+            tenantId = RequestContext.getContext().getRequest().getHeader(CommonConstants.TENANT_HEADER);
+            if (StrUtil.isBlank(tenantId)) {
+                throw new RuntimeException("租户tenantId不能为空");
+            }
+        }
+        TenantContext.setTenantId(tenantId);
+    <%_  } else {-%>
+    public <%-  outParamType %> <%- methodName %>(<%_ if (inParamType && inParamType.trim()) { -%><%- inParamType %><% } %>) {
+        <%_ }
+        -%>
+    <%_  if (inObject) { -%>
+
+        // 验证入参
+        ParameterSupport.validateParameter(<%- inObject %>);
+
+        <%_ let str = inObjType.substring(inObjType.length-5)
+            if (str != 'Query' && apiType != 'START_WORK_FLOW' && listFlag) { -%>
+        // 验证表单是否完整
+        ParameterSupport.validateForm(<%-  inObject %>);
+
+        // 验证表单必填规则
+        RequiredRuleSupport.validateForm(<%- inObject %>);
+
+        <%_ } -%>
+        // 格式化入参
+        ParameterSupport.formatParameter(<%- inObject %>);
+    <%_ } -%>
+
+        // 调用Service
+    <%_ if(outParamType==='void'){ -%>
+        <%- logicServiceTypeVarName %>.<%- methodName %>(<%- inCallParams%>);
+    <%_  } else {-%>
+        return <%-  returnType %>success().data(<%- logicServiceTypeVarName %>.<%- methodName %>(<%- inCallParams%>));
+    <%_ } -%>
+
+    }
+
+<%_ }
+    }) -%>
+}

@@ -49,12 +49,6 @@ export class UserFtpl extends MainHandler {
         // 代码源文件的基础路径api包
         const autoSourceApiBasePath = `${this.projectCode}-auto-api/src/main/java/${this.basePackage}/auto`;
 
-        // Ejs模版文件基础路径facade包
-        const autoEjsFacadeBasePath = '{projectCode}-auto-facade/src/main/java/{basePackage}/auto';
-
-        // 代码源文件的基础路径facade包
-        const autoSourceFacadeBasePath = `${this.projectCode}-auto-facade/src/main/java/${this.basePackage}/auto`;
-
         // 根据模板类型判断用户操作接口生成
         if (templateCode === 'server-runtime') {
 
@@ -83,8 +77,8 @@ export class UserFtpl extends MainHandler {
 
             if (projectInfo.isDubbo) {
                 // 生成运行态用户操作相关Api服务
-                await fs.writeFile(`${autoSourceFacadeBasePath}/service/system/RemoteUserApiRemoteService.java`, await ejs.render(
-                    await fs.getFtplEjs(`/${autoEjsFacadeBasePath}/service/system/RunTimeUserApiRemoteService.ftpl.ejs`),
+                await fs.writeFile(`${autoSourceApiBasePath}/service/system/RemoteUserApiRemoteService.java`, await ejs.render(
+                    await fs.getFtplEjs(`/${autoEjsApiBasePath}/service/system/RunTimeUserApiRemoteService.ftpl.ejs`),
                     {
                         tableRelations: tableRelations,
                         projectInfo: projectInfo,
