@@ -440,22 +440,40 @@ export class WebFtpl extends MainHandler {
                 })
 
                 basePackage = projectInfo.basePackage + ".auto.web.logic.normal";
-                if (isGenerate && !projectInfo.isDubbo) {
-                    await fs.writeFile(`${autoSourceBasePath}/web/logic/normal/${util.capFirst(logicClassNamePrefix) + className}LogicController.java`, await ejs.renderFtplEjs(
-                        `/${autoEjsBasePath}/web/logic/normal/Logic_EntityController.ftpl.ejs`,
-                        {
-                            api: api,
-                            projectInfo: projectInfo,
-                            baseDependence: baseDependence,
-                            basePackage: basePackage,
-                            apiClassName: className,
-                            logicControllerImports: logicControllerImports,
-                            logicClassNamePrefix: util.capFirst(logicClassNamePrefix),
-                            util: util,
-                            fn: this.fn,
-                            auditorFields: auditorFields,
-                            tables: tables
-                        }));
+                if (isGenerate) {
+                    if (!projectInfo.isDubbo) {
+                        await fs.writeFile(`${autoSourceBasePath}/web/logic/normal/${util.capFirst(logicClassNamePrefix) + className}LogicController.java`, await ejs.renderFtplEjs(
+                            `/${autoEjsBasePath}/web/logic/normal/Logic_EntityController.ftpl.ejs`,
+                            {
+                                api: api,
+                                projectInfo: projectInfo,
+                                baseDependence: baseDependence,
+                                basePackage: basePackage,
+                                apiClassName: className,
+                                logicControllerImports: logicControllerImports,
+                                logicClassNamePrefix: util.capFirst(logicClassNamePrefix),
+                                util: util,
+                                fn: this.fn,
+                                auditorFields: auditorFields,
+                                tables: tables
+                            }));
+                    } else {
+                        await fs.writeFile(`${autoSourceControllerBasePath}/web/logic/normal/${util.capFirst(logicClassNamePrefix) + className}LogicController.java`, await ejs.renderFtplEjs(
+                            `/${autoEjsBasePath}/web/logic/normal/Logic_EntityController.ftpl.ejs`,
+                            {
+                                api: api,
+                                projectInfo: projectInfo,
+                                baseDependence: baseDependence,
+                                basePackage: basePackage,
+                                apiClassName: className,
+                                logicControllerImports: logicControllerImports,
+                                logicClassNamePrefix: util.capFirst(logicClassNamePrefix),
+                                util: util,
+                                fn: this.fn,
+                                auditorFields: auditorFields,
+                                tables: tables
+                            }));
+                    }
                 }
 
                 basePackage = projectInfo.basePackage + ".auto.web.logic.inner";
