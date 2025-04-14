@@ -74,9 +74,6 @@ import java.util.stream.Collectors;
 public class <%- logicControllerType %> {
 
     @Resource
-    private IExcelDictHandler excelDictHandler;
-
-    @Resource
     private ExcelTemplate excelTemplate;
 
     @Resource
@@ -332,9 +329,6 @@ api.apiDefinitions.forEach(apiDefinition => {
         // 表头设置为灰色
         exportParams.setColor(HSSFColor.HSSFColorPredefined.GREY_50_PERCENT.getIndex());
 
-        // 设置字典处理器
-        exportParams.setDictHandler(excelDictHandler);
-
         // 替换下划线
         if (CollUtil.isNotEmpty(query.getTitleList())) {
             query.setTitleList(query.getTitleList().stream().peek(t -> t.setLabel(t.getLabel().replace("_", "-"))).collect(Collectors.toList()));
@@ -515,9 +509,6 @@ if (projectInfo.templateCode === 'server-runtime') {-%>
     <%_ }
 -%>
         ExportParams exportParams = new ExportParams(null, null, ExcelType.XSSF);
-
-        // 设置字典处理器
-        exportParams.setDictHandler(excelDictHandler);
 
         ExportResultVO exportResultVO = <%- logicServiceTypeVarName %>.<%- methodName %>(advance, pageDTO, exportParams);
 

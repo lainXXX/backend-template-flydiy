@@ -79,9 +79,6 @@ public class <%- className %>Controller {
     private ExcelTemplate excelTemplate;
 
     @Resource
-    private IExcelDictHandler excelDictHandler;
-
-    @Resource
     private <%- util.capFirst(table.code) %>Service <%- util.uncapFirst(table.code) %>Service;
 
     <%_
@@ -131,7 +128,6 @@ public class <%- className %>Controller {
 
                     ImportParams importParams = new ImportParams();
                     importParams.setStartSheetIndex(i);
-                    importParams.setDictHandler(excelDictHandler);
 
                     List<<%- util.capFirst(table.code) %>Form> <%- util.uncapFirst(table.code) %>Forms = ExcelImportUtil.importExcel(file.getInputStream(), <%- util.capFirst(table.code) %>Form.class, importParams);
 
@@ -146,7 +142,6 @@ public class <%- className %>Controller {
 
                     ImportParams importParams = new ImportParams();
                     importParams.setStartSheetIndex(i);
-                    importParams.setDictHandler(excelDictHandler);
 
                     List<<%- util.capFirst(children.code) %>Form> <%- util.uncapFirst(children.code) %>Forms = ExcelImportUtil.importExcel(file.getInputStream(), <%- util.capFirst(children.code) %>Form.class, importParams);
 
@@ -187,8 +182,6 @@ public class <%- className %>Controller {
 
         ExportParams <%- classNameLower %>ExportParams = new ExportParams();
 
-        <%- classNameLower %>ExportParams.setDictHandler(excelDictHandler);
-
         <%- classNameLower %>ExportParams.setSheetName("<%- util.capFirst(table.code) %>Form");
 
         List<<%- util.capFirst(table.code) %>ExportVO> results = new ArrayList<>();
@@ -213,8 +206,6 @@ public class <%- className %>Controller {
         Map<String, Object> <%- util.uncapFirst(child.code) %>Map = new HashMap<>();
 
         ExportParams <%- util.uncapFirst(child.code) %>ExportParams = new ExportParams();
-
-        <%- util.uncapFirst(child.code) %>ExportParams.setDictHandler(excelDictHandler);
 
         <%- util.uncapFirst(child.code) %>ExportParams.setSheetName("<%- child.code %>Form");
 
@@ -259,8 +250,6 @@ public class <%- className %>Controller {
 
         ExportParams <%- classNameLower %>ExportParams = new ExportParams();
 
-        <%- classNameLower %>ExportParams.setDictHandler(excelDictHandler);
-
         <%- classNameLower %>ExportParams.setSheetName("<%- table.displayName %>");
 
         List<<%- util.capFirst(table.code) %>ExportVO> results = <%- classNameLower %>Service.export(query);
@@ -288,8 +277,6 @@ public class <%- className %>Controller {
             Map<String, Object> <%- util.uncapFirst(child.code) + util.uncapFirst(child.relationField.fieldName) %>Map = new HashMap<>();
 
             ExportParams <%- util.uncapFirst(children.code) + util.uncapFirst(child.relationField.fieldName) %>ExportParams = new ExportParams();
-
-            <%- util.uncapFirst(child.code) + util.uncapFirst(child.relationField.fieldName) %>ExportParams.setDictHandler(excelDictHandler);
 
             <%- util.uncapFirst(child.code) + util.uncapFirst(child.relationField.fieldName) %>ExportParams.setSheetName("<%- slaveTableInfo.table.tableDisplayName %>(<%- child.relationField.fieldName %>)");
 
