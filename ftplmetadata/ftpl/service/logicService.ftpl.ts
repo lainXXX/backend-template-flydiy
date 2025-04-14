@@ -149,6 +149,14 @@ export class LogicServiceFtpl extends MainHandler {
                 logicServiceImplImports.push(`import ${projectInfo.basePackage}.auto.service.system.AiGCService;`);
             }
 
+            if (projectInfo.isDubbo) {
+                logicServiceImplImports.push(`import ${projectInfo.basePackage}.auto.service.system.RemoteUserApiRemoteService;`);
+                logicServiceImplImports.push(`import ${projectInfo.basePackage}.auto.service.ai.AiRemoteService;`);
+                logicServiceImplImports.push(`import ${projectInfo.basePackage}.auto.service.system.AiGCRemoteService;`);
+                logicServiceImplImports.push(`import ${projectInfo.basePackage}.auto.service.connector.ConnectorRemoteService;`);
+
+            }
+
             const apiHasVo = api.apiDefinitions.filter(m => m.subType !== 'JOB').some(m => m.outParams.some(item => item.propertyType == "Object"));
             const logicApiHasVo = funcNodes.filter(m => m.apiType && FN.isOutputObject(m.apiType) && m.subType !== 'JOB').some(m => this.fn.isHaveOutputParams(m.modelId));
             const sysApiHasVo = actionNodes.filter(m => m.methodApiType && (this.fn.isInputObjectForm(m.methodApiType) === 'query' || this.fn.isInputObjectForm(m.methodApiType) === 'advance_query'));
@@ -272,7 +280,6 @@ export class LogicServiceFtpl extends MainHandler {
                     }));
 
                 if (projectInfo.isDubbo) {
-
                     await fs.writeFile(`${autoSourceApiBasePath}/service/logic/${logicRemoteServiceType}.java`, await ejs.render(
                         await fs.getFtplEjs(`/${autoEjsApiBasePath}/service/logic/Logic_EntityRemoteService.ftpl.ejs`),
                         {

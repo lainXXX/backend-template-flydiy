@@ -4,6 +4,9 @@ import cn.flydiy.cloud.base.response.ResponseInfo;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import lombok.extern.slf4j.Slf4j;
+<%_ if (projectInfo.isDubbo) { -%>
+import org.apache.dubbo.config.annotation.DubboReference;
+<%_ } -%>
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -28,8 +31,13 @@ import javax.annotation.Resource;
 @RequestMapping("/api/v1/common-data")
 public class CommonDataController {
 
+    <%_ if (projectInfo.isDubbo) { -%>
+    @DubboReference
+    private CommonRemoteService commonService;
+    <%_ } else { -%>
     @Resource
     private CommonService commonService;
+    <%_ } -%>
 
     /**
      * 查询数据

@@ -289,6 +289,7 @@ export class WebFtpl extends MainHandler {
                             auditorArray: auditorArray
                         }));
                 } else {
+                    basicControllerImports.push(`import ${projectInfo.basePackage}.auto.service.basics.${className}RemoteService;`);
                     await fs.writeFile(`${autoSourceControllerBasePath}/web/basics/normal/${className}Controller.java`, await ejs.renderFtplEjs(
                         `/${autoEjsBasePath}/web/basics/normal/Table_EntityController.ftpl.ejs`,
                         {
@@ -388,6 +389,7 @@ export class WebFtpl extends MainHandler {
                 const className = api.className;
                 const apiHasVo = api.apiDefinitions.some(m => m.outParams.some(item => item.propertyType == "Object"));
                 const logicServiceType = util.capFirst(logicClassNamePrefix) + className + 'LogicService';
+                const logicRemoteServiceType = util.capFirst(logicClassNamePrefix) + className + 'LogicRemoteService';
                 let logicControllerImports: string[] = [];
                 let clientImports: string[] = [];
                 logicControllerImports.push(`import ${projectInfo.basePackage}.auto.service.logic.${logicServiceType};`);
@@ -458,6 +460,7 @@ export class WebFtpl extends MainHandler {
                                 tables: tables
                             }));
                     } else {
+                        logicControllerImports.push(`import ${projectInfo.basePackage}.auto.service.logic.${logicRemoteServiceType};`);
                         await fs.writeFile(`${autoSourceControllerBasePath}/web/logic/normal/${util.capFirst(logicClassNamePrefix) + className}LogicController.java`, await ejs.renderFtplEjs(
                             `/${autoEjsBasePath}/web/logic/normal/Logic_EntityController.ftpl.ejs`,
                             {
@@ -586,7 +589,6 @@ export class WebFtpl extends MainHandler {
             }
         }
 
-
         basePackage = projectInfo.basePackage + ".auto.web.system";
         let appControllerImports: string[] = [];
         appControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.system.AppOperateLogPageListQuery;`);
@@ -604,6 +606,7 @@ export class WebFtpl extends MainHandler {
                     util: util,
                 }));
         } else {
+            appControllerImports.push(`import ${projectInfo.basePackage}.auto.service.system.AppOperateLogRemoteService;`)
             await fs.writeFile(`${autoSourceControllerBasePath}/web/system/AppOperateLogController.java`, await ejs.renderFtplEjs(
                 `/${autoEjsBasePath}/web/system/AppOperateLogController.ftpl.ejs`,
                 {

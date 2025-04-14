@@ -57,6 +57,7 @@ export class CommonFtpl extends MainHandler {
                     projectInfo: projectInfo,
                 }));
         } else {
+            commonDataImports.push(`import ${projectInfo.basePackage}.auto.service.common.CommonRemoteService;`);
             await fs.writeFile(`${autoSourceControllerBasePath}/web/common/CommonDataController.java`, await ejs.renderFtplEjs(
                 `/${autoEjsBasePath}/web/common/CommonDataController.ftpl.ejs`,
                 {

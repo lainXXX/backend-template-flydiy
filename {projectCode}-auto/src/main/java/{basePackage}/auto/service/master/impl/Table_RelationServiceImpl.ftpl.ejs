@@ -52,6 +52,9 @@ import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.ObjUtil;
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.util.NumberUtil;
+<%_ if (projectInfo.isDubbo) { -%>
+import org.apache.dubbo.config.annotation.DubboService;
+<%_ } -%>
 import org.apache.commons.lang3.StringUtils;
 import org.apache.poi.ss.usermodel.Workbook;
 import org.apache.poi.ss.usermodel.WorkbookFactory;
@@ -95,6 +98,9 @@ import java.util.stream.Collectors;
  * @author 飞速低代码平台
  */
 @Service
+<%_ if (projectInfo.isDubbo) { -%>
+@DubboService(interfaceClass = <%- className %>RemoteService.class)
+<%_ } -%>
 <%_ if (modelConfig && modelConfig.enableTreeStructure) {-%>
 public class <%- className %>ServiceImpl extends SimpleTreeServiceImpl<<%- masterClassPOName %>, <%- idType %>, <%- util.capFirst(table.code) %>Mapper> implements <%- className %>Service {
 <%_ } else { -%>
@@ -124,7 +130,11 @@ let optimisticLockType = null
     private <%- className %>Plugin <%- classNameLower %>Plugin;
 
     @Resource
+    <%_ if (projectInfo.isDubbo) { -%>
+    private <%- masterClassName %>RemoteService <%- util.uncapFirst(masterClassName) %>Service;
+    <%_ } else{-%>
     private <%- masterClassName %>Service <%- util.uncapFirst(masterClassName) %>Service;
+    <%_ } -%>
 
     @Resource
     private ExcelTemplate excelTemplate;

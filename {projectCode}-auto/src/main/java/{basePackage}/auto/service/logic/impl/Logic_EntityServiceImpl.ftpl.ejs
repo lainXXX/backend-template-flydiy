@@ -167,18 +167,37 @@ api.apiDefinitions.forEach(apiDefinition => {
 -%>
 
     <%_ if (!projectInfo.isMonolithic) { -%>
+        <%_ if (projectInfo.isDubbo) { -%>
+    @Resource
+    private AiRemoteService aiService;
+
+    @Resource
+    private AiGCRemoteService aiGCService;
+        <%_ } else {-%>
     @Resource
     private AiService aiService;
 
     @Resource
     private AiGCService aiGCService;
+        <%_ } -%>
 
     <%_ } -%>
     @Resource
     private RestTemplate restTemplate;
 
+    <%_ if (projectInfo.isDubbo) { -%>
+    @Resource
+    private RemoteUserApiRemoteService remoteUserApiService;
+
+    @Resource
+    private ConnectorRemoteService connectorService;
+    <%_ } else {-%>
     @Resource
     private RemoteUserApiService remoteUserApiService;
+
+    @Resource
+    private ConnectorService connectorService;
+    <%_ } -%>
 
     @Resource
     private ExcelTemplate excelTemplate;
@@ -186,15 +205,18 @@ api.apiDefinitions.forEach(apiDefinition => {
     @Autowired
     private RedisTemplate redisTemplate;
 
-    @Resource
-    private ConnectorService connectorService;
-
 <%_
 // 数据表的服务层
 entityServices.forEach(service => {
 -%>
     @Resource
+    <%_ if (projectInfo.isDubbo) { -%>
+    <%_ const serviceName = util.uncapFirst(service);
+    const serviceType = tableClassNamePrefix + service.replace(/Service$/, 'RemoteService').replace(/ServiceRule$/, 'RemoteServiceRule');-%>
+    private <%- serviceType %> <%- serviceName %>;
+    <%_ } else {-%>
     private <%- tableClassNamePrefix + service %> <%- util.uncapFirst(service) %>;
+    <%_ } -%>
 
 <%_
 });
@@ -202,7 +224,13 @@ entityServices.forEach(service => {
 dtoServices.forEach(service => {
 -%>
     @Resource
+    <%_ if (projectInfo.isDubbo) { -%>
+    <%_ const serviceName = util.uncapFirst(service);
+    const serviceType = tableRelationClassNamePrefix + service.replace(/Service$/, 'RemoteService').replace(/ServiceRule$/, 'RemoteServiceRule');-%>
+    private <%- serviceType %> <%- serviceName %>;
+    <%_ } else {-%>
     private <%- tableRelationClassNamePrefix + service %> <%- util.uncapFirst(service) %>;
+    <%_ } -%>
 
 <%_
 });
@@ -210,7 +238,13 @@ dtoServices.forEach(service => {
 logicServices.forEach(service => {
 -%>
     @Resource
+    <%_ if (projectInfo.isDubbo) { -%>
+    <%_ const serviceName = util.uncapFirst(service);
+    const serviceType = logicClassNamePrefix + service.replace(/Service$/, 'RemoteService').replace(/ServiceRule$/, 'RemoteServiceRule');-%>
+    private <%- serviceType %> <%- serviceName %>;
+    <%_ } else {-%>
     private <%- logicClassNamePrefix + service %> <%- util.uncapFirst(service) %>;
+    <%_ } -%>
 
 <%_
 });
@@ -218,7 +252,13 @@ logicServices.forEach(service => {
 sqlServices.forEach(service => {
 -%>
     @Resource
+    <%_ if (projectInfo.isDubbo) { -%>
+    <%_ const serviceName = util.uncapFirst(service);
+    const serviceType = logicClassNamePrefix + service.replace(/Service$/, 'RemoteService').replace(/ServiceRule$/, 'RemoteServiceRule');-%>
+    private <%- serviceType %> <%- serviceName %>;
+    <%_ } else {-%>
     private <%- logicClassNamePrefix + service %> <%- util.uncapFirst(service) %>;
+    <%_ } -%>
 
 <%_
 });

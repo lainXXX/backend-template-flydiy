@@ -25,8 +25,8 @@ import java.util.List;
  *
  * @author 飞速低代码平台
  */
-public interface <%- className %>ServiceRule extends CrudService<<%- masterClassName %>PO, <%- idType %>, <%- util.capFirst(table.code) %>Mapper> {
-
+public interface <%- className %>ServiceRule extends CrudService<<%- masterClassName %>PO, <%- idType %>, <%- util.capFirst(table.code) %>Mapper>, <%- className %>RemoteServiceRule {
+<%_ if (!projectInfo.isDubbo) { -%>
     /**
      * 根据条件查询数量
      *
@@ -95,5 +95,5 @@ public interface <%- className %>ServiceRule extends CrudService<<%- masterClass
      */
     void export(<%- className %>QueryRule query, HttpServletResponse response);
 <%_ } -%>
-
+<%_ } -%>
 }

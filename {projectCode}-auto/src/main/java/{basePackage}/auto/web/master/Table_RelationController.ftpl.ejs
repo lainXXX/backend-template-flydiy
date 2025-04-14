@@ -14,6 +14,9 @@ import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import io.swagger.annotations.Extension;
 import io.swagger.annotations.ExtensionProperty;
+<%_ if (projectInfo.isDubbo) { -%>
+import org.apache.dubbo.config.annotation.DubboReference;
+<%_ } -%>
 import org.springframework.web.bind.annotation.*;
 <%_ if (skipControllers.indexOf("IMPORT") == -1) { -%>
 import org.springframework.jdbc.datasource.DataSourceTransactionManager;
@@ -63,8 +66,13 @@ import java.util.*;
 @RestController
 public class <%- className %>Controller {
 
+    <%_ if (projectInfo.isDubbo) { -%>
+    @DubboReference
+    private <%- className %>RemoteService <%- classNameLower %>Service;
+    <%_ } else { -%>
     @Resource
     private <%- className %>Service <%- classNameLower %>Service;
+    <%_ } -%>
 
 <%_ if (skipControllers.indexOf("IMPORT") == -1) { -%>
     @Resource
@@ -79,7 +87,11 @@ public class <%- className %>Controller {
     private ExcelTemplate excelTemplate;
 
     @Resource
+    <%_ if (projectInfo.isDubbo) { -%>
+    private <%- util.capFirst(table.code) %>RemoteService <%- util.uncapFirst(table.code) %>Service;
+    <%_ } else { -%>
     private <%- util.capFirst(table.code) %>Service <%- util.uncapFirst(table.code) %>Service;
+    <%_ } -%>
 
     <%_
     if (table.children && table.children.length > 0) {

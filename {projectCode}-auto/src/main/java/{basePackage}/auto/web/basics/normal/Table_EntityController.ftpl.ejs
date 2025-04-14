@@ -11,6 +11,9 @@ import cn.afterturn.easypoi.excel.entity.result.ExcelImportResult;
 import cn.afterturn.easypoi.handler.inter.IExcelDictHandler;
 import cn.flydiy.cloud.base.exception.plugin.PoiException;
 import cn.flydiy.cloud.base.exception.plugin.enums.PoiExceptionEnum;
+<%_ if (projectInfo.isDubbo) { -%>
+import org.apache.dubbo.config.annotation.DubboReference;
+<%_ } -%>
 import org.apache.poi.hssf.util.HSSFColor;
 import org.apache.poi.openxml4j.util.ZipSecureFile;
 import org.apache.poi.ss.usermodel.Workbook;
@@ -69,8 +72,13 @@ public class <%- className %>Controller {
     @Resource
     private ExcelTemplate excelTemplate;
 
+    <%_ if (projectInfo.isDubbo) { -%>
+    @DubboReference
+    private <%- className %>RemoteService <%- classNameLower %>Service;
+    <%_ } else { -%>
     @Resource
     private <%- className %>Service <%- classNameLower %>Service;
+    <%_ } -%>
 
     <%_ if (skipControllers.indexOf('CREATE') == -1) { -%>
     /**

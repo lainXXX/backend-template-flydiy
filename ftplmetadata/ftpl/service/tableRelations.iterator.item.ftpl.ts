@@ -317,6 +317,8 @@ export class TableRelationIteratorItemFtpl extends MainIteratorItemHandler<Model
                     fn: fn
                 }));
         } else {
+            tableRelationControllerImports.push(`import ${projectInfo.basePackage}.auto.service.master.${className}RemoteService;`);
+            tableRelationControllerImports.push(`import ${projectInfo.basePackage}.auto.service.basics.${util.capFirst(table.code)}RemoteService;`);
             await fs.writeFile(`${autoSourceControllerBasePath}/web/master/${className}Controller.java`, await ejs.render(
                 await fs.getFtplEjs(`/${autoEjsBasePath}/web/master/Table_RelationController.ftpl.ejs`),
                 {
@@ -359,9 +361,6 @@ export class TableRelationIteratorItemFtpl extends MainIteratorItemHandler<Model
             tableRelationServiceImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.master.${className}ProcessPermsVO;`);
         }
 
-        tableRelationServiceImports.push(`import ${projectInfo.basePackage}.auto.pojo.po.${masterClassName}PO;`);
-        tableRelationServiceImports.push(`import ${projectInfo.basePackage}.auto.service.basics.${masterClassName}Service;`);
-        tableRelationServiceImports.push(`import ${projectInfo.basePackage}.auto.dao.${util.capFirst(table.code)}Mapper;`);
         tableRelationServiceImports.push(`import ${projectInfo.basePackage}.auto.pojo.form.basics.*;`);
         tableRelationServiceImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.basics.*;`);
         tableRelationServiceImports.push(`import ${projectInfo.basePackage}.auto.pojo.form.master.${className}SaveForm;`);
@@ -383,6 +382,11 @@ export class TableRelationIteratorItemFtpl extends MainIteratorItemHandler<Model
         tableRelationServiceImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.master.${className}ExportQuery;`);
         tableRelationServiceImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.basics.${util.capFirst(table.code)}ExportVO;`);
 
+        let tableRelationRemoteServiceImports: string[] = [...tableRelationServiceImports];
+        tableRelationServiceImports.push(`import ${projectInfo.basePackage}.auto.pojo.po.${masterClassName}PO;`);
+        tableRelationServiceImports.push(`import ${projectInfo.basePackage}.auto.service.basics.${masterClassName}Service;`);
+        tableRelationServiceImports.push(`import ${projectInfo.basePackage}.auto.dao.${util.capFirst(table.code)}Mapper;`);
+
         await fs.writeFile(`${autoSourceBasePath}/service/master/${className}Service.java`, await ejs.render(
             await fs.getFtplEjs(`/${autoEjsBasePath}/service/master/Table_RelationService.ftpl.ejs`),
             {
@@ -396,6 +400,22 @@ export class TableRelationIteratorItemFtpl extends MainIteratorItemHandler<Model
                 tableRelationServiceImports: tableRelationServiceImports,
                 util: util
             }));
+
+        if (projectInfo.isDubbo) {
+            await fs.writeFile(`${autoSourceApiBasePath}/service/master/${className}RemoteService.java`, await ejs.render(
+                await fs.getFtplEjs(`/${autoEjsApiBasePath}/service/master/Table_RelationRemoteService.ftpl.ejs`),
+                {
+                    table: table,
+                    projectInfo: projectInfo,
+                    className: className,
+                    workFlow: workFlow,
+                    idType: idType,
+                    baseDependence: baseDependence,
+                    basePackage: basePackage,
+                    tableRelationServiceImports: tableRelationRemoteServiceImports,
+                    util: util
+                }));
+        }
 
         let tableRelationServiceRuleImports: string[] = [];
         tableRelationServiceRuleImports.push(`import ${projectInfo.basePackage}.auto.dao.${util.capFirst(table.code)}Mapper;`);
@@ -416,6 +436,25 @@ export class TableRelationIteratorItemFtpl extends MainIteratorItemHandler<Model
                 util: util
             }));
 
+        let tableRelationRemoteServiceRuleImports: string[] = [];
+        tableRelationRemoteServiceRuleImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.master.rule.${className}QueryRule;`);
+        tableRelationRemoteServiceRuleImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.master.*;`);
+
+        if (projectInfo.isDubbo) {
+            await fs.writeFile(`${autoSourceApiBasePath}/service/master/${className}RemoteServiceRule.java`, await ejs.render(
+                await fs.getFtplEjs(`/${autoEjsApiBasePath}/service/master/Table_RelationRemoteServiceRule.ftpl.ejs`),
+                {
+                    table: table,
+                    projectInfo: projectInfo,
+                    className: className,
+                    idType: idType,
+                    baseDependence: baseDependence,
+                    basePackage: basePackage,
+                    tableRelationServiceRuleImports: tableRelationRemoteServiceRuleImports,
+                    util: util
+                }));
+        }
+
         // serviceImpl
         basePackage = projectInfo.basePackage + ".auto.service.master.impl";
 
@@ -424,6 +463,10 @@ export class TableRelationIteratorItemFtpl extends MainIteratorItemHandler<Model
         tableRelationServiceImports.push(`import ${projectInfo.basePackage}.auto.util.${className}SearchUtil;`);
         tableRelationServiceImports.push(`import ${projectInfo.basePackage}.auto.util.MasterRefUtil;`);
         tableRelationServiceImports.push(`import ${projectInfo.basePackage}.auto.service.master.${className}Service;`);
+        if (projectInfo.isDubbo) {
+            tableRelationServiceImports.push(`import ${projectInfo.basePackage}.auto.service.master.${className}RemoteService;`);
+            tableRelationServiceImports.push(`import ${projectInfo.basePackage}.auto.service.basics.${masterClassName}RemoteService;`);
+        }
         tableRelationServiceImports.push(`import ${projectInfo.basePackage}.auto.plugin.master.*;`);
         tableRelationServiceImports.push(`import ${projectInfo.basePackage}.auto.convert.master.*;`);
 
@@ -465,7 +508,11 @@ export class TableRelationIteratorItemFtpl extends MainIteratorItemHandler<Model
                 }
                 tableRelationServiceImports.push(`import ${projectInfo.basePackage}.auto.dao.${util.capFirst(tableClassNamePrefix + child.code)}Mapper;`);
                 tableRelationServiceImports.push(`import ${projectInfo.basePackage}.auto.pojo.po.${util.capFirst(child.code)}PO;`);
-                tableRelationServiceImports.push(`import ${projectInfo.basePackage}.auto.service.basics.${util.capFirst(child.code)}Service;`);
+                if (projectInfo.isDubbo) {
+                    tableRelationServiceImports.push(`import ${projectInfo.basePackage}.auto.service.basics.${util.capFirst(child.code)}RemoteService;`);
+                } else {
+                    tableRelationServiceImports.push(`import ${projectInfo.basePackage}.auto.service.basics.${util.capFirst(child.code)}Service;`);
+                }
                 importName = child.code
             });
         }
@@ -680,6 +727,9 @@ export class TableRelationIteratorItemFtpl extends MainIteratorItemHandler<Model
         tableRelationServiceRuleImports.push(`import ${projectInfo.basePackage}.auto.util.MasterRefUtil;`);
         tableRelationServiceRuleImports.push(`import ${projectInfo.basePackage}.auto.util.${className}SearchUtil;`);
         tableRelationServiceRuleImports.push(`import ${projectInfo.basePackage}.auto.service.master.${className}ServiceRule;`);
+        if (projectInfo.isDubbo) {
+            tableRelationServiceRuleImports.push(`import ${projectInfo.basePackage}.auto.service.master.${className}RemoteServiceRule;`);
+        }
         tableRelationServiceRuleImports.push(`import ${projectInfo.basePackage}.auto.plugin.master.*;`);
         tableRelationServiceRuleImports.push(`import ${projectInfo.basePackage}.auto.convert.master.*;`);
         tableRelationServiceRuleImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.basics.*;`);

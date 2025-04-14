@@ -4,6 +4,7 @@ const className = apiClassName;
 const logicControllerType = logicClassNamePrefix + className + 'LogicInnerImpl';
 const logicInnerApiType = logicClassNamePrefix + className + 'InnerApi';
 const logicServiceType = logicClassNamePrefix + className + 'LogicService';
+const logicRemoteServiceType = logicClassNamePrefix + className + 'LogicRemoteService';
 const logicServiceTypeVarName = util.uncapFirst(logicServiceType);
 const controllerDisplayName = api.displayName;
 const DATA_DOMAIN_OBJECT = 'Object';
@@ -88,7 +89,11 @@ public class <%- logicControllerType %> implements <%- logicInnerApiType %> {
     private ExcelTemplate excelTemplate;
 
     @Resource
+    <%_ if (projectInfo.isDubbo) { -%>
+    private <%- logicRemoteServiceType %> <%- logicServiceTypeVarName %>;
+    <%_ } else {-%>
     private <%- logicServiceType %> <%- logicServiceTypeVarName %>;
+    <%_ } -%>
 <%# 遍历接口定义，生成对应的控制器方法 %>
 <%_
 let flag = false
