@@ -35,6 +35,7 @@ export class TableRelationIteratorItemFtpl extends MainIteratorItemHandler<Model
         const autoSourceApiBasePath = options.autoSourceApiBasePath;
         const autoEjsApiBasePath = options.autoEjsApiBasePath;
         const associationModels = ext.associationModels;
+        const autoSourceControllerBasePath =options.autoSourceControllerBasePath;
         const fn = {
             getPrimaryKey: (className: any) => FN.getPrimaryKey_V8(associationModels, className),
             getTable: (className: any) => FN.getTable_V8(associationModels, className),
@@ -292,29 +293,53 @@ export class TableRelationIteratorItemFtpl extends MainIteratorItemHandler<Model
             });
         }
 
-        await fs.writeFile(`${autoSourceBasePath}/web/master/${className}Controller.java`, await ejs.render(
-            await fs.getFtplEjs(`/${autoEjsBasePath}/web/master/Table_RelationController.ftpl.ejs`),
-            {
-                table: table,
-                projectInfo: projectInfo,
-                className: className,
-                idType: idType,
-                workFlow: workFlow,
-                baseDependence: baseDependence,
-                basePackage: basePackage,
-                skipControllers: skipControllers,
-                tableRelationControllerImports: tableRelationControllerImports,
-                util: util,
-                enumRefData: enumRefData,
-                auditorFields: auditorFields,
-                dictRefData: dictRefData,
-                refRefData: refRefData,
-                staffRefData: staffRefData,
-                deptRefData: deptRefData,
-                dataScopes: dataScopes,
-                fn: fn
-            }));
-
+        if (!projectInfo.isDubbo) {
+            await fs.writeFile(`${autoSourceBasePath}/web/master/${className}Controller.java`, await ejs.render(
+                await fs.getFtplEjs(`/${autoEjsBasePath}/web/master/Table_RelationController.ftpl.ejs`),
+                {
+                    table: table,
+                    projectInfo: projectInfo,
+                    className: className,
+                    idType: idType,
+                    workFlow: workFlow,
+                    baseDependence: baseDependence,
+                    basePackage: basePackage,
+                    skipControllers: skipControllers,
+                    tableRelationControllerImports: tableRelationControllerImports,
+                    util: util,
+                    enumRefData: enumRefData,
+                    auditorFields: auditorFields,
+                    dictRefData: dictRefData,
+                    refRefData: refRefData,
+                    staffRefData: staffRefData,
+                    deptRefData: deptRefData,
+                    dataScopes: dataScopes,
+                    fn: fn
+                }));
+        } else {
+            await fs.writeFile(`${autoSourceControllerBasePath}/web/master/${className}Controller.java`, await ejs.render(
+                await fs.getFtplEjs(`/${autoEjsBasePath}/web/master/Table_RelationController.ftpl.ejs`),
+                {
+                    table: table,
+                    projectInfo: projectInfo,
+                    className: className,
+                    idType: idType,
+                    workFlow: workFlow,
+                    baseDependence: baseDependence,
+                    basePackage: basePackage,
+                    skipControllers: skipControllers,
+                    tableRelationControllerImports: tableRelationControllerImports,
+                    util: util,
+                    enumRefData: enumRefData,
+                    auditorFields: auditorFields,
+                    dictRefData: dictRefData,
+                    refRefData: refRefData,
+                    staffRefData: staffRefData,
+                    deptRefData: deptRefData,
+                    dataScopes: dataScopes,
+                    fn: fn
+                }));
+        }
         // service
         basePackage = projectInfo.basePackage + ".auto.service.master";
 

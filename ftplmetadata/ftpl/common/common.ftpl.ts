@@ -39,6 +39,8 @@ export class CommonFtpl extends MainHandler {
         const autoSourceBasePath = `${this.in.projectCode}-auto/src/main/java/${this.in.basePackage}/auto`;
         // 代码源文件的基础路径api包
         const autoSourceApiBasePath = `${this.in.projectCode}-auto-api/src/main/java/${this.in.basePackage}/auto`;
+        // 代码源文件的基础路径Controller包
+        const autoSourceControllerBasePath = `${this.in.projectCode}-auto-Controller/src/main/java/${this.in.basePackage}/auto`;
 
         // 公共数据 CommonDataController
         basePackage = projectInfo.basePackage + ".auto.web.common";
@@ -46,13 +48,23 @@ export class CommonFtpl extends MainHandler {
         commonDataImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.common.CommonDataVO;`);
         commonDataImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.common.CommonDataQuery;`);
         commonDataImports.push(`import ${projectInfo.basePackage}.auto.service.common.CommonService;`);
-        await fs.writeFile(`${autoSourceBasePath}/web/common/CommonDataController.java`, await ejs.renderFtplEjs(
-            `/${autoEjsBasePath}/web/common/CommonDataController.ftpl.ejs`,
-            {
-                basePackage: basePackage,
-                commonDataImports: commonDataImports,
-                projectInfo: projectInfo,
-            }));
+        if (!projectInfo.isDubbo) {
+            await fs.writeFile(`${autoSourceBasePath}/web/common/CommonDataController.java`, await ejs.renderFtplEjs(
+                `/${autoEjsBasePath}/web/common/CommonDataController.ftpl.ejs`,
+                {
+                    basePackage: basePackage,
+                    commonDataImports: commonDataImports,
+                    projectInfo: projectInfo,
+                }));
+        } else {
+            await fs.writeFile(`${autoSourceControllerBasePath}/web/common/CommonDataController.java`, await ejs.renderFtplEjs(
+                `/${autoEjsBasePath}/web/common/CommonDataController.ftpl.ejs`,
+                {
+                    basePackage: basePackage,
+                    commonDataImports: commonDataImports,
+                    projectInfo: projectInfo,
+                }));
+        }
 
         // 公共数据 service
         await fs.writeFile(`${autoSourceBasePath}/service/common/CommonService.java`, await ejs.renderFtplEjs(

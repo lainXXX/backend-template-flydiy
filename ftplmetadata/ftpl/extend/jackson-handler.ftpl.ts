@@ -36,6 +36,8 @@ export class JacksonHandlerFtpl extends MainHandler {
         const autoSourceBasePath = `${this.projectCode}-auto/src/main/java/${this.basePackage}/auto`;
         // 代码源文件的基础路径api包
         const autoSourceApiBasePath = `${this.projectCode}-auto-api/src/main/java/${this.basePackage}/auto`;
+        // 代码源文件的基础路径Controller包
+        const autoSourceControllerBasePath = `${this.projectCode}-auto-Controller/src/main/java/${this.basePackage}/auto`;
 
         // 生成包信息文件
         await fs.writeFile(`${autoSourceBasePath}/extend/web/package-info.java`, await ejs.render(
@@ -81,17 +83,29 @@ export class JacksonHandlerFtpl extends MainHandler {
             enumRefHandlerImports.push(`import ${projectInfo.basePackage}.auto.enums.EnumMeta;`);
             enumRefHandlerImports.push(`import ${projectInfo.basePackage}.auto.web.common.EnumController;`);
             // 生成枚举渲染引用处理器实现类
-            await fs.writeFile(`${autoSourceBasePath}/extend/web/jackson/handler/toref/EnumRenderToRefHandlerImpl.java`, await ejs.render(
-                await fs.getFtplEjs(`/${autoEjsBasePath}/extend/web/jackson/handler/toref/EnumRenderToRefHandlerImpl.ftpl.ejs`),
-                {
-                    templateCode: templateCode,
-                    baseDependence: baseDependence,
-                    basePackage: basePackage,
-                    enumRefHandlerImports: enumRefHandlerImports,
-                    util: util,
-                    projectInfo: projectInfo,
-                }));
-
+            if (!projectInfo.isDubbo) {
+                await fs.writeFile(`${autoSourceBasePath}/extend/web/jackson/handler/toref/EnumRenderToRefHandlerImpl.java`, await ejs.render(
+                    await fs.getFtplEjs(`/${autoEjsBasePath}/extend/web/jackson/handler/toref/EnumRenderToRefHandlerImpl.ftpl.ejs`),
+                    {
+                        templateCode: templateCode,
+                        baseDependence: baseDependence,
+                        basePackage: basePackage,
+                        enumRefHandlerImports: enumRefHandlerImports,
+                        util: util,
+                        projectInfo: projectInfo,
+                    }));
+            } else {
+                await fs.writeFile(`${autoSourceControllerBasePath}/extend/handler/EnumRenderToRefHandlerImpl.java`, await ejs.render(
+                    await fs.getFtplEjs(`/${autoEjsBasePath}/extend/web/jackson/handler/toref/EnumRenderToRefHandlerImpl.ftpl.ejs`),
+                    {
+                        templateCode: templateCode,
+                        baseDependence: baseDependence,
+                        basePackage: basePackage,
+                        enumRefHandlerImports: enumRefHandlerImports,
+                        util: util,
+                        projectInfo: projectInfo,
+                    }));
+            }
             // 生成字典渲染引用处理器所需导包
             dictRefHandlerImports.push(`import ${projectInfo.basePackage}.auto.api.system.RuntimeDictApi;`);
             dictRefHandlerImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.system.GetDictByCodesQuery;`);
