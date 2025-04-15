@@ -51,6 +51,9 @@ api.apiDefinitions.forEach(apiDefinition => {
     if (apiType === 'EXPORT'|| apiType === 'IMPORT' || apiType === 'DOWNLOAD_TEMPLATE') {
         return true
     }
+    if (projectInfo.isDubbo && (apiType === 'NEW_EXPORT'|| apiType === 'NEW_IMPORT')) {
+        return true
+    }
 -%>
     @ApiOperation("【feign】<%- methodDisplayName %>")
 <%_ if (httpType === 'POST') { -%>
@@ -155,7 +158,7 @@ api.apiDefinitions.forEach(apiDefinition => {
         inCallParams = inCallParamList.join(', ');
     }
     if (projectInfo.templateCode === 'server-runtime') {-%>
-    public <%- outParamType %> <%- methodName %>(@RequestParam(required = false) String tenantId<%_ if (inParamType && inParamType.trim()) { -%>, <%- inParamType %><% } %>);
+    <%- outParamType %> <%- methodName %>(@RequestParam(required = false) String tenantId<%_ if (inParamType && inParamType.trim()) { -%>, <%- inParamType %><% } %>);
 
 
     <%_  } else {-%>
