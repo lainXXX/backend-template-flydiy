@@ -681,12 +681,14 @@ if (table.table.indexJson) { -%>
         // 执行预留前置事件（全部）
         <%- classNameLower %>Plugin.beforeOnImportExcelFormList(forms, "importExcelByMode", context);
 
+        Boolean isUpdate = StrUtil.equals(ImportModeEnum.UPDATE.getValue(), importMode);
+
         <%_ if (table.fields != null && table.fields.length > 0) { -%>
             <%_ table.fields.forEach(field => { -%>
                 <%_ if (field.notNull && !field.isSysColumn) { -%>
         List<<%- methodFormClassName %>> <%- util.uncapFirst(field.propertyName)%>NotNullCollect = forms.stream()
                 .filter(importExcelForm ->
-                        ObjUtil.isEmpty(importExcelForm.get<%- util.capFirst(field.propertyName) %>())
+                        ObjUtil.isEmpty(importExcelForm.get<%- util.capFirst(field.propertyName) %>()) && !isUpdate
                 ).collect(Collectors.toList());
 
         if (CollUtil.isNotEmpty(<%- util.uncapFirst(field.propertyName)%>NotNullCollect)) {
@@ -819,7 +821,7 @@ if (table.table.indexJson) { -%>
             // 执行预留后置事件（全部）
             <%- classNameLower %>Plugin.afterOnCreate(records, "importExcelByMode", context);
 
-        } else if (StrUtil.equals(ImportModeEnum.UPDATE.getValue(), importMode)) {
+        } else if (isUpdate) {
 
             List<<%- methodFormClassName %>> idIsNullCollect = forms.stream()
                     .filter(importExcelForm ->
