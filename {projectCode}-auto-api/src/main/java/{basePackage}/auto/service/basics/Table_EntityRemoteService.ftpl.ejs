@@ -328,6 +328,18 @@ public interface <%- className %>RemoteService {
     <%- className %>ProcessStartVO processStart(<%- className %>ProcessStartForm form);
 
     /**
+     * 新版启动流程（直接启动）
+     *
+     * @param record               关联的流程的记录
+     * @param title                申请标题（非必填，没有默认取流程名称）
+     * @param processDefinitionKey 流程定义KEY（即流程标识）必填，二选一
+     * @param processDefinitionId  流程定义ID（即指定某个流程版本）必填，二选一
+     * @param priority             优先级（非必填）
+     * @return 流程启动结果
+     */
+    <%- className %>ProcessStartVO processStart(<%- className %>Form record, String title, String processDefinitionKey, String processDefinitionId, Integer priority);
+
+    /**
      * 新版流程任务操作
      *
      * @param form 流程任务操作请求参数

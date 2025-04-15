@@ -3030,9 +3030,12 @@ if (table.modelUniqueIndex) { -%>
         return vo;
     }
 
-    <%_ if (!projectInfo.isDubbo) { -%>
     @Override
+    <%_ if (!projectInfo.isDubbo) { -%>
     public <%- className %>ProcessStartVO processStart(<%- pojoPOClassName %> record, String title, String processDefinitionKey, String processDefinitionId, Integer priority) {
+    <%_ } else { -%>
+    public <%- className %>ProcessStartVO processStart(<%- className %>Form record, String title, String processDefinitionKey, String processDefinitionId, Integer priority) {
+    <%_ } -%>
 
         <%- className %>ProcessStartVO vo = null;
         // 获取当前登录用户信息
@@ -3101,7 +3104,6 @@ if (table.modelUniqueIndex) { -%>
         }
         return vo;
     }
-    <%_ } -%>
 
     @Override
     @Transactional(rollbackFor = Exception.class)

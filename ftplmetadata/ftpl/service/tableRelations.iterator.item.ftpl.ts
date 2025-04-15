@@ -508,11 +508,7 @@ export class TableRelationIteratorItemFtpl extends MainIteratorItemHandler<Model
                 }
                 tableRelationServiceImports.push(`import ${projectInfo.basePackage}.auto.dao.${util.capFirst(tableClassNamePrefix + child.code)}Mapper;`);
                 tableRelationServiceImports.push(`import ${projectInfo.basePackage}.auto.pojo.po.${util.capFirst(child.code)}PO;`);
-                if (projectInfo.isDubbo) {
-                    tableRelationServiceImports.push(`import ${projectInfo.basePackage}.auto.service.basics.${util.capFirst(child.code)}RemoteService;`);
-                } else {
-                    tableRelationServiceImports.push(`import ${projectInfo.basePackage}.auto.service.basics.${util.capFirst(child.code)}Service;`);
-                }
+                tableRelationServiceImports.push(`import ${projectInfo.basePackage}.auto.service.basics.${util.capFirst(child.code)}Service;`);
                 importName = child.code
             });
         }
