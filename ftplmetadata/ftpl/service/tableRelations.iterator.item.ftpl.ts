@@ -113,6 +113,9 @@ export class TableRelationIteratorItemFtpl extends MainIteratorItemHandler<Model
                     tableRelationControllerImports.push(`import ${projectInfo.basePackage}.auto.service.basics.${util.capFirst(child.code)}Service;`);
                     tableRelationControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.basics.${util.capFirst(child.code)}ExportVO;`);
                     tableRelationControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.form.basics.${util.capFirst(child.code)}Form;`);
+                    if (projectInfo.isDubbo) {
+                        tableRelationControllerImports.push(`import ${projectInfo.basePackage}.auto.service.basics.${util.capFirst(child.code)}RemoteService;`);
+                    }
                 }
             });
         }

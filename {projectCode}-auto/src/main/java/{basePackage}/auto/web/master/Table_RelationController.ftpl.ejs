@@ -86,10 +86,11 @@ public class <%- className %>Controller {
     @Resource
     private ExcelTemplate excelTemplate;
 
-    @Resource
     <%_ if (projectInfo.isDubbo) { -%>
+    @DubboReference
     private <%- util.capFirst(table.code) %>RemoteService <%- util.uncapFirst(table.code) %>Service;
     <%_ } else { -%>
+    @Resource
     private <%- util.capFirst(table.code) %>Service <%- util.uncapFirst(table.code) %>Service;
     <%_ } -%>
 
@@ -99,8 +100,14 @@ public class <%- className %>Controller {
         table.children.forEach(child => {
         if (!childService.includes(child.code) && child.relationType === 'RELATION_MS_SLAVE') {
     -%>
+    <%_ if (projectInfo.isDubbo) { -%>
+    @DubboReference
+    private <%- util.capFirst(child.code) %>RemoteService <%- util.uncapFirst(child.code) %>Service;
+    <%_ } else { -%>
     @Resource
     private <%- util.capFirst(child.code) %>Service <%- util.uncapFirst(child.code) %>Service;
+    <%_ } -%>
+
 
     <%_
             childService.push(child.code);

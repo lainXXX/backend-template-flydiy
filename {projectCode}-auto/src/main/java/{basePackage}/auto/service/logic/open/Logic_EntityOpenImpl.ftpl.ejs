@@ -49,6 +49,9 @@ import cn.hutool.core.collection.CollUtil;
     <%_}) -%>
 <%_} -%>
 import io.swagger.annotations.*;
+<%_ if (projectInfo.isDubbo) { -%>
+import org.springframework.context.annotation.Lazy;
+<%_ } -%>
 import org.springframework.stereotype.Service;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
@@ -82,12 +85,11 @@ public class <%- logicControllerType %> implements <%- logicOpenApiType %> {
     @Resource
     private ExcelTemplate excelTemplate;
 
-    @Resource
     <%_ if (projectInfo.isDubbo) { -%>
-    private <%- logicRemoteServiceType %> <%- logicServiceTypeVarName %>;
-    <%_ } else {-%>
-    private <%- logicServiceType %> <%- logicServiceTypeVarName %>;
+    @Lazy
     <%_ } -%>
+    @Resource
+    private <%- logicServiceType %> <%- logicServiceTypeVarName %>;
 <%# 遍历接口定义，生成对应的控制器方法 %>
 <%_
 let flag = false

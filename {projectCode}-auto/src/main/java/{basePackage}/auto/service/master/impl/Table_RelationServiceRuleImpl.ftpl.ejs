@@ -32,6 +32,7 @@ import cn.hutool.core.util.ObjUtil;
 import cn.hutool.core.util.NumberUtil;
 <%_ if (projectInfo.isDubbo) { -%>
 import org.apache.dubbo.config.annotation.DubboService;
+import org.springframework.context.annotation.Lazy;
 <%_ } -%>
 import org.apache.commons.lang3.StringUtils;
 import com.google.common.collect.Lists;
@@ -73,6 +74,9 @@ children.forEach(child => { -%>
     @Resource
     private <%- util.capFirst(tableClassNamePrefix) + child.code %>Mapper <%- util.uncapFirst(tableClassNamePrefix + child.code) %>Mapper;
 
+    <%_ if (projectInfo.isDubbo) { -%>
+    @Lazy
+    <%_ } -%>
     @Resource
     private <%- util.capFirst(tableClassNamePrefix) + child.code %>Service <%- util.uncapFirst(tableClassNamePrefix + child.code) %>Service;
 

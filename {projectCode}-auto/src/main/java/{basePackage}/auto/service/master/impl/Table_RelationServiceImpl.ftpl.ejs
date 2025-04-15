@@ -54,6 +54,7 @@ import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.util.NumberUtil;
 <%_ if (projectInfo.isDubbo) { -%>
 import org.apache.dubbo.config.annotation.DubboService;
+import org.springframework.context.annotation.Lazy;
 <%_ } -%>
 import org.apache.commons.lang3.StringUtils;
 import org.apache.poi.ss.usermodel.Workbook;
@@ -113,6 +114,9 @@ children.forEach(child => { -%>
     private <%- util.capFirst(tableClassNamePrefix) + child.code %>Mapper <%- util.uncapFirst(tableClassNamePrefix + child.code) %>Mapper;
 
     <%_if ((util.capFirst(tableClassNamePrefix) + child.code) !==  masterClassName) {-%>
+    <%_ if (projectInfo.isDubbo) { -%>
+    @Lazy
+    <%_ } -%>
     @Resource
     private <%- util.capFirst(tableClassNamePrefix) + child.code %>Service <%- util.uncapFirst(tableClassNamePrefix + child.code) %>Service;
     <%_ } -%>
@@ -129,12 +133,12 @@ let optimisticLockType = null
     @Resource
     private <%- className %>Plugin <%- classNameLower %>Plugin;
 
-    @Resource
     <%_ if (projectInfo.isDubbo) { -%>
-    private <%- masterClassName %>RemoteService <%- util.uncapFirst(masterClassName) %>Service;
-    <%_ } else{-%>
-    private <%- masterClassName %>Service <%- util.uncapFirst(masterClassName) %>Service;
+    @Lazy
     <%_ } -%>
+    @Resource
+    private <%- masterClassName %>Service <%- util.uncapFirst(masterClassName) %>Service;
+
 
     @Resource
     private ExcelTemplate excelTemplate;

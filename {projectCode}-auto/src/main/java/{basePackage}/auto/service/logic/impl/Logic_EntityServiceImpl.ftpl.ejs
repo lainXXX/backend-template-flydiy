@@ -30,6 +30,7 @@ import cn.afterturn.easypoi.excel.entity.enmus.ExcelType;
 import cn.hutool.core.collection.CollUtil;
 <%_ if (projectInfo.isDubbo) { -%>
 import org.apache.dubbo.config.annotation.DubboService;
+import org.springframework.context.annotation.Lazy;
 <%_ } -%>
 import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.http.HttpEntity;
@@ -168,11 +169,13 @@ api.apiDefinitions.forEach(apiDefinition => {
 
     <%_ if (!projectInfo.isMonolithic) { -%>
         <%_ if (projectInfo.isDubbo) { -%>
+    @Lazy
     @Resource
-    private AiRemoteService aiService;
+    private AiService aiService;
 
+    @Lazy
     @Resource
-    private AiGCRemoteService aiGCService;
+    private AiGCService aiGCService;
         <%_ } else {-%>
     @Resource
     private AiService aiService;
@@ -186,11 +189,13 @@ api.apiDefinitions.forEach(apiDefinition => {
     private RestTemplate restTemplate;
 
     <%_ if (projectInfo.isDubbo) { -%>
+    @Lazy
     @Resource
-    private RemoteUserApiRemoteService remoteUserApiService;
+    private RemoteUserApiService remoteUserApiService;
 
+    @Lazy
     @Resource
-    private ConnectorRemoteService connectorService;
+    private ConnectorService connectorService;
     <%_ } else {-%>
     @Resource
     private RemoteUserApiService remoteUserApiService;
@@ -223,42 +228,33 @@ entityServices.forEach(service => {
 // 主从表的服务层
 dtoServices.forEach(service => {
 -%>
-    @Resource
     <%_ if (projectInfo.isDubbo) { -%>
-    <%_ const serviceName = util.uncapFirst(service);
-    const serviceType = tableRelationClassNamePrefix + service.replace(/Service$/, 'RemoteService').replace(/ServiceRule$/, 'RemoteServiceRule');-%>
-    private <%- serviceType %> <%- serviceName %>;
-    <%_ } else {-%>
-    private <%- tableRelationClassNamePrefix + service %> <%- util.uncapFirst(service) %>;
+    @Lazy
     <%_ } -%>
+    @Resource
+    private <%- tableRelationClassNamePrefix + service %> <%- util.uncapFirst(service) %>;
 
 <%_
 });
 // 逻辑的服务层
 logicServices.forEach(service => {
 -%>
-    @Resource
     <%_ if (projectInfo.isDubbo) { -%>
-    <%_ const serviceName = util.uncapFirst(service);
-    const serviceType = logicClassNamePrefix + service.replace(/Service$/, 'RemoteService').replace(/ServiceRule$/, 'RemoteServiceRule');-%>
-    private <%- serviceType %> <%- serviceName %>;
-    <%_ } else {-%>
-    private <%- logicClassNamePrefix + service %> <%- util.uncapFirst(service) %>;
+    @Lazy
     <%_ } -%>
+    @Resource
+    private <%- logicClassNamePrefix + service %> <%- util.uncapFirst(service) %>;
 
 <%_
 });
 //Sql的服务层
 sqlServices.forEach(service => {
 -%>
-    @Resource
     <%_ if (projectInfo.isDubbo) { -%>
-    <%_ const serviceName = util.uncapFirst(service);
-    const serviceType = logicClassNamePrefix + service.replace(/Service$/, 'RemoteService').replace(/ServiceRule$/, 'RemoteServiceRule');-%>
-    private <%- serviceType %> <%- serviceName %>;
-    <%_ } else {-%>
-    private <%- logicClassNamePrefix + service %> <%- util.uncapFirst(service) %>;
+    @Lazy
     <%_ } -%>
+    @Resource
+    private <%- logicClassNamePrefix + service %> <%- util.uncapFirst(service) %>;
 
 <%_
 });
