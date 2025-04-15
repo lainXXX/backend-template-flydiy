@@ -196,7 +196,7 @@ api.apiDefinitions.forEach(apiDefinition => {
     @Lazy
     @Resource
     private ConnectorService connectorService;
-    <%_ } else {-%>
+    <%_ } else { -%>
     @Resource
     private RemoteUserApiService remoteUserApiService;
 
@@ -214,14 +214,11 @@ api.apiDefinitions.forEach(apiDefinition => {
 // 数据表的服务层
 entityServices.forEach(service => {
 -%>
-    @Resource
     <%_ if (projectInfo.isDubbo) { -%>
-    <%_ const serviceName = util.uncapFirst(service);
-    const serviceType = tableClassNamePrefix + service.replace(/Service$/, 'RemoteService').replace(/ServiceRule$/, 'RemoteServiceRule');-%>
-    private <%- serviceType %> <%- serviceName %>;
-    <%_ } else {-%>
-    private <%- tableClassNamePrefix + service %> <%- util.uncapFirst(service) %>;
+    @Lazy
     <%_ } -%>
+    @Resource
+    private <%- tableClassNamePrefix + service %> <%- util.uncapFirst(service) %>;
 
 <%_
 });

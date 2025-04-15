@@ -438,7 +438,7 @@ if (projectInfo.templateCode === 'server-runtime') {-%>
 
 <%_ } else if (apiType === 'NEW_IMPORT') {
 if (projectInfo.templateCode === 'server-runtime') {-%>
-    public ResponseInfo<ImportResultVO> <%- methodName %>(@RequestParam(required = false) String tenantId, @RequestParam MultipartFile file, @RequestParam String importMode) {
+    public ResponseInfo<ImportResultVO> <%- methodName %>(@RequestParam(required = false) String tenantId, @RequestParam MultipartFile file, @RequestParam(required = false) String importMode, @RequestParam(required = false) String importRuleType) {
         if (StrUtil.isBlank(tenantId)) {
             tenantId = RequestContext.getContext().getRequest().getHeader(CommonConstants.TENANT_HEADER);
             if (StrUtil.isBlank(tenantId)) {
