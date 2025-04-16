@@ -62,9 +62,9 @@ mvn_build_and_publish:
     - /kaniko/executor --insecure --insecure-pull --skip-tls-verify --context . --dockerfile ./Dockerfile --destination="$DEV_CI_REGISTRY_PUSH/$HARBOR_NAMESPACE/$PROJECT_NAME-provider:$EXECUTE_TIME-$CI_COMMIT_SHORT_SHA"
 
     - echo "🐳 构建 controller 镜像"
-    - echo "使用的镜像：$DEV_CI_REGISTRY_PUSH/$HARBOR_NAMESPACE/$PROJECT_NAME-controller:$EXECUTE_TIME-$CI_COMMIT_SHORT_SHA"
+    - echo "使用的镜像：$DEV_CI_REGISTRY_PUSH/$HARBOR_NAMESPACE/$PROJECT_NAME:$EXECUTE_TIME-$CI_COMMIT_SHORT_SHA"
     - sed -i 's|target/provider/\*\.jar|target/controller/*.jar|g' Dockerfile
-    - /kaniko/executor --insecure --insecure-pull --skip-tls-verify --context . --dockerfile ./Dockerfile --destination="$DEV_CI_REGISTRY_PUSH/$HARBOR_NAMESPACE/$PROJECT_NAME-controller:$EXECUTE_TIME-$CI_COMMIT_SHORT_SHA"
+    - /kaniko/executor --insecure --insecure-pull --skip-tls-verify --context . --dockerfile ./Dockerfile --destination="$DEV_CI_REGISTRY_PUSH/$HARBOR_NAMESPACE/$PROJECT_NAME:$EXECUTE_TIME-$CI_COMMIT_SHORT_SHA"
 
   artifacts:
     paths:
