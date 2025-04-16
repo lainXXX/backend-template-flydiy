@@ -85,6 +85,8 @@ export class LogicServiceFtpl extends MainHandler {
         const autoEjsApiBasePath = '{projectCode}-auto-api/src/main/java/{basePackage}/auto';
         // 代码源文件的基础路径api包
         const autoSourceApiBasePath = `${this.in.projectCode}-auto-api/src/main/java/${this.in.basePackage}/auto`;
+        // 代码源文件的基础路径service包
+        const autoSourceServiceBasePath = `${this.in.projectCode}-auto-service/src/main/java/${this.in.basePackage}/auto`;
 
         if (apis === null || apis.length === 0) {
             return;
@@ -264,21 +266,6 @@ export class LogicServiceFtpl extends MainHandler {
             let basePackage = projectInfo.basePackage + ".auto.service.logic";
 
             if (isGenerate) {
-                await fs.writeFile(`${autoSourceBasePath}/service/logic/${logicServiceType}.java`, await ejs.render(
-                    await fs.getFtplEjs(`/${autoEjsBasePath}/service/logic/Logic_EntityService.ftpl.ejs`),
-                    {
-                        api: api,
-                        projectInfo: projectInfo,
-                        apiClassName: className,
-                        idType: idType,
-                        baseDependence: baseDependence,
-                        util: util,
-                        fn: this.fn,
-                        basePackage: basePackage,
-                        logicServiceImports: logicServiceImports,
-                        logicClassNamePrefix: util.capFirst(logicClassNamePrefix)
-                    }));
-
                 if (projectInfo.isDubbo) {
                     await fs.writeFile(`${autoSourceApiBasePath}/service/logic/${logicRemoteServiceType}.java`, await ejs.render(
                         await fs.getFtplEjs(`/${autoEjsApiBasePath}/service/logic/Logic_EntityRemoteService.ftpl.ejs`),
@@ -294,6 +281,36 @@ export class LogicServiceFtpl extends MainHandler {
                             logicServiceImports: logicRemoteServiceImports,
                             logicClassNamePrefix: util.capFirst(logicClassNamePrefix)
                         }));
+
+                    await fs.writeFile(`${autoSourceServiceBasePath}/service/logic/${logicServiceType}.java`, await ejs.render(
+                        await fs.getFtplEjs(`/${autoEjsBasePath}/service/logic/Logic_EntityService.ftpl.ejs`),
+                        {
+                            api: api,
+                            projectInfo: projectInfo,
+                            apiClassName: className,
+                            idType: idType,
+                            baseDependence: baseDependence,
+                            util: util,
+                            fn: this.fn,
+                            basePackage: basePackage,
+                            logicServiceImports: logicServiceImports,
+                            logicClassNamePrefix: util.capFirst(logicClassNamePrefix)
+                        }));
+                } else {
+                    await fs.writeFile(`${autoSourceBasePath}/service/logic/${logicServiceType}.java`, await ejs.render(
+                        await fs.getFtplEjs(`/${autoEjsBasePath}/service/logic/Logic_EntityService.ftpl.ejs`),
+                        {
+                            api: api,
+                            projectInfo: projectInfo,
+                            apiClassName: className,
+                            idType: idType,
+                            baseDependence: baseDependence,
+                            util: util,
+                            fn: this.fn,
+                            basePackage: basePackage,
+                            logicServiceImports: logicServiceImports,
+                            logicClassNamePrefix: util.capFirst(logicClassNamePrefix)
+                        }));
                 }
             }
 
@@ -301,23 +318,43 @@ export class LogicServiceFtpl extends MainHandler {
             basePackage = projectInfo.basePackage + ".auto.service.logic.impl";
 
             if (isGenerate) {
-                await fs.writeFile(`${autoSourceBasePath}/service/logic/impl/${logicServiceType}Impl.java`, await ejs.render(
-                    await fs.getFtplEjs(`/${autoEjsBasePath}/service/logic/impl/Logic_EntityServiceImpl.ftpl.ejs`),
-                    {
-                        api: api,
-                        projectInfo: projectInfo,
-                        apiClassName: className,
-                        logicPluginType: logicPluginType,
-                        idType: idType,
-                        baseDependence: baseDependence,
-                        basePackage: basePackage,
-                        logicServiceImplImports: logicServiceImplImports,
-                        util: util,
-                        fn: this.fn,
-                        logicClassNamePrefix: util.capFirst(logicClassNamePrefix),
-                        tableClassNamePrefix: util.capFirst(tableClassNamePrefix),
-                        tableRelationClassNamePrefix: util.capFirst(tableRelationClassNamePrefix)
-                    }));
+                if (projectInfo.isDubbo) {
+                    await fs.writeFile(`${autoSourceServiceBasePath}/service/logic/impl/${logicServiceType}Impl.java`, await ejs.render(
+                        await fs.getFtplEjs(`/${autoEjsBasePath}/service/logic/impl/Logic_EntityServiceImpl.ftpl.ejs`),
+                        {
+                            api: api,
+                            projectInfo: projectInfo,
+                            apiClassName: className,
+                            logicPluginType: logicPluginType,
+                            idType: idType,
+                            baseDependence: baseDependence,
+                            basePackage: basePackage,
+                            logicServiceImplImports: logicServiceImplImports,
+                            util: util,
+                            fn: this.fn,
+                            logicClassNamePrefix: util.capFirst(logicClassNamePrefix),
+                            tableClassNamePrefix: util.capFirst(tableClassNamePrefix),
+                            tableRelationClassNamePrefix: util.capFirst(tableRelationClassNamePrefix)
+                        }));
+                } else {
+                    await fs.writeFile(`${autoSourceBasePath}/service/logic/impl/${logicServiceType}Impl.java`, await ejs.render(
+                        await fs.getFtplEjs(`/${autoEjsBasePath}/service/logic/impl/Logic_EntityServiceImpl.ftpl.ejs`),
+                        {
+                            api: api,
+                            projectInfo: projectInfo,
+                            apiClassName: className,
+                            logicPluginType: logicPluginType,
+                            idType: idType,
+                            baseDependence: baseDependence,
+                            basePackage: basePackage,
+                            logicServiceImplImports: logicServiceImplImports,
+                            util: util,
+                            fn: this.fn,
+                            logicClassNamePrefix: util.capFirst(logicClassNamePrefix),
+                            tableClassNamePrefix: util.capFirst(tableClassNamePrefix),
+                            tableRelationClassNamePrefix: util.capFirst(tableRelationClassNamePrefix)
+                        }));
+                }
             }
 
             // job
@@ -375,10 +412,12 @@ export class LogicServiceFtpl extends MainHandler {
         }
         let basePackage = projectInfo.basePackage + ".auto.service.logic.impl";
 
-        await fs.writeFile(`${autoSourceBasePath}/service/logic/impl/package-info.java`, await ejs.render(
-            await fs.getFtplEjs(`/${autoEjsBasePath}/service/logic/impl/package-info.ftpl.ejs`),
-            {
-                basePackage: basePackage
-            }));
+        if (!projectInfo.isDubbo) {
+            await fs.writeFile(`${autoSourceBasePath}/service/logic/impl/package-info.java`, await ejs.render(
+                await fs.getFtplEjs(`/${autoEjsBasePath}/service/logic/impl/package-info.ftpl.ejs`),
+                {
+                    basePackage: basePackage
+                }));
+        }
     }
 }

@@ -74,8 +74,10 @@ export class WebFtpl extends MainHandler {
         const autoSourceBasePath = `${this.in.projectCode}-auto/src/main/java/${this.in.basePackage}/auto`;
         // 代码源文件的基础路径api包
         const autoSourceApiBasePath = `${this.in.projectCode}-auto-api/src/main/java/${this.in.basePackage}/auto`;
-        // 代码源文件的基础路径Controller包
-        const autoSourceControllerBasePath = `${this.in.projectCode}-auto-Controller/src/main/java/${this.in.basePackage}/auto`;
+        // 代码源文件的基础路径controller包
+        const autoSourceControllerBasePath = `${this.in.projectCode}-auto-controller/src/main/java/${this.in.basePackage}/auto`;
+        // 代码源文件的基础路径service包
+        const autoSourceServiceBasePath = `${this.in.projectCode}-auto-service/src/main/java/${this.in.basePackage}/auto`;
 
         //生成默认的feign接口
         let basePackage = projectInfo.basePackage + ".auto.api";
@@ -127,7 +129,11 @@ export class WebFtpl extends MainHandler {
                 basicControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.form.basics.${className}Form;`);
                 basicControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.basics.${className}Query;`);
                 basicControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.basics.${className}VO;`);
-                basicControllerImports.push(`import ${projectInfo.basePackage}.auto.service.basics.${className}Service;`);
+                if (projectInfo.isDubbo) {
+                    basicControllerImports.push(`import ${projectInfo.basePackage}.auto.service.basics.${className}RemoteService;`);
+                } else {
+                    basicControllerImports.push(`import ${projectInfo.basePackage}.auto.service.basics.${className}Service;`);
+                }
                 basicControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.form.basics.${className}DTO;`);
                 basicControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.basics.${className}FuzzyQuery;`);
                 basicControllerImports.push(`import ${projectInfo.basePackage}.auto.util.ExcelTranslateUtil;`);
@@ -289,7 +295,6 @@ export class WebFtpl extends MainHandler {
                             auditorArray: auditorArray
                         }));
                 } else {
-                    basicControllerImports.push(`import ${projectInfo.basePackage}.auto.service.basics.${className}RemoteService;`);
                     await fs.writeFile(`${autoSourceControllerBasePath}/web/basics/normal/${className}Controller.java`, await ejs.renderFtplEjs(
                         `/${autoEjsBasePath}/web/basics/normal/Table_EntityController.ftpl.ejs`,
                         {
@@ -392,7 +397,11 @@ export class WebFtpl extends MainHandler {
                 const logicRemoteServiceType = util.capFirst(logicClassNamePrefix) + className + 'LogicRemoteService';
                 let logicControllerImports: string[] = [];
                 let clientImports: string[] = [];
-                logicControllerImports.push(`import ${projectInfo.basePackage}.auto.service.logic.${logicServiceType};`);
+                if (projectInfo.isDubbo) {
+                    logicControllerImports.push(`import ${projectInfo.basePackage}.auto.service.logic.${logicRemoteServiceType};`);
+                } else {
+                    logicControllerImports.push(`import ${projectInfo.basePackage}.auto.service.logic.${logicServiceType};`);
+                }
                 logicControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.system.*;`);
                 logicControllerImports.push(`import ${projectInfo.basePackage}.auto.util.ExcelTranslateUtil;`);
                 logicControllerImports.push(`import ${projectInfo.basePackage}.auto.util.ObjectIsNotNullUtil;`);
@@ -460,7 +469,6 @@ export class WebFtpl extends MainHandler {
                                 tables: tables
                             }));
                     } else {
-                        logicControllerImports.push(`import ${projectInfo.basePackage}.auto.service.logic.${logicRemoteServiceType};`);
                         await fs.writeFile(`${autoSourceControllerBasePath}/web/logic/normal/${util.capFirst(logicClassNamePrefix) + className}LogicController.java`, await ejs.renderFtplEjs(
                             `/${autoEjsBasePath}/web/logic/normal/Logic_EntityController.ftpl.ejs`,
                             {
@@ -499,7 +507,7 @@ export class WebFtpl extends MainHandler {
                     } else {
                         basePackage = projectInfo.basePackage + ".auto.service.logic.inner";
                         logicControllerImports.push(`import ${projectInfo.basePackage}.auto.api.inner.${util.capFirst(logicClassNamePrefix) + className}InnerApi;`);
-                        await fs.writeFile(`${autoSourceBasePath}/service/logic/inner/${util.capFirst(logicClassNamePrefix) + className}LogicInnerImpl.java`, await ejs.renderFtplEjs(
+                        await fs.writeFile(`${autoSourceServiceBasePath}/service/logic/inner/${util.capFirst(logicClassNamePrefix) + className}LogicInnerImpl.java`, await ejs.renderFtplEjs(
                             `/${autoEjsBasePath}/service/logic/inner/Logic_EntityInnerImpl.ftpl.ejs`,
                             {
                                 api: api,
@@ -536,7 +544,7 @@ export class WebFtpl extends MainHandler {
                     } else {
                         basePackage = projectInfo.basePackage + ".auto.service.logic.open";
                         logicControllerImports.push(`import ${projectInfo.basePackage}.auto.api.open.${util.capFirst(logicClassNamePrefix) + className}OpenApi;`);
-                        await fs.writeFile(`${autoSourceBasePath}/service/logic/open/${util.capFirst(logicClassNamePrefix) + className}LogicOpenImpl.java`, await ejs.renderFtplEjs(
+                        await fs.writeFile(`${autoSourceServiceBasePath}/service/logic/open/${util.capFirst(logicClassNamePrefix) + className}LogicOpenImpl.java`, await ejs.renderFtplEjs(
                             `/${autoEjsBasePath}/service/logic/open/Logic_EntityOpenImpl.ftpl.ejs`,
                             {
                                 api: api,
@@ -641,7 +649,8 @@ export class WebFtpl extends MainHandler {
                     util: util,
                 }));
         } else {
-            await fs.writeFile(`${autoSourceControllerBasePath}/web/common/EnumController.java`, await ejs.renderFtplEjs(
+            basePackage = projectInfo.basePackage + ".auto.service";
+            await fs.writeFile(`${autoSourceBasePath}/service/EnumController.java`, await ejs.renderFtplEjs(
                 `/${autoEjsBasePath}/web/common/EnumController.ftpl.ejs`,
                 {
                     projectInfo: projectInfo,

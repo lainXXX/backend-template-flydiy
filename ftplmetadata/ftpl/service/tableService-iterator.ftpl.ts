@@ -59,11 +59,8 @@ export class TableServiceIteratorFtpl extends MainIteratorHandler<Model_8_0, Tab
         const autoSourceApiBasePath = `${this.in.projectCode}-auto-api/src/main/java/${this.in.basePackage}/auto`
         // Ejs模版文件基础路径api包
         const autoEjsApiBasePath = '{projectCode}-auto-api/src/main/java/{basePackage}/auto';
-        // 代码源文件的基础路径facade包
-        const autoSourceFacadeBasePath = `${this.in.projectCode}-auto-facade/src/main/java/${this.in.basePackage}/auto`
-        // Ejs模版文件基础路径facade包
-        const autoEjsFacadeBasePath = '{projectCode}-auto-facade/src/main/java/{basePackage}/auto';
-
+        // 代码源文件的基础路径service包
+        const autoSourceServiceBasePath = `${this.in.projectCode}-auto-service/src/main/java/${this.in.basePackage}/auto`
 
         const options: TableServiceOption = {
             tableClassNamePrefix: tableClassNamePrefix,
@@ -75,8 +72,7 @@ export class TableServiceIteratorFtpl extends MainIteratorHandler<Model_8_0, Tab
             autoXmlBasePath: autoXmlBasePath,
             autoSourceApiBasePath: autoSourceApiBasePath,
             autoEjsApiBasePath: autoEjsApiBasePath,
-            autoSourceFacadeBasePath: autoSourceFacadeBasePath,
-            autoEjsFacadeBasePath: autoEjsFacadeBasePath,
+            autoSourceServiceBasePath: autoSourceServiceBasePath,
         }
 
         const itemList = tables.map((table) => {
@@ -141,6 +137,5 @@ export class TableServiceOption {
     autoXmlBasePath: string;
     autoSourceApiBasePath: string;
     autoEjsApiBasePath: string;
-    autoSourceFacadeBasePath: string;
-    autoEjsFacadeBasePath: string;
+    autoSourceServiceBasePath: string;
 }

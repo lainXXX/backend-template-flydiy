@@ -26,8 +26,14 @@
         <dameng-driver.version>8.1.2.192</dameng-driver.version>
         <h2-driver.version>2.1.214</h2-driver.version>
 
-        <!-- dubbo -->
-        <dubbo.version>3.2.16</dubbo.version>
+        <%_ if (MD.projectInfo.isDubbo) { -%>
+        <!-- Spring Cloud Alibaba 版本 -->
+        <spring-cloud-alibaba.version>2022.0.0.0</spring-cloud-alibaba.version>
+        <spring-cloud.version>2022.0.0</spring-cloud.version>
+        <spring-boot.version>2.7.0</spring-boot.version>
+        <dubbo.version>3.2.0</dubbo.version>
+        <nacos.version>2.2.0</nacos.version>
+        <%_ } -%>
 
         <!-- 项目版本号 -->
         <revision>0.0.1-SNAPSHOT</revision>
@@ -39,6 +45,7 @@
         <%_ if (MD.projectInfo.isDubbo) { -%>
         <module><%- MD.projectInfo.moduleName %>-auto-controller</module>
         <module><%- MD.projectInfo.moduleName %>-auto-controller-start</module>
+        <module><%- MD.projectInfo.moduleName %>-auto-service</module>
         <%_ } -%>
         <module><%- MD.projectInfo.moduleName %>-ext</module>
         <module><%- MD.projectInfo.moduleName %>-ext-api</module>
@@ -55,13 +62,6 @@
                 <version>${framework.version}</version>
                 <scope>import</scope>
                 <type>pom</type>
-            </dependency>
-            <dependency>
-                <groupId>org.apache.dubbo</groupId>
-                <artifactId>dubbo-bom</artifactId>
-                <version>${dubbo.version}</version>
-                <type>pom</type>
-                <scope>import</scope>
             </dependency>
             <!-- 以下为本项目模块版本声明 start -->
             <dependency>
@@ -88,6 +88,11 @@
             <dependency>
                 <groupId><%- MD.projectInfo.groupName %></groupId>
                 <artifactId><%- MD.projectInfo.moduleName %>-auto-controller-start</artifactId>
+                <version>${revision}</version>
+            </dependency>
+            <dependency>
+                <groupId><%- MD.projectInfo.groupName %></groupId>
+                <artifactId><%- MD.projectInfo.moduleName %>-auto-service</artifactId>
                 <version>${revision}</version>
             </dependency>
             <%_ } -%>
@@ -144,6 +149,45 @@
                 <version>${h2-driver.version}</version>
             </dependency>
             <!-- 以下为数据库驱动版本声明 start -->
+            <%_ if (MD.projectInfo.isDubbo) { -%>
+            <dependency>
+                <groupId>com.alibaba.cloud</groupId>
+                <artifactId>spring-cloud-alibaba-dependencies</artifactId>
+                <version>${spring-cloud-alibaba.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+            <!-- Spring Cloud 依赖管理 -->
+            <dependency>
+                <groupId>org.springframework.cloud</groupId>
+                <artifactId>spring-cloud-dependencies</artifactId>
+                <version>${spring-cloud.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+            <!-- Spring Boot 依赖管理 -->
+            <dependency>
+                <groupId>org.springframework.boot</groupId>
+                <artifactId>spring-boot-dependencies</artifactId>
+                <version>${spring-boot.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+            <!-- Dubbo 依赖管理 -->
+            <dependency>
+                <groupId>org.apache.dubbo</groupId>
+                <artifactId>dubbo-dependencies-bom</artifactId>
+                <version>${dubbo.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+            <!-- Nacos 依赖管理 -->
+            <dependency>
+                <groupId>com.alibaba.nacos</groupId>
+                <artifactId>nacos-client</artifactId>
+                <version>${nacos.version}</version>
+            </dependency>
+            <%_ } -%>
         </dependencies>
     </dependencyManagement>
 

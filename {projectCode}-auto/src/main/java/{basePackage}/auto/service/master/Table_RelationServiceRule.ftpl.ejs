@@ -25,7 +25,11 @@ import java.util.List;
  *
  * @author 飞速低代码平台
  */
+<%_ if (projectInfo.isDubbo) { -%>
 public interface <%- className %>ServiceRule extends CrudService<<%- masterClassName %>PO, <%- idType %>, <%- util.capFirst(table.code) %>Mapper>, <%- className %>RemoteServiceRule {
+<%_ } else { -%>
+public interface <%- className %>ServiceRule extends CrudService<<%- masterClassName %>PO, <%- idType %>, <%- util.capFirst(table.code) %>Mapper> {
+<%_ } -%>
 <%_ if (!projectInfo.isDubbo) { -%>
     /**
      * 根据条件查询数量

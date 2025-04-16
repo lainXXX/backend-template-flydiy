@@ -39,8 +39,8 @@ export class CommonFtpl extends MainHandler {
         const autoSourceBasePath = `${this.in.projectCode}-auto/src/main/java/${this.in.basePackage}/auto`;
         // 代码源文件的基础路径api包
         const autoSourceApiBasePath = `${this.in.projectCode}-auto-api/src/main/java/${this.in.basePackage}/auto`;
-        // 代码源文件的基础路径Controller包
-        const autoSourceControllerBasePath = `${this.in.projectCode}-auto-Controller/src/main/java/${this.in.basePackage}/auto`;
+        // 代码源文件的基础路径controller包
+        const autoSourceControllerBasePath = `${this.in.projectCode}-auto-controller/src/main/java/${this.in.basePackage}/auto`;
 
         // 公共数据 CommonDataController
         basePackage = projectInfo.basePackage + ".auto.web.common";
