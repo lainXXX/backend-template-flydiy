@@ -3,6 +3,9 @@ package <%- MD.projectInfo.basePackage %>;
 <%_ if (MD.projectInfo.templateCode === 'server-runtime' && !MD.projectInfo.isMonolithic) { -%>
 import cn.flydiy.cloud.plugin.process.engine.annotation.EnableProcessEngine;
 <%_ } -%>
+<%_ if (MD.projectInfo.isDubbo) { -%>
+import org.apache.dubbo.config.spring.context.annotation.EnableDubbo;
+<%_ } -%>
 <%_ if (MD.projectInfo.isMonolithic) { -%>
 import cn.flydiy.cloud.runtime.admin.starter.configuration.EnableRuntimeLocalEngine;
 import org.mybatis.spring.annotation.MapperScan;
@@ -21,6 +24,9 @@ import org.springframework.boot.autoconfigure.domain.EntityScan;
 @EnableSwagger2
 <%_ if (MD.projectInfo.templateCode === 'server-runtime' && !MD.projectInfo.isMonolithic) { -%>
 @EnableProcessEngine
+<%_ } -%>
+<%_ if (MD.projectInfo.isDubbo) { -%>
+@EnableDubbo
 <%_ } -%>
 <%_ if (MD.projectInfo.isMonolithic) { -%>
 @EnableRuntimeLocalEngine

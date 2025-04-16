@@ -79,7 +79,11 @@ export class JacksonHandlerFtpl extends MainHandler {
             // 生成枚举渲染引用处理器所需导包
             let enumRefHandlerImports: string[] = [];
             enumRefHandlerImports.push(`import ${projectInfo.basePackage}.auto.enums.EnumMeta;`);
-            enumRefHandlerImports.push(`import ${projectInfo.basePackage}.auto.web.common.EnumController;`);
+            if (projectInfo.isDubbo) {
+                enumRefHandlerImports.push(`import ${projectInfo.basePackage}.auto.service.EnumController;`);
+            } else {
+                enumRefHandlerImports.push(`import ${projectInfo.basePackage}.auto.web.common.EnumController;`);
+            }
             // 生成枚举渲染引用处理器实现类
             await fs.writeFile(`${autoSourceBasePath}/extend/web/jackson/handler/toref/EnumRenderToRefHandlerImpl.java`, await ejs.render(
                 await fs.getFtplEjs(`/${autoEjsBasePath}/extend/web/jackson/handler/toref/EnumRenderToRefHandlerImpl.ftpl.ejs`),

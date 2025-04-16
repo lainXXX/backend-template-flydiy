@@ -30,6 +30,8 @@ export class UtilFtpl extends MainHandler {
         const autoEjsBasePath = '{projectCode}-auto/src/main/java/{basePackage}/auto';
         // 代码源文件的基础路径
         const autoSourceBasePath = `${this.in.projectCode}-auto/src/main/java/${this.in.basePackage}/auto`;
+        // 代码源文件的基础路径api包
+        const autoSourceApiBasePath = `${this.in.projectCode}-auto-api/src/main/java/${this.in.basePackage}/auto`;
 
         let basePackage = projectInfo.basePackage + ".auto.util";
 
@@ -48,11 +50,19 @@ export class UtilFtpl extends MainHandler {
             }));
 
         // 生成对象及其属性是否为空校验工具类
-        await fs.writeFile(`${autoSourceBasePath}/util/ObjectIsNotNullUtil.java`, await ejs.render(
-            await fs.getFtplEjs(`/${autoEjsBasePath}/util/ObjectIsNotNullUtil.ftpl.ejs`),
-            {
-                basePackage: basePackage
-            }));
+        if (!projectInfo.isDubbo) {
+            await fs.writeFile(`${autoSourceBasePath}/util/ObjectIsNotNullUtil.java`, await ejs.render(
+                await fs.getFtplEjs(`/${autoEjsBasePath}/util/ObjectIsNotNullUtil.ftpl.ejs`),
+                {
+                    basePackage: basePackage
+                }));
+        } else {
+            await fs.writeFile(`${autoSourceApiBasePath}/util/ObjectIsNotNullUtil.java`, await ejs.render(
+                await fs.getFtplEjs(`/${autoEjsBasePath}/util/ObjectIsNotNullUtil.ftpl.ejs`),
+                {
+                    basePackage: basePackage
+                }));
+        }
 
         // 翻译工具类所需的导包
         let translateUtilImports: string[] = [];
@@ -89,36 +99,72 @@ export class UtilFtpl extends MainHandler {
             }));
 
         // 生成Header工具类
-        await fs.writeFile(`${autoSourceBasePath}/util/HeaderUtil.java`, await ejs.render(
-            await fs.getFtplEjs(`/${autoEjsBasePath}/util/HeaderUtil.ftpl.ejs`),
-            {
-                basePackage: basePackage,
-                sequenceRuleUtilImports: sequenceRuleUtilImports
-            }));
+        if (!projectInfo.isDubbo) {
+            await fs.writeFile(`${autoSourceBasePath}/util/HeaderUtil.java`, await ejs.render(
+                await fs.getFtplEjs(`/${autoEjsBasePath}/util/HeaderUtil.ftpl.ejs`),
+                {
+                    basePackage: basePackage,
+                    sequenceRuleUtilImports: sequenceRuleUtilImports
+                }));
+        } else {
+            await fs.writeFile(`${autoSourceApiBasePath}/util/HeaderUtil.java`, await ejs.render(
+                await fs.getFtplEjs(`/${autoEjsBasePath}/util/HeaderUtil.ftpl.ejs`),
+                {
+                    basePackage: basePackage,
+                    sequenceRuleUtilImports: sequenceRuleUtilImports
+                }));
+        }
 
         // 生成Jxls工具类
-        await fs.writeFile(`${autoSourceBasePath}/util/JxlsUtil.java`, await ejs.render(
-            await fs.getFtplEjs(`/${autoEjsBasePath}/util/JxlsUtil.ftpl.ejs`),
-            {
-                basePackage: basePackage,
-                sequenceRuleUtilImports: sequenceRuleUtilImports
-            }));
+        if (!projectInfo.isDubbo) {
+            await fs.writeFile(`${autoSourceBasePath}/util/JxlsUtil.java`, await ejs.render(
+                await fs.getFtplEjs(`/${autoEjsBasePath}/util/JxlsUtil.ftpl.ejs`),
+                {
+                    basePackage: basePackage,
+                    sequenceRuleUtilImports: sequenceRuleUtilImports
+                }));
+        } else {
+            await fs.writeFile(`${autoSourceApiBasePath}/util/JxlsUtil.java`, await ejs.render(
+                await fs.getFtplEjs(`/${autoEjsBasePath}/util/JxlsUtil.ftpl.ejs`),
+                {
+                    basePackage: basePackage,
+                    sequenceRuleUtilImports: sequenceRuleUtilImports
+                }));
+        }
 
         // 生成Poi工具类
-        await fs.writeFile(`${autoSourceBasePath}/util/PoiUtil.java`, await ejs.render(
-            await fs.getFtplEjs(`/${autoEjsBasePath}/util/PoiUtil.ftpl.ejs`),
-            {
-                basePackage: basePackage,
-                sequenceRuleUtilImports: sequenceRuleUtilImports
-            }));
+        if (!projectInfo.isDubbo) {
+            await fs.writeFile(`${autoSourceBasePath}/util/PoiUtil.java`, await ejs.render(
+                await fs.getFtplEjs(`/${autoEjsBasePath}/util/PoiUtil.ftpl.ejs`),
+                {
+                    basePackage: basePackage,
+                    sequenceRuleUtilImports: sequenceRuleUtilImports
+                }));
+        } else {
+            await fs.writeFile(`${autoSourceApiBasePath}/util/PoiUtil.java`, await ejs.render(
+                await fs.getFtplEjs(`/${autoEjsBasePath}/util/PoiUtil.ftpl.ejs`),
+                {
+                    basePackage: basePackage,
+                    sequenceRuleUtilImports: sequenceRuleUtilImports
+                }));
+        }
 
         // 生成Excel转Pdf工具
-        await fs.writeFile(`${autoSourceBasePath}/util/ExcelToPdfUtil.java`, await ejs.render(
-            await fs.getFtplEjs(`/${autoEjsBasePath}/util/ExcelToPdfUtil.ftpl.ejs`),
-            {
-                basePackage: basePackage,
-                sequenceRuleUtilImports: sequenceRuleUtilImports
-            }));
+        if (!projectInfo.isDubbo) {
+            await fs.writeFile(`${autoSourceBasePath}/util/ExcelToPdfUtil.java`, await ejs.render(
+                await fs.getFtplEjs(`/${autoEjsBasePath}/util/ExcelToPdfUtil.ftpl.ejs`),
+                {
+                    basePackage: basePackage,
+                    sequenceRuleUtilImports: sequenceRuleUtilImports
+                }));
+        } else {
+            await fs.writeFile(`${autoSourceApiBasePath}/util/ExcelToPdfUtil.java`, await ejs.render(
+                await fs.getFtplEjs(`/${autoEjsBasePath}/util/ExcelToPdfUtil.ftpl.ejs`),
+                {
+                    basePackage: basePackage,
+                    sequenceRuleUtilImports: sequenceRuleUtilImports
+                }));
+        }
 
         // 导出Excel工具类所需的导包
         let excelTranslateUtilImports: string[] = [];
@@ -143,12 +189,21 @@ export class UtilFtpl extends MainHandler {
         // WEB工具类所需的导包
         let webUtilImports: string[] = [];
         // 生成WEB工具类
-        await fs.writeFile(`${autoSourceBasePath}/util/WebUtil.java`, await ejs.render(
-            await fs.getFtplEjs(`/${autoEjsBasePath}/util/WebUtil.ftpl.ejs`),
-            {
-                basePackage: basePackage,
-                webUtilImports: webUtilImports
-            }));
+        if (!projectInfo.isDubbo) {
+            await fs.writeFile(`${autoSourceBasePath}/util/WebUtil.java`, await ejs.render(
+                await fs.getFtplEjs(`/${autoEjsBasePath}/util/WebUtil.ftpl.ejs`),
+                {
+                    basePackage: basePackage,
+                    webUtilImports: webUtilImports
+                }));
+        } else {
+            await fs.writeFile(`${autoSourceApiBasePath}/util/WebUtil.java`, await ejs.render(
+                await fs.getFtplEjs(`/${autoEjsBasePath}/util/WebUtil.ftpl.ejs`),
+                {
+                    basePackage: basePackage,
+                    webUtilImports: webUtilImports
+                }));
+        }
 
         // 生成模型QueryWrapper构造工具类（抽象）
         await fs.writeFile(`${autoSourceBasePath}/util/AbstractModelSearchUtil.java`, await ejs.render(

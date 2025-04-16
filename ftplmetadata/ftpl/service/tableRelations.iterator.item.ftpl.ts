@@ -35,6 +35,8 @@ export class TableRelationIteratorItemFtpl extends MainIteratorItemHandler<Model
         const autoSourceApiBasePath = options.autoSourceApiBasePath;
         const autoEjsApiBasePath = options.autoEjsApiBasePath;
         const associationModels = ext.associationModels;
+        const autoSourceControllerBasePath =options.autoSourceControllerBasePath;
+        const autoSourceServiceBasePath  = options.autoSourceServiceBasePath;
         const fn = {
             getPrimaryKey: (className: any) => FN.getPrimaryKey_V8(associationModels, className),
             getTable: (className: any) => FN.getTable_V8(associationModels, className),
@@ -85,7 +87,6 @@ export class TableRelationIteratorItemFtpl extends MainIteratorItemHandler<Model
             tableRelationControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.master.${className}ProcessPermsQuery;`);
         }
 
-        tableRelationControllerImports.push(`import ${projectInfo.basePackage}.auto.service.master.${className}Service;`);
         tableRelationControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.form.master.${className}SaveForm;`);
         tableRelationControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.form.master.${className}UpdateForm;`);
         tableRelationControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.form.master.${className}SaveBatchForm;`);
@@ -104,14 +105,24 @@ export class TableRelationIteratorItemFtpl extends MainIteratorItemHandler<Model
         tableRelationControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.master.${className}PageListVO;`);
         tableRelationControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.basics.${util.capFirst(table.code)}ExportVO;`);
         tableRelationControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.form.basics.${util.capFirst(table.code)}Form;`);
-        tableRelationControllerImports.push(`import ${projectInfo.basePackage}.auto.service.basics.${util.capFirst(table.code)}Service;`);
+        if (projectInfo.isDubbo) {
+            tableRelationControllerImports.push(`import ${projectInfo.basePackage}.auto.service.master.${className}RemoteService;`);
+            tableRelationControllerImports.push(`import ${projectInfo.basePackage}.auto.service.basics.${util.capFirst(table.code)}RemoteService;`);
+        } else {
+            tableRelationControllerImports.push(`import ${projectInfo.basePackage}.auto.service.master.${className}Service;`);
+            tableRelationControllerImports.push(`import ${projectInfo.basePackage}.auto.service.basics.${util.capFirst(table.code)}Service;`);
+        }
 
         if (table.children && table.children.length > 0) {
             table.children.forEach(child => {
                 if (child.relationType === 'RELATION_MS_SLAVE') {
-                    tableRelationControllerImports.push(`import ${projectInfo.basePackage}.auto.service.basics.${util.capFirst(child.code)}Service;`);
                     tableRelationControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.basics.${util.capFirst(child.code)}ExportVO;`);
                     tableRelationControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.form.basics.${util.capFirst(child.code)}Form;`);
+                    if (projectInfo.isDubbo) {
+                        tableRelationControllerImports.push(`import ${projectInfo.basePackage}.auto.service.basics.${util.capFirst(child.code)}RemoteService;`);
+                    } else {
+                        tableRelationControllerImports.push(`import ${projectInfo.basePackage}.auto.service.basics.${util.capFirst(child.code)}Service;`);
+                    }
                 }
             });
         }
@@ -292,29 +303,53 @@ export class TableRelationIteratorItemFtpl extends MainIteratorItemHandler<Model
             });
         }
 
-        await fs.writeFile(`${autoSourceBasePath}/web/master/${className}Controller.java`, await ejs.render(
-            await fs.getFtplEjs(`/${autoEjsBasePath}/web/master/Table_RelationController.ftpl.ejs`),
-            {
-                table: table,
-                projectInfo: projectInfo,
-                className: className,
-                idType: idType,
-                workFlow: workFlow,
-                baseDependence: baseDependence,
-                basePackage: basePackage,
-                skipControllers: skipControllers,
-                tableRelationControllerImports: tableRelationControllerImports,
-                util: util,
-                enumRefData: enumRefData,
-                auditorFields: auditorFields,
-                dictRefData: dictRefData,
-                refRefData: refRefData,
-                staffRefData: staffRefData,
-                deptRefData: deptRefData,
-                dataScopes: dataScopes,
-                fn: fn
-            }));
-
+        if (!projectInfo.isDubbo) {
+            await fs.writeFile(`${autoSourceBasePath}/web/master/${className}Controller.java`, await ejs.render(
+                await fs.getFtplEjs(`/${autoEjsBasePath}/web/master/Table_RelationController.ftpl.ejs`),
+                {
+                    table: table,
+                    projectInfo: projectInfo,
+                    className: className,
+                    idType: idType,
+                    workFlow: workFlow,
+                    baseDependence: baseDependence,
+                    basePackage: basePackage,
+                    skipControllers: skipControllers,
+                    tableRelationControllerImports: tableRelationControllerImports,
+                    util: util,
+                    enumRefData: enumRefData,
+                    auditorFields: auditorFields,
+                    dictRefData: dictRefData,
+                    refRefData: refRefData,
+                    staffRefData: staffRefData,
+                    deptRefData: deptRefData,
+                    dataScopes: dataScopes,
+                    fn: fn
+                }));
+        } else {
+            await fs.writeFile(`${autoSourceControllerBasePath}/web/master/${className}Controller.java`, await ejs.render(
+                await fs.getFtplEjs(`/${autoEjsBasePath}/web/master/Table_RelationController.ftpl.ejs`),
+                {
+                    table: table,
+                    projectInfo: projectInfo,
+                    className: className,
+                    idType: idType,
+                    workFlow: workFlow,
+                    baseDependence: baseDependence,
+                    basePackage: basePackage,
+                    skipControllers: skipControllers,
+                    tableRelationControllerImports: tableRelationControllerImports,
+                    util: util,
+                    enumRefData: enumRefData,
+                    auditorFields: auditorFields,
+                    dictRefData: dictRefData,
+                    refRefData: refRefData,
+                    staffRefData: staffRefData,
+                    deptRefData: deptRefData,
+                    dataScopes: dataScopes,
+                    fn: fn
+                }));
+        }
         // service
         basePackage = projectInfo.basePackage + ".auto.service.master";
 
@@ -334,9 +369,6 @@ export class TableRelationIteratorItemFtpl extends MainIteratorItemHandler<Model
             tableRelationServiceImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.master.${className}ProcessPermsVO;`);
         }
 
-        tableRelationServiceImports.push(`import ${projectInfo.basePackage}.auto.pojo.po.${masterClassName}PO;`);
-        tableRelationServiceImports.push(`import ${projectInfo.basePackage}.auto.service.basics.${masterClassName}Service;`);
-        tableRelationServiceImports.push(`import ${projectInfo.basePackage}.auto.dao.${util.capFirst(table.code)}Mapper;`);
         tableRelationServiceImports.push(`import ${projectInfo.basePackage}.auto.pojo.form.basics.*;`);
         tableRelationServiceImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.basics.*;`);
         tableRelationServiceImports.push(`import ${projectInfo.basePackage}.auto.pojo.form.master.${className}SaveForm;`);
@@ -358,19 +390,54 @@ export class TableRelationIteratorItemFtpl extends MainIteratorItemHandler<Model
         tableRelationServiceImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.master.${className}ExportQuery;`);
         tableRelationServiceImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.basics.${util.capFirst(table.code)}ExportVO;`);
 
-        await fs.writeFile(`${autoSourceBasePath}/service/master/${className}Service.java`, await ejs.render(
-            await fs.getFtplEjs(`/${autoEjsBasePath}/service/master/Table_RelationService.ftpl.ejs`),
-            {
-                table: table,
-                projectInfo: projectInfo,
-                className: className,
-                workFlow: workFlow,
-                idType: idType,
-                baseDependence: baseDependence,
-                basePackage: basePackage,
-                tableRelationServiceImports: tableRelationServiceImports,
-                util: util
-            }));
+        let tableRelationRemoteServiceImports: string[] = [...tableRelationServiceImports];
+        tableRelationServiceImports.push(`import ${projectInfo.basePackage}.auto.pojo.po.${masterClassName}PO;`);
+        tableRelationServiceImports.push(`import ${projectInfo.basePackage}.auto.service.basics.${masterClassName}Service;`);
+        tableRelationServiceImports.push(`import ${projectInfo.basePackage}.auto.dao.${util.capFirst(table.code)}Mapper;`);
+
+        if (projectInfo.isDubbo) {
+            await fs.writeFile(`${autoSourceApiBasePath}/service/master/${className}RemoteService.java`, await ejs.render(
+                await fs.getFtplEjs(`/${autoEjsApiBasePath}/service/master/Table_RelationRemoteService.ftpl.ejs`),
+                {
+                    table: table,
+                    projectInfo: projectInfo,
+                    className: className,
+                    workFlow: workFlow,
+                    idType: idType,
+                    baseDependence: baseDependence,
+                    basePackage: basePackage,
+                    tableRelationServiceImports: tableRelationRemoteServiceImports,
+                    util: util
+                }));
+
+            await fs.writeFile(`${autoSourceServiceBasePath}/service/master/${className}Service.java`, await ejs.render(
+                await fs.getFtplEjs(`/${autoEjsBasePath}/service/master/Table_RelationService.ftpl.ejs`),
+                {
+                    table: table,
+                    projectInfo: projectInfo,
+                    className: className,
+                    workFlow: workFlow,
+                    idType: idType,
+                    baseDependence: baseDependence,
+                    basePackage: basePackage,
+                    tableRelationServiceImports: tableRelationServiceImports,
+                    util: util
+                }));
+        } else {
+            await fs.writeFile(`${autoSourceBasePath}/service/master/${className}Service.java`, await ejs.render(
+                await fs.getFtplEjs(`/${autoEjsBasePath}/service/master/Table_RelationService.ftpl.ejs`),
+                {
+                    table: table,
+                    projectInfo: projectInfo,
+                    className: className,
+                    workFlow: workFlow,
+                    idType: idType,
+                    baseDependence: baseDependence,
+                    basePackage: basePackage,
+                    tableRelationServiceImports: tableRelationServiceImports,
+                    util: util
+                }));
+        }
 
         let tableRelationServiceRuleImports: string[] = [];
         tableRelationServiceRuleImports.push(`import ${projectInfo.basePackage}.auto.dao.${util.capFirst(table.code)}Mapper;`);
@@ -378,18 +445,50 @@ export class TableRelationIteratorItemFtpl extends MainIteratorItemHandler<Model
         tableRelationServiceRuleImports.push(`import ${projectInfo.basePackage}.auto.pojo.po.${masterClassName}PO;`);
         tableRelationServiceRuleImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.master.*;`);
 
-        await fs.writeFile(`${autoSourceBasePath}/service/master/${className}ServiceRule.java`, await ejs.render(
-            await fs.getFtplEjs(`/${autoEjsBasePath}/service/master/Table_RelationServiceRule.ftpl.ejs`),
-            {
-                table: table,
-                projectInfo: projectInfo,
-                className: className,
-                idType: idType,
-                baseDependence: baseDependence,
-                basePackage: basePackage,
-                tableRelationServiceRuleImports: tableRelationServiceRuleImports,
-                util: util
-            }));
+        let tableRelationRemoteServiceRuleImports: string[] = [];
+        tableRelationRemoteServiceRuleImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.master.rule.${className}QueryRule;`);
+        tableRelationRemoteServiceRuleImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.master.*;`);
+
+        if (projectInfo.isDubbo) {
+            await fs.writeFile(`${autoSourceApiBasePath}/service/master/${className}RemoteServiceRule.java`, await ejs.render(
+                await fs.getFtplEjs(`/${autoEjsApiBasePath}/service/master/Table_RelationRemoteServiceRule.ftpl.ejs`),
+                {
+                    table: table,
+                    projectInfo: projectInfo,
+                    className: className,
+                    idType: idType,
+                    baseDependence: baseDependence,
+                    basePackage: basePackage,
+                    tableRelationServiceRuleImports: tableRelationRemoteServiceRuleImports,
+                    util: util
+                }));
+
+            await fs.writeFile(`${autoSourceServiceBasePath}/service/master/${className}ServiceRule.java`, await ejs.render(
+                await fs.getFtplEjs(`/${autoEjsBasePath}/service/master/Table_RelationServiceRule.ftpl.ejs`),
+                {
+                    table: table,
+                    projectInfo: projectInfo,
+                    className: className,
+                    idType: idType,
+                    baseDependence: baseDependence,
+                    basePackage: basePackage,
+                    tableRelationServiceRuleImports: tableRelationServiceRuleImports,
+                    util: util
+                }));
+        } else {
+            await fs.writeFile(`${autoSourceBasePath}/service/master/${className}ServiceRule.java`, await ejs.render(
+                await fs.getFtplEjs(`/${autoEjsBasePath}/service/master/Table_RelationServiceRule.ftpl.ejs`),
+                {
+                    table: table,
+                    projectInfo: projectInfo,
+                    className: className,
+                    idType: idType,
+                    baseDependence: baseDependence,
+                    basePackage: basePackage,
+                    tableRelationServiceRuleImports: tableRelationServiceRuleImports,
+                    util: util
+                }));
+        }
 
         // serviceImpl
         basePackage = projectInfo.basePackage + ".auto.service.master.impl";
@@ -399,6 +498,10 @@ export class TableRelationIteratorItemFtpl extends MainIteratorItemHandler<Model
         tableRelationServiceImports.push(`import ${projectInfo.basePackage}.auto.util.${className}SearchUtil;`);
         tableRelationServiceImports.push(`import ${projectInfo.basePackage}.auto.util.MasterRefUtil;`);
         tableRelationServiceImports.push(`import ${projectInfo.basePackage}.auto.service.master.${className}Service;`);
+        if (projectInfo.isDubbo) {
+            tableRelationServiceImports.push(`import ${projectInfo.basePackage}.auto.service.master.${className}RemoteService;`);
+            tableRelationServiceImports.push(`import ${projectInfo.basePackage}.auto.service.basics.${masterClassName}RemoteService;`);
+        }
         tableRelationServiceImports.push(`import ${projectInfo.basePackage}.auto.plugin.master.*;`);
         tableRelationServiceImports.push(`import ${projectInfo.basePackage}.auto.convert.master.*;`);
 
@@ -623,38 +726,72 @@ export class TableRelationIteratorItemFtpl extends MainIteratorItemHandler<Model
             tableRelationServiceImports.push(`import ${projectInfo.basePackage}.auto.convert.system.AddressFieldInfoConvert;`);
         }
 
-        await fs.writeFile(`${autoSourceBasePath}/service/master/impl/${className}ServiceImpl.java`, await ejs.render(
-            await fs.getFtplEjs(`/${autoEjsBasePath}/service/master/impl/Table_RelationServiceImpl.ftpl.ejs`),
-            {
-                table: table,
-                projectInfo: projectInfo,
-                className: className,
-                workFlow: workFlow,
-                idType: idType,
-                masterPrimaryKeyGenerationType: masterPrimaryKeyField.primaryKeyPolicy,
-                baseDependence: baseDependence,
-                basePackage: basePackage,
-                tableRelationServiceImports: tableRelationServiceImports,
-                multiMeta: multiMeta,
-                enableStaffMulti: enableStaffMulti,
-                enableDeptMulti: enableDeptMulti,
-                enableOptionMulti: enableOptionMulti,
-                hasAddressField: hasAddressField,
-                attachMeta: attachMeta,
-                addressMeta: addressMeta,
-                hasAttachmentField: hasAttachmentField,
-                util: util,
-                fn: fn,
-                tableClassNamePrefix: tableClassNamePrefix,
-                tableRelationClassNamePrefix: tableRelationClassNamePrefix,
-                slaveMultiMetaRecord: slaveMultiMetaRecord,
-                slaveAttachMetaRecord: slaveAttachMetaRecord,
-                slaveAddressMetaRecord: slaveAddressMetaRecord
-            }));
+        if (projectInfo.isDubbo) {
+            await fs.writeFile(`${autoSourceServiceBasePath}/service/master/impl/${className}ServiceImpl.java`, await ejs.render(
+                await fs.getFtplEjs(`/${autoEjsBasePath}/service/master/impl/Table_RelationServiceImpl.ftpl.ejs`),
+                {
+                    table: table,
+                    projectInfo: projectInfo,
+                    className: className,
+                    workFlow: workFlow,
+                    idType: idType,
+                    masterPrimaryKeyGenerationType: masterPrimaryKeyField.primaryKeyPolicy,
+                    baseDependence: baseDependence,
+                    basePackage: basePackage,
+                    tableRelationServiceImports: tableRelationServiceImports,
+                    multiMeta: multiMeta,
+                    enableStaffMulti: enableStaffMulti,
+                    enableDeptMulti: enableDeptMulti,
+                    enableOptionMulti: enableOptionMulti,
+                    hasAddressField: hasAddressField,
+                    attachMeta: attachMeta,
+                    addressMeta: addressMeta,
+                    hasAttachmentField: hasAttachmentField,
+                    util: util,
+                    fn: fn,
+                    tableClassNamePrefix: tableClassNamePrefix,
+                    tableRelationClassNamePrefix: tableRelationClassNamePrefix,
+                    slaveMultiMetaRecord: slaveMultiMetaRecord,
+                    slaveAttachMetaRecord: slaveAttachMetaRecord,
+                    slaveAddressMetaRecord: slaveAddressMetaRecord
+                }));
+        } else {
+            await fs.writeFile(`${autoSourceBasePath}/service/master/impl/${className}ServiceImpl.java`, await ejs.render(
+                await fs.getFtplEjs(`/${autoEjsBasePath}/service/master/impl/Table_RelationServiceImpl.ftpl.ejs`),
+                {
+                    table: table,
+                    projectInfo: projectInfo,
+                    className: className,
+                    workFlow: workFlow,
+                    idType: idType,
+                    masterPrimaryKeyGenerationType: masterPrimaryKeyField.primaryKeyPolicy,
+                    baseDependence: baseDependence,
+                    basePackage: basePackage,
+                    tableRelationServiceImports: tableRelationServiceImports,
+                    multiMeta: multiMeta,
+                    enableStaffMulti: enableStaffMulti,
+                    enableDeptMulti: enableDeptMulti,
+                    enableOptionMulti: enableOptionMulti,
+                    hasAddressField: hasAddressField,
+                    attachMeta: attachMeta,
+                    addressMeta: addressMeta,
+                    hasAttachmentField: hasAttachmentField,
+                    util: util,
+                    fn: fn,
+                    tableClassNamePrefix: tableClassNamePrefix,
+                    tableRelationClassNamePrefix: tableRelationClassNamePrefix,
+                    slaveMultiMetaRecord: slaveMultiMetaRecord,
+                    slaveAttachMetaRecord: slaveAttachMetaRecord,
+                    slaveAddressMetaRecord: slaveAddressMetaRecord
+                }));
+        }
 
         tableRelationServiceRuleImports.push(`import ${projectInfo.basePackage}.auto.util.MasterRefUtil;`);
         tableRelationServiceRuleImports.push(`import ${projectInfo.basePackage}.auto.util.${className}SearchUtil;`);
         tableRelationServiceRuleImports.push(`import ${projectInfo.basePackage}.auto.service.master.${className}ServiceRule;`);
+        if (projectInfo.isDubbo) {
+            tableRelationServiceRuleImports.push(`import ${projectInfo.basePackage}.auto.service.master.${className}RemoteServiceRule;`);
+        }
         tableRelationServiceRuleImports.push(`import ${projectInfo.basePackage}.auto.plugin.master.*;`);
         tableRelationServiceRuleImports.push(`import ${projectInfo.basePackage}.auto.convert.master.*;`);
         tableRelationServiceRuleImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.basics.*;`);
@@ -707,32 +844,61 @@ export class TableRelationIteratorItemFtpl extends MainIteratorItemHandler<Model
             })
         }
 
-        await fs.writeFile(`${autoSourceBasePath}/service/master/impl/${className}ServiceRuleImpl.java`, await ejs.render(
-            await fs.getFtplEjs(`/${autoEjsBasePath}/service/master/impl/Table_RelationServiceRuleImpl.ftpl.ejs`),
-            {
-                table: table,
-                projectInfo: projectInfo,
-                className: className,
-                idType: idType,
-                baseDependence: baseDependence,
-                basePackage: basePackage,
-                tableRelationServiceRuleImports: tableRelationServiceRuleImports,
-                multiMeta: multiMeta,
-                enableStaffMulti: enableStaffMulti,
-                enableDeptMulti: enableDeptMulti,
-                enableOptionMulti: enableOptionMulti,
-                hasAttachmentField: hasAttachmentField,
-                hasAddressField: hasAddressField,
-                attachMeta: attachMeta,
-                addressMeta: addressMeta,
-                util: util,
-                fn: fn,
-                tableClassNamePrefix: tableClassNamePrefix,
-                tableRelationClassNamePrefix: tableRelationClassNamePrefix,
-                slaveMultiMetaRecord: slaveMultiMetaRecord,
-                slaveAttachMetaRecord: slaveAttachMetaRecord,
-                slaveAddressMetaRecord: slaveAddressMetaRecord,
-            }));
+        if (projectInfo.isDubbo) {
+            await fs.writeFile(`${autoSourceServiceBasePath}/service/master/impl/${className}ServiceRuleImpl.java`, await ejs.render(
+                await fs.getFtplEjs(`/${autoEjsBasePath}/service/master/impl/Table_RelationServiceRuleImpl.ftpl.ejs`),
+                {
+                    table: table,
+                    projectInfo: projectInfo,
+                    className: className,
+                    idType: idType,
+                    baseDependence: baseDependence,
+                    basePackage: basePackage,
+                    tableRelationServiceRuleImports: tableRelationServiceRuleImports,
+                    multiMeta: multiMeta,
+                    enableStaffMulti: enableStaffMulti,
+                    enableDeptMulti: enableDeptMulti,
+                    enableOptionMulti: enableOptionMulti,
+                    hasAttachmentField: hasAttachmentField,
+                    hasAddressField: hasAddressField,
+                    attachMeta: attachMeta,
+                    addressMeta: addressMeta,
+                    util: util,
+                    fn: fn,
+                    tableClassNamePrefix: tableClassNamePrefix,
+                    tableRelationClassNamePrefix: tableRelationClassNamePrefix,
+                    slaveMultiMetaRecord: slaveMultiMetaRecord,
+                    slaveAttachMetaRecord: slaveAttachMetaRecord,
+                    slaveAddressMetaRecord: slaveAddressMetaRecord,
+                }));
+        } else {
+            await fs.writeFile(`${autoSourceBasePath}/service/master/impl/${className}ServiceRuleImpl.java`, await ejs.render(
+                await fs.getFtplEjs(`/${autoEjsBasePath}/service/master/impl/Table_RelationServiceRuleImpl.ftpl.ejs`),
+                {
+                    table: table,
+                    projectInfo: projectInfo,
+                    className: className,
+                    idType: idType,
+                    baseDependence: baseDependence,
+                    basePackage: basePackage,
+                    tableRelationServiceRuleImports: tableRelationServiceRuleImports,
+                    multiMeta: multiMeta,
+                    enableStaffMulti: enableStaffMulti,
+                    enableDeptMulti: enableDeptMulti,
+                    enableOptionMulti: enableOptionMulti,
+                    hasAttachmentField: hasAttachmentField,
+                    hasAddressField: hasAddressField,
+                    attachMeta: attachMeta,
+                    addressMeta: addressMeta,
+                    util: util,
+                    fn: fn,
+                    tableClassNamePrefix: tableClassNamePrefix,
+                    tableRelationClassNamePrefix: tableRelationClassNamePrefix,
+                    slaveMultiMetaRecord: slaveMultiMetaRecord,
+                    slaveAttachMetaRecord: slaveAttachMetaRecord,
+                    slaveAddressMetaRecord: slaveAddressMetaRecord,
+                }));
+        }
 
         // plugin
         basePackage = projectInfo.basePackage + ".auto.plugin.master";
@@ -1549,6 +1715,16 @@ export class TableRelationIteratorItemFtpl extends MainIteratorItemHandler<Model
                         tableClassNamePrefix: tableClassNamePrefix,
                         tableRelationClassNamePrefix: tableRelationClassNamePrefix
                     }));
+        }
+
+        basePackage = projectInfo.basePackage + ".auto.service.master.impl";
+
+        if (!projectInfo.isDubbo) {
+            await fs.writeFile(`${autoSourceBasePath}/service/master/impl/package-info.java`, await ejs.render(
+                await fs.getFtplEjs(`/${autoEjsBasePath}/service/master/impl/package-info.ftpl.ejs`),
+                {
+                    basePackage: basePackage
+                }));
         }
 
     }

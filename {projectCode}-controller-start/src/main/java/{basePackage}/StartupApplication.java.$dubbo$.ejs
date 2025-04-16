@@ -1,0 +1,37 @@
+package <%- MD.projectInfo.basePackage %>;
+
+import cn.flydiy.cloud.plugin.process.engine.annotation.EnableProcessEngine;
+import org.apache.dubbo.config.spring.context.annotation.EnableDubbo;
+import org.springframework.boot.SpringApplication;
+import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.boot.autoconfigure.domain.EntityScan;
+import org.springframework.cloud.openfeign.EnableFeignClients;
+import springfox.documentation.swagger2.annotations.EnableSwagger2;
+
+/**
+ * 启动类
+ * 
+ * @author 飞速低代码平台
+ */
+@EnableSwagger2
+@EnableProcessEngine
+@EnableDubbo
+@EntityScan(basePackages = {
+        "com.flydiy.example.auto.pojo.po",
+        "com.flydiy.example.ext.pojo.po",
+})
+@EnableFeignClients(basePackages = {
+        "com.flydiy.example.auto.api",
+        "com.flydiy.example.auto.config",
+        "com.flydiy.example.ext.api",
+        "cn.flydiy.cloud.poicenter.remote",
+        "cn.flydiy.cloud.runtime.remote.starter.feign"
+})
+@SpringBootApplication
+public class StartupApplication {
+
+    public static void main(String[] args) {
+        SpringApplication.run(StartupApplication.class, args);
+    }
+
+}

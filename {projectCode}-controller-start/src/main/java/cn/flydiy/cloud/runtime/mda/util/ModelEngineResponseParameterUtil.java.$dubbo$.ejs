@@ -1,0 +1,317 @@
+package cn.flydiy.cloud.runtime.mda.util;
+
+import cn.flydiy.cloud.base.data.pojo.model.ModelVO;
+import cn.flydiy.cloud.base.data.pojo.vo.VO;
+import cn.flydiy.cloud.base.utils.BaseContextHandler;
+import cn.flydiy.cloud.runtime.mda.bean.Model;
+import cn.flydiy.cloud.runtime.mda.bean.ModelVisualAngle;
+import cn.flydiy.cloud.runtime.mda.share.MdaStore;
+import cn.flydiy.cloud.web.jackson.BeforeRenderHandler;
+import cn.hutool.core.collection.CollUtil;
+import cn.hutool.core.util.StrUtil;
+import com.alibaba.fastjson2.JSON;
+import com.alibaba.fastjson2.JSONObject;
+import com.jayway.jsonpath.Configuration;
+import com.jayway.jsonpath.DocumentContext;
+import com.jayway.jsonpath.JsonPath;
+import com.jayway.jsonpath.Option;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Component;
+
+import javax.annotation.PostConstruct;
+import java.util.*;
+import java.util.stream.Collectors;
+
+/**
+ * <p>描述: 模型引擎-响应参数工具 </p>
+ *
+ * @author
+ * @version 1.0
+ * @date
+ */
+@Slf4j
+@Component
+public class ModelEngineResponseParameterUtil {
+    private static ModelEngineResponseParameterUtil INSTANCE;
+
+    /**
+     * 模型元数据缓存（K：主模型编码 V：该模型的Class）
+     */
+    private final static Map<String, Class<ModelVO>> VO_CLASS_CACHE = new HashMap<>();
+
+    private final Map<String, BeforeRenderHandler> beforeRenderHandlerMap = new HashMap<>();
+
+    @Autowired
+    private MdaStore mdaStore;
+
+    @PostConstruct
+    public void init() {
+        INSTANCE = this;
+    }
+
+    public ModelEngineResponseParameterUtil(@Autowired(required = false) List<BeforeRenderHandler> beforeRenderHandlers) {
+        if (beforeRenderHandlers != null) {
+            for (BeforeRenderHandler beforeRenderHandler : beforeRenderHandlers) {
+                beforeRenderHandlerMap.put(beforeRenderHandler.type(), beforeRenderHandler);
+            }
+        }
+    }
+
+    /**
+     * 返回数据之前，先查询关联的用户、部门、审核人等字段的数据进行数据填充替换
+     *
+     * @param modelCode   模型编码
+     * @param returnValue 返回值
+     * @param source      来源（列表还是分页）
+     * @return 返回JSON对象
+     */
+    public static JSONObject beforeRenders(String modelCode, Object returnValue, String source) {
+
+        ModelVisualAngle modelVisualAngleMeta = ModelEngineUtil.getModelVisualAngleMeta(modelCode);
+
+        Model model = modelVisualAngleMeta.getMasterModel();
+
+        if (model != null) {
+            List<String> userModelFieldPaths = new ArrayList<>();
+            List<String> orgModelFieldPaths = new ArrayList<>();
+            List<String> auditorModelFieldPaths = new ArrayList<>();
+            if (StrUtil.equals("pageList", source)) {
+                userModelFieldPaths.addAll(model.getModelFieldPath()
+                    .getUser()
+                    .stream()
+                    .map(v -> model.getModelFieldPath()
+                        .getPageListPrefix() + v)
+                    .collect(Collectors.toList()));
+                orgModelFieldPaths.addAll(model.getModelFieldPath()
+                    .getOrg()
+                    .stream()
+                    .map(v -> model.getModelFieldPath()
+                        .getPageListPrefix() + v)
+                    .collect(Collectors.toList()));
+                auditorModelFieldPaths.addAll(model.getModelFieldPath()
+                    .getAuditor()
+                    .stream()
+                    .map(v -> model.getModelFieldPath()
+                        .getPageListPrefix() + v)
+                    .collect(Collectors.toList()));
+            }
+            if (StrUtil.equals("list", source)) {
+                userModelFieldPaths.addAll(model.getModelFieldPath()
+                    .getUser()
+                    .stream()
+                    .map(v -> model.getModelFieldPath()
+                        .getListPrefix() + v)
+                    .collect(Collectors.toList()));
+                orgModelFieldPaths.addAll(model.getModelFieldPath()
+                    .getOrg()
+                    .stream()
+                    .map(v -> model.getModelFieldPath()
+                        .getListPrefix() + v)
+                    .collect(Collectors.toList()));
+                auditorModelFieldPaths.addAll(model.getModelFieldPath()
+                    .getAuditor()
+                    .stream()
+                    .map(v -> model.getModelFieldPath()
+                        .getListPrefix() + v)
+                    .collect(Collectors.toList()));
+            }
+            Configuration configurationPath = Configuration.builder()
+                .options(Option.AS_PATH_LIST)
+                .options(Option.ALWAYS_RETURN_LIST)
+                .options(Option.SUPPRESS_EXCEPTIONS)
+                .build();
+            Configuration configuration = Configuration.builder()
+//                    .jsonProvider(new JacksonJsonNodeJsonProvider(INSTANCE.objectMapper))
+                .options(Option.SUPPRESS_EXCEPTIONS)
+                .build();
+
+            String jsonString = JSON.toJSONString(returnValue);
+            DocumentContext documentContextPath = JsonPath.using(configurationPath).parse(jsonString);
+            DocumentContext documentContext = JsonPath.using(configuration).parse(jsonString);
+
+            List<Map<String, Object>> userList = new ArrayList<>();
+            if (CollUtil.isNotEmpty(userModelFieldPaths)) {
+                Set<String> input = CollUtil.newHashSet();
+                for (String expression : userModelFieldPaths) {
+                    List<String> paths = documentContextPath.read(expression);
+                    for (String path : paths) {
+                        Object read = documentContext.read(path);
+                        if (read != null) {
+                            if (read instanceof String) {
+                                input.add((String) read);
+
+                                Map<String, Object> userMap = new HashMap<>();
+                                userMap.put("path", path);
+                                userMap.put("value", read);
+                                userList.add(userMap);
+                            }
+                        }
+                    }
+
+                }
+                INSTANCE.beforeRenderHandlerMap.get("user").handle(input);
+
+            }
+
+            List<Map<String, Object>> orgList = new ArrayList<>();
+            if (CollUtil.isNotEmpty(orgModelFieldPaths)) {
+                Set<String> input = CollUtil.newHashSet();
+                for (String expression : orgModelFieldPaths) {
+                    List<String> paths = documentContextPath.read(expression);
+                    for (String path : paths) {
+                        Object read = documentContext.read(path);
+                        if (read != null) {
+                            if (read instanceof String) {
+                                input.add((String) read);
+
+                                Map<String, Object> orgMap = new HashMap<>();
+                                orgMap.put("path", path);
+                                orgMap.put("value", read);
+                                orgList.add(orgMap);
+                            }
+                        }
+                    }
+                }
+                Map<String, BeforeRenderHandler> beforeRenderHandlerMap1 = INSTANCE.beforeRenderHandlerMap;
+                BeforeRenderHandler orgHandler = beforeRenderHandlerMap1.get("org");
+                orgHandler.handle(input);
+            }
+
+            List<Map<String, Object>> auditorList = new ArrayList<>();
+            if (CollUtil.isNotEmpty(auditorModelFieldPaths)) {
+                Set<String> input = CollUtil.newHashSet();
+                for (String expression : auditorModelFieldPaths) {
+                    List<String> paths = documentContextPath.read(expression);
+                    for (String path : paths) {
+                        Object read = documentContext.read(path);
+                        if (read != null) {
+                            if (read instanceof String) {
+                                input.add((String) read);
+
+                                Map<String, Object> auditorMap = new HashMap<>();
+                                auditorMap.put("path", path);
+                                auditorMap.put("value", read);
+                                auditorList.add(auditorMap);
+                            }
+                        }
+                    }
+                }
+                INSTANCE.beforeRenderHandlerMap.get("auditor").handle(input);
+            }
+
+            Map<String, Object> userObjMap = (Map<String, Object>) BaseContextHandler.get("userMap");
+            Map<String, Object> orgObjMap = (Map<String, Object>) BaseContextHandler.get("orgMap");
+            Map<String, Object> auditorObjMap = (Map<String, Object>) BaseContextHandler.get("auditorMap");
+
+            if (userObjMap != null) {
+                for (Map<String, Object> userMap : userList) {
+                    String path = (String) userMap.get("path");
+                    String value = (String) userMap.get("value");
+
+                    Object userObj = userObjMap.get(value);
+                    documentContext.set(path, userObj);
+                }
+            }
+
+            if (orgObjMap != null) {
+                for (Map<String, Object> orgMap : orgList) {
+                    String path = (String) orgMap.get("path");
+                    String value = (String) orgMap.get("value");
+
+                    Object orgObj = orgObjMap.get(value);
+                    documentContext.set(path, orgObj);
+                }
+            }
+
+            if (auditorObjMap != null) {
+                for (Map<String, Object> auditorMap : auditorList) {
+                    String path = (String) auditorMap.get("path");
+                    String value = (String) auditorMap.get("value");
+
+                    Object auditorObj = auditorObjMap.get(value);
+                    documentContext.set(path, auditorObj);
+                }
+            }
+
+            return JSON.parseObject(documentContext.jsonString());
+        }
+
+        return null;
+    }
+
+    /**
+     * 根据模型代码和数据对象获取模型表单对象
+     *
+     * @param modelCode 模型代码，用于标识特定的模型
+     * @param results 包含模型表单数据的JSON对象
+     * @return 解析后的ModelForm对象，如果数据为空或解析失败则返回null
+     */
+    public static List<ModelVO> getModelVoList(String modelCode, List<JSONObject> results) {
+
+        // 根据模型代码获取对应的ModelForm类
+        Class<ModelVO> modelVOClass = getQueryVoClass(modelCode);
+
+        List<ModelVO> modelVOList = new ArrayList<>();
+
+        if (CollUtil.isEmpty(results)) {
+            return modelVOList;
+        }
+
+        for (JSONObject result : results) {
+            ModelVO modelVO = result.toJavaObject(modelVOClass);
+            modelVOList.add(modelVO);
+        }
+
+        // 返回转换后的模型表单对象
+        return modelVOList;
+    }
+
+    /**
+     * 根据模型代码获取对应的查询视图类
+     *
+     * @param modelCode 模型代码，用于识别特定的查询视图类
+     * @return 返回查询视图类的Class对象，如果找不到对应的类，则返回null
+     */
+    public static Class<ModelVO> getQueryVoClass(String modelCode) {
+        // 尝试从缓存中获取查询类
+        Class queryVoClass = VO_CLASS_CACHE.get(modelCode);
+        if (queryVoClass != null) {
+            return queryVoClass;
+        }
+        try {
+            // 通过反射获取查询类的Class对象
+            queryVoClass = Class.forName(INSTANCE.mdaStore.getBasePackage() + ".auto.pojo.vo.mda." + modelCode);
+            // 将查询类的Class对象添加到缓存中
+            VO_CLASS_CACHE.put(modelCode, queryVoClass);
+            return queryVoClass;
+        } catch (ClassNotFoundException e) {
+            // 记录未找到查询类的错误日志
+            log.error("未找到对应的VO类：{}, {}", modelCode, e.getMessage());
+            return null;
+        }
+    }
+
+    public static ModelVO getSaveOrUpdateVoClass(String modelCode, VO vo) {
+
+        JSONObject jsonObject = JSONObject.from(vo);
+
+        modelCode = modelCode + "SaveOrUpdateModelVO";
+        Class<ModelVO> saveOrUpdateVoClass = VO_CLASS_CACHE.get(modelCode);
+
+        if (saveOrUpdateVoClass != null) {
+            return jsonObject.toJavaObject(saveOrUpdateVoClass);
+        }
+
+        try {
+            saveOrUpdateVoClass = (Class<ModelVO>) Class.forName(INSTANCE.mdaStore.getBasePackage() + ".auto.pojo.vo.mda." + modelCode);
+            VO_CLASS_CACHE.put(modelCode, saveOrUpdateVoClass);
+        } catch (ClassNotFoundException e) {
+            // 记录未找到查询类的错误日志
+            log.error("未找到对应的VO类：{}, {}", modelCode, e.getMessage());
+            return null;
+        }
+
+        return jsonObject.toJavaObject(saveOrUpdateVoClass);
+    }
+}

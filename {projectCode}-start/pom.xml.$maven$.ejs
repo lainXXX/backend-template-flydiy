@@ -14,6 +14,18 @@
 
     <dependencies>
         <!-- 以下为本项目模块依赖 start -->
+        <%_ if (MD.projectInfo.isDubbo) { -%>
+        <dependency>
+            <groupId><%- MD.projectInfo.groupName %></groupId>
+            <artifactId><%- MD.projectInfo.moduleName %>-ext</artifactId>
+            <exclusions>
+                <exclusion>
+                    <groupId><%- MD.projectInfo.groupName %></groupId>
+                    <artifactId><%- MD.projectInfo.moduleName %>-auto-controller</artifactId>
+                </exclusion>
+            </exclusions>
+        </dependency>
+        <%_ } else { -%>
         <dependency>
             <groupId><%- MD.projectInfo.groupName %></groupId>
             <artifactId><%- MD.projectInfo.moduleName %>-auto</artifactId>
@@ -22,6 +34,7 @@
             <groupId><%- MD.projectInfo.groupName %></groupId>
             <artifactId><%- MD.projectInfo.moduleName %>-ext</artifactId>
         </dependency>
+        <%_ } -%>
         <!-- 以上为本项目模块依赖 end -->
         <!-- 以下为数据库驱动 start -->
         <%_ if (MD.projectInfo.databaseType == 'MYSQL' || MD.projectInfo.databaseType == 'TI') { -%>
@@ -79,6 +92,12 @@
         <dependency>
             <groupId>org.apache.skywalking</groupId>
             <artifactId>apm-toolkit-logback-1.x</artifactId>
+        </dependency>
+        <%_ } -%>
+        <%_ if (MD.projectInfo.isDubbo) { -%>
+        <dependency>
+            <groupId>cn.flydiy.cloud</groupId>
+            <artifactId>flycloud-dubbo</artifactId>
         </dependency>
         <%_ } -%>
     </dependencies>

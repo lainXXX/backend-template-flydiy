@@ -150,6 +150,21 @@ export class AiFtpl extends MainHandler {
                     util: util,
                 }));
 
+            if (projectInfo.isDubbo) {
+                await fs.writeFile(`${autoSourceApiBasePath}/service/system/AiGCRemoteService.java`, await ejs.render(
+                    await fs.getFtplEjs(`/${autoEjsApiBasePath}/service/system/AiGCRemoteService.ftpl.ejs`),
+                    {
+                        tableRelations: tableRelations,
+                        projectInfo: projectInfo,
+                        className: className,
+                        idType: idType,
+                        baseDependence: baseDependence,
+                        basePackage: basePackage,
+                        aiAppServiceImports: aiAppServiceImports,
+                        util: util,
+                    }));
+            }
+
             basePackage = projectInfo.basePackage + ".auto.service.system.impl";
             // AiGCServiceImpl类所需的导包类所需的导包
             let aiAppServiceImplImports: string[] = [];

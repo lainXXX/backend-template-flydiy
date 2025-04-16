@@ -1,0 +1,98 @@
+<%# 定义页面模版变量 -%>
+<%_
+const classNameLower = util.uncapFirst(className)
+const masterClassName = util.capFirst(table.code)
+
+const listVOClassName = className + 'ListVO';
+const pageListVOClassName = className + 'PageListVO';
+-%>
+package <%- basePackage %>;
+
+import cn.flydiy.cloud.base.request.PageQuery;
+import cn.flydiy.cloud.base.response.data.PageData;
+import javax.servlet.http.HttpServletResponse;
+<%_ if (tableRelationServiceRuleImports != null && tableRelationServiceRuleImports.length > 0) { -%>
+    <%_ tableRelationServiceRuleImports.forEach(tableRelationServiceRuleImport => { -%>
+<%- tableRelationServiceRuleImport %>
+    <%_}) -%>
+<%_} -%>
+
+import java.util.List;
+
+/**
+ * ServiceRule层接口定义
+ *
+ * @author 飞速低代码平台
+ */
+public interface <%- className %>RemoteServiceRule {
+
+    /**
+     * 根据条件查询数量
+     *
+     * @param query 查询对象
+     * @return 数量
+     */
+    Long listCount(<%- className %>QueryRule query);
+
+    /**
+     * 不分页列表查询
+     *
+     * @param query 查询对象
+     * @return 数据实体集合
+     */
+    List<<%- listVOClassName %>> list(<%- className %>QueryRule query);
+
+    /**
+     * 单条记录查询
+     *
+     * @param query 查询对象
+     * @return 数据实体
+     */
+    <%- className %>ListOneVO listOne(<%- className %>QueryRule query);
+
+    /**
+     * 根据条件删除
+     *
+     * @param query 删除对象
+     * @return 删除的条数
+     */
+    Long deleteByParam(<%- className %>QueryRule query);
+
+    /**
+     * 根据条件删除
+     *
+     * @param query     删除对象
+     * @param maxOutput 最大删除数量
+     * @return 删除的条数
+     */
+    Long deleteByParam(<%- className %>QueryRule query, Long maxOutput);
+
+    /**
+     * 分页列表查询
+     *
+     * @param query     查询对象
+     * @param pageQuery 分页信息对象
+     * @return 数据实体集合
+     */
+    PageData<<%- pageListVOClassName %>> pageList(<%- className %>QueryRule query, PageQuery pageQuery);
+
+    /**
+     * 分页列表查询
+     *
+     * @param query     查询对象
+     * @param pageQuery 分页信息对象
+     * @param maxOutput 单页最大数量
+     * @return 数据实体集合
+     */
+    PageData<<%- pageListVOClassName %>> pageList(<%- className %>QueryRule query, PageQuery pageQuery, Long maxOutput);
+<%_ if (false) { -%>
+    /**
+     * 导出
+     *
+     * @param query 查询对象
+     * @return 数据实体集合
+     */
+    void export(<%- className %>QueryRule query, HttpServletResponse response);
+<%_ } -%>
+
+}

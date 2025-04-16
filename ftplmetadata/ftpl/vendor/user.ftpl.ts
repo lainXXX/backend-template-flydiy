@@ -75,6 +75,22 @@ export class UserFtpl extends MainHandler {
                     util: util,
                 }));
 
+            if (projectInfo.isDubbo) {
+                // 生成运行态用户操作相关Api服务
+                await fs.writeFile(`${autoSourceApiBasePath}/service/system/RemoteUserApiRemoteService.java`, await ejs.render(
+                    await fs.getFtplEjs(`/${autoEjsApiBasePath}/service/system/RunTimeUserApiRemoteService.ftpl.ejs`),
+                    {
+                        tableRelations: tableRelations,
+                        projectInfo: projectInfo,
+                        className: className,
+                        idType: idType,
+                        baseDependence: baseDependence,
+                        basePackage: basePackage,
+                        remoteUserApiServiceImports: remoteUserApiServiceImports,
+                        util: util,
+                    }));
+            }
+
             // RemoteUserApiServiceImpl
             basePackage = projectInfo.basePackage + ".auto.service.system.impl";
 
