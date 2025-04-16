@@ -32,6 +32,8 @@ export class TableServiceIteratorItemFtpl extends MainIteratorItemHandler<Model_
         const autoSourceApiBasePath = options.autoSourceApiBasePath;
         const autoEjsApiBasePath = options.autoEjsApiBasePath;
         const autoSourceServiceBasePath = options.autoSourceServiceBasePath;
+        const autoSourceControllerBasePath = options.autoSourceControllerBasePath;
+        const autoEjsControllerBasePath = options.autoEjsControllerBasePath;
         const associationModels = ext.associationModels;
 
         // 函数声明
@@ -284,10 +286,6 @@ export class TableServiceIteratorItemFtpl extends MainIteratorItemHandler<Model_
         entityServiceImplImprots.push(`import ${projectInfo.basePackage}.auto.pojo.form.basics.${className}Form;`);
         entityServiceImplImprots.push(`import ${projectInfo.basePackage}.auto.pojo.query.basics.${className}Query;`);
         entityServiceImplImprots.push(`import ${projectInfo.basePackage}.auto.pojo.vo.basics.${className}VO;`);
-        entityServiceImplImprots.push(`import ${projectInfo.basePackage}.auto.service.basics.${className}Service;`);
-        if (projectInfo.isDubbo) {
-            entityServiceImplImprots.push(`import ${projectInfo.basePackage}.auto.service.basics.${className}RemoteService;`);
-        }
         entityServiceImplImprots.push(`import ${projectInfo.basePackage}.auto.util.${className}SearchUtil;`);
         entityServiceImplImprots.push(`import ${projectInfo.basePackage}.auto.util.MasterRefUtil;`);
 
@@ -561,6 +559,37 @@ export class TableServiceIteratorItemFtpl extends MainIteratorItemHandler<Model_
         }
 
         if (projectInfo.isDubbo) {
+            basePackage = projectInfo.basePackage + ".auto.web.basics.impl";
+            entityServiceImplImprots.push(`import ${projectInfo.basePackage}.auto.service.basics.${className}RemoteService;`);
+            await fs.writeFile(`${autoSourceControllerBasePath}/web/basics/impl/${className}ServiceImpl.java`, await ejs.render(
+                await fs.getFtplEjs(`/${autoEjsControllerBasePath}/web/basics/impl/Table_EntityServiceImpl.ftpl.ejs`),
+                {
+                    enableTreeList: enableTreeList,
+                    hasWorkFlow: true,
+                    basePackage: basePackage,
+                    entityServiceImplImprots: entityServiceImplImprots,
+                    projectInfo: projectInfo,
+                    className: className,
+                    poClassName: poClassName,
+                    multiMeta: multiMeta,
+                    enableStaffMulti: enableStaffMulti,
+                    enableDeptMulti: enableDeptMulti,
+                    hasOptionsMulti: hasOptionsMulti,
+                    attachMeta: attachMeta,
+                    addressMeta: addressMeta,
+                    hasAttachmentField: hasAttachmentField,
+                    hasAddressField: hasAddressField,
+                    table: table,
+                    idType: idType,
+                    baseDependence: baseDependence,
+                    pluginImports: pluginImports,
+                    serviceImports: serviceImports,
+                    util: util,
+                    fn: fn2
+                }));
+
+            basePackage = projectInfo.basePackage + ".auto.service.basics.impl";
+            entityServiceImplImprots.push(`import ${projectInfo.basePackage}.auto.service.basics.${className}Service;`);
             await fs.writeFile(`${autoSourceServiceBasePath}/service/basics/impl/${className}ServiceImpl.java`, await ejs.render(
                 await fs.getFtplEjs(`/${autoEjsBasePath}/service/basics/impl/Table_EntityServiceImpl.ftpl.ejs`),
                 {
@@ -587,7 +616,9 @@ export class TableServiceIteratorItemFtpl extends MainIteratorItemHandler<Model_
                     util: util,
                     fn: fn2
                 }));
+
         } else {
+            entityServiceImplImprots.push(`import ${projectInfo.basePackage}.auto.service.basics.${className}Service;`);
             await fs.writeFile(`${autoSourceBasePath}/service/basics/impl/${className}ServiceImpl.java`, await ejs.render(
                 await fs.getFtplEjs(`/${autoEjsBasePath}/service/basics/impl/Table_EntityServiceImpl.ftpl.ejs`),
                 {
@@ -616,6 +647,7 @@ export class TableServiceIteratorItemFtpl extends MainIteratorItemHandler<Model_
                 }));
         }
 
+        basePackage = projectInfo.basePackage + ".auto.service.basics.impl";
         let serviceRuleImplImprots: string[] = [];
         serviceRuleImplImprots.push(`import ${projectInfo.basePackage}.auto.dao.${className}Mapper;`);
         serviceRuleImplImprots.push(`import ${projectInfo.basePackage}.auto.pojo.po.${poClassName}PO;`);

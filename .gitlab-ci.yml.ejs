@@ -46,7 +46,7 @@ mvn_build_and_publish:
     - cp <%- MD.projectInfo.moduleName %>-start/target/*.jar target/provider/
 
     # 复制consumer的jar包
-    - cp <%- MD.projectInfo.moduleName %>-auto-controller-start/target/*.jar target/consumer/
+    - cp <%- MD.projectInfo.moduleName %>-controller-start/target/*.jar target/consumer/
 
     - echo "📦 查询jar包文件"
     - ls -l target/provider
@@ -92,7 +92,7 @@ sonar-analyze:
     - ls -al $MAVEN_USER_HOME | wc -l
     - pwd
     - ls -al
-    - sonar-scanner -Dsonar.projectKey=$CI_PROJECT_NAME -Dsonar.modules=<%- MD.projectInfo.moduleName %>-auto-api,<%- MD.projectInfo.moduleName %>-auto,<%- MD.projectInfo.moduleName %>-auto-controller,<%- MD.projectInfo.moduleName %>-common,<%- MD.projectInfo.moduleName %>-auto-controller-start,<%- MD.projectInfo.moduleName %>-ext-api,<%- MD.projectInfo.moduleName %>-ext,<%- MD.projectInfo.moduleName %>-start -Dsonar.java.binaries=. -Dsonar.java.source=11 -Dsonar.analysis.CI_COMMIT_REF_NAME=$CI_COMMIT_REF_NAME -Dsonar.analysis.GITLAB_USER_EMAIL=$GITLAB_USER_EMAIL -Dsonar.analysis.GITLAB_USER_NAME=$GITLAB_USER_NAME -Dsonar.analysis.CI_PROJECT_PATH=$CI_PROJECT_PATH
+    - sonar-scanner -Dsonar.projectKey=$CI_PROJECT_NAME -Dsonar.modules=<%- MD.projectInfo.moduleName %>-auto-api,<%- MD.projectInfo.moduleName %>-auto,<%- MD.projectInfo.moduleName %>-auto-controller,<%- MD.projectInfo.moduleName %>-common,<%- MD.projectInfo.moduleName %>-controller-start,<%- MD.projectInfo.moduleName %>-ext-api,<%- MD.projectInfo.moduleName %>-ext,<%- MD.projectInfo.moduleName %>-start -Dsonar.java.binaries=. -Dsonar.java.source=11 -Dsonar.analysis.CI_COMMIT_REF_NAME=$CI_COMMIT_REF_NAME -Dsonar.analysis.GITLAB_USER_EMAIL=$GITLAB_USER_EMAIL -Dsonar.analysis.GITLAB_USER_NAME=$GITLAB_USER_NAME -Dsonar.analysis.CI_PROJECT_PATH=$CI_PROJECT_PATH
   allow_failure: true
   cache:
     key: "$CI_JOB_NAME"

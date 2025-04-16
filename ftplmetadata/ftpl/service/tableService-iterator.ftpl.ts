@@ -61,6 +61,10 @@ export class TableServiceIteratorFtpl extends MainIteratorHandler<Model_8_0, Tab
         const autoEjsApiBasePath = '{projectCode}-auto-api/src/main/java/{basePackage}/auto';
         // 代码源文件的基础路径service包
         const autoSourceServiceBasePath = `${this.in.projectCode}-auto-service/src/main/java/${this.in.basePackage}/auto`
+        // 代码源文件的基础路径controller包
+        const autoSourceControllerBasePath = `${this.in.projectCode}-auto-controller/src/main/java/${this.in.basePackage}/auto`
+        // Ejs模版文件基础路径controller包
+        const autoEjsControllerBasePath = '{projectCode}-auto-controller/src/main/java/{basePackage}/auto';
 
         const options: TableServiceOption = {
             tableClassNamePrefix: tableClassNamePrefix,
@@ -73,6 +77,8 @@ export class TableServiceIteratorFtpl extends MainIteratorHandler<Model_8_0, Tab
             autoSourceApiBasePath: autoSourceApiBasePath,
             autoEjsApiBasePath: autoEjsApiBasePath,
             autoSourceServiceBasePath: autoSourceServiceBasePath,
+            autoSourceControllerBasePath: autoSourceControllerBasePath,
+            autoEjsControllerBasePath: autoEjsControllerBasePath,
         }
 
         const itemList = tables.map((table) => {
@@ -138,4 +144,6 @@ export class TableServiceOption {
     autoSourceApiBasePath: string;
     autoEjsApiBasePath: string;
     autoSourceServiceBasePath: string;
+    autoSourceControllerBasePath: string;
+    autoEjsControllerBasePath: string;
 }
