@@ -31,12 +31,10 @@ import java.util.*;
  * @author 飞速低代码平台
  */
 @Api(tags = "<%- controllerDisplayName %>")
-<%_ if (!projectInfo.isDubbo) { -%>
 @FeignClient(
 name = "<%- projectInfo.moduleName %>",
 url = "#{NTSFeignUrlSupport.convert('" + "<%- projectInfo.moduleName %>" + "')}"
 )
-<%_ } -%>
 public interface <%- className %>InnerApi {
 <%# 遍历接口定义，生成对应的控制器方法 %>
 <%_
@@ -53,12 +51,8 @@ api.apiDefinitions.forEach(apiDefinition => {
     if (apiType === 'EXPORT'|| apiType === 'IMPORT' || apiType === 'DOWNLOAD_TEMPLATE') {
         return true
     }
-    if (projectInfo.isDubbo && (apiType === 'NEW_EXPORT'|| apiType === 'NEW_IMPORT')) {
-        return true
-    }
 -%>
     @ApiOperation("【feign】<%- methodDisplayName %>")
-<%_ if (!projectInfo.isDubbo) { -%>
     <%_ if (httpType === 'POST') { -%>
     @PostMapping(Constant.INNER_PATH_PREFIX + "<%- url %>")
     <%_ } else if (httpType === 'GET') { -%>
@@ -68,7 +62,6 @@ api.apiDefinitions.forEach(apiDefinition => {
     <%_ } else if (httpType === 'PUT') { -%>
     @PutMapping(Constant.INNER_PATH_PREFIX + "<%- url %>")
     <%_ } -%>
-<%_ } -%>
 <%_
     // 生成方法签名
     const methodName = util.uncapFirst(base.methodName);

@@ -321,33 +321,60 @@ export class WebFtpl extends MainHandler {
                             auditorArray: auditorArray
                         }));
                 }
-                // basePackage = projectInfo.basePackage + ".auto.web.basics.inner";
-                //
-                // await fs.writeFile(`${autoSourceBasePath}/web/basics/inner/${className}InnerController.java`, await ejs.renderFtplEjs(
-                //     `/${autoEjsBasePath}/web/basics/inner/Table_EntityInnerController.ftpl.ejs`,
-                //     {
-                //         enableTreeList: enableTreeList,
-                //         projectInfo: projectInfo,
-                //         className: className,
-                //         originalClassName: originalClassName,
-                //         table: tableInfo,
-                //         idType: idType,
-                //         baseDependence: baseDependence,
-                //         basicControllerImports: basicControllerImports,
-                //         basePackage: basePackage,
-                //         skipControllers: skipControllers,
-                //         util: util,
-                //         tableClassNamePrefix: util.capFirst(tableClassNamePrefix),
-                //         enumFields: enumFields,
-                //         auditorFields: auditorFields,
-                //         dictFields: dictFields,
-                //         staffFields: staffFields,
-                //         deptFields: deptFields,
-                //         dataScopes: dataScopes,
-                //         userArray: userArray,
-                //         orgArray: orgArray,
-                //         auditorArray: auditorArray
-                //     }));
+                basePackage = projectInfo.basePackage + ".auto.web.basics.inner";
+                if (!projectInfo.isDubbo) {
+                    await fs.writeFile(`${autoSourceBasePath}/web/basics/inner/${className}InnerController.java`, await ejs.renderFtplEjs(
+                        `/${autoEjsBasePath}/web/basics/inner/Table_EntityInnerController.ftpl.ejs`,
+                        {
+                            enableTreeList: enableTreeList,
+                            projectInfo: projectInfo,
+                            className: className,
+                            originalClassName: originalClassName,
+                            table: tableInfo,
+                            idType: idType,
+                            baseDependence: baseDependence,
+                            basicControllerImports: basicControllerImports,
+                            basePackage: basePackage,
+                            skipControllers: skipControllers,
+                            util: util,
+                            tableClassNamePrefix: util.capFirst(tableClassNamePrefix),
+                            enumFields: enumFields,
+                            auditorFields: auditorFields,
+                            dictFields: dictFields,
+                            staffFields: staffFields,
+                            deptFields: deptFields,
+                            dataScopes: dataScopes,
+                            userArray: userArray,
+                            orgArray: orgArray,
+                            auditorArray: auditorArray
+                        }));
+                } else {
+                    await fs.writeFile(`${autoSourceControllerBasePath}/web/basics/inner/${className}InnerController.java`, await ejs.renderFtplEjs(
+                        `/${autoEjsBasePath}/web/basics/inner/Table_EntityInnerController.ftpl.ejs`,
+                        {
+                            enableTreeList: enableTreeList,
+                            projectInfo: projectInfo,
+                            className: className,
+                            originalClassName: originalClassName,
+                            table: tableInfo,
+                            idType: idType,
+                            baseDependence: baseDependence,
+                            basicControllerImports: basicControllerImports,
+                            basePackage: basePackage,
+                            skipControllers: skipControllers,
+                            util: util,
+                            tableClassNamePrefix: util.capFirst(tableClassNamePrefix),
+                            enumFields: enumFields,
+                            auditorFields: auditorFields,
+                            dictFields: dictFields,
+                            staffFields: staffFields,
+                            deptFields: deptFields,
+                            dataScopes: dataScopes,
+                            userArray: userArray,
+                            orgArray: orgArray,
+                            auditorArray: auditorArray
+                        }));
+                }
             }
 
         }
@@ -505,10 +532,8 @@ export class WebFtpl extends MainHandler {
                                 auditorFields: auditorFields
                             }));
                     } else {
-                        basePackage = projectInfo.basePackage + ".auto.service.logic.inner";
-                        logicControllerImports.push(`import ${projectInfo.basePackage}.auto.api.inner.${util.capFirst(logicClassNamePrefix) + className}InnerApi;`);
-                        await fs.writeFile(`${autoSourceServiceBasePath}/service/logic/inner/${util.capFirst(logicClassNamePrefix) + className}LogicInnerImpl.java`, await ejs.renderFtplEjs(
-                            `/${autoEjsBasePath}/service/logic/inner/Logic_EntityInnerImpl.ftpl.ejs`,
+                        await fs.writeFile(`${autoSourceControllerBasePath}/web/logic/inner/${util.capFirst(logicClassNamePrefix) + className}LogicInnerController.java`, await ejs.renderFtplEjs(
+                            `/${autoEjsBasePath}/web/logic/inner/Logic_EntityInnerController.ftpl.ejs`,
                             {
                                 api: api,
                                 projectInfo: projectInfo,
@@ -542,10 +567,8 @@ export class WebFtpl extends MainHandler {
                                 auditorFields: auditorFields
                             }));
                     } else {
-                        basePackage = projectInfo.basePackage + ".auto.service.logic.open";
-                        logicControllerImports.push(`import ${projectInfo.basePackage}.auto.api.open.${util.capFirst(logicClassNamePrefix) + className}OpenApi;`);
-                        await fs.writeFile(`${autoSourceServiceBasePath}/service/logic/open/${util.capFirst(logicClassNamePrefix) + className}LogicOpenImpl.java`, await ejs.renderFtplEjs(
-                            `/${autoEjsBasePath}/service/logic/open/Logic_EntityOpenImpl.ftpl.ejs`,
+                        await fs.writeFile(`${autoSourceControllerBasePath}/web/logic/open/${util.capFirst(logicClassNamePrefix) + className}LogicOpenController.java`, await ejs.renderFtplEjs(
+                            `/${autoEjsBasePath}/web/logic/open/Logic_EntityOpenController.ftpl.ejs`,
                             {
                                 api: api,
                                 projectInfo: projectInfo,
