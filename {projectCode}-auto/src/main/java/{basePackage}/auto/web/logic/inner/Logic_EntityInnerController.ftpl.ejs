@@ -3,6 +3,7 @@
 const className = apiClassName;
 const logicControllerType = logicClassNamePrefix + className + 'LogicInnerController';
 const logicServiceType = logicClassNamePrefix + className + 'LogicService';
+const logicRemoteServiceType = logicClassNamePrefix + className + 'LogicRemoteService';
 const logicServiceTypeVarName = util.uncapFirst(logicServiceType);
 const controllerDisplayName = api.displayName;
 const DATA_DOMAIN_OBJECT = 'Object';
@@ -23,6 +24,9 @@ import cn.flydiy.cloud.base.request.PageQuery;
 import cn.flydiy.cloud.base.response.data.PageData;
 import cn.flydiy.cloud.base.response.ResponseInfo;
 import cn.flydiy.cloud.plugin.poi.ExcelTemplate;
+<%_ if (projectInfo.isDubbo) { -%>
+import org.apache.dubbo.config.annotation.DubboReference;
+<%_ } -%>
 import org.apache.poi.openxml4j.util.ZipSecureFile;
 import cn.flydiy.cloud.plugin.validator.support.ParameterSupport;
 import cn.flydiy.cloud.plugin.validator.rule.RequiredRuleSupport;
@@ -74,8 +78,13 @@ public class <%- logicControllerType %> {
     @Resource
     private ExcelTemplate excelTemplate;
 
+    <%_ if (projectInfo.isDubbo) { -%>
+    @DubboReference
+    private <%- logicRemoteServiceType %> <%- logicServiceTypeVarName %>;
+    <%_ } else { -%>
     @Resource
     private <%- logicServiceType %> <%- logicServiceTypeVarName %>;
+    <%_ } -%>
 <%# 遍历接口定义，生成对应的控制器方法 %>
 <%_
 let flag = false
