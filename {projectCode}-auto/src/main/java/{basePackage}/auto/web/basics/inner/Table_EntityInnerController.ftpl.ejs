@@ -743,6 +743,44 @@ public class <%- className %>InnerController {
         // 调用Service
         List<<%- className %>ImportExcelForm> failureDataList = <%- classNameLower %>Service.importExcel(importMode, excelFormList, importResultVO);
 
+        <%_ if (projectInfo.isDubbo) { -%>
+        // 设置失败数量
+        int failure = failureDataList != null ? failureDataList.size() : 0;
+        importResultVO.setFailureSize(failure);
+
+        // 根据importMode设置成功数量
+        if (ImportModeEnum.CREATE.getValue().equals(importMode)) {
+            importResultVO.setCreateSuccessSize(excelFormList.size() - failure);
+            importResultVO.setUpdateSuccessSize(0);
+        } else if (ImportModeEnum.UPDATE.getValue().equals(importMode)) {
+            importResultVO.setCreateSuccessSize(0);
+            importResultVO.setUpdateSuccessSize(excelFormList.size() - failure);
+        } else if (ImportModeEnum.CREATE_OR_UPDATE.getValue().equals(importMode)) {
+            // 统计新增和更新的数量
+            int createCount = 0;
+            int updateCount = 0;
+            for (<%- className %>ImportExcelForm form : excelFormList) {
+                if (form.getId() == null) {
+                    createCount++;
+                } else {
+                    updateCount++;
+                }
+            }
+            // 根据失败数据调整成功数量
+            if (failureDataList != null) {
+                for (<%- className %>ImportExcelForm failureForm : failureDataList) {
+                    if (failureForm.getId() == null) {
+                        createCount--;
+                    } else {
+                        updateCount--;
+                    }
+                }
+            }
+            importResultVO.setCreateSuccessSize(createCount);
+            importResultVO.setUpdateSuccessSize(updateCount);
+        }
+        <%_ } -%>
+
         if (CollUtil.isNotEmpty(failureDataList)) {
 
             ExportParams exportParams = new ExportParams(null, null, ExcelType.XSSF);
