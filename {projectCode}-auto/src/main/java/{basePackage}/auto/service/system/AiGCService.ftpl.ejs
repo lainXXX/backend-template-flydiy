@@ -13,8 +13,12 @@ import java.util.List;
  *
  * @author 飞速低代码平台
  */
+<%_ if (projectInfo.isDubbo) { -%>
+public interface AiGCService extends AiGCRemoteService {
+<%_ } else {-%>
 public interface AiGCService {
-
+<%_ } -%>
+<%_ if (!projectInfo.isDubbo) { -%>
     /**
      * 智能编排对话接口
      *
@@ -38,6 +42,5 @@ public interface AiGCService {
      * @return
      */
     AiAppDetailVO findByIdAiAppDetail(String id);
-
-
+<%_ } -%>
 }

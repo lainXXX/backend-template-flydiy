@@ -24,6 +24,9 @@ import cn.flydiy.cloud.base.exception.plugin.enums.ValidatorExceptionEnum;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import cn.flydiy.cloud.plugin.poi.entity.ColHeader;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+<%_ if (projectInfo.isDubbo) { -%>
+import org.apache.dubbo.config.annotation.DubboService;
+<%_ } -%>
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import cn.hutool.core.util.NumberUtil;
@@ -48,6 +51,9 @@ import java.util.stream.Collectors;
  * @author 飞速低代码平台
  */
 @Service
+<%_ if (projectInfo.isDubbo) { -%>
+@DubboService(interfaceClass = <%- className %>RemoteServiceRule.class)
+<%_ } -%>
 public class <%- className %>ServiceRuleImpl extends CrudServiceImpl<<%- pojoPOClassName %>, <%- idType %>, <%- className %>Mapper> implements <%- className %>ServiceRule {
 
     @Resource

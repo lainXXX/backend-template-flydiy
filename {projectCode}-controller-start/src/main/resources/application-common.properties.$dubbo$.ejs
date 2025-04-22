@@ -1,0 +1,143 @@
+# 服务根路径
+server.servlet.context-path=/
+# 默认端口
+server.port=8080
+
+# 标记应用类型为自动生成的应用
+spring.cloud.nacos.discovery.metadata.type=autoapp
+
+# 开启接口权限检查
+lowcode.permission.enabled=true
+
+# 启用中心化配置
+center.enabled=false
+
+# undertow配置
+# 设置IO线程数, 它主要执行非阻塞的任务,它们会负责多个连接, 默认设置每个CPU核心一个线程, 不要设置过大，如果过大，启动项目会报错：打开文件数过多
+server.undertow.threads.io=4
+# 阻塞任务线程池, 当执行类似servlet请求阻塞操作, undertow会从这个线程池中取得线程,它的值设置取决于系统的负载,它的值设置取决于系统线程执行任务的阻塞系数，默认值是IO线程数*8
+server.undertow.threads.worker=20
+# 以下的配置会影响buffer,这些buffer会用于服务器连接的IO操作,有点类似netty的池化内存管理, 每块buffer的空间大小,越小的空间被利用越充分，不要设置太大，以免影响其他应用，合适即可
+server.undertow.buffer-size=1024
+# 每个区分配的buffer数量 , 所以pool的大小是buffer-size * buffers-per-region
+# server.undertow.buffers-per-region=1024
+# 是否分配的直接内存(NIO直接分配的堆外内存)
+server.undertow.direct-buffers=true
+
+# jackson配置
+spring.jackson.serialization.write_dates_as_timestamps=true
+
+# 请求限制
+spring.servlet.multipart.max-file-size=100MB
+spring.servlet.multipart.max-request-size=100MB
+
+# 相同bean名进行覆盖
+spring.main.allow-bean-definition-overriding=true
+
+# 线程池配置
+spring.task.execution.thread-name-prefix=FlyAsyncTask-
+spring.task.scheduling.thread-name-prefix=FlyScheduling-
+
+# mybatis配置
+mybatis-plus.configuration.map-underscore-to-camel-case=true
+mybatis-plus.configuration.cache-enabled=false
+mybatis-plus.global-config.db-config.id-type=auto
+mybatis-plus.global-config.db-config.field-strategy=NOT_EMPTY
+mybatis-plus.global-config.db-config.select-strategy=NOT_EMPTY
+mybatis-plus.global-config.enable-sql-runner=true
+<%_ if (MD.projectInfo.databaseType == 'ORACLE') { -%>
+mybatis-plus.global-config.db-config.oracle-seq-enabled=true
+<%_ } -%>
+mybatis-plus.global-config.banner=false
+mybatis-plus.mapper-locations=classpath*:mapper/**/*.xml
+mybatis-plus.type-aliases-package=com.flydiy.**.po
+mybatis-plus-ext.ddl-auto=UPDATE
+<%_ if (MD.projectInfo.databaseType == 'ORACLE') { -%>
+mybatis-plus-ext.dialect=org.hibernate.dialect.Oracle12cDialect
+<%_ } else if (MD.projectInfo.databaseType == 'MYSQL' || MD.projectInfo.databaseType == 'TI') { -%>
+mybatis-plus-ext.dialect=org.hibernate.dialect.MySQL57Dialect
+<%_ } else if (MD.projectInfo.databaseType == 'SQLSERVER') { -%>
+mybatis-plus-ext.dialect=org.hibernate.dialect.SQLServer2016Dialect
+<%_ } else if (MD.projectInfo.databaseType == 'POSTGRESQL') { -%>
+mybatis-plus-ext.dialect=org.hibernate.dialect.PostgreSQL95Dialect
+<%_ } else if (MD.projectInfo.databaseType == 'DM') { -%>
+mybatis-plus-ext.dialect=org.hibernate.dialect.DmDialect
+<%_ }-%>
+
+# API文档配置
+lowcode.api-docs.title=Api-Documentation
+lowcode.api-docs.description=Api-Documentation
+lowcode.api-docs.version=v1
+lowcode.api-docs.terms-of-service-url=*
+lowcode.api-docs.contact-name=*
+lowcode.api-docs.contact-url=*
+lowcode.api-docs.contact-email=*
+lowcode.api-docs.license=
+lowcode.api-docs.license-url=
+lowcode.api-docs.default-include-pattern=/api/.*
+lowcode.api-docs.management-include-pattern=/management/.*
+lowcode.api-docs.host=
+lowcode.api-docs.protocols=
+lowcode.api-docs.servers=
+lowcode.api-docs.use-default-response-messages=true
+
+# liquibase
+spring.liquibase.change-log=classpath:liquibase/db.changelog-master.xml
+
+# 日志配置
+# logging.file.path=<%- MD.templateConfig.logFilePath %>
+# 日志的文件大小，默认为10M，达到限制后会自动归档，切换一个新文件
+logging.file.max-size=1MB
+# 归档文件的最大保留天数，默认为7天
+logging.file.max-history=3
+# 归档文件的总大小，超过该阀值时自动删除多余的备份文件，默认为10GB
+logging.file.total-size-cap: 1MB
+# 日志打印级别
+logging.level.root=INFO
+logging.level.cn.flydiy.cloud=INFO
+logging.level.<%- MD.projectInfo.basePackage %>=INFO
+
+# 多数据源配置
+spring.datasource.dynamic.seata-mode=at
+# SEATA配置
+seata.application-id=${spring.application.name}
+seata.tx-service-group=default-tx-group
+seata.use-jdk-proxy=false
+seata.enable-auto-data-source-proxy=false
+seata.service.vgroupMapping.default-tx-group=default
+seata.log.exception-rate=100
+# 校验或占用全局锁次数 30次
+seata.client.rm.lock.retry-interval=30
+# 校验或占用全局锁间隔 10s
+seata.client.rm.lock.retry-times=10
+# 异步提交缓存队列长度（默认10000）
+seata.client.rm.async-commit-buffer-limit=10000
+# 一阶段全局提交结果上报TC重试次数（默认1次，建议大于1）
+seata.client.tm.commit-retry-count=3
+# 一阶段全局回滚结果上报TC重试次数（默认1次，建议大于1）
+seata.client.tm.rollback-retry-count=3
+seata.client.undo.log-table=undo_log
+# SEAT注册中心配置
+seata.registry.type=nacos
+seata.registry.nacos.application=seata-tc-server
+seata.registry.nacos.server-addr=${middleware.nacos.host}
+seata.registry.nacos.namespace=standard
+seata.registry.nacos.group=SEATA_GROUP
+seata.registry.nacos.cluster=default
+# SEAT配置中心配置
+seata.config.type=nacos
+seata.config.nacos.serverAddr=${middleware.nacos.host}
+seata.config.nacos.namespace=standard
+seata.config.nacos.group=SEATA_GROUP
+
+# 是否记录日志
+enableOperationLog=false
+
+# sentinel配置
+spring.cloud.sentinel.enabled=false
+spring.cloud.sentinel.eager=true
+spring.cloud.sentinel.filter.enabled=true
+spring.cloud.sentinel.filter.url-patterns=/**
+spring.cloud.sentinel.transport.dashboard=
+spring.cloud.sentinel.transport.port=
+

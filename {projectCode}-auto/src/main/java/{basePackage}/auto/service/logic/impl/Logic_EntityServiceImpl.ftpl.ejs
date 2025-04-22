@@ -4,6 +4,7 @@ const className = apiClassName;
 const classNameLower = util.uncapFirst(className)
 const logicControllerType = className + 'LogicController';
 const logicServiceType = logicClassNamePrefix + className + 'LogicService';
+const logicRemoteServiceType = logicClassNamePrefix + className + 'LogicRemoteService';
 const logicServiceTypeVarName = util.uncapFirst(logicServiceType);
 const controllerDisplayName = api.displayName;
 const DATA_DOMAIN_OBJECT = 'Object';
@@ -27,6 +28,10 @@ import cn.flydiy.cloud.base.exception.plugin.enums.PoiExceptionEnum;
 import cn.flydiy.cloud.plugin.flowcenter.pojo.vo.ProcessOperationVO;
 import cn.afterturn.easypoi.excel.entity.enmus.ExcelType;
 import cn.hutool.core.collection.CollUtil;
+<%_ if (projectInfo.isDubbo) { -%>
+import org.apache.dubbo.config.annotation.DubboService;
+import org.springframework.context.annotation.Lazy;
+<%_ } -%>
 import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpMethod;
@@ -97,6 +102,9 @@ import cn.flydiy.cloud.common.utils.SecurityUtils;
  * @author 飞速低代码平台
  */
 @Service
+<%_ if (projectInfo.isDubbo) { -%>
+@DubboService(interfaceClass = <%- logicRemoteServiceType %>.class)
+<%_ } -%>
 public class <%- logicServiceType + 'Impl' %> implements <%- logicServiceType %> {
 
     @Resource
@@ -160,18 +168,41 @@ api.apiDefinitions.forEach(apiDefinition => {
 -%>
 
     <%_ if (!projectInfo.isMonolithic) { -%>
+        <%_ if (projectInfo.isDubbo) { -%>
+    @Lazy
+    @Resource
+    private AiService aiService;
+
+    @Lazy
+    @Resource
+    private AiGCService aiGCService;
+        <%_ } else {-%>
     @Resource
     private AiService aiService;
 
     @Resource
     private AiGCService aiGCService;
+        <%_ } -%>
 
     <%_ } -%>
     @Resource
     private RestTemplate restTemplate;
 
+    <%_ if (projectInfo.isDubbo) { -%>
+    @Lazy
     @Resource
     private RemoteUserApiService remoteUserApiService;
+
+    @Lazy
+    @Resource
+    private ConnectorService connectorService;
+    <%_ } else { -%>
+    @Resource
+    private RemoteUserApiService remoteUserApiService;
+
+    @Resource
+    private ConnectorService connectorService;
+    <%_ } -%>
 
     @Resource
     private ExcelTemplate excelTemplate;
@@ -179,13 +210,13 @@ api.apiDefinitions.forEach(apiDefinition => {
     @Autowired
     private RedisTemplate redisTemplate;
 
-    @Resource
-    private ConnectorService connectorService;
-
 <%_
 // 数据表的服务层
 entityServices.forEach(service => {
 -%>
+    <%_ if (projectInfo.isDubbo) { -%>
+    @Lazy
+    <%_ } -%>
     @Resource
     private <%- tableClassNamePrefix + service %> <%- util.uncapFirst(service) %>;
 
@@ -194,6 +225,9 @@ entityServices.forEach(service => {
 // 主从表的服务层
 dtoServices.forEach(service => {
 -%>
+    <%_ if (projectInfo.isDubbo) { -%>
+    @Lazy
+    <%_ } -%>
     @Resource
     private <%- tableRelationClassNamePrefix + service %> <%- util.uncapFirst(service) %>;
 
@@ -202,6 +236,9 @@ dtoServices.forEach(service => {
 // 逻辑的服务层
 logicServices.forEach(service => {
 -%>
+    <%_ if (projectInfo.isDubbo) { -%>
+    @Lazy
+    <%_ } -%>
     @Resource
     private <%- logicClassNamePrefix + service %> <%- util.uncapFirst(service) %>;
 
@@ -210,6 +247,9 @@ logicServices.forEach(service => {
 //Sql的服务层
 sqlServices.forEach(service => {
 -%>
+    <%_ if (projectInfo.isDubbo) { -%>
+    @Lazy
+    <%_ } -%>
     @Resource
     private <%- logicClassNamePrefix + service %> <%- util.uncapFirst(service) %>;
 

@@ -14,8 +14,12 @@ import java.util.List;
  *
  * @author 飞速低代码平台
  */
+<%_ if (projectInfo.isDubbo) { -%>
+public interface RemoteUserApiService extends RemoteUserApiRemoteService {
+<%_ } else {-%>
 public interface RemoteUserApiService {
-
+<%_ } -%>
+<%_ if (!projectInfo.isDubbo) { -%>
     /**
      * 创建用户
      *
@@ -110,5 +114,5 @@ public interface RemoteUserApiService {
      * @return 用户直属领导信息
      */
     EmpUserGetByIdVO getEmpUserDirectLeaderByUserId(String userId);
-
+<%_ } -%>
 }

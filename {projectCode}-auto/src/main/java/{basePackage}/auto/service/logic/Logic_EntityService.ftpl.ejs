@@ -2,6 +2,7 @@
 // 定义页面模版全局变量
 const className = apiClassName;
 const logicServiceType = logicClassNamePrefix + className + 'LogicService';
+const logicRemoteServiceType = logicClassNamePrefix + className + 'LogicRemoteService';
 const logicServiceTypeVarName = util.uncapFirst(logicServiceType);
 const controllerDisplayName = api.displayName;
 const defaultObjectClassName = 'Object';
@@ -35,7 +36,12 @@ import java.util.Map;
  *
  * @author 飞速低代码平台
  */
+<%_ if (projectInfo.isDubbo) { -%>
+public interface <%- logicServiceType %> extends <%- logicRemoteServiceType %> {
+<%_ } else {-%>
 public interface <%- logicServiceType %> {
+<%_ } -%>
+<%_ if (!projectInfo.isDubbo) { -%>
 <%# 遍历接口定义，生成对应的控制器方法 %>
 <%_
 let flag = false
@@ -228,5 +234,6 @@ if (api.workKey && api.workName && api.workTenantId && false) { -%>
      */
     boolean workflowChangeStateById(ProcessHandlerParamsVo params, String status);
 
+<%_ } -%>
 <%_ } -%>
 }

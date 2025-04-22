@@ -32,8 +32,8 @@ import java.util.*;
  */
 @Api(tags = "<%- controllerDisplayName %>")
 @FeignClient(
-    name = "<%- projectInfo.moduleName %>",
-    url = "#{NTSFeignUrlSupport.convert('" + "<%- projectInfo.moduleName %>" + "')}"
+name = "<%- projectInfo.moduleName %>",
+url = "#{NTSFeignUrlSupport.convert('" + "<%- projectInfo.moduleName %>" + "')}"
 )
 public interface <%- className %>InnerApi {
 <%# 遍历接口定义，生成对应的控制器方法 %>
@@ -53,15 +53,15 @@ api.apiDefinitions.forEach(apiDefinition => {
     }
 -%>
     @ApiOperation("【feign】<%- methodDisplayName %>")
-<%_ if (httpType === 'POST') { -%>
+    <%_ if (httpType === 'POST') { -%>
     @PostMapping(Constant.INNER_PATH_PREFIX + "<%- url %>")
-<%_ } else if (httpType === 'GET') { -%>
+    <%_ } else if (httpType === 'GET') { -%>
     @GetMapping(Constant.INNER_PATH_PREFIX + "<%- url %>")
-<%_ } else if (httpType === 'DELETE') { -%>
+    <%_ } else if (httpType === 'DELETE') { -%>
     @DeleteMapping(Constant.INNER_PATH_PREFIX + "<%- url %>")
-<%_ } else if (httpType === 'PUT') { -%>
+    <%_ } else if (httpType === 'PUT') { -%>
     @PutMapping(Constant.INNER_PATH_PREFIX + "<%- url %>")
-<%_ } -%>
+    <%_ } -%>
 <%_
     // 生成方法签名
     const methodName = util.uncapFirst(base.methodName);

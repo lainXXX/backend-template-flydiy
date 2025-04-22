@@ -9,6 +9,10 @@ package <%- basePackage %>.auto.service.connector.impl;
 import <%- basePackage %>.auto.service.connector.ConnectorService;
 import cn.hutool.core.util.StrUtil;
 import cn.flydiy.cloud.common.utils.RequestContext;
+<%_ if (projectInfo.isDubbo) { -%>
+import <%- basePackage %>.auto.service.connector.ConnectorRemoteService;
+import org.apache.dubbo.config.annotation.DubboService;
+<%_ } -%>
 import org.springframework.beans.factory.annotation.Autowired;
 <%_ if (projectInfo.isMonolithic) { -%>
 import org.springframework.beans.factory.annotation.Qualifier;
@@ -36,6 +40,9 @@ import java.util.List;
  */
 @Slf4j
 @Service
+<%_ if (projectInfo.isDubbo) { -%>
+@DubboService(interfaceClass = ConnectorRemoteService.class)
+<%_ } -%>
 public class ConnectorServiceImpl implements ConnectorService {
 
     @Autowired

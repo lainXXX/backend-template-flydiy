@@ -1,0 +1,32 @@
+<%# 定义页面模版变量 -%>
+<%_ const classNameLower = util.uncapFirst(className) -%>
+package <%- basePackage %>;
+
+import java.util.Map;
+import cn.flydiy.cloud.base.request.PageQuery;
+import cn.flydiy.cloud.base.response.data.PageData;
+<%_ if (appOperateLogServiceImports != null && appOperateLogServiceImports.length > 0) { -%>
+    <%_ appOperateLogServiceImports.forEach(appOperateLogServiceImport => { -%>
+<%- appOperateLogServiceImport %>
+    <%_ }) -%>
+<%_ } -%>
+
+import java.util.List;
+
+/**
+ * Service层接口定义
+ *
+ * @author 飞速低代码平台
+ */
+public interface AppOperateLogRemoteService {
+
+    /**
+     * 分页列表查询
+     *
+     * @param query   查询对象
+     * @param pageDTO 分页信息对象
+     * @return 数据实体集合
+     */
+    PageData<AppOperateLogPageListVO> pageList(AppOperateLogPageListQuery query, PageQuery pageDTO);
+
+}

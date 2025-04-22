@@ -46,6 +46,9 @@ import cn.hutool.core.util.*;
 <%- commonServiceImplImports %>
 <%_ }) -%>
 import lombok.extern.slf4j.Slf4j;
+<%_ if (projectInfo.isDubbo) { -%>
+import org.apache.dubbo.config.annotation.DubboService;
+<%_ } -%>
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Lazy;
@@ -62,6 +65,9 @@ import java.util.stream.Collectors;
  */
 @Slf4j
 @Service
+<%_ if (projectInfo.isDubbo) { -%>
+@DubboService(interfaceClass = CommonRemoteService.class)
+<%_ } -%>
 public class CommonServiceImpl extends BaseServiceImpl implements CommonService {
 
     /**

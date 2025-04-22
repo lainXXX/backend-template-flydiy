@@ -1,0 +1,49 @@
+# 兼容旧版配置加载方式
+spring.config.use-legacy-processing=true
+
+# 应用名称
+spring.application.name=<%- MD.projectInfo.moduleName %>
+
+# Nacos 服务发现配置
+middleware.nacos.host=<%- MD.templateConfig.localNacosHost %>
+spring.cloud.nacos.discovery.enabled=<%- MD.templateConfig.localDiscoveryEnabled %>
+spring.cloud.nacos.discovery.server-addr=${middleware.nacos.host}
+spring.cloud.nacos.discovery.namespace=<%- MD.templateConfig.localDiscoveryNamespace %>
+spring.cloud.nacos.discovery.metadata.group=nts-foundation-group
+spring.cloud.nacos.discovery.watchDelay=5000
+## 注册元数据
+spring.cloud.nacos.discovery.metadata.region=dev
+
+
+## Nacos 配置中心
+spring.cloud.nacos.config.server-addr=${middleware.nacos.host}
+spring.cloud.nacos.config.namespace=<%- MD.templateConfig.localDiscoveryNamespace %>
+spring.cloud.nacos.config.prefix=${spring.application.name}
+spring.cloud.nacos.config.file-extension=properties
+spring.cloud.nacos.config.group=DEFAULT_GROUP
+
+# 关闭重连
+spring.cloud.loadbalancer.retry.enabled=false
+
+# feign 配置
+feign.httpclient.max-connections-per-route=1000
+feign.httpclient.max-connections=10000
+feign.client.config.default.connect-timeout=3000
+feign.client.config.default.read-timeout=30000
+
+# Feign Config
+# G版或更高版本，解决FeignClientSpecification的问题。F版不需要该行配置
+spring.main.allow-bean-definition-overriding=true
+
+# 日志级别配置
+logging.level.org.springframework.boot.autoconfigure=error
+
+# 当外界传值Header的时候，服务也设置并传递同名的Header，需要决定哪个Header传递到后边的服务去。如果下面开关为true，以服务设置为优先，否则以外界传值为优先。缺失则默认为true
+spring.application.strategy.service.header.priority=false
+
+# 在开启区域故障转移的开关前提下，故障转移有两种策略：
+# 1. 如果“region-failover”值已配置，指定区域的故障转移，即找不到实例的时候，直接路由到该区域实例
+# 2. 如果“region-failover”值未配置，负载均衡策略的故障转移，即找不到实例的时候，执行负载均衡策略
+# 启动和关闭区域故障转移。缺失则默认为false
+spring.application.strategy.region.failover.enabled=true
+

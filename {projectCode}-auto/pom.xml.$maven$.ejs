@@ -13,10 +13,10 @@
 
     <dependencies>
         <!-- 以下为本项目模块依赖 start -->
-        <dependency>
-            <groupId><%- MD.projectInfo.groupName %></groupId>
-            <artifactId><%- MD.projectInfo.moduleName %>-auto-api</artifactId>
-        </dependency>
+            <dependency>
+                <groupId><%- MD.projectInfo.groupName %></groupId>
+                <artifactId><%- MD.projectInfo.moduleName %>-auto-api</artifactId>
+            </dependency>
         <!-- 以上为本项目模块依赖 end -->
         <%_ let conponentDependency = MD.projectInfo.components.auto -%>
         <%_ if(conponentDependency != null && conponentDependency.length > 0) { -%>
@@ -59,7 +59,6 @@
             <version>7.21.1-SNAPSHOT</version>
         </dependency>
         <%_ } -%>
-
         <%_ if (!MD.projectInfo.isMonolithic) { -%>
         <!-- 运行时的需要依赖中心化服务远程包 remote starter -->
         <dependency>
@@ -192,6 +191,17 @@
             <artifactId>bcprov-jdk15on</artifactId>
             <version>1.70</version>
         </dependency>
+        <%_ if (MD.projectInfo.isDubbo) { -%>
+        <!-- Dubbo 依赖 -->
+        <dependency>
+            <groupId>org.apache.dubbo</groupId>
+            <artifactId>dubbo-spring-boot-starter</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.apache.dubbo</groupId>
+            <artifactId>dubbo-registry-nacos</artifactId>
+        </dependency>
+        <%_ } -%>
     </dependencies>
 
 </project>

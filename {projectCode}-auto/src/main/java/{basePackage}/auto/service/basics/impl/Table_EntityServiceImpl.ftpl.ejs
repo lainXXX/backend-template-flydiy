@@ -61,6 +61,9 @@ import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.NumberUtil;
 import cn.flydiy.cloud.data.mybatis.wrapper.MPJLambdaWrapper;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+<%_ if (projectInfo.isDubbo) { -%>
+import org.apache.dubbo.config.annotation.DubboService;
+<%_ } -%>
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
@@ -92,6 +95,9 @@ import java.util.stream.Collectors;
  * @author 飞速低代码平台
  */
 @Service
+<%_ if (projectInfo.isDubbo) { -%>
+@DubboService(interfaceClass = <%- className %>RemoteService.class)
+<%_ } -%>
 <%_ if (modelConfig && modelConfig.enableTreeStructure) { -%>
 public class <%- className %>ServiceImpl extends SimpleTreeServiceImpl<<%- pojoPOClassName %>, <%- idType %>, <%- className %>Mapper> implements <%- className %>Service {
 <%_ } else { -%>
@@ -3025,7 +3031,11 @@ if (table.modelUniqueIndex) { -%>
     }
 
     @Override
+    <%_ if (!projectInfo.isDubbo) { -%>
     public <%- className %>ProcessStartVO processStart(<%- pojoPOClassName %> record, String title, String processDefinitionKey, String processDefinitionId, Integer priority) {
+    <%_ } else { -%>
+    public <%- className %>ProcessStartVO processStart(<%- className %>Form record, String title, String processDefinitionKey, String processDefinitionId, Integer priority) {
+    <%_ } -%>
 
         <%- className %>ProcessStartVO vo = null;
         // 获取当前登录用户信息

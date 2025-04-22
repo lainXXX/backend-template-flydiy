@@ -14,6 +14,10 @@ import <%- projectInfo.basePackage %>.auto.pojo.po.AdvancedSearchPO;
 import <%- projectInfo.basePackage %>.auto.pojo.query.system.AdvancedSearchQuery;
 import <%- projectInfo.basePackage %>.auto.pojo.vo.system.AdvancedSearchVO;
 import <%- projectInfo.basePackage %>.auto.service.system.AdvancedSearchService;
+<%_ if (projectInfo.isDubbo) { -%>
+import <%- projectInfo.basePackage %>.auto.service.system.AdvancedSearchRemoteService;
+import org.apache.dubbo.config.annotation.DubboService;
+<%_ } -%>
 import org.springframework.stereotype.Service;
 
 /**
@@ -22,6 +26,9 @@ import org.springframework.stereotype.Service;
  * @author 飞速低代码平台
  */
 @Service
+<%_ if (projectInfo.isDubbo) { -%>
+@DubboService(interfaceClass = AdvancedSearchRemoteService.class)
+<%_ } -%>
 public class AdvancedSearchServiceImpl extends CrudServiceImpl<AdvancedSearchPO, String, AdvancedSearchMapper> implements AdvancedSearchService {
 
 
