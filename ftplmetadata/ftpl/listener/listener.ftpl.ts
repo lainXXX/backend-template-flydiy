@@ -49,57 +49,6 @@ export class ListenerFtpl extends MainHandler {
 
         let allListeners: any[] = [];
 
-        for (const tableInfo of tables) {
-            let table = tableInfo.table;
-            if (table.workKey != '') {
-
-                // 类名
-                let className = util.capFirst(tableClassNamePrefix) + table.className;
-
-                // 流程键
-                let processCode = table.workKey;
-
-                // 流程名称
-                let processName = table.workName;
-
-                let workTenantId = 'default';
-
-                let listenerImports: string[] = [];
-                listenerImports.push(`import ${projectInfo.basePackage}.auto.service.basics.*;`)
-
-                if (processCode && processName && workTenantId) {
-                    // Workflowlistener
-                    await fs.writeFile(`${autoSourceBasePath}/listener/${className}FlowCenterListener.java`, await ejs.render(
-                        await fs.getFtplEjs(`/${autoEjsBasePath}/listener/Workflow_Listener.ftpl.ejs`),
-                        {
-                            projectInfo: projectInfo,
-                            processCode: processCode,
-                            workName: processName,
-                            className: className,
-                            baseDependence: baseDependence,
-                            basePackage: basePackage,
-                            listenerImports: listenerImports,
-                            util: util,
-                        }));
-                    allListeners.push(className);
-                }
-            }
-
-        }
-
-        // 生成旧版流程默认的回调事件监听器
-        if (allListeners != null && allListeners.length > 0) {
-            await fs.writeFile(`${autoSourceBasePath}/listener/DefaultAutoFlowCenterListener.java`, await ejs.render(
-                await fs.getFtplEjs(`/${autoEjsBasePath}/listener/DefaultAutoWorkflowListener.ftpl.ejs`),
-                {
-                    metadata: allListeners,
-                    projectInfo: projectInfo,
-                    baseDependence: baseDependence,
-                    basePackage: basePackage,
-                    util: util,
-                }));
-        }
-
         // 生成新版流程默认的回调事件监听器
         if (projectInfo.templateCode === 'server-runtime') {
             await fs.writeFile(`${autoSourceBasePath}/listener/ProcessEventListenerImpl.java`, await ejs.render(
