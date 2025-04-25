@@ -427,9 +427,14 @@ export class FN {
         if (field.fieldType == 'DATETIME' && (projectInfo.databaseType == 'MYSQL' || projectInfo.databaseType == 'TI')) {
             columnDefinition = columnDefinition + ', columnDefinition = "datetime"';
         }
-
-        if (field.fieldType == 'OBJECT') {
-            columnDefinition = columnDefinition + ', columnDefinition = "json"';
+        if (projectInfo.databaseType == 'POSTGRESQL') {
+            if (field.fieldType == 'OBJECT') {
+                columnDefinition = columnDefinition + ', columnDefinition = "jsonb"';
+            }
+        } else {
+            if (field.fieldType == 'OBJECT') {
+                columnDefinition = columnDefinition + ', columnDefinition = "json"';
+            }
         }
 
         if (field.dataType == 'DECIMAL' && (projectInfo.databaseType == 'MYSQL' || projectInfo.databaseType == 'TI')) {
