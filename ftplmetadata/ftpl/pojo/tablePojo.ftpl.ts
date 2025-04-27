@@ -71,7 +71,7 @@ export class TablePojoFtpl extends MainHandler {
             let pojoImports: string[] = [];
             pojoImports.push(`import ${projectInfo.basePackage}.auto.enums.*;`);
             pojoImports.push(`import ${projectInfo.basePackage}.auto.pojo.common.*;`);
-            pojoImports.push(`import ${projectInfo.basePackage}.auto.extend.mybatis.typehandler.JacksonTypeHandler;`);
+            pojoImports.push(`import cn.flydiy.cloud.data.mybatis.typehandler.base.ObjectJsonTypeHandler;`);
 
             // po
             await fs.writeFile(`${autoSourceBasePath}/pojo/po/${className}PO.java`,
