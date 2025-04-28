@@ -46,6 +46,8 @@ export class InitMdaComponent extends MainHandler {
 
         // 基础包名
         let basePackage = this.in.projectInfo.basePackage;
+        // 数据库类型
+        let databaseType = this.in.projectInfo.databaseType;
         // 实体包名
         let poPackage = this.in.projectInfo.basePackage + ".auto.pojo.po";
         // Dao包名
@@ -223,6 +225,7 @@ export class InitMdaComponent extends MainHandler {
         this.out.mda = {
             "models": models,
             "basePackage": basePackage,
+            "databaseType": databaseType,
             "poPackage": poPackage,
             "daoPackage": daoPackage,
             "basicsServicePackage": basicsServicePackage,
