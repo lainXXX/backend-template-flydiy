@@ -11,8 +11,15 @@ import cn.flydiy.cloud.runtime.rpc.i18n.req.query.I18nTranslListQuery;
 import cn.flydiy.cloud.runtime.rpc.i18n.res.vo.I18nDefinitionVO;
 import cn.flydiy.cloud.runtime.rpc.i18n.res.vo.I18nTranslVO;
 import cn.flydiy.cloud.runtime.support.security.inner.annotation.Inner;
+<%_ if (projectInfo.isDubbo) { -%>
+import com.flydiy.example.auto.service.common.CommonRemoteService;
+<%_ } else { -%>
 import com.flydiy.example.auto.service.common.CommonService;
+<%_ } -%>
 import lombok.extern.slf4j.Slf4j;
+<%_ if (projectInfo.isDubbo) { -%>
+import org.apache.dubbo.config.annotation.DubboReference;
+<%_ } -%>
 import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -34,8 +41,13 @@ import static cn.flydiy.cloud.base.constant.Constant.INNER_PATH_PREFIX;
 @RestController
 public class CommonDataApiImpl {
 
+    <%_ if (projectInfo.isDubbo) { -%>
+    @DubboReference
+    private CommonRemoteService commonService;
+    <%_ } else { -%>
     @Resource
     private CommonService commonService;
+    <%_ } -%>
 
     //======================================================字典相关====================================================================
 

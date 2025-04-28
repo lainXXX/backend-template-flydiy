@@ -27,6 +27,9 @@ import com.flydiy.example.auto.pojo.vo.system.EmpUserGetByIdVO;
 import com.flydiy.example.auto.pojo.vo.system.EmpUserListVO;
 import com.flydiy.example.auto.pojo.vo.system.OrgListVO;
 import com.flydiy.example.auto.service.system.RemoteUserApiService;
+<%_ if (projectInfo.isDubbo) { -%>
+import com.flydiy.example.auto.service.system.RemoteUserApiRemoteService;
+<%_ } -%>
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Lazy;
 <%_ } else { -%>
@@ -34,7 +37,7 @@ import cn.flydiy.cloud.common.utils.TenantContext;
 <%_ remoteUserApiServiceImplImports.forEach(remoteUserApiServiceImplImport => { -%>
 <%- remoteUserApiServiceImplImport %>
 <%_ }) -%>
-<%_ }  -%>
+<%_ } -%>
 <%_ if (projectInfo.isDubbo) { -%>
 import org.apache.dubbo.config.annotation.DubboService;
 <%_ } -%>
