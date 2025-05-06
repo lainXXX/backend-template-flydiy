@@ -703,7 +703,8 @@ export class WebFtpl extends MainHandler {
             await fs.writeFile(`${autoSourceBasePath}/extend/datascope/RuntimeDataSocpeFieldFilterUtil.java`, await ejs.render(
                 await fs.getFtplEjs(`/${autoEjsBasePath}/extend/datascope/RuntimeDataSocpeFieldFilterUtil.ftpl.ejs`),
                 {
-                    basePackage: basePackage
+                    basePackage: basePackage,
+                    projectInfo: projectInfo
                 }));
 
             await fs.writeFile(`${autoSourceBasePath}/extend/datascope/RuntimeMultiDataPermissionHandlerImpl.java`, await ejs.render(
