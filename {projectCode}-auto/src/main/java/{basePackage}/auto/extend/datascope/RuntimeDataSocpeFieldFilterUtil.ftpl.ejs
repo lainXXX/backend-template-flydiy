@@ -56,7 +56,7 @@ public class RuntimeDataSocpeFieldFilterUtil {
                         PO newPo = ReflectUtil.newInstance(rawPo.getClass());
                         if (CollUtil.isNotEmpty(writeList)) {
                             for (String column: writeList) {
-                                TableFieldInfo tableFieldInfo = tableFieldInfoMap.get(column);
+                                TableFieldInfo tableFieldInfo = tableFieldInfoMap.get(getQuotedFieldName(column));
                                 try {
                                     if (tableFieldInfo != null) {
                                         Object value = PropertyUtils.getProperty(rawPo, tableFieldInfo.getProperty());
@@ -111,7 +111,7 @@ public class RuntimeDataSocpeFieldFilterUtil {
                             PO newPo = ReflectUtil.newInstance(rawPo.getClass());
                             if (CollUtil.isNotEmpty(writeList)) {
                                 for (String column: writeList) {
-                                    TableFieldInfo tableFieldInfo = tableFieldInfoMap.get(column);
+                                    TableFieldInfo tableFieldInfo = tableFieldInfoMap.get(getQuotedFieldName(column));
                                     try {
                                         if (tableFieldInfo != null) {
                                             Object value = PropertyUtils.getProperty(rawPo, tableFieldInfo.getProperty());
@@ -198,6 +198,28 @@ public class RuntimeDataSocpeFieldFilterUtil {
         if (!isModelWritePermission) {
             throw new WebException(WebExceptionEnum.RENDERTORESPONSE_ERROR, "无可写权限，请联系管理员");
         }
+    }
+
+    /**
+     * 获取带引号的字段名
+     * @param fieldName 字段名
+     * @return 带引号的字段名
+     */
+    public static String getQuotedFieldName(String fieldName) {
+        String quote = getQuoteSymbol();
+        return quote + fieldName + quote;
+    }
+
+    /**
+     * 获取数据库特定的引用符号
+     * @return 引用符号
+     */
+    public static String getQuoteSymbol() {
+    <%_ if (projectInfo.databaseType === 'MYSQL' || projectInfo.databaseType === 'TI') { -%>
+        return "`";
+    <%_ } else { -%>
+        return "\"";
+    <%_ } -%>
     }
 
 }
