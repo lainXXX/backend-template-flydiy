@@ -262,7 +262,7 @@ export class InitModelIteratorItem extends MainIteratorItemHandler<Model_V2, any
                             }
 
                             // 递归构建子模型的关系
-                            if (depth < maxDepth && child.relationType === ModelFieldBizTypeEnum.RELATION_MS_MASTER) {
+                            if (depth < maxDepth) {
                                 const childModelFieldList: Model_Field_8_0[] = modelFieldRecord[child.id];
                                 if (childModelFieldList && childModelFieldList.length > 0) {
                                     parentModelCodeList.push(child.code);
