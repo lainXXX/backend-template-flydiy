@@ -1,0 +1,130 @@
+package <%- basePackage %>;
+
+import cn.flydiy.cloud.base.response.ResponseInfo;
+<%_ if (remoteUserApiServiceImports != null && remoteUserApiServiceImports.length > 0) { -%>
+<%_ remoteUserApiServiceImports.forEach(remoteUserApiServiceImport => { -%>
+<%- remoteUserApiServiceImport %>
+<%_ }) -%>
+<%_ } -%>
+
+import java.util.List;
+
+/**
+ * Service层接口定义
+ *
+ * @author 飞速低代码平台
+ */
+public interface RemoteUserApiRemoteService {
+
+    /**
+     * 创建用户
+     *
+     * @param form 用户数据
+     * @return 用户id
+     */
+    String createUser(KernelUserCreateUpdateForm form);
+
+    /**
+     * 删除用户
+     *
+     * @param id 用户id
+     * @return 是否成功
+     */
+    Boolean deleteUser(String id);
+
+    /**
+     * 更新用户
+     *
+     * @param form 用户数据
+     * @return 是否成功ture/false
+     */
+    Boolean updateUser(KernelUserCreateUpdateForm form);
+
+    /**
+     * 获取该用户是否存在
+     *
+     * @param userId 用户id
+     * @return 是否存在ture/false
+     */
+    Boolean userExist(String userId);
+
+    /**
+     * 根据用户ID获取用户信息
+     *
+     * @param userId 用户id
+     * @return 用户信息
+     */
+    KernelUserVO getUserById(String userId);
+
+    /**
+     * 获取当前登录用户的用户ID
+     *
+     * @return 当前登录用户id
+     */
+    String getLoginUserId();
+
+    /**
+     * 根据用户ID锁定用户
+     *
+     * @param userId
+     * @return 是否成功ture/false
+     */
+    Boolean disableUser(String userId);
+
+    /**
+     * 解除用户的锁定状态
+     *
+     * @param userId 用户id
+     * @return 是否成功ture/false
+     */
+    Boolean enableUser(String userId);
+
+    /**
+     * 获取用户的锁定状态（0失效，1有效")
+     *
+     * @param userId 用户id
+     * @return 用户锁定状态
+     */
+    String getUserStatus(String userId);
+
+    /**
+     * 用户列表查询
+     *
+     * @param query 查询条件
+     * @return 查询结果
+     */
+    List<KernelUserVO> getUserList(KernelUserListQuery query);
+
+    /**
+     * 根据用户名集合称获取用户信息列表
+     *
+     * @param query 查询条件
+     * @return 查询结果
+     */
+    List<KernelUserVO> getListByUsernames(KernelByUserNamesQuery query);
+
+    /**
+     * 组织列表查询
+     *
+     * @param query 查询条件
+     * @return 查询结果
+     */
+    List<KernelOrgVO> getOrgList(KernelOrgListQuery query);
+
+    /**
+     * 获取用户所在组织
+     *
+     * @param userId 用户id
+     * @return 用户所在组织
+     */
+    List<KernelOrgVO> getOrgByUserId(String userId);
+
+    /**
+     * 获取用户直属领导
+     *
+     * @param userId 用户id
+     * @return 用户直属领导信息
+     */
+    KernelUserVO getDirectLeaderByUserId(String userId);
+
+}

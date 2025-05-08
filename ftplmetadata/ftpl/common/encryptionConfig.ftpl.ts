@@ -45,6 +45,13 @@ export class EncryptionConfigFtpl extends MainHandler {
                     projectInfo: projectInfo,
                 }));
 
+            // Sm4Securer
+            await fs.writeFile(`${autoSourceBasePath}/common/mybatis/type/encrypt/securer/Sm4Securer.java`, await ejs.render(
+                await fs.getFtplEjs(`/${autoEjsBasePath}/common/mybatis/type/encrypt/securer/Sm4Securer.ftpl.ejs`),
+                {
+                    projectInfo: projectInfo,
+                }));
+
             // AesEncryptTypeHandler
             await fs.writeFile(`${autoSourceBasePath}/common/mybatis/type/encrypt/AesEncryptTypeHandler.java`, await ejs.render(
                 await fs.getFtplEjs(`/${autoEjsBasePath}/common/mybatis/type/encrypt/AesEncryptTypeHandler.ftpl.ejs`),
@@ -55,6 +62,13 @@ export class EncryptionConfigFtpl extends MainHandler {
             // RsaEncryptTypeHandler
             await fs.writeFile(`${autoSourceBasePath}/common/mybatis/type/encrypt/RsaEncryptTypeHandler.java`, await ejs.render(
                 await fs.getFtplEjs(`/${autoEjsBasePath}/common/mybatis/type/encrypt/RsaEncryptTypeHandler.ftpl.ejs`),
+                {
+                    projectInfo: projectInfo,
+                }));
+
+            // Sm4EncryptTypeHandler
+            await fs.writeFile(`${autoSourceBasePath}/common/mybatis/type/encrypt/Sm4EncryptTypeHandler.java`, await ejs.render(
+                await fs.getFtplEjs(`/${autoEjsBasePath}/common/mybatis/type/encrypt/Sm4EncryptTypeHandler.ftpl.ejs`),
                 {
                     projectInfo: projectInfo,
                 }));

@@ -23,6 +23,9 @@ export class ProjectInfo_6_0 {
     frameworkVersion: string;
     parentFrameworkVersion: string;
     modelVersionType: string;
+    isMonolithic: boolean; // 是否是单体
+    isThird: boolean; // 是否集成第三方
+    isDubbo: boolean; // 是否是dubbo
 }
 
 export type ComponentType = 'auto' | 'ext' | 'auto-api' | 'ext-api';
@@ -83,6 +86,23 @@ export class TemplateConfig_6_0 {
     redisPassword: string;//redis密码
     redisDatabase: string;//redis数据库
     noneBasicController: boolean // 是否生成basic controller
+    rabbitMqHost:string
+    rabbitMqPort:string
+    rabbitMqUsername:string
+    rabbitMqPassword:string
+    rabbitVirtualHost:string
+    // oss 存储配置
+    storageOssCode:string
+    storageOssType:string
+    storageOssAccessKeyId:string
+    storageOssAccessKeySecret:string
+    storageOssBucket:string
+    storageOssEndPoint:string
+    storageOssInternalEndPoint:string
+    storageOssPrefix:string
+    storageOssExpiryTime:string
+    // 其他配置
+    remoteStarterThirdArtifactId: string;//第三方artifactId
 }
 
 export class SecurityConfig_6_0 {

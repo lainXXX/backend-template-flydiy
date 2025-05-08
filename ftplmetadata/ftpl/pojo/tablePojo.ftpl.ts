@@ -21,6 +21,7 @@ export class TablePojoFtpl extends MainHandler {
     fn: {
         getPrimaryKey: any,
         getColumn: any,
+        getDatabaseSplitChar: any,
     }
 
     init(MD: any) {
@@ -36,6 +37,7 @@ export class TablePojoFtpl extends MainHandler {
         this.fn = {
             getPrimaryKey: (code: any) => FN.getPrimaryKey_V8(this.in.tables, code),
             getColumn: (field: Model_Field_8_0) => FN.getColumn(MD.projectInfo, field),
+            getDatabaseSplitChar: ()  => FN.getDatabaseSplitChar(MD.projectInfo.databaseType),
         }
 
     }

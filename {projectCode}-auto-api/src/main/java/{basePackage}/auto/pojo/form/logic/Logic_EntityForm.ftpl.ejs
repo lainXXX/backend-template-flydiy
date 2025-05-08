@@ -44,9 +44,8 @@ import com.fasterxml.jackson.annotation.JsonProperty;
     <%_})
 } -%>
 
-
-<%_ if (base.apiType === 'WORK_FLOW_APPROVAL') {-%>
-    import cn.flydiy.cloud.plugin.flowcenter.pojo.vo.ProcessOperationVO;
+<%_ if (base.apiType === 'WORK_FLOW_APPROVAL' && !projectInfo.isMonolithic) {-%>
+import cn.flydiy.cloud.plugin.flowcenter.pojo.vo.ProcessOperationVO;
 <% } -%>
 
 /**
@@ -75,7 +74,8 @@ public class <%- util.capFirst(className) %> extends FORM implements Serializabl
     inputParams.forEach(inputParam => {
     inputParam.propertyName = fn.getVarRawName(inputParam.propertyName);
     let importPropType = inputParam.propertyType == 'Enum' ? (entityName + util.capFirst(inputParam.propertyName) + 'Enum') : inputParam.propertyType
-    if (inputParam.fieldType === 'OBJECT' && !inputParam.refModelCode && inputParam.entityAttrId) {
+    if (inputParam.fieldType === 'OBJECT' && !inputParam.refModelCode
+            && inputParam.entityAttrId && !inputParam.children) {
         importPropType = 'JsonNode';
         inputParam.dataDomainId = 'JSON';
     } -%>
@@ -95,7 +95,8 @@ public class <%- util.capFirst(className) %> extends FORM implements Serializabl
                     <%_ } -%>
     <%_ } else if (inputParam.dictCode != null && inputParam.dictCode != '') { -%>
     @Excel(name = "<%- inputParam.propertyDisplayName.replace(/_/g, '-') %>", dict = "<%- inputParam.dictCode %>")
-    <%_ } else if (inputParam.dataDomainId === 'STAFF_MULTIPLE' || inputParam.dataDomainId === 'DEPT_MULTIPLE' || inputParam.dataDomainId === 'ATTACHMENT' || inputParam.dataDomainId === 'JSON') { -%>
+    <%_ } else if (inputParam.dataDomainId === 'STAFF_MULTIPLE' || inputParam.dataDomainId === 'DEPT_MULTIPLE' || inputParam.dataDomainId === 'ATTACHMENT'
+            || inputParam.dataDomainId === 'JSON' || inputParam.dataDomainId === 'LOCATION_ADDRESS' || inputParam.dataDomainId === 'FILE_IMAGE' || inputParam.dataDomainId === 'FILE_IMAGE') { -%>
     <%_ } else if (inputParam.enumField || inputParam.propertyType == 'Enum') { -%>
     @Excel(name = "<%- inputParam.propertyDisplayName.replace(/_/g, '-') %>", enumImportMethod = "getCodeByDesc")
     <%_ } else { -%>
@@ -125,7 +126,7 @@ public class <%- util.capFirst(className) %> extends FORM implements Serializabl
 <%_inputParam.propertyName = fn.getVarRawName(inputParam.propertyName);
     inputParam.realTypeName = fn.getVarRawName(inputParam.realTypeName);
     if (inputParam.fieldType === 'OBJECT' && !inputParam.refModelCode && inputParam.propertyName !== '__PROCESSSTARTPARAMETER__'
-            && inputParam.entityAttrId) {
+            && inputParam.entityAttrId && !inputParam.children) {
         inputParam.propertyType = 'JsonNode';
     }
         // 添加入参的固定值规则
@@ -287,7 +288,7 @@ inputParams.forEach(inputParam => {
     <%_children.propertyName = fn.getVarRawName(children.propertyName);
         children.realTypeName = fn.getVarRawName(children.realTypeName);
         if (children.fieldType === 'OBJECT' && !children.refModelCode && children.propertyName !== '__PROCESSSTARTPARAMETER__'
-                && children.entityAttrId) {
+                && children.entityAttrId && !children.children) {
             children.propertyType = 'JsonNode';
         }
         if (children.propertyType === 'Object') {
@@ -386,8 +387,8 @@ inputParams.forEach(inputParam => {
             const sonChildrens = children.children;
             sonChildrens.forEach(sonChildren => {
                 sonChildren.propertyName = fn.getVarRawName(sonChildren.propertyName);
-                if (sonChildren.fieldType === 'OBJECT' && !sonChildren.refModelCode
-                        && children.propertyName !== '__PROCESSSTARTPARAMETER__' && sonChildren.entityAttrId) {
+                if (sonChildren.fieldType === 'OBJECT' && !sonChildren.refModelCode && children.propertyName !== '__PROCESSSTARTPARAMETER__'
+                        && sonChildren.entityAttrId && !sonChildren.children) {
                     sonChildren.propertyType = 'JsonNode'
                     sonChildren.dataDomainId = 'JSON';
                 } -%>
@@ -462,7 +463,7 @@ inputParams.forEach(inputParam => {
     }
 });
 -%>
-    <%_ if (base.apiType == 'PROCESS_TASK_HANDLE') {-%>
+    <%_ if (base.apiType == 'PROCESS_TASK_HANDLE' && !projectInfo.isMonolithic) {-%>
     /**
      * 流程任务操作参数
      */

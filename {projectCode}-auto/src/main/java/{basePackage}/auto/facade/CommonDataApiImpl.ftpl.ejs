@@ -1,0 +1,142 @@
+package <%- basePackage %>;
+
+import cn.flydiy.cloud.base.response.ResponseInfo;
+import cn.flydiy.cloud.base.response.data.PageData;
+import cn.flydiy.cloud.runtime.rpc.dict.req.query.PlatformDictDataListQuery;
+import cn.flydiy.cloud.runtime.rpc.dict.req.query.PlatformSimpleListQuery;
+import cn.flydiy.cloud.runtime.rpc.dict.res.vo.DictDataListVO;
+import cn.flydiy.cloud.runtime.rpc.i18n.req.query.I18nDefinitionQuery;
+import cn.flydiy.cloud.runtime.rpc.i18n.req.query.I18nLangListQuery;
+import cn.flydiy.cloud.runtime.rpc.i18n.req.query.I18nTranslListQuery;
+import cn.flydiy.cloud.runtime.rpc.i18n.res.vo.I18nDefinitionVO;
+import cn.flydiy.cloud.runtime.rpc.i18n.res.vo.I18nTranslVO;
+import cn.flydiy.cloud.runtime.support.security.inner.annotation.Inner;
+<%_ if (projectInfo.isDubbo) { -%>
+import com.flydiy.example.auto.service.common.CommonRemoteService;
+<%_ } else { -%>
+import com.flydiy.example.auto.service.common.CommonService;
+<%_ } -%>
+import lombok.extern.slf4j.Slf4j;
+<%_ if (projectInfo.isDubbo) { -%>
+import org.apache.dubbo.config.annotation.DubboReference;
+<%_ } -%>
+import org.springframework.http.MediaType;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RestController;
+
+import javax.annotation.Resource;
+import java.text.ParseException;
+import java.util.List;
+import java.util.Map;
+
+import static cn.flydiy.cloud.base.constant.Constant.INNER_PATH_PREFIX;
+
+/**
+ * Controller控制器
+ *
+ * @author 飞速低代码平台
+ */
+@Slf4j
+@RestController
+public class CommonDataApiImpl {
+
+    <%_ if (projectInfo.isDubbo) { -%>
+    @DubboReference
+    private CommonRemoteService commonService;
+    <%_ } else { -%>
+    @Resource
+    private CommonService commonService;
+    <%_ } -%>
+
+    //======================================================字典相关====================================================================
+
+    /**
+     * 根据应用ID和字典编码查询字典数据
+     */
+    @Inner
+    @PostMapping(value = INNER_PATH_PREFIX + "/api/v1/common-data/dictData/getDictByCode", consumes = MediaType.APPLICATION_JSON_VALUE,
+            produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseInfo<List<DictDataListVO>> getDictByCode(@RequestBody PlatformDictDataListQuery query) {
+
+        // 调用Service
+        List<DictDataListVO> voList = commonService.getListData(query);
+
+        // 返回数据
+        return ResponseInfo.<List<DictDataListVO>>success().data(voList);
+    }
+
+    /**
+     * 根据应用ID和字典编码查询字典数据(领域驱动专用)
+     */
+    @Inner
+    @PostMapping(value = INNER_PATH_PREFIX + "/api/v1/common-data/dictData/getDictByCodeForDomain", consumes = MediaType.APPLICATION_JSON_VALUE,
+            produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseInfo<PageData<DictDataListVO>> getDictByCodeForDomain(@RequestBody PlatformDictDataListQuery query) {
+
+        // 调用Service
+        PageData<DictDataListVO> pageResultVO = commonService.getDictByCode(query);
+
+        // 返回数据
+        return ResponseInfo.<PageData<DictDataListVO>>success().data(pageResultVO);
+    }
+
+    /**
+     * 查询指定字典类型下的所有字典数据
+     */
+    @Inner
+    @PostMapping(value = INNER_PATH_PREFIX + "/api/v1/common-data/dictData/simplelistByDictCodes", consumes = MediaType.APPLICATION_JSON_VALUE,
+            produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseInfo<Map<String, Map<Object, String>>> simplelistByDictCodes(@RequestBody PlatformSimpleListQuery query) {
+
+        // 调用Service
+        Map<String, Map<Object, String>> map = commonService.getSimpleList(query);
+
+        // 返回数据
+        return ResponseInfo.<Map<String, Map<Object, String>>>success().data(map);
+    }
+
+    //======================================================国际化相关====================================================================
+
+    /**
+     * 国际化-查询语言定义
+     */
+    @Inner
+    @PostMapping(value = INNER_PATH_PREFIX + "/api/v1/common-data/i18n/definition", consumes = MediaType.APPLICATION_JSON_VALUE,
+            produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseInfo<List<I18nDefinitionVO>> i18nDefinition(@RequestBody I18nDefinitionQuery query) {
+
+        // 调用Service
+        List<I18nDefinitionVO> definition = commonService.getDefinition(query);
+        // 返回数据
+        return ResponseInfo.<List<I18nDefinitionVO>>success().data(definition);
+    }
+
+    /**
+     * 国际化-查询指定语言所有翻译
+     */
+    @Inner
+    @PostMapping(value = INNER_PATH_PREFIX + "/api/v1/common-data/i18n/transl/list", consumes = MediaType.APPLICATION_JSON_VALUE,
+            produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseInfo<List<I18nTranslVO>> translList(@RequestBody I18nTranslListQuery query) throws ParseException {
+
+        // 调用Service
+        List<I18nTranslVO> listData = commonService.translList(query);
+        // 返回数据
+        return ResponseInfo.<List<I18nTranslVO>>success().data(listData);
+    }
+
+    /**
+     * 国际化-查询语言列表（平台支持的所有语言）
+     */
+    @Inner
+    @PostMapping(value = INNER_PATH_PREFIX + "/api/v1/common-data/i18n/langs", consumes = MediaType.APPLICATION_JSON_VALUE,
+            produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseInfo<String> langs(@RequestBody I18nLangListQuery query) {
+
+        // 调用Service
+        String result = commonService.getLangs(query.getLang());
+        // 返回数据
+        return ResponseInfo.<String>success().data(result);
+    }
+}

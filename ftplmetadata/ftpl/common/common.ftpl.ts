@@ -39,7 +39,8 @@ export class CommonFtpl extends MainHandler {
         const autoSourceBasePath = `${this.in.projectCode}-auto/src/main/java/${this.in.basePackage}/auto`;
         // 代码源文件的基础路径api包
         const autoSourceApiBasePath = `${this.in.projectCode}-auto-api/src/main/java/${this.in.basePackage}/auto`;
-
+        // 代码源文件的基础路径controller包
+        const autoSourceControllerBasePath = `${this.in.projectCode}-auto-controller/src/main/java/${this.in.basePackage}/auto`;
 
         // 公共数据 CommonDataController
         basePackage = projectInfo.basePackage + ".auto.web.common";
@@ -47,12 +48,24 @@ export class CommonFtpl extends MainHandler {
         commonDataImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.common.CommonDataVO;`);
         commonDataImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.common.CommonDataQuery;`);
         commonDataImports.push(`import ${projectInfo.basePackage}.auto.service.common.CommonService;`);
-        await fs.writeFile(`${autoSourceBasePath}/web/common/CommonDataController.java`, await ejs.renderFtplEjs(
-            `/${autoEjsBasePath}/web/common/CommonDataController.ftpl.ejs`,
-            {
-                basePackage: basePackage,
-                commonDataImports: commonDataImports,
-            }));
+        if (!projectInfo.isDubbo) {
+            await fs.writeFile(`${autoSourceBasePath}/web/common/CommonDataController.java`, await ejs.renderFtplEjs(
+                `/${autoEjsBasePath}/web/common/CommonDataController.ftpl.ejs`,
+                {
+                    basePackage: basePackage,
+                    commonDataImports: commonDataImports,
+                    projectInfo: projectInfo,
+                }));
+        } else {
+            commonDataImports.push(`import ${projectInfo.basePackage}.auto.service.common.CommonRemoteService;`);
+            await fs.writeFile(`${autoSourceControllerBasePath}/web/common/CommonDataController.java`, await ejs.renderFtplEjs(
+                `/${autoEjsBasePath}/web/common/CommonDataController.ftpl.ejs`,
+                {
+                    basePackage: basePackage,
+                    commonDataImports: commonDataImports,
+                    projectInfo: projectInfo,
+                }));
+        }
 
         // 公共数据 service
         await fs.writeFile(`${autoSourceBasePath}/service/common/CommonService.java`, await ejs.renderFtplEjs(
@@ -62,17 +75,38 @@ export class CommonFtpl extends MainHandler {
                 basePackage: basePackage,
             }));
 
+        if (projectInfo.isDubbo) {
+            // 公共数据 remoteService
+            await fs.writeFile(`${autoSourceApiBasePath}/service/common/CommonRemoteService.java`, await ejs.renderFtplEjs(
+                `/${autoEjsApiBasePath}/service/common/CommonRemoteService.ftpl.ejs`,
+                {
+                    projectInfo: projectInfo,
+                    basePackage: basePackage,
+                }));
+        }
+
         // 公共数据 CommonServiceImpl
         let commonServiceImplImports: string[] = [];
         let runtimeExcelHandlerImports: string[] = [];
         runtimeExcelHandlerImports.push(`import ${projectInfo.basePackage}.auto.api.system.RuntimeDictApi;`);
+        if (projectInfo.isThird) {
+            commonServiceImplImports.push(`import ${projectInfo.basePackage}.auto.dao.DictDataMapper;`);
+            commonServiceImplImports.push(`import ${projectInfo.basePackage}.auto.dao.DictTypeMapper;`);
+            commonServiceImplImports.push(`import ${projectInfo.basePackage}.auto.dao.I18nMapper;`);
+            commonServiceImplImports.push(`import ${projectInfo.basePackage}.auto.pojo.po.DictDataPO;`);
+            commonServiceImplImports.push(`import ${projectInfo.basePackage}.auto.pojo.po.DictTypePO;`);
+            commonServiceImplImports.push(`import ${projectInfo.basePackage}.auto.pojo.po.I18nPO;`);
+        }
+        commonServiceImplImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.common.CommonDataQuery;`);
         commonServiceImplImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.system.DataScopeQuery;`);
-        commonServiceImplImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.common.CommonDataVO;`);
         commonServiceImplImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.system.DictsQuery;`);
+        commonServiceImplImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.common.CommonDataVO;`);
         commonServiceImplImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.system.DataScopeVO;`);
         commonServiceImplImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.system.DictVO;`);
-        commonServiceImplImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.common.CommonDataQuery;`);
         commonServiceImplImports.push(`import ${projectInfo.basePackage}.auto.service.common.CommonService;`);
+        if (projectInfo.isDubbo) {
+            commonServiceImplImports.push(`import ${projectInfo.basePackage}.auto.service.common.CommonRemoteService;`);
+        }
         await fs.writeFile(`${autoSourceBasePath}/service/common/impl/CommonServiceImpl.java`, await ejs.renderFtplEjs(
             `/${autoEjsBasePath}/service/common/impl/CommonServiceImpl.ftpl.ejs`,
             {

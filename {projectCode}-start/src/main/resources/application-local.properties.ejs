@@ -9,7 +9,11 @@ spring.cloud.nacos.discovery.metadata.type=autoapp
 ## 注册元数据，默认设置本机IP
 spring.cloud.nacos.discovery.metadata.region=[ip]
 # Nacos 服务发现配置
+<%_ if (MD.projectInfo.isMonolithic) { -%>
+spring.cloud.nacos.discovery.enabled=true
+<%_ } else { -%>
 spring.cloud.nacos.discovery.enabled=false
+<%_ } -%>
 ## 调试用，响应头增加本服务的响应信息
 spring.application.strategy.request.info.enabled=true
 spring.application.strategy.service.header.priority=false
@@ -33,6 +37,25 @@ spring.redis.port=<%- MD.templateConfig.localRedisPort %>
 spring.redis.password=<%- MD.templateConfig.redisPassword %>
 spring.redis.database=<%- MD.templateConfig.redisDatabase %>
 
+<%_ if (MD.projectInfo.isMonolithic) { -%>
+# RMQ配置
+spring.rabbitmq.host=<%- MD.templateConfig.rabbitMqHost %>
+spring.rabbitmq.port=<%- MD.templateConfig.rabbitMqPort %>
+spring.rabbitmq.username=<%- MD.templateConfig.rabbitMqUsername %>
+spring.rabbitmq.password=<%- MD.templateConfig.rabbitMqPassword %>
+spring.rabbitmq.virtual-host=<%- MD.templateConfig.rabbitVirtualHost %>
+# 开启发送确认
+spring.rabbitmq.publisher-confirm-type=correlated
+# 开启发送失败退回
+spring.rabbitmq.publisher-returns=true
+# 开启ACK
+spring.rabbitmq.listener.direct.acknowledge-mode=manual
+spring.rabbitmq.listener.simple.acknowledge-mode=manual
+
+# 开启消息队列
+lowcode.poicenter.rabbitmq.listener.enabled=true
+
+<%_ } -%>
 # 数据源
 spring.datasource.dynamic.seata=false
 spring.datasource.dynamic.primary=master
@@ -97,6 +120,7 @@ lowcode.registry.host=<%- MD.templateConfig.registryHost %>
 
 # 作业调度配置
 lowcode.job.enabled=false
+lowcode.jobcenter.runner.enabled=false
 lowcode.job.admin.addresses=http://nts-backend-foundation-jobcenter.standard:8080
 lowcode.job.admin.access-token=mP2M2m0yHIMfNwdRXY/VIJj9jNptMhyD
 lowcode.job.executor.appname=${spring.application.name}
@@ -127,22 +151,36 @@ lowcode.runtime.security.authentication.provider.mock.userinfo.tenantCode=线上
 lowcode.runtime.security.authentication.provider.mock.userinfo.username=线上环境用户登录账号
 lowcode.runtime.security.authentication.provider.mock.userinfo.userId=线上环境用户ID
 lowcode.runtime.security.authentication.provider.mock.userinfo.assignedOrg.orgId=线上环境用户主组织ID
-lowcode.runtime.security.inner.provider.mock.enabled=true
 
 # 登录认证配置是否开启，开启才能解析请求头token
 lowcode.runtime.security.authentication.filter.enabled=true
+<%_ if (MD.projectInfo.isMonolithic) { -%>
+lowcode.runtime.security.authentication.provider.satoken.enabled=false
+lowcode.runtime.admin.security.authentication.provider.satoken.enabled=false
+<%_ } else { -%>
 lowcode.runtime.security.authentication.provider.satoken.enabled=true
+<%_ } -%>
 
 # 接口鉴权是否开启，开启后需要在请求头（Authorization）传token。注：如果开启了mock那么这里开启也没有用，所以需要关闭mock才会生效
+<%_ if (MD.projectInfo.isMonolithic) { -%>
+lowcode.runtime.security.authorization.aspect.enabled=false
+<%_ } else { -%>
 lowcode.runtime.security.authorization.aspect.enabled=true
+<%_ } -%>
 
 # 内部调用-feign调用，是否开启内部调用
+lowcode.runtime.security.inner.provider.mock.enabled=false
 lowcode.runtime.security.inner.aspect.enabled=true
 lowcode.runtime.security.inner.provider.signature.enabled=true
 lowcode.runtime.security.inner.provider.signature.token=OJPgw0bWPXDpC*Vb
 lowcode.security.appname=nts-foundation
 # 内部调用-运行态feign接口前缀（feign调用可配置网关方式）
+<%_ if (MD.projectInfo.isMonolithic) { -%>
+lowcode.runtime.admin.address=http://127.0.0.1:8080
+<%_ } else { -%>
 lowcode.runtime.admin.address=https://gateway-standard-dev.flydiysz.cn/api/sso/nts-foundation-runtime-system
+<%_ } -%>
+
 
 lowcode.runtime.enabled=true
 # 运行态配置-上报相关配置(本地默认关闭)
@@ -212,6 +250,42 @@ permission-center=https://gateway-standard-dev.flydiysz.cn/api/sso/nts-foundatio
 #spring.shardingsphere.rules.sharding.sharding-algorithms.database-order-no.props.allow-range-query-with-inline-sharding=true
 ###############################################分库分表配置示例#########################################################
 <%_ } -%>
+<%_ if (MD.projectInfo.isMonolithic) { -%>
+###############################################存储相关#########################################################
+# OSS存储配置
+lowcode.runtime.storage.center.oss.code=<%- MD.templateConfig.storageOssCode %>
+lowcode.runtime.storage.center.oss.type=<%- MD.templateConfig.storageOssType %>
+lowcode.runtime.storage.center.oss.access-key-id=<%- MD.templateConfig.storageOssAccessKeyId %>
+lowcode.runtime.storage.center.oss.access-key-secret=<%- MD.templateConfig.storageOssAccessKeySecret %>
+lowcode.runtime.storage.center.oss.bucket=<%- MD.templateConfig.storageOssBucket %>
+lowcode.runtime.storage.center.oss.endpoint=<%- MD.templateConfig.storageOssEndPoint %>
+lowcode.runtime.storage.center.oss.internal-endpoint=<%- MD.templateConfig.storageOssInternalEndPoint %>
+lowcode.runtime.storage.center.oss.prefix=<%- MD.templateConfig.storageOssPrefix %>
+lowcode.runtime.storage.center.oss.expiry-time=<%- MD.templateConfig.storageOssExpiryTime %>
+###############################################存储相关#########################################################
+<%_ } -%>
+<%_ if (!MD.projectInfo.isMonolithic) { -%>
+###############################################POI中心相关#########################################################
+# 内部调用-poicenter-feign接口前缀（feign调用可配置网关方式）
+lowcode.app.host.nts-foundation-poicenter=https://gateway-standard-dev.flydiysz.cn/api/sso/nts-foundation-poicenter
+###############################################POI中心相关#########################################################
+<%_ } -%>
 
 ## 免登录接口配置
-#lowcode.runtime.security.authentication.registry.ext-no-auth-urls[0]=/api/v1/*
+#lowcode.runtime.security.authentication.registry.ext-no-auth-urls[0]=/api/v1/**
+
+<%_ if (MD.projectInfo.isDubbo) { -%>
+# dubbo
+dubbo.application.name=${spring.application.name}
+dubbo.application.logger=slf4j
+dubbo.application.qos-enable=false
+dubbo.application.check-serializable=false
+dubbo.application.serialize-check-status=WARN
+dubbo.protocol.name=dubbo
+dubbo.protocol.port=-1
+dubbo.metadata-report.address=nacos://${middleware.nacos.host}
+dubbo.registry.address=nacos://${middleware.nacos.host}
+dubbo.registry.parameters.namespace=standard
+<%_ } -%>
+
+

@@ -44,25 +44,41 @@ export class AiServiceFtpl extends MainHandler {
         const autoSourceBasePath = `${this.in.projectCode}-auto/src/main/java/${this.in.basePackage}/auto`;
         // Ejs模版文件基础路径
         const autoEjsBasePath = '{projectCode}-auto/src/main/java/{basePackage}/auto';
+        // 代码源文件的基础路径api包
+        const autoSourceApiBasePath = `${this.in.projectCode}-auto-api/src/main/java/${this.in.basePackage}/auto`;
+        // Ejs模版文件基础路径api包
+        const autoEjsApiBasePath = '{projectCode}-auto-api/src/main/java/{basePackage}/auto';
 
-        // service
-        await fs.writeFile(`${autoSourceBasePath}/service/ai/AiService.java`, await ejs.render(
-            await fs.getFtplEjs(`/${autoEjsBasePath}/service/ai/AiService.ftpl.ejs`),
-            {
-                projectInfo: projectInfo,
-                aicompoments: aicompoments,
-                fn: this.fn
-            }));
+        if (!projectInfo.isMonolithic) {
 
-        // serviceImpl
-        await fs.writeFile(`${autoSourceBasePath}/service/ai/impl/AiServiceImpl.java`, await ejs.render(
-            await fs.getFtplEjs(`/${autoEjsBasePath}/service/ai/impl/AiServiceImpl.ftpl.ejs`),
-            {
-                projectInfo: projectInfo,
-                aicompoments: aicompoments,
-                fn: this.fn
-            }));
+            // service
+            await fs.writeFile(`${autoSourceBasePath}/service/ai/AiService.java`, await ejs.render(
+                await fs.getFtplEjs(`/${autoEjsBasePath}/service/ai/AiService.ftpl.ejs`),
+                {
+                    projectInfo: projectInfo,
+                    aicompoments: aicompoments,
+                    fn: this.fn
+                }));
 
+            // serviceImpl
+            await fs.writeFile(`${autoSourceBasePath}/service/ai/impl/AiServiceImpl.java`, await ejs.render(
+                await fs.getFtplEjs(`/${autoEjsBasePath}/service/ai/impl/AiServiceImpl.ftpl.ejs`),
+                {
+                    projectInfo: projectInfo,
+                    aicompoments: aicompoments,
+                    fn: this.fn
+                }));
 
+            if (projectInfo.isDubbo) {
+                // service
+                await fs.writeFile(`${autoSourceApiBasePath}/service/ai/AiRemoteService.java`, await ejs.render(
+                    await fs.getFtplEjs(`/${autoEjsApiBasePath}/service/ai/AiRemoteService.ftpl.ejs`),
+                    {
+                        projectInfo: projectInfo,
+                        aicompoments: aicompoments,
+                        fn: this.fn
+                    }));
+            }
+        }
     }
 }

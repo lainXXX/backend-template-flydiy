@@ -1,0 +1,25 @@
+<%# 定义页面模版变量 -%>
+<%_ const basePackage = projectInfo.basePackage -%>
+package <%- basePackage %>.auto.service.ai;
+
+/**
+ * 调用AI服务接口定义
+ *
+ * @author 飞速低代码平台
+ */
+public interface AiRemoteService {
+<%_ aicompoments.forEach(aicompoment => {-%>
+
+    /**
+     * AI连接器
+     * <%- aicompoment.displayName %>
+     *
+     <%_ aicompoment.inputParams.forEach(inputParam => { -%>
+     * @param <%= inputParam.propertyName %> <%- inputParam.propertyDisplayName %>
+     <%_ }); -%>
+     * @return 处理后的图片路径
+     */
+    String <%- aicompoment.name %>(<%= fn.handleConnectorInputParams(aicompoment.inputParams) %>);
+
+<%_ }); -%>
+}

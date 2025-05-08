@@ -1,65 +1,85 @@
-# 定义阶段
+# 阶段定义
 stages:
-  - Build
-  - Publish
-  - Deploy
+  - build_and_publish
+  - deploy
 
 before_script:
   - export MAVEN_USER_HOME=`pwd`/.mavenrepo
+  - export DOCKER_CONFIG=/kaniko/.docker
+  - mkdir -p "$MAVEN_USER_HOME" "$DOCKER_CONFIG"
 
-########################################################### Build ###################################################################
+########################################################### Build & Publish ##########################################################
 
-# mavan 编译，目前选择仅监听master、develop、release、hotfix分支
-mvn_build:
-  stage: Build
-  image: $CI_REGISTRY/flydiy-base/flydiy-maven-3.6.0-jdk-8-alpine:20190927.02
+mvn_build_and_publish:
+  stage: build_and_publish
+  image: $CI_REGISTRY/flydiy-base/maven3.6.0-jdk-8-alpine-kaniko-project:20250416.01
   script:
+    - echo "🎯 设置 Maven 私服与镜像配置"
     - export MIRROR_URL=$MIRROR_URL
     - export server_id=$mavenServerId
     - export server_username=$mavenServerUsername
     - export server_password=$mavenServerPassword
-    - |
-      echo $MAVEN_USER_HOME
-
-      mkdir -p $MAVEN_USER_HOME
-
-      ls -al $MAVEN_USER_HOME | wc -l
-
-      echo `date +%Y%m%d_%H%M%S` > EXECUTE_TIME.txt
-
       # 替换settings文件变量
-      envsubst '${MIRROR_URL}' < /settings.xml.tmpl > /usr/share/maven/ref/settings.xml
-
-      ls -al /usr/share/maven/ref
-
+    - envsubst '${MIRROR_URL}' < /settings.xml.tmpl > /usr/share/maven/ref/settings.xml
       # 输出一下settings文件的具体内容
-      cat /usr/share/maven/ref/settings.xml
+    - cat /usr/share/maven/ref/settings.xml
 
-      echo "start do maven build"
-
-      # 快照仓库ID和地址
-      snapshotsMavenRepositoryId=$mavenServerId
-      snapshotsMavenUrl=$mavenSnapshotsUrl
-
+    - echo "🔨 执行 Maven 构建与发布"
+    - export snapshotsMavenRepositoryId=$mavenServerId
+    - export snapshotsMavenUrl=$mavenSnapshotsUrl
+    - |
       # 先全部打包
-      mvn -s /usr/share/maven/ref/settings.xml -Dmaven.repo.local=$MAVEN_USER_HOME clean package --batch-mode -q -U -Dmaven.test.skip=true -Pjar -e -DaltDeploymentRepository=${snapshotsMavenRepositoryId}::default::${snapshotsMavenUrl}
+      mvn -s /usr/share/maven/ref/settings.xml -Dmaven.repo.local=$MAVEN_USER_HOME \
+        clean package --batch-mode -q -U -Dmaven.test.skip=true -Pjar -e
 
       # 再发布部分jar包，比如api相关的包
       mvn -s /usr/share/maven/ref/settings.xml -Dmaven.repo.local=$MAVEN_USER_HOME deploy -pl <%- MD.projectInfo.moduleName %>-auto-api,<%- MD.projectInfo.moduleName %>-ext-api -am --batch-mode -q -U -Dmaven.test.skip=true -Pjar -e -DaltDeploymentRepository=${snapshotsMavenRepositoryId}::default::${snapshotsMavenUrl}
 
-      echo "end do maven build"
+    # 获取 commit 时间戳用于 tag
+    - export EXECUTE_TIME=$(date +%Y%m%d_%H%M%S)
+    - echo "$EXECUTE_TIME" > EXECUTE_TIME.txt
+    - echo "构建完成，时间戳：$EXECUTE_TIME"
 
-      mkdir target
+    - echo "🔑 配置 Docker 登录"
+    - echo "{\"auths\":{\"$DEV_CI_REGISTRY_PUSH\":{\"username\":\"$DEV_CI_REGISTRY_USER\",\"password\":\"$DEV_CI_REGISTRY_PASSWORD\"}}}" > $DOCKER_CONFIG/config.json
+    - echo "$dockerfileContent" > Dockerfile
 
-      mv <%- MD.projectInfo.moduleName %>-start/target/*.jar target/
+    - echo "📦 准备构建镜像所需文件"
+    - mkdir -p target/provider target/controller
+    # 复制provider的jar包
+    - cp <%- MD.projectInfo.moduleName %>-start/target/*.jar target/provider/
+    <%_ if (MD.projectInfo.isDubbo) { -%>
 
-      ls -l target
+    # 复制controller的jar包
+    - cp <%- MD.projectInfo.moduleName %>-controller-start/target/*.jar target/controller/
 
-      echo "$(<EXECUTE_TIME.txt)"
+    - echo "📦 查询jar包文件"
+    - ls -l target/provider
+    - ls -l target/controller
+
+    - echo "🐳 构建 provider 镜像"
+    - echo "使用的镜像：$DEV_CI_REGISTRY_PUSH/$HARBOR_NAMESPACE/$PROJECT_NAME-provider:$EXECUTE_TIME-$CI_COMMIT_SHORT_SHA"
+    - sed -i 's|target/\*\.jar|target/provider/*.jar|g' Dockerfile
+    - /kaniko/executor --insecure --insecure-pull --skip-tls-verify --context . --dockerfile ./Dockerfile --destination="$DEV_CI_REGISTRY_PUSH/$HARBOR_NAMESPACE/$PROJECT_NAME-provider:$EXECUTE_TIME-$CI_COMMIT_SHORT_SHA"
+
+    - echo "🐳 构建 controller 镜像"
+    - echo "使用的镜像：$DEV_CI_REGISTRY_PUSH/$HARBOR_NAMESPACE/$PROJECT_NAME:$EXECUTE_TIME-$CI_COMMIT_SHORT_SHA"
+    - sed -i 's|target/provider/\*\.jar|target/controller/*.jar|g' Dockerfile
+    - /kaniko/executor --insecure --insecure-pull --skip-tls-verify --context . --dockerfile ./Dockerfile --destination="$DEV_CI_REGISTRY_PUSH/$HARBOR_NAMESPACE/$PROJECT_NAME:$EXECUTE_TIME-$CI_COMMIT_SHORT_SHA"
+    <%_ } else { -%>
+
+    - echo "📦 查询jar包文件"
+    - ls -l target/provider
+
+    - echo "🐳 构建 controller 镜像"
+    - echo "使用的镜像：$DEV_CI_REGISTRY_PUSH/$HARBOR_NAMESPACE/$PROJECT_NAME:$EXECUTE_TIME-$CI_COMMIT_SHORT_SHA"
+    - sed -i 's|target/\*\.jar|target/provider/*.jar|g' Dockerfile
+    - /kaniko/executor --insecure --insecure-pull --skip-tls-verify --context . --dockerfile ./Dockerfile --destination="$DEV_CI_REGISTRY_PUSH/$HARBOR_NAMESPACE/$PROJECT_NAME:$EXECUTE_TIME-$CI_COMMIT_SHORT_SHA"
+    <%_ } -%>
+
 
   artifacts:
     paths:
-      - target/*.jar
       - EXECUTE_TIME.txt
   cache:
     key: "$CI_JOB_NAME"
@@ -71,7 +91,7 @@ mvn_build:
 
 # sonar 代码检测
 sonar-analyze:
-  stage: Build
+  stage: build_and_publish
   image:
     name: $CI_REGISTRY/middleware/sonar-scanner-cli:4.8
     entrypoint: [""]
@@ -84,7 +104,11 @@ sonar-analyze:
     - ls -al $MAVEN_USER_HOME | wc -l
     - pwd
     - ls -al
+    <%_ if (MD.projectInfo.isDubbo) { -%>
+    - sonar-scanner -Dsonar.projectKey=$CI_PROJECT_NAME -Dsonar.modules=<%- MD.projectInfo.moduleName %>-auto-api,<%- MD.projectInfo.moduleName %>-auto,<%- MD.projectInfo.moduleName %>-auto-controller,<%- MD.projectInfo.moduleName %>-common,<%- MD.projectInfo.moduleName %>-controller-start,<%- MD.projectInfo.moduleName %>-ext-api,<%- MD.projectInfo.moduleName %>-ext,<%- MD.projectInfo.moduleName %>-start -Dsonar.java.binaries=. -Dsonar.java.source=11 -Dsonar.analysis.CI_COMMIT_REF_NAME=$CI_COMMIT_REF_NAME -Dsonar.analysis.GITLAB_USER_EMAIL=$GITLAB_USER_EMAIL -Dsonar.analysis.GITLAB_USER_NAME=$GITLAB_USER_NAME -Dsonar.analysis.CI_PROJECT_PATH=$CI_PROJECT_PATH
+    <%_ } else { -%>
     - sonar-scanner -Dsonar.projectKey=$CI_PROJECT_NAME -Dsonar.modules=<%- MD.projectInfo.moduleName %>-auto-api,<%- MD.projectInfo.moduleName %>-auto,<%- MD.projectInfo.moduleName %>-common,<%- MD.projectInfo.moduleName %>-ext-api,<%- MD.projectInfo.moduleName %>-ext,<%- MD.projectInfo.moduleName %>-start -Dsonar.java.binaries=. -Dsonar.java.source=11 -Dsonar.analysis.CI_COMMIT_REF_NAME=$CI_COMMIT_REF_NAME -Dsonar.analysis.GITLAB_USER_EMAIL=$GITLAB_USER_EMAIL -Dsonar.analysis.GITLAB_USER_NAME=$GITLAB_USER_NAME -Dsonar.analysis.CI_PROJECT_PATH=$CI_PROJECT_PATH
+    <%_ } -%>
   allow_failure: true
   cache:
     key: "$CI_JOB_NAME"
@@ -94,36 +118,13 @@ sonar-analyze:
     - api
     - web
 
-###########################################################Publish##################################################################
-
-mvn_publish:
-  stage: Publish
-  image:
-    name: $CI_REGISTRY/flydiy-base/gcr.io/kaniko-project/executor:debug
-    entrypoint: [""]
-  dependencies:
-    - mvn_build
-  script:
-    - mkdir -p /kaniko/.docker
-    - echo "{\"auths\":{\"$DEV_CI_REGISTRY_PUSH\":{\"username\":\"$DEV_CI_REGISTRY_USER\",\"password\":\"$DEV_CI_REGISTRY_PASSWORD\"}}}" > /kaniko/.docker/config.json
-    - cat EXECUTE_TIME.txt
-    - EXECUTE_TIME=$(cat EXECUTE_TIME.txt)
-    - touch Dockerfile
-    - echo -e "$dockerfileContent" > Dockerfile
-    - ls -al
-    - cat Dockerfile
-    - /kaniko/executor --insecure --insecure-pull --context . --dockerfile ./Dockerfile  --destination="$DEV_CI_REGISTRY_PUSH/$HARBOR_NAMESPACE/$PROJECT_NAME:$EXECUTE_TIME-$CI_COMMIT_SHORT_SHA"
-  only:
-    - api
-    - web
-
-###########################################################Deploy##################################################################
+########################################################### Deploy ##########################################################
 
 mvn_deploy:
-  stage: Deploy
+  stage: deploy
   image: $CI_REGISTRY/rancher/pipeline-tools:v0.1.14
   dependencies:
-    - mvn_build
+    - mvn_build_and_publish
   script:
     - touch deployment.yaml
     - cat EXECUTE_TIME.txt

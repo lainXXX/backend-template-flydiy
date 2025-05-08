@@ -75,6 +75,22 @@ export class UserFtpl extends MainHandler {
                     util: util,
                 }));
 
+            if (projectInfo.isDubbo) {
+                // 生成运行态用户操作相关Api服务
+                await fs.writeFile(`${autoSourceApiBasePath}/service/system/RemoteUserApiRemoteService.java`, await ejs.render(
+                    await fs.getFtplEjs(`/${autoEjsApiBasePath}/service/system/RunTimeUserApiRemoteService.ftpl.ejs`),
+                    {
+                        tableRelations: tableRelations,
+                        projectInfo: projectInfo,
+                        className: className,
+                        idType: idType,
+                        baseDependence: baseDependence,
+                        basePackage: basePackage,
+                        remoteUserApiServiceImports: remoteUserApiServiceImports,
+                        util: util,
+                    }));
+            }
+
             // RemoteUserApiServiceImpl
             basePackage = projectInfo.basePackage + ".auto.service.system.impl";
 
@@ -175,7 +191,7 @@ export class UserFtpl extends MainHandler {
                     }));
 
             // 生成流程任务操作参数类
-            if (projectInfo.templateCode === 'server-runtime') {
+            if (projectInfo.templateCode === 'server-runtime' && !projectInfo.isMonolithic) {
                 await fs.writeFile(`${autoSourceApiBasePath}/pojo/form/system/HandleParameterCriteria.java`,
                     await ejs.render(
                         await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/form/system/HandleParameterCriteria.ftpl.ejs`),
@@ -281,14 +297,16 @@ export class UserFtpl extends MainHandler {
                         util: util,
                     }));
 
-            // 生成流程权限参数类
-            await fs.writeFile(`${autoSourceApiBasePath}/pojo/query/system/ProcessPermsParameterCriteria.java`,
-                await ejs.render(
-                    await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/query/system/ProcessPermsParameterCriteria.ftpl.ejs`),
-                    {
-                        basePackage: basePackage,
-                        enumsBasePackage: enumsBasePackage
-                    }));
+            if (!projectInfo.isMonolithic) {
+                // 生成流程权限参数类
+                await fs.writeFile(`${autoSourceApiBasePath}/pojo/query/system/ProcessPermsParameterCriteria.java`,
+                    await ejs.render(
+                        await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/query/system/ProcessPermsParameterCriteria.ftpl.ejs`),
+                        {
+                            basePackage: basePackage,
+                            enumsBasePackage: enumsBasePackage
+                        }));
+            }
 
         } else {
 

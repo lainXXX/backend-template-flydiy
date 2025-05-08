@@ -70,7 +70,8 @@ if ((base.apiType === 'EXPORT' || base.apiType === 'NEW_EXPORT' || base.apiType 
 inputParams.forEach(inputParam => {
     inputParam.propertyName = fn.getVarRawName(inputParam.propertyName);
     inputParam.realTypeName = fn.getVarRawName(inputParam.realTypeName);
-    if (inputParam.fieldType === 'OBJECT' && !inputParam.refModelCode && inputParam.entityAttrId) {
+    if (inputParam.fieldType === 'OBJECT' && !inputParam.refModelCode
+            && inputParam.entityAttrId && !inputParam.children) {
         inputParam.propertyType = 'JsonNode';
         inputParam.dataDomainId = 'JSON';
     }
@@ -210,7 +211,8 @@ if (inputParam.propertyType === 'Object') {
         childrens.forEach(children => {
         children.propertyName = fn.getVarRawName(children.propertyName);
         children.realTypeName = fn.getVarRawName(children.realTypeName);
-        if (children.fieldType === 'OBJECT' && !children.refModelCode && children.entityAttrId) {
+        if (children.fieldType === 'OBJECT' && !children.refModelCode
+                && children.entityAttrId && !children.children) {
             children.propertyType = 'JsonNode';
         }
         if (children.propertyType === 'Object') {
@@ -317,7 +319,8 @@ if (inputParam.propertyType === 'Object') {
         const sonChildrens = children.children;
         sonChildrens.forEach(sonChildren => {
             sonChildren.propertyName = fn.getVarRawName(sonChildren.propertyName);
-            if (sonChildren.fieldType === 'OBJECT' && !sonChildren.refModelCode && sonChildren.entityAttrId) {
+            if (sonChildren.fieldType === 'OBJECT' && !sonChildren.refModelCode
+                    && sonChildren.entityAttrId && !sonChildren.children) {
                 sonChildren.propertyType = 'JsonNode';
                 sonChildren.dataDomainId = 'JSON';
             } -%>
@@ -392,7 +395,7 @@ if (inputParam.propertyType === 'Object') {
     <%_ }
 });
 -%>
-<%_ if (base.apiType == 'PROCESS_PERMS') {-%>
+<%_ if (base.apiType == 'PROCESS_PERMS' && !projectInfo.isMonolithic) {-%>
     /**
      * 获取节点模型字段权限和操作权限
      */

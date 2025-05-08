@@ -1,6 +1,9 @@
 package <%- basePackage %>;
 
 import cn.flydiy.cloud.base.response.ResponseInfo;
+<%_ if (projectInfo.isDubbo) { -%>
+import org.apache.dubbo.config.annotation.DubboService;
+<%_ } -%>
 import org.springframework.stereotype.Service;
 import org.springframework.http.HttpHeaders;
 import cn.hutool.json.JSONObject;
@@ -16,6 +19,9 @@ import javax.annotation.Resource;
  * @author 飞速低代码平台
  */
 @Service
+<%_ if (projectInfo.isDubbo) { -%>
+@DubboService(interfaceClass = AiGCRemoteService.class)
+<%_ } -%>
 public class AiGCServiceImpl implements AiGCService {
 
     @Resource

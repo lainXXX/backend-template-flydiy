@@ -62,7 +62,8 @@ if (base.apiType === 'EXPORT' || base.apiType === 'DOWNLOAD_TEMPLATE' || base.ap
     outParams.forEach(outParam => {
     outParam.propertyName = fn.getVarRawName(outParam.propertyName);
     let fieldType = outParam.enumField ? outParam.enumType : outParam.propertyType
-    if (outParam.fieldType === 'OBJECT' && !outParam.refModelCode && outParam.entityAttrId) {
+    if (outParam.fieldType === 'OBJECT' && !outParam.refModelCode
+            && outParam.entityAttrId && !outParam.children) {
         fieldType = 'JsonNode';
         outParam.dataDomainId = 'JSON';
         outParam.propertyType = 'JsonNode';
@@ -120,7 +121,7 @@ if (base.apiType === 'EXPORT' || base.apiType === 'DOWNLOAD_TEMPLATE' || base.ap
     outParams.forEach(outParam => {
         outParam.propertyName = fn.getVarRawName(outParam.propertyName);
         outParam.realTypeName = fn.getVarRawName(outParam.realTypeName);
-        if (outParam.fieldType === 'OBJECT' && !outParam.refModelCode && outParam.entityAttrId
+        if (outParam.fieldType === 'OBJECT' && !outParam.refModelCode && outParam.entityAttrId && !outParam.children
                 && base.apiType !== 'PROCESS_CHART' && base.apiType !== 'PROCESS_TASKS') {
             outParam.propertyType = 'JsonNode';
         }
@@ -234,7 +235,7 @@ outParams.forEach(outParam => {
         children.propertyName = fn.getVarRawName(children.propertyName);
         children.realTypeName = fn.getVarRawName(children.realTypeName);
         if (children.fieldType === 'OBJECT' && !children.refModelCode && base.apiType !== 'PROCESS_CHART'
-                && base.apiType !== 'PROCESS_TASKS' && children.entityAttrId) {
+                && base.apiType !== 'PROCESS_TASKS' && children.entityAttrId && !children.children) {
             children.propertyType = 'JsonNode';
         }
     -%>
@@ -316,7 +317,7 @@ outParams.forEach(outParam => {
         sonChildrens.forEach(sonChildren => {
             sonChildren.propertyName = fn.getVarRawName(sonChildren.propertyName)
             if (sonChildren.fieldType === 'OBJECT' && !sonChildren.refModelCode && base.apiType !== 'PROCESS_CHART'
-                    && base.apiType !== 'PROCESS_TASKS' && sonChildren.entityAttrId) {
+                    && base.apiType !== 'PROCESS_TASKS' && sonChildren.entityAttrId && !sonChildren.children) {
                 sonChildren.propertyType = 'JsonNode';
                 sonChildren.dataDomainId = 'JSON';
             } -%>
@@ -374,14 +375,14 @@ outParams.forEach(outParam => {
     }
     <%_ }
     }) -%>
-<%_ if (base.apiType == 'PROCESS_STATUS') {-%>
+<%_ if (base.apiType == 'PROCESS_STATUS' && !projectInfo.isMonolithic) {-%>
     /**
      * 当前任务
      */
     @ApiModelProperty(value = "当前任务", required = false)
     private Task currentTask;
 <%_  } -%>
-<%_ if (base.apiType == 'PROCESS_PERMS') {-%>
+<%_ if (base.apiType == 'PROCESS_PERMS' && !projectInfo.isMonolithic) {-%>
     /**
      * 当前任务（当前节点）
      */

@@ -14,8 +14,12 @@ import <%- projectInfo.basePackage %>.auto.pojo.vo.system.AdvancedSearchVO;
  *
  * @author 飞速低代码平台
  */
+<%_ if (projectInfo.isDubbo) { -%>
+public interface AdvancedSearchService extends CrudService<AdvancedSearchPO, String, AdvancedSearchMapper>, AdvancedSearchRemoteService {
+<%_ } else {-%>
 public interface AdvancedSearchService extends CrudService<AdvancedSearchPO, String, AdvancedSearchMapper> {
-
+<%_ } -%>
+<%_ if (!projectInfo.isDubbo) { -%>
     /**
      * 分页列表查询
      *
@@ -52,5 +56,5 @@ public interface AdvancedSearchService extends CrudService<AdvancedSearchPO, Str
      * @return 是否成功
      */
     Boolean deleteById(String id);
-
+<%_ } -%>
 }

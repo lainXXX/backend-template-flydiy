@@ -52,6 +52,11 @@ import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.ObjUtil;
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.util.NumberUtil;
+import cn.hutool.core.util.ObjectUtil;
+<%_ if (projectInfo.isDubbo) { -%>
+import org.apache.dubbo.config.annotation.DubboService;
+import org.springframework.context.annotation.Lazy;
+<%_ } -%>
 import org.apache.commons.lang3.StringUtils;
 import org.apache.poi.ss.usermodel.Workbook;
 import org.apache.poi.ss.usermodel.WorkbookFactory;
@@ -74,8 +79,6 @@ import cn.flydiy.cloud.data.mybatis.service.impl.CrudServiceImpl;
 import cn.flydiy.cloud.base.exception.plugin.ValidatorException;
 import cn.flydiy.cloud.base.exception.plugin.enums.ValidatorExceptionEnum;
 import cn.flydiy.cloud.data.mybatis.wrapper.MPJLambdaWrapper;
-import cn.flydiy.cloud.plugin.process.engine.support.pojo.dto.*;
-import cn.flydiy.cloud.plugin.process.engine.support.pojo.query.ProcessNodeModelActionQuery;
 import org.apache.commons.collections4.CollectionUtils;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
@@ -97,6 +100,9 @@ import java.util.stream.Collectors;
  * @author 飞速低代码平台
  */
 @Service
+<%_ if (projectInfo.isDubbo) { -%>
+@DubboService(interfaceClass = <%- className %>RemoteService.class)
+<%_ } -%>
 <%_ if (modelConfig && modelConfig.enableTreeStructure) {-%>
 public class <%- className %>ServiceImpl extends SimpleTreeServiceImpl<<%- masterClassPOName %>, <%- idType %>, <%- util.capFirst(table.code) %>Mapper> implements <%- className %>Service {
 <%_ } else { -%>
@@ -109,6 +115,9 @@ children.forEach(child => { -%>
     private <%- util.capFirst(tableClassNamePrefix) + child.code %>Mapper <%- util.uncapFirst(tableClassNamePrefix + child.code) %>Mapper;
 
     <%_if ((util.capFirst(tableClassNamePrefix) + child.code) !==  masterClassName) {-%>
+    <%_ if (projectInfo.isDubbo) { -%>
+    @Lazy
+    <%_ } -%>
     @Resource
     private <%- util.capFirst(tableClassNamePrefix) + child.code %>Service <%- util.uncapFirst(tableClassNamePrefix + child.code) %>Service;
     <%_ } -%>
@@ -125,13 +134,17 @@ let optimisticLockType = null
     @Resource
     private <%- className %>Plugin <%- classNameLower %>Plugin;
 
+    <%_ if (projectInfo.isDubbo) { -%>
+    @Lazy
+    <%_ } -%>
     @Resource
     private <%- masterClassName %>Service <%- util.uncapFirst(masterClassName) %>Service;
+
 
     @Resource
     private ExcelTemplate excelTemplate;
 
-<%_ if (projectInfo.templateCode === 'server-runtime') { -%>
+<%_ if (projectInfo.templateCode === 'server-runtime' && !projectInfo.isMonolithic) { -%>
     @Resource
     private ProcessEngineFeignClient processEngineFeignClient;
 
@@ -164,7 +177,7 @@ let optimisticLockType = null
     private MultiDeptRefMapper multiDeptRefMapper;
 
 <%_ } -%>
-<%_ if (workFlow) { -%>
+<%_ if (workFlow && !projectInfo.isMonolithic) { -%>
     @Resource
     private FlowCenterFeignClient flowCenterFeignClient;
 
@@ -189,7 +202,10 @@ let optimisticLockType = null
     let pairStr = "";
     complexIndex.columns.forEach((col, idx) => {
         const uniqueName = util.capFirst(col.fieldName);
-        const uniqueValue = 'form.get' + uniqueName + '()'
+        let uniqueValue = 'form.get' + uniqueName + '()'
+        if (uniqueName == "CreatedBy") {
+            uniqueValue = 'SecurityUtils.getUsername()'
+        }
         if (pairStr) {
             pairStr = pairStr + ',';
         }
@@ -727,6 +743,9 @@ table.children.forEach(child => {
 <%_ if (table.modelUniqueIndex) { -%>
         // 验证字段组合唯一性是否重复
         <%_ table.modelUniqueIndex.forEach((complexIndex, cidx) => {
+        -%>
+        if (ObjectUtil.isNotEmpty(form.getId())) {
+        <%_
             let pairStr = "";
             complexIndex.columns.forEach((col, idx) => {
                 const uniqueName = util.capFirst(col.fieldName);
@@ -735,8 +754,26 @@ table.children.forEach(child => {
                     pairStr = pairStr + ',';
                 }
                 pairStr = pairStr + 'Pair.of(' + masterClassPOName + '::get' + uniqueName + ', ' + uniqueValue + ')';
-            });  -%>
-        DataCheckUtil.checkUniIndex(mapper, <%- modelConfig.enableLogicDelete -%>, DataCheckUtil.of(<%-pairStr %>), DataCheckUtil.of(Pair.of(<%- masterClassPOName %>::getId, form.getId())));
+            });
+        -%>
+            DataCheckUtil.checkUniIndex(mapper, <%- modelConfig.enableLogicDelete -%>, DataCheckUtil.of(<%-pairStr %>), DataCheckUtil.of(Pair.of(<%- masterClassPOName %>::getId, form.getId())));
+        } else {
+        <%_
+            pairStr = "";
+            complexIndex.columns.forEach((col, idx) => {
+                const uniqueName = util.capFirst(col.fieldName);
+                let uniqueValue = 'form.get' + uniqueName + '()'
+                if (uniqueName == "CreatedBy") {
+                    uniqueValue = 'SecurityUtils.getUsername()'
+                }
+                if(pairStr) {
+                    pairStr = pairStr + ',';
+                }
+                pairStr = pairStr + 'Pair.of(' + masterClassPOName + '::get' + uniqueName + ', ' + uniqueValue + ')';
+            });
+        -%>
+            DataCheckUtil.checkUniIndex(mapper, <%- modelConfig.enableLogicDelete -%>, DataCheckUtil.of(<%-pairStr %>));
+        }
 
         <%_ });
 }  -%>
@@ -3119,7 +3156,7 @@ table.children.forEach(child => {
         return true;
     }
 
-    <%_ if (workFlow) { -%>
+    <%_ if (workFlow && !projectInfo.isMonolithic) { -%>
     @Override
     @Transactional(rollbackFor = Exception.class)
     public <%- idType %> startMasterFlow(<%- className %>StartMasterFlowForm form) {
@@ -3253,7 +3290,7 @@ table.children.forEach(child => {
     }
 
 <%_ } -%>
-<%_ if (projectInfo.templateCode === 'server-runtime') { -%>
+<%_ if (projectInfo.templateCode === 'server-runtime' && !projectInfo.isMonolithic) { -%>
     @Override
     @Transactional(rollbackFor = Exception.class)
     public <%- className %>ProcessStartVO processStart(<%- className %>ProcessStartForm form) {
@@ -3287,7 +3324,10 @@ table.children.forEach(child => {
             let pairStr = "";
             complexIndex.columns.forEach((col, idx) => {
                 const uniqueName = util.capFirst(col.fieldName);
-                const uniqueValue = 'form.get' + uniqueName + '()'
+                let uniqueValue = 'form.get' + uniqueName + '()'
+                if (uniqueName == "CreatedBy") {
+                    uniqueValue = 'SecurityUtils.getUsername()'
+                }
                 if (pairStr) {
                     pairStr = pairStr + ',';
                 }

@@ -6,6 +6,7 @@ export class DictType_7_0 {
     type: string; // 类型：GROUP、DICT_TYPE
     code: string; // 字典类型编码
     name: string; // 字典类型名称
+    description: string; // 字典描述
     dataType: string; // 字典数据类型
     parentId: string; // 父节点ID
     workId: string;// 应用ID
@@ -20,6 +21,7 @@ export class DictData_7_0 {
     dictTypeId: string; // 字典类型ID
     code: string; // 字典键值
     name: string; // 字典标签
+    description: string; // 字典描述
     parentId: string; // 父节点ID
     treeSort: string; // 排序号
     workId: string;// 应用ID

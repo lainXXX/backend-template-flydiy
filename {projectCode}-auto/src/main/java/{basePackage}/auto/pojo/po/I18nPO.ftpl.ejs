@@ -1,0 +1,208 @@
+<%_
+const databaseSplitChar = fn.getDatabaseSplitChar();
+-%>
+package <%- basePackage %>;
+
+import cn.flydiy.cloud.data.mybatis.pojo.po.BasePO;
+import com.baomidou.mybatisplus.annotation.*;
+import lombok.Data;
+import lombok.EqualsAndHashCode;
+import lombok.ToString;
+import lombok.experimental.Tolerate;
+import org.hibernate.annotations.ColumnDefault;
+import org.hibernate.annotations.Comment;
+import org.hibernate.annotations.Table;
+import org.springframework.data.annotation.CreatedBy;
+import org.springframework.data.annotation.CreatedDate;
+import org.springframework.data.annotation.LastModifiedBy;
+import org.springframework.data.annotation.LastModifiedDate;
+
+import javax.persistence.*;
+import java.util.Date;
+
+/**
+ * I18nPO对象
+ *
+ * @author 飞速低代码平台
+ */
+@Data
+@ToString
+@EqualsAndHashCode(callSuper = true)
+@Entity(name = "t_i18n")
+@Table(appliesTo = "t_i18n", comment = "国际化表")
+@TableName(value = "t_i18n", autoResultMap = true)
+public class I18nPO extends BasePO<String> {
+    private static final long serialVersionUID = 6208467165524154683L;
+
+    /**
+     * 主键
+     */
+    @Id
+    @TableId(type = IdType.ASSIGN_UUID, value = "<%- databaseSplitChar %>id<%- databaseSplitChar %>")
+    @Comment("主键")
+    @Column(name = "<%- databaseSplitChar %>id<%- databaseSplitChar %>", nullable = false, length = 32)
+    private String id;
+
+    /**
+     * 创建人
+     */
+    @CreatedBy
+    @TableField(value = "<%- databaseSplitChar %>created_by<%- databaseSplitChar %>", fill = FieldFill.INSERT)
+    @Comment("创建人")
+    @Column(name = "<%- databaseSplitChar %>created_by<%- databaseSplitChar %>", nullable = false, length = 64)
+    private String createdBy;
+
+    /**
+     * 创建时间
+     */
+    @CreatedDate
+    @TableField(value = "<%- databaseSplitChar %>created_date<%- databaseSplitChar %>", fill = FieldFill.INSERT)
+    @Temporal(TemporalType.TIMESTAMP)
+    @Comment("创建时间")
+    @Column(name = "<%- databaseSplitChar %>created_date<%- databaseSplitChar %>", nullable = false)
+    private Date createdDate;
+
+    /**
+     * 更新人
+     */
+    @LastModifiedBy
+    @TableField(value = "<%- databaseSplitChar %>last_modified_by<%- databaseSplitChar %>", fill = FieldFill.INSERT_UPDATE)
+    @Comment("更新人")
+    @Column(name = "<%- databaseSplitChar %>last_modified_by<%- databaseSplitChar %>", nullable = false, length = 64)
+    private String lastModifiedBy;
+
+    /**
+     * 更新时间
+     */
+    @LastModifiedDate
+    @TableField(value = "<%- databaseSplitChar %>last_modified_date<%- databaseSplitChar %>", fill = FieldFill.INSERT_UPDATE)
+    @Temporal(TemporalType.TIMESTAMP)
+    @Comment("更新时间")
+    @Column(name = "<%- databaseSplitChar %>last_modified_date<%- databaseSplitChar %>", nullable = false)
+    private Date lastModifiedDate;
+
+    /**
+     * 是否删除
+     */
+    @TableLogicField(value = "0", delval = "NOW()")
+    @TableField(value = "<%- databaseSplitChar %>is_deleted<%- databaseSplitChar %>", fill = FieldFill.INSERT)
+    @Comment("是否删除")
+    @Column(name = "<%- databaseSplitChar %>is_deleted<%- databaseSplitChar %>", nullable = false)
+    private Long isDeleted;
+
+    /**
+     * 应用ID
+     */
+    @TableField(value = "<%- databaseSplitChar %>work_id<%- databaseSplitChar %>")
+    @Comment("应用ID")
+    @Column(name = "<%- databaseSplitChar %>work_id<%- databaseSplitChar %>", length = 128)
+    private String workId;
+
+    /**
+     * 引用的服务编码
+     */
+    @TableField(value = "<%- databaseSplitChar %>service_code<%- databaseSplitChar %>")
+    @Comment("引用的服务编码")
+    @Column(name = "<%- databaseSplitChar %>service_code<%- databaseSplitChar %>", length = 128)
+    private String serviceCode;
+
+    /**
+     * 类型（DEFINITION:定义 TRANSL:翻译）
+     */
+    @TableField(value = "<%- databaseSplitChar %>type<%- databaseSplitChar %>")
+    @Comment("类型（DEFINITION:定义 TRANSL:翻译）")
+    @Column(name = "<%- databaseSplitChar %>type<%- databaseSplitChar %>", nullable = false, length = 12)
+    private String type;
+
+    /**
+     * 语言
+     */
+    @TableField(value = "<%- databaseSplitChar %>lang<%- databaseSplitChar %>")
+    @Comment("语言")
+    @Column(name = "<%- databaseSplitChar %>lang<%- databaseSplitChar %>", nullable = false, length = 12)
+    private String lang;
+
+    /**
+     * 语言名称
+     */
+    @TableField(value = "<%- databaseSplitChar %>lang_name<%- databaseSplitChar %>")
+    @Comment("语言名称")
+    @Column(name = "<%- databaseSplitChar %>lang_name<%- databaseSplitChar %>", length = 128)
+    private String langName;
+
+    /**
+     * 翻译键
+     */
+    @TableField(value = "<%- databaseSplitChar %>transl_key<%- databaseSplitChar %>")
+    @Comment("翻译键")
+    @Column(name = "<%- databaseSplitChar %>transl_key<%- databaseSplitChar %>", length = 128)
+    private String translKey;
+
+    /**
+     * 翻译值
+     */
+    @TableField(value = "<%- databaseSplitChar %>transl_value<%- databaseSplitChar %>")
+    @Comment("翻译值")
+    @Column(name = "<%- databaseSplitChar %>transl_value<%- databaseSplitChar %>", length = 500)
+    private String translValue;
+
+    /**
+     * 排序号
+     */
+    @TableField(value = "<%- databaseSplitChar %>sort<%- databaseSplitChar %>")
+    @Comment("排序号")
+    @Column(name = "<%- databaseSplitChar %>sort<%- databaseSplitChar %>")
+    private Integer sort;
+
+    /**
+     * 状态
+     */
+    @TableField(value = "<%- databaseSplitChar %>status<%- databaseSplitChar %>")
+    @ColumnDefault("'0'")
+    @Comment("状态")
+    @Column(name = "<%- databaseSplitChar %>status<%- databaseSplitChar %>", length = 1)
+    private String status;
+
+    /**
+     * 描述
+     */
+    @TableField(value = "<%- databaseSplitChar %>description<%- databaseSplitChar %>")
+    @Comment("描述")
+    @Column(name = "<%- databaseSplitChar %>description<%- databaseSplitChar %>", length = 512)
+    private String description;
+
+    /**
+     * 来源(REPORT:上报 CUSTOM:自定义)
+     */
+    @TableField(value = "<%- databaseSplitChar %>source<%- databaseSplitChar %>")
+    @Comment("来源(REPORT:上报 CUSTOM:自定义)")
+    @Column(name = "<%- databaseSplitChar %>source<%- databaseSplitChar %>", nullable = false, length = 12)
+    private String source;
+
+    /**
+     * 是否系统内置（0:否 1:是）
+     */
+    @TableField(value = "<%- databaseSplitChar %>is_sys<%- databaseSplitChar %>")
+    @ColumnDefault("'0'")
+    @Comment("状态（0:否 1:是）")
+    @Column(name = "<%- databaseSplitChar %>is_sys<%- databaseSplitChar %>", length = 1)
+    private String isSys;
+
+    /**
+     * 备注信息
+     */
+    @TableField(value = "<%- databaseSplitChar %>remarks<%- databaseSplitChar %>")
+    @Comment("备注信息")
+    @Column(name = "<%- databaseSplitChar %>remarks<%- databaseSplitChar %>", length = 500)
+    private String remarks;
+
+    @Tolerate
+    public I18nPO() {
+        super(null);
+    }
+
+    public I18nPO(String id) {
+        super(id);
+    }
+
+}

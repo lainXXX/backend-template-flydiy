@@ -1,0 +1,109 @@
+<%# 定义页面模版变量 -%>
+<%_
+const classNameLower = util.uncapFirst(className);
+
+const classVOName = className + 'VO';
+const pojoPOClassName = poClassName + 'PO';
+
+const queryRuleClassName = className + 'QueryRule';
+const exportVOClassName = className + 'ExportVO';
+-%>
+package <%- basePackage %>;
+
+import cn.flydiy.cloud.base.request.PageQuery;
+import cn.flydiy.cloud.base.response.data.PageData;
+import cn.flydiy.cloud.plugin.poi.entity.ColHeader;
+<%_ if (serviceRuleImprots != null && serviceRuleImprots.length > 0) { -%>
+    <%_ serviceRuleImprots.forEach(serviceRuleImprot => { -%>
+<%- serviceRuleImprot %>
+    <%_ }) -%>
+<%_ } -%>
+
+import javax.servlet.http.HttpServletResponse;
+import java.util.List;
+
+/**
+ * ServiceRule层接口定义
+ *
+ * @author 飞速低代码平台
+ */
+public interface <%- className %>RemoteServiceRule {
+
+    /**
+     * 分页列表查询
+     *
+     * @param queryRuleList 查询条件
+     * @param pageQuery     分页条件
+     * @return 数据实体集合
+     */
+    PageData<<%- classVOName %>> pageList(List<<%- queryRuleClassName %>> queryRuleList, PageQuery pageQuery);
+
+    /**
+     * 分页列表查询
+     *
+     * @param queryRuleList 查询条件
+     * @param pageQuery     分页参数
+     * @param maxOutput     单页最大数量
+     * @return 数据实体集合
+     */
+    PageData<<%- classVOName %>> pageList(List<<%- queryRuleClassName %>> queryRuleList, PageQuery pageQuery, Long maxOutput);
+
+    /**
+     * 根据条件查询数量
+     *
+     * @param queryRuleList 查询条件
+     * @return 数量
+     */
+    Long listCount(List<<%- queryRuleClassName %>> queryRuleList);
+
+    /**
+     * 根据条件删除
+     *
+     * @param queryRuleList 删除条件
+     * @return 删除的条数
+     */
+    Long deleteByParam(List<<%- queryRuleClassName %>> queryRuleList);
+
+    /**
+     * 根据条件删除
+     *
+     * @param queryRuleList 删除条件
+     * @param maxOutput     最大删除数
+     * @return 删除的条数
+     */
+    Long deleteByParam(List<<%- queryRuleClassName %>> queryRuleList, Long maxOutput);
+
+    /**
+     * 单条记录查询
+     *
+     * @param queryRuleList 查询条件
+     * @return 数据实体
+     */
+    <%- className %>VO listOne(List<<%- queryRuleClassName %>> queryRuleList);
+
+    /**
+     * 不分页列表查询
+     *
+     * @param queryRuleList 查询条件
+     * @return 数据实体集合
+     */
+    List<<%- classVOName %>> list(List<<%- queryRuleClassName %>> queryRuleList);
+
+    /**
+     * 导出
+     *
+     * @param queryRuleList 查询条件
+     * @param titleList     导出表头
+     * @param response      响应对象
+     */
+    void export(List<<%- queryRuleClassName %>> queryRuleList, List<<%- 'ColHeader' %>> titleList, HttpServletResponse response);
+
+    /**
+     * 导出
+     *
+     * @param queryRuleList 查询条件
+     * @param pageQuery     分页参数
+     */
+    PageData<<%- exportVOClassName %>> newExport(List<<%- queryRuleClassName %>> queryRuleList, PageQuery pageQuery);
+
+}

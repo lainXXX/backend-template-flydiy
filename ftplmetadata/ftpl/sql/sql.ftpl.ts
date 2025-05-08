@@ -46,6 +46,7 @@ export class SqlFtpl extends MainHandler {
     async action() {
 
         const logicClassNamePrefix = this.in.logicClassNamePrefix;
+        const projectInfo = this.in.projectInfo
 
         const autoSourceBasePath = `${this.in.projectCode}-auto/src/main/java/${this.in.basePackage}/auto`;
         const autoEjsBasePath = '{projectCode}-auto/src/main/java/{basePackage}/auto';
@@ -72,11 +73,13 @@ export class SqlFtpl extends MainHandler {
         }
 
         let sqlPackage = this.in.basePackageDot + ".auto.service.sql.impl"
-        await fs.writeFile(`${autoSourceBasePath}/service/sql/impl/package-info.java`, await ejs.render(
-            await fs.getFtplEjs(`/${autoEjsBasePath}/service/sql/impl/package-info.ftpl.ejs`),
-            {
-                sqlPackage: sqlPackage
-            }));
+        if (!projectInfo.isDubbo) {
+            await fs.writeFile(`${autoSourceBasePath}/service/sql/impl/package-info.java`, await ejs.render(
+                await fs.getFtplEjs(`/${autoEjsBasePath}/service/sql/impl/package-info.ftpl.ejs`),
+                {
+                    sqlPackage: sqlPackage
+                }));
+        }
     }
 
     private async renderQuery(obj: any, className: string) {
@@ -197,18 +200,48 @@ export class SqlFtpl extends MainHandler {
             sqlEntityMappeImprots.push(`import ${projectInfo.basePackage}.auto.pojo.query.master.${util.capFirst(logicClassNamePrefix + obj.className)}${util.capFirst(defVO.sqlInfo.name)}SqlQuery;`);
         })
 
-        fs.writeFile(projectCode + '-auto/src/main/java/' + this.in.basePackage + '/auto/service/sql/' + util.capFirst(logicClassNamePrefix + obj.className) + 'SqlService.java',
-            await ejs.render(
-                fs.getFtplEjs('/{projectCode}-auto/src/main/java/{basePackage}/auto/service/sql/Sql_EntityService.ftpl.ejs'),
-                {
-                    sqlBasePackage: sqlBasePackage,
-                    sqlEntityMappeImprots: sqlEntityMappeImprots,
-                    data: obj,
-                    BASE: BASE,
-                    baseDependence: baseDependence,
-                    util: util,
-                    logicClassNamePrefix: logicClassNamePrefix
-                }));
+
+        if (projectInfo.isDubbo) {
+            fs.writeFile(projectCode + '-auto-api/src/main/java/' + this.in.basePackage + '/auto/service/sql/' + util.capFirst(logicClassNamePrefix + obj.className) + 'SqlRemoteService.java',
+                await ejs.render(
+                    fs.getFtplEjs('/{projectCode}-auto-api/src/main/java/{basePackage}/auto/service/sql/Sql_EntityRemoteService.ftpl.ejs'),
+                    {
+                        sqlBasePackage: sqlBasePackage,
+                        sqlEntityMappeImprots: sqlEntityMappeImprots,
+                        data: obj,
+                        BASE: BASE,
+                        baseDependence: baseDependence,
+                        util: util,
+                        logicClassNamePrefix: logicClassNamePrefix
+                    }));
+
+            fs.writeFile(projectCode + '-auto-service/src/main/java/' + this.in.basePackage + '/auto/service/sql/' + util.capFirst(logicClassNamePrefix + obj.className) + 'SqlService.java',
+                await ejs.render(
+                    fs.getFtplEjs('/{projectCode}-auto/src/main/java/{basePackage}/auto/service/sql/Sql_EntityService.ftpl.ejs'),
+                    {
+                        sqlBasePackage: sqlBasePackage,
+                        sqlEntityMappeImprots: sqlEntityMappeImprots,
+                        data: obj,
+                        BASE: BASE,
+                        baseDependence: baseDependence,
+                        util: util,
+                        logicClassNamePrefix: logicClassNamePrefix
+                    }));
+        } else {
+            fs.writeFile(projectCode + '-auto/src/main/java/' + this.in.basePackage + '/auto/service/sql/' + util.capFirst(logicClassNamePrefix + obj.className) + 'SqlService.java',
+                await ejs.render(
+                    fs.getFtplEjs('/{projectCode}-auto/src/main/java/{basePackage}/auto/service/sql/Sql_EntityService.ftpl.ejs'),
+                    {
+                        sqlBasePackage: sqlBasePackage,
+                        sqlEntityMappeImprots: sqlEntityMappeImprots,
+                        data: obj,
+                        BASE: BASE,
+                        baseDependence: baseDependence,
+                        util: util,
+                        logicClassNamePrefix: logicClassNamePrefix
+                    }));
+        }
+
     }
 
     private async renderServiceImpl(obj: any) {
@@ -231,20 +264,38 @@ export class SqlFtpl extends MainHandler {
         sqlEntityMappeImprots.push(`import ${projectInfo.basePackage}.auto.util.ExcelTranslateUtil;`);
         sqlEntityMappeImprots.push(`import ${projectInfo.basePackage}.auto.dao.${util.capFirst(logicClassNamePrefix + obj.className)}SqlMapper;`);
         sqlEntityMappeImprots.push(`import ${projectInfo.basePackage}.auto.service.sql.${util.capFirst(logicClassNamePrefix + obj.className)}SqlService;`)
+        if (projectInfo.isDubbo) {
+            sqlEntityMappeImprots.push(`import ${projectInfo.basePackage}.auto.service.sql.${util.capFirst(logicClassNamePrefix + obj.className)}SqlRemoteService;`)
+        }
         sqlEntityMappeImprots.push(`import ${projectInfo.basePackage}.auto.plugin.master.${util.capFirst(logicClassNamePrefix + obj.className)}SqlPlugin;`)
 
-        fs.writeFile(projectCode + '-auto/src/main/java/' + this.in.basePackage + '/auto/service/sql/impl/' + util.capFirst(logicClassNamePrefix + obj.className) + 'SqlServiceImpl.java',
-            await ejs.render(
-                fs.getFtplEjs('/{projectCode}-auto/src/main/java/{basePackage}/auto/service/sql/impl/Sql_EntityServiceImpl.ftpl.ejs'),
-                {
-                    sqlBasePackage: sqlBasePackage,
-                    sqlEntityMappeImprots: sqlEntityMappeImprots,
-                    data: obj,
-                    BASE: BASE,
-                    baseDependence: baseDependence,
-                    util: util,
-                    logicClassNamePrefix: logicClassNamePrefix
-                }));
+        if (projectInfo.isDubbo) {
+            fs.writeFile(projectCode + '-auto-service/src/main/java/' + this.in.basePackage + '/auto/service/sql/impl/' + util.capFirst(logicClassNamePrefix + obj.className) + 'SqlServiceImpl.java',
+                await ejs.render(
+                    fs.getFtplEjs('/{projectCode}-auto/src/main/java/{basePackage}/auto/service/sql/impl/Sql_EntityServiceImpl.ftpl.ejs'),
+                    {
+                        sqlBasePackage: sqlBasePackage,
+                        sqlEntityMappeImprots: sqlEntityMappeImprots,
+                        data: obj,
+                        BASE: BASE,
+                        baseDependence: baseDependence,
+                        util: util,
+                        logicClassNamePrefix: logicClassNamePrefix
+                    }));
+        } else {
+            fs.writeFile(projectCode + '-auto/src/main/java/' + this.in.basePackage + '/auto/service/sql/impl/' + util.capFirst(logicClassNamePrefix + obj.className) + 'SqlServiceImpl.java',
+                await ejs.render(
+                    fs.getFtplEjs('/{projectCode}-auto/src/main/java/{basePackage}/auto/service/sql/impl/Sql_EntityServiceImpl.ftpl.ejs'),
+                    {
+                        sqlBasePackage: sqlBasePackage,
+                        sqlEntityMappeImprots: sqlEntityMappeImprots,
+                        data: obj,
+                        BASE: BASE,
+                        baseDependence: baseDependence,
+                        util: util,
+                        logicClassNamePrefix: logicClassNamePrefix
+                    }));
+        }
     }
 
     private async renderMapperXml(obj: any) {

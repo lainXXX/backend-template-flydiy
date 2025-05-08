@@ -1,5 +1,9 @@
 # 导入配置
-spring.profiles.include=common,common-auto,fast
+<%_ if (MD.projectInfo.isMonolithic) { -%>
+spring.profiles.include=common,common-auto,fast,apidoc,runtimelocal
+<%_ } else { -%>
+spring.profiles.include=common,common-auto,fast,apidoc,runtimeremote
+<%_ } -%>
 spring.profiles.active=local,local-auto
 
 # 应用名称
@@ -22,3 +26,5 @@ management.metrics.tags.application=${spring.application.name}
 management.metrics.web.server.request.autotime.enabled=true
 management.info.git.mode=full
 info.project.version=@project.version@
+
+

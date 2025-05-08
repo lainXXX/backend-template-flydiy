@@ -98,7 +98,14 @@ export class InitProject extends MainHandler {
         projectInfo.dbAccount = project.code;
         projectInfo.workId = project.workId;
         projectInfo.isSyncDict = true;
-        if (project.templateCode === 'server-runtime' || project.templateCode === 'server-runtime-mda') {
+        if (project.templateCode === 'server-runtime' || project.templateCode === 'server-runtime-mda'
+            || project.templateCode === 'server-monolithic-mda' || project.templateCode === 'server-dubbo-mda') {
+            if (project.templateCode === 'server-monolithic-mda' || project.isMonolithic) {
+                projectInfo.isMonolithic = true;
+            }
+            if (project.templateCode === 'server-dubbo-mda' || project.isDubbo) {
+                projectInfo.isDubbo = true;
+            }
             projectInfo.templateCode = 'server-runtime';
         } else {
             projectInfo.templateCode = project.templateCode;
@@ -106,6 +113,7 @@ export class InitProject extends MainHandler {
         projectInfo.frameworkVersion = project.frameworkVersion;
         projectInfo.parentFrameworkVersion = project.parentFrameworkVersion;
         projectInfo.modelVersionType = project.modelVersionType;
+        projectInfo.isThird = project.isThird
 
         const baseDependence = new BaseDependence_6_0();
         baseDependence.shaId = project.sha;
@@ -177,7 +185,27 @@ export class InitProject extends MainHandler {
         templateConfig.localRedisPort = properties.get("localRedisPort");
         templateConfig.redisPassword = properties.get("redisPassword");
         templateConfig.redisDatabase = properties.get("redisDatabase");
+        templateConfig.remoteStarterThirdArtifactId = properties.get("remoteStarterThirdArtifactId");
         templateConfig.noneBasicController = properties.get("noneBasicController") === 'true';
+
+        if (project.isMonolithic) {
+            templateConfig.rabbitMqHost = properties.get("rabbitMqHost");
+            templateConfig.rabbitMqPort = properties.get("rabbitMqPort");
+            templateConfig.rabbitMqUsername = properties.get("rabbitMqUsername");
+            templateConfig.rabbitMqPassword = properties.get("rabbitMqPassword");
+            templateConfig.rabbitVirtualHost = properties.get("rabbitVirtualHost");
+
+            // oss 存储配置
+            templateConfig.storageOssCode = properties.get("storageOssCode");
+            templateConfig.storageOssType = properties.get("storageOssType");
+            templateConfig.storageOssAccessKeyId = properties.get("storageOssAccessKeyId");
+            templateConfig.storageOssAccessKeySecret = properties.get("storageOssAccessKeySecret");
+            templateConfig.storageOssBucket = properties.get("storageOssBucket");
+            templateConfig.storageOssEndPoint = properties.get("storageOssEndPoint");
+            templateConfig.storageOssInternalEndPoint = properties.get("storageOssInternalEndPoint");
+            templateConfig.storageOssPrefix = properties.get("storageOssPrefix");
+            templateConfig.storageOssExpiryTime = properties.get("storageOssExpiryTime");
+        }
 
         const securityConfig = new SecurityConfig_6_0();
         securityConfig.securityApptoken = properties.get("securityApptoken");

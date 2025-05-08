@@ -56,16 +56,20 @@ export class JacksonHandlerFtpl extends MainHandler {
             auditorRefHandlerImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.system.KernelByUserNamesQuery;`);
             auditorRefHandlerImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.system.KernelUserVO;`);
         }
-        // 生成审计人渲染引用处理器实现类
-        await fs.writeFile(`${autoSourceBasePath}/extend/web/jackson/handler/toref/AuditorRenderToRefHandlerImpl.java`, await ejs.render(
-            await fs.getFtplEjs(`/${autoEjsBasePath}/extend/web/jackson/handler/toref/AuditorRenderToRefHandlerImpl.ftpl.ejs`),
-            {
-                templateCode: templateCode,
-                baseDependence: baseDependence,
-                basePackage: basePackage,
-                auditorRefHandlerImports: auditorRefHandlerImports,
-                util: util,
-            }));
+
+        if (!projectInfo.isMonolithic) {
+            // 生成审计人渲染引用处理器实现类
+            await fs.writeFile(`${autoSourceBasePath}/extend/web/jackson/handler/toref/AuditorRenderToRefHandlerImpl.java`, await ejs.render(
+                await fs.getFtplEjs(`/${autoEjsBasePath}/extend/web/jackson/handler/toref/AuditorRenderToRefHandlerImpl.ftpl.ejs`),
+                {
+                    templateCode: templateCode,
+                    baseDependence: baseDependence,
+                    basePackage: basePackage,
+                    auditorRefHandlerImports: auditorRefHandlerImports,
+                    util: util,
+                    projectInfo: projectInfo,
+                }));
+        }
 
         if (templateCode === 'server-runtime') {
 
@@ -75,7 +79,11 @@ export class JacksonHandlerFtpl extends MainHandler {
             // 生成枚举渲染引用处理器所需导包
             let enumRefHandlerImports: string[] = [];
             enumRefHandlerImports.push(`import ${projectInfo.basePackage}.auto.enums.EnumMeta;`);
-            enumRefHandlerImports.push(`import ${projectInfo.basePackage}.auto.web.common.EnumController;`);
+            if (projectInfo.isDubbo) {
+                enumRefHandlerImports.push(`import ${projectInfo.basePackage}.auto.service.EnumController;`);
+            } else {
+                enumRefHandlerImports.push(`import ${projectInfo.basePackage}.auto.web.common.EnumController;`);
+            }
             // 生成枚举渲染引用处理器实现类
             await fs.writeFile(`${autoSourceBasePath}/extend/web/jackson/handler/toref/EnumRenderToRefHandlerImpl.java`, await ejs.render(
                 await fs.getFtplEjs(`/${autoEjsBasePath}/extend/web/jackson/handler/toref/EnumRenderToRefHandlerImpl.ftpl.ejs`),
@@ -85,6 +93,7 @@ export class JacksonHandlerFtpl extends MainHandler {
                     basePackage: basePackage,
                     enumRefHandlerImports: enumRefHandlerImports,
                     util: util,
+                    projectInfo: projectInfo,
                 }));
 
             // 生成字典渲染引用处理器所需导包
@@ -101,6 +110,7 @@ export class JacksonHandlerFtpl extends MainHandler {
                     appCode: appCode,
                     dictRefHandlerImports: dictRefHandlerImports,
                     util: util,
+                    projectInfo: projectInfo,
                 }));
 
             // 生成人员多选渲染引用处理器所需导包
@@ -117,6 +127,7 @@ export class JacksonHandlerFtpl extends MainHandler {
                     basePackage: basePackage,
                     empRefHandlerImports: empRefHandlerImports,
                     util: util,
+                    projectInfo: projectInfo,
                 }));
 
             // 组织（部门）多选渲染引用处理器所需导包
@@ -133,6 +144,7 @@ export class JacksonHandlerFtpl extends MainHandler {
                     basePackage: basePackage,
                     orgRefHandlerImports: orgRefHandlerImports,
                     util: util,
+                    projectInfo: projectInfo,
                 }));
 
             // 生成引用渲染引用处理器实现类
@@ -178,6 +190,7 @@ export class JacksonHandlerFtpl extends MainHandler {
                 basePackage: basePackage,
                 orgBeforeHandlerImports: orgBeforeHandlerImports,
                 util: util,
+                projectInfo: projectInfo,
             }));
 
         // 生成人员多选渲染前置处理器实现所需导包
@@ -194,6 +207,7 @@ export class JacksonHandlerFtpl extends MainHandler {
                 basePackage: basePackage,
                 userBeforeHandlerImports: userBeforeHandlerImports,
                 util: util,
+                projectInfo: projectInfo,
             }));
 
         basePackage = projectInfo.basePackage + ".auto.extend";

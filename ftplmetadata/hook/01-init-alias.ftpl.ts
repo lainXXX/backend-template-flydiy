@@ -17,6 +17,7 @@ export class InitAlias extends MainHandler {
         moduleName: string,
         versionName: string,
         modelVersionType: string,
+        isDubbo: boolean,
     }
 
     out = {
@@ -33,6 +34,7 @@ export class InitAlias extends MainHandler {
             moduleName: MD.projectInfo.moduleName as string,
             versionName: MD.projectInfo.baseDependence.name as string,
             modelVersionType: MD.projectInfo.modelVersionType as string,
+            isDubbo: MD.projectInfo.isDubbo as boolean,
         }
     }
 
@@ -44,6 +46,7 @@ export class InitAlias extends MainHandler {
         const moduleName: string = this.in.moduleName;
         const versionName: string = this.in.versionName;
         const modelVersionType: string = this.in.modelVersionType;
+        const isDubbo: boolean = this.in.isDubbo;
 
 
         if (projectType == 'gradle') {
@@ -67,6 +70,10 @@ export class InitAlias extends MainHandler {
             } else if (databaseType == 'SQLSERVER') {
                 fs.addAlias('sqlserver', 'true');
             }
+        }
+
+        if (isDubbo) {
+            fs.addAlias('dubbo', 'true');
         }
 
         const basePackage = this.in.basePackage.replace(/[.]/g, '/');

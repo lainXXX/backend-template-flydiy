@@ -57,6 +57,10 @@ export class TableRelationsIteratorFtpl extends MainIteratorHandler<Model_8_0, T
         const autoSourceBasePath = `${this.in.projectCode}-auto/src/main/java/${this.in.basePackage}/auto`;
         // 代码源文件的基础路径api包
         const autoSourceApiBasePath = `${this.in.projectCode}-auto-api/src/main/java/${this.in.basePackage}/auto`;
+        // 代码源文件的基础路径controller包
+        const autoSourceControllerBasePath = `${this.in.projectCode}-auto-controller/src/main/java/${this.in.basePackage}/auto`;
+        // 代码源文件的基础路径service包
+        const autoSourceServiceBasePath = `${this.in.projectCode}-auto-service/src/main/java/${this.in.basePackage}/auto`;
 
         // XML模版文件基础路径
         const autoXmlBasePath = `${this.in.projectCode}-auto/src/main/resources/mapper/auto`;
@@ -70,6 +74,8 @@ export class TableRelationsIteratorFtpl extends MainIteratorHandler<Model_8_0, T
             autoXmlBasePath: autoXmlBasePath,
             autoSourceApiBasePath: autoSourceApiBasePath,
             autoEjsApiBasePath: autoEjsApiBasePath,
+            autoSourceControllerBasePath: autoSourceControllerBasePath,
+            autoSourceServiceBasePath: autoSourceServiceBasePath,
         }
 
         const itemList = tables.map((table) => {
@@ -97,7 +103,8 @@ export class TableRelationOption {
     autoXmlBasePath: string;
     autoSourceApiBasePath: string;
     autoEjsApiBasePath: string;
-
+    autoSourceControllerBasePath: string;
+    autoSourceServiceBasePath: string;
 }
 
 export class TableRelationExt {

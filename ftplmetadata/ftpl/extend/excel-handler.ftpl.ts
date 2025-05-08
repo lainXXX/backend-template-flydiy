@@ -1,5 +1,7 @@
 import {ejs, fs, util} from '@flydiy/sandbox';
 import {MainHandler} from "../../handler.interface";
+import {FN} from "../../function/util/fn.util";
+import {Model_Field_8_0} from "../../hook/entity/8.0/model-8.0";
 
 export function register() {
     return new ExcelHandlerFtpl();
@@ -13,6 +15,11 @@ export class ExcelHandlerFtpl extends MainHandler {
     private projectCode: any;
     private basePackage: any;
 
+    fn: {
+        getColumn: any,
+        getDatabaseSplitChar: any,
+    }
+
     init(MD: any): void {
         this.workInfo = MD.work[0];
         this.projectInfo = MD.projectInfo;
@@ -20,6 +27,11 @@ export class ExcelHandlerFtpl extends MainHandler {
         this.fieldSysList = MD.fieldSysList;
         this.projectCode = MD.projectCode;
         this.basePackage = MD.basePackage;
+
+        this.fn = {
+            getColumn: (field: Model_Field_8_0) => FN.getColumn(MD.projectInfo, field),
+            getDatabaseSplitChar: ()  => FN.getDatabaseSplitChar(MD.projectInfo.databaseType),
+        }
     }
 
     async action() {
@@ -62,6 +74,8 @@ export class ExcelHandlerFtpl extends MainHandler {
                         appCode: appCode,
                         runtimeExcelHandlerImports: runtimeExcelHandlerImports,
                         util: util,
+                        fn: this.fn,
+                        projectInfo: projectInfo,
                     }));
 
             } else {
@@ -81,6 +95,7 @@ export class ExcelHandlerFtpl extends MainHandler {
                         basePackage: basePackage,
                         excelHandlerImports: excelHandlerImports,
                         util: util,
+                        fn: this.fn
                     }));
             }
         }
@@ -91,7 +106,9 @@ export class ExcelHandlerFtpl extends MainHandler {
                 await fs.getFtplEjs(`/${autoEjsBasePath}/extend/tenant/TenantLineHandlerImpl.ftpl.ejs`),
                 {
                     basePackage: basePackage,
-                    projectInfo: projectInfo
+                    projectInfo: projectInfo,
+                    util: util,
+                    fn: this.fn
                 }));
         }
     }

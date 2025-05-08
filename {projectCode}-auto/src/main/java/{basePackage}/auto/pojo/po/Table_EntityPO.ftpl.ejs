@@ -4,7 +4,8 @@ const index = entityMetadata.modelOrdinaryIndex;
 const modelConfig = entityMetadata.modelConfig;
 const databaseType = projectInfo.databaseType;
 const primaryKeyField = fn.getPrimaryKey(entityMetadata.code) ;
-const encryptionPackage = projectInfo.basePackage
+const encryptionPackage = projectInfo.basePackage;
+const databaseSplitChar = fn.getDatabaseSplitChar();
 -%>
 package <%- basePackage %>;
 
@@ -101,7 +102,7 @@ if (entityMetadata.extendJson && entityMetadata.extendJson.annotation && entityM
 @javax.persistence.Table(indexes = {
     <%_ index.forEach ((item, size) => {
         const columnList = item.columns && item.columns.length > 0
-                ? item.columns.map(column => '`' + column.columnName + '`').join(",")
+                ? item.columns.map(column => databaseSplitChar + column.columnName + databaseSplitChar).join(",")
                 : ""; -%>
         <%_ if (size == index.length - 1) { -%>
             @Index(name = "<%- item.name %>", columnList = "<%- columnList %>", unique = <%- item.isUnique %>)
@@ -239,39 +240,39 @@ fields.forEach(field =>{
              if (field.primaryKeyPolicy === 'IDENTITY') {
                  if (databaseType === 'ORACLE') {
        -%>
-    @TableId(type = IdType.INPUT, value = "`<%- field.columnName %>`")
+    @TableId(type = IdType.INPUT, value = "<%- databaseSplitChar %><%- field.columnName %><%- databaseSplitChar %>")
                 <%_ } else { -%>
-    @TableId(type = IdType.AUTO, value = "`<%- field.columnName %>`")
+    @TableId(type = IdType.AUTO, value = "<%- databaseSplitChar %><%- field.columnName %><%- databaseSplitChar %>")
     @GeneratedValue(strategy = GenerationType.IDENTITY)
                 <%_ } -%>
             <%_ } else if (field.primaryKeyPolicy === 'UUID') { -%>
-    @TableId(type = IdType.ASSIGN_UUID, value = "`<%- field.columnName %>`")
+    @TableId(type = IdType.ASSIGN_UUID, value = "<%- databaseSplitChar %><%- field.columnName %><%- databaseSplitChar %>")
             <%_ } else if (field.primaryKeyPolicy === 'SNOWFLAKE') { -%>
-    @TableId(type = IdType.ASSIGN_ID, value = "`<%- field.columnName %>`")
+    @TableId(type = IdType.ASSIGN_ID, value = "<%- databaseSplitChar %><%- field.columnName %><%- databaseSplitChar %>")
             <%_ } else { -%>
-    @TableId(type = IdType.INPUT, value = "`<%- field.columnName %>`")
+    @TableId(type = IdType.INPUT, value = "<%- databaseSplitChar %><%- field.columnName %><%- databaseSplitChar %>")
             <%_ } -%>
         <%_ } else { -%>
         <%_ if (field.bizType === 'AUDIT_CREATED_BY') { -%>
     @CreatedBy
-    @TableField(value = "`<%- field.columnName %>`", fill = FieldFill.INSERT)
+    @TableField(value = "<%- databaseSplitChar %><%- field.columnName %><%- databaseSplitChar %>", fill = FieldFill.INSERT)
         <%_ } else if (field.bizType === 'AUDIT_CREATED_DATE') { -%>
     @CreatedDate
-    @TableField(value = "`<%- field.columnName %>`", fill = FieldFill.INSERT)
+    @TableField(value = "<%- databaseSplitChar %><%- field.columnName %><%- databaseSplitChar %>", fill = FieldFill.INSERT)
         <%_ } else if (field.bizType === 'AUDIT_LAST_MODIFIED_BY') { -%>
     @LastModifiedBy
-    @TableField(value = "`<%- field.columnName %>`", fill = FieldFill.INSERT_UPDATE)
+    @TableField(value = "<%- databaseSplitChar %><%- field.columnName %><%- databaseSplitChar %>", fill = FieldFill.INSERT_UPDATE)
         <%_ } else if (field.bizType === 'AUDIT_LAST_MODIFIED_DATE') { -%>
     @LastModifiedDate
-    @TableField(value = "`<%- field.columnName %>`", fill = FieldFill.INSERT_UPDATE)
+    @TableField(value = "<%- databaseSplitChar %><%- field.columnName %><%- databaseSplitChar %>", fill = FieldFill.INSERT_UPDATE)
         <%_ } else if (field.bizType === 'AUDIT_OWNED_BY') { -%>
     @OwnedBy
-    @TableField(value = "`<%- field.columnName %>`", fill = FieldFill.INSERT)
+    @TableField(value = "<%- databaseSplitChar %><%- field.columnName %><%- databaseSplitChar %>", fill = FieldFill.INSERT)
         <%_ } else if (field.bizType === 'AUDIT_ORG_BY') { -%>
     @OrganizationBy
-    @TableField(value = "`<%- field.columnName %>`", fill = FieldFill.INSERT)
+    @TableField(value = "<%- databaseSplitChar %><%- field.columnName %><%- databaseSplitChar %>", fill = FieldFill.INSERT)
     <%_ } else if (field.fieldType == "DATETIME" && field.bizType === 'COMMON') { -%>
-    @TableField(value = "`<%- field.columnName %>`")
+    @TableField(value = "<%- databaseSplitChar %><%- field.columnName %><%- databaseSplitChar %>")
     <%_ } else if (field.bizType === 'DELETED') { -%>
     <%_ if (field.codeFieldType === "Long" && field.fieldType === 'TIMESTAMP') { -%>
                         <%_ if (databaseType === 'POSTGRESQL') { -%>
@@ -284,10 +285,10 @@ fields.forEach(field =>{
                 <%_ } else { -%>
     @TableLogicField(value = "0", delval = "1")
                <%_ } -%>
-    @TableField(value = "`<%- field.columnName %>`", fill = FieldFill.INSERT)
+    @TableField(value = "<%- databaseSplitChar %><%- field.columnName %><%- databaseSplitChar %>", fill = FieldFill.INSERT)
     <%_ } else if (field.bizType === 'VERSION') { -%>
     @Version
-    @TableField(value = "`<%- field.columnName %>`")
+    @TableField(value = "<%- databaseSplitChar %><%- field.columnName %><%- databaseSplitChar %>")
             <%_ } else { -%>
         <%_
         if (field.codeConfig != undefined && field.codeConfig != null) {
@@ -305,15 +306,16 @@ fields.forEach(field =>{
         }
         if (field.codeConfig && field.codeConfig.encryptionConfig && field.codeConfig.encryptionConfig.type) {
             let encryptionConfJson = field.codeConfig.encryptionConfig;
-            if (encryptionConfJson.type === 'normal'){
+            // console.info("=====encryptionConfJson：" + field.columnName, encryptionConfJson, encryptionConfJson.type)
+            if (encryptionConfJson.type === 'normal' || encryptionConfJson.type === 'nomal'){
                 typeHandler = ', typeHandler = '+ encryptionPackage + '.auto.common.mybatis.type.encrypt.'+ util.capFirst(field.codeConfig.encryptionConfig.value) + 'EncryptTypeHandler.class'
-            }else if (encryptionConfJson.type === 'custom'){
+            } else if (encryptionConfJson.type === 'custom'){
                 typeHandler = ', typeHandler = ' + field.codeConfig.encryptionConfig.value + '.class'
             }
         }
 
         -%>
-    @TableField(value = "`<%- field.columnName %>`"<%- fill %><%- typeHandler %>)
+    @TableField(value = "<%- databaseSplitChar %><%- field.columnName %><%- databaseSplitChar %>"<%- fill %><%- typeHandler %>)
         <%_ }
          }
         -%>
@@ -335,7 +337,8 @@ fields.forEach(field =>{
     @Type(type = "org.hibernate.type.TextType")
             <%_ } -%>
         <%_ } -%>
-        <%_ if (field.defaultValue != undefined && field.defaultValue != '' && field.dataType != 'LONGTEXT' && field.fieldType != "DATETIME") { -%>
+        <%_ if (field.defaultValue != undefined && field.defaultValue != '' && field.dataType != 'LONGTEXT' && field.fieldType != "DATETIME"
+                && field.dataType != 'USER_SINGLE_CHOICE' && field.fieldType != "DEPT_SINGLE_CHOICE") { -%>
             <%_ if (field.dataType == 'VARCHAR') { -%>
     @ColumnDefault("'<%- field.defaultValue %>'")
             <%_ } else { -%>

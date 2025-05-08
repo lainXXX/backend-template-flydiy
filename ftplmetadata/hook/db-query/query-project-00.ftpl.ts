@@ -57,6 +57,7 @@ export class QueryProjectInfoFtpl extends DatabaseMetadataHandler {
             "t1.name, " +
             "t1.work_id AS workId, " +
             "t1.model_version_type AS modelVersionType, " +
+            "t1.is_third AS isThird, " +
             "t2.template_id AS templateId, " +
             "t2.gitlab_project_id AS gitlabProjectId, " +
             "t2.branch, " +
@@ -77,7 +78,14 @@ export class QueryProjectInfoFtpl extends DatabaseMetadataHandler {
             ]
         );
         if (project != null && project.length > 0) {
-            if (project[0].templateCode === 'server-runtime' || project[0].templateCode === 'server-runtime-mda') {
+            if (project[0].templateCode === 'server-runtime' || project[0].templateCode === 'server-runtime-mda'
+                || project[0].templateCode === 'server-monolithic-mda' || project[0].templateCode === 'server-dubbo-mda') {
+                if (project[0].templateCode === 'server-monolithic-mda') {
+                    project[0].isMonolithic = true;
+                }
+                if (project[0].templateCode === 'server-dubbo-mda') {
+                    project[0].isDubbo = true;
+                }
                 project[0].templateCode = 'server-runtime';
             }
         }

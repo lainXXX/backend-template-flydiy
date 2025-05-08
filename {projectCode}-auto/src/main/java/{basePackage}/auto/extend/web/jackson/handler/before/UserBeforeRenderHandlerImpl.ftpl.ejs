@@ -8,12 +8,24 @@ import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.map.MapUtil;
 import cn.hutool.core.util.StrUtil;
 import cn.hutool.extra.spring.SpringUtil;
+<%_ if (projectInfo.isThird) { -%>
+import cn.flydiy.cloud.common.utils.RequestContext;
+import cn.flydiy.cloud.runtime.api.adapter.local.LocalOrgEmpUserAdapterEndpoint;
+import cn.flydiy.cloud.runtime.api.adapter.third.ThirdOrgEmpUserAdapterEndpoint;
+import cn.flydiy.cloud.runtime.rpc.common.constants.SsoConstant;
+import cn.flydiy.cloud.runtime.rpc.user.req.query.PlatformSelectEmpUserFindByUserIdQuery;
+import cn.flydiy.cloud.runtime.rpc.user.res.vo.EmpUserGetOneVO;
+<%_ } else { -%>
 <%_ userBeforeHandlerImports.forEach(userBeforeHandlerImport => { -%>
 <%- userBeforeHandlerImport %>
 <%_ }) -%>
+<%_ }  -%>
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 
+<%_ if (projectInfo.isThird) { -%>
+import javax.servlet.http.HttpServletRequest;
+<%_ } -%>
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -49,7 +61,12 @@ public class UserBeforeRenderHandlerImpl implements BeforeRenderHandler {
             return;
         }
 
+        <%_ if (projectInfo.isThird) { -%>
+        ThirdOrgEmpUserAdapterEndpoint thirdOrgEmpUserAdapterEndpoint = SpringUtil.getBean(ThirdOrgEmpUserAdapterEndpoint.class);
+        LocalOrgEmpUserAdapterEndpoint localOrgEmpUserAdapterEndpoint = SpringUtil.getBean(LocalOrgEmpUserAdapterEndpoint.class);
+        <%_ } else { -%>
         RuntimeOrgApi runtimeOrgApi = SpringUtil.getBean(RuntimeOrgApi.class);
+        <%_ } -%>
 
         // 人员多选
         PlatformSelectEmpUserFindByUserIdQuery query = new PlatformSelectEmpUserFindByUserIdQuery();
@@ -58,7 +75,18 @@ public class UserBeforeRenderHandlerImpl implements BeforeRenderHandler {
         ResponseInfo<List<EmpUserGetOneVO>> responseInfo;
 
         try {
+            <%_ if (projectInfo.isThird) { -%>
+            HttpServletRequest request = RequestContext.getContext().getRequest();
+            String centerService = request.getHeader(SsoConstant.HEADER_X_FLY_CENTER_SERVICE);
+            // 如果中心化服务为第三方
+            if (StrUtil.equals(centerService, SsoConstant.THIRD_PARTY_FLAG)) {
+                responseInfo = thirdOrgEmpUserAdapterEndpoint.selectEmpByUserId(tenantId, query);
+            } else {
+                responseInfo = localOrgEmpUserAdapterEndpoint.selectEmpByUserId(tenantId, query);
+            }
+            <%_ } else { -%>
             responseInfo = runtimeOrgApi.getEmpByIds(tenantId, query);
+            <%_ } -%>
         } catch (Exception e) {
             log.error(e.getMessage());
             return;

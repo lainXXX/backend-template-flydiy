@@ -7,7 +7,12 @@ package <%- basePackage %>.auto.service.connector;
  *
  * @author 飞速低代码平台
  */
+<%_ if (projectInfo.isDubbo) { -%>
+public interface ConnectorService extends ConnectorRemoteService {
+<%_ } else {-%>
 public interface ConnectorService {
+<%_ } -%>
+<%_ if (!projectInfo.isDubbo) { -%>
 <%_ connectors.forEach(connector => {-%>
 
     /**
@@ -25,4 +30,5 @@ public interface ConnectorService {
      String <%- connector.name %>(String param);
     <%_}
  }); -%>
+<%_ } -%>
 }

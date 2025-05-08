@@ -1,0 +1,28 @@
+<%# 定义页面模版变量 -%>
+<%_ const basePackage = projectInfo.basePackage -%>
+package <%- basePackage %>.auto.service.connector;
+
+/**
+ * 连接器Service层接口定义
+ *
+ * @author 飞速低代码平台
+ */
+public interface ConnectorRemoteService {
+<%_ connectors.forEach(connector => {-%>
+
+    /**
+     * AI连接器
+     * <%- connector.displayName %>
+     *
+     <%_ connector.inputParams.forEach(inputParam => { -%>
+     * @param <%- inputParam.propertyName %> <%- inputParam.propertyDisplayName %>
+     <%_ }); -%>
+     * @return 处理后的图片路径
+     */
+    <%_ if (connector.apiType === 'SEARCH') { -%>
+     String <%- connector.name %>(Long pageIndex, Long pageSize, String param);
+    <%_ } else {-%>
+     String <%- connector.name %>(String param);
+    <%_}
+ }); -%>
+}

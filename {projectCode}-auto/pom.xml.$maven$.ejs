@@ -13,10 +13,10 @@
 
     <dependencies>
         <!-- 以下为本项目模块依赖 start -->
-        <dependency>
-            <groupId><%- MD.projectInfo.groupName %></groupId>
-            <artifactId><%- MD.projectInfo.moduleName %>-auto-api</artifactId>
-        </dependency>
+            <dependency>
+                <groupId><%- MD.projectInfo.groupName %></groupId>
+                <artifactId><%- MD.projectInfo.moduleName %>-auto-api</artifactId>
+            </dependency>
         <!-- 以上为本项目模块依赖 end -->
         <%_ let conponentDependency = MD.projectInfo.components.auto -%>
         <%_ if(conponentDependency != null && conponentDependency.length > 0) { -%>
@@ -48,10 +48,158 @@
             <artifactId>flycloud-plugin-data-sharding-jdbc-starter</artifactId>
         </dependency>
         <%_ } -%>
-        <%_ if (MD.projectInfo.templateCode === 'server-runtime') { -%>
+        <%_ if (MD.projectInfo.templateCode === 'server-runtime' && !MD.projectInfo.isMonolithic) { -%>
         <dependency>
             <groupId>cn.flydiy.cloud</groupId>
             <artifactId>flycloud-plugin-process-engine-starter</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>cn.flydiy.cloud</groupId>
+            <artifactId>poicenter-remote-starter</artifactId>
+            <version>7.21.1-SNAPSHOT</version>
+        </dependency>
+        <%_ } -%>
+        <%_ if (!MD.projectInfo.isMonolithic && !(MD.projectInfo.isDubbo && MD.projectInfo.isThird)) { -%>
+        <!-- 运行时的需要依赖中心化服务远程包 remote starter -->
+        <dependency>
+            <groupId>cn.flydiy.cloud</groupId>
+            <%_ if (MD.projectInfo.isThird) { -%>
+                <artifactId><%- MD.templateConfig.remoteStarterThirdArtifactId %></artifactId>
+            <%_ } else { -%>
+            <artifactId>lowcode-runtime-remote-starter</artifactId>
+            <%_ } -%>
+            <version>7.21.1-SNAPSHOT</version>
+        </dependency>
+        <%_ } -%>
+
+        <%_ if (MD.projectInfo.isMonolithic) { -%>
+        <!-- 运行时内置的公共本地功能 runtime local -->
+        <dependency>
+            <groupId>com.flydiy.cloud</groupId>
+            <artifactId>lowcode-runtime-local-starter</artifactId>
+            <version>7.21.1-SNAPSHOT</version>
+            <exclusions>
+                <exclusion>
+                    <groupId>cn.flydiy.cloud</groupId>
+                    <artifactId>flycloud-plugin-job-starter</artifactId>
+                </exclusion>
+                <exclusion>
+                    <groupId>cn.flydiy.cloud</groupId>
+                    <artifactId>storage-remote-starter</artifactId>
+                </exclusion>
+            </exclusions>
+        </dependency>
+        <!-- 存储中心的公共本地功能 storage local -->
+        <dependency>
+            <groupId>cn.flydiy.cloud</groupId>
+            <artifactId>storage-local-starter</artifactId>
+            <version>7.21.1-SNAPSHOT</version>
+            <exclusions>
+                <exclusion>
+                    <groupId>cn.flydiy.cloud</groupId>
+                    <artifactId>flycloud-plugin-job-starter</artifactId>
+                </exclusion>
+            </exclusions>
+        </dependency>
+        <!-- POI-Center的公共本地功能 poicenter local -->
+        <dependency>
+            <groupId>cn.flydiy.cloud</groupId>
+            <artifactId>poicenter-local-starter</artifactId>
+            <version>7.21.1-SNAPSHOT</version>
+            <exclusions>
+                <exclusion>
+                    <groupId>cn.flydiy.cloud</groupId>
+                    <artifactId>storage-remote-starter</artifactId>
+                </exclusion>
+                <exclusion>
+                    <groupId>com.flydiy.cloud</groupId>
+                    <artifactId>lowcode-runtime-remote-starter</artifactId>
+                </exclusion>
+                <exclusion>
+                    <groupId>cn.flydiy.cloud</groupId>
+                    <artifactId>flycloud-plugin-job-starter</artifactId>
+                </exclusion>
+            </exclusions>
+        </dependency>
+        <!-- JOB-Center的公共本地功能 jobcenter local -->
+        <dependency>
+            <groupId>cn.flydiy.cloud</groupId>
+            <artifactId>jobcenter-local-starter</artifactId>
+            <version>7.21.1-SNAPSHOT</version>
+        </dependency>
+        <!-- Sa-Token 权限认证, 在线文档：https://sa-token.cc -->
+        <dependency>
+            <groupId>cn.dev33</groupId>
+            <artifactId>sa-token-spring-boot-starter</artifactId>
+            <version>1.34.0</version>
+        </dependency>
+        <!-- Sa-Token-OAuth2.0 模块 -->
+        <dependency>
+            <groupId>cn.dev33</groupId>
+            <artifactId>sa-token-oauth2</artifactId>
+            <version>1.34.0</version>
+        </dependency>
+        <!-- Sa-Token 插件：整合SSO -->
+        <dependency>
+            <groupId>cn.dev33</groupId>
+            <artifactId>sa-token-sso</artifactId>
+            <version>1.34.0</version>
+        </dependency>
+        <!-- Http请求工具（在模式三的单点注销功能下用到，如不需要可以注释掉） -->
+        <dependency>
+            <groupId>com.dtflys.forest</groupId>
+            <artifactId>forest-spring-boot-starter</artifactId>
+            <version>1.5.26</version>
+        </dependency>
+        <!-- Sa-Token 整合 SpringAOP 实现注解鉴权 -->
+        <dependency>
+            <groupId>cn.dev33</groupId>
+            <artifactId>sa-token-spring-aop</artifactId>
+            <version>1.34.0</version>
+        </dependency>
+        <!-- Sa-Token 整合 jwt -->
+        <dependency>
+            <groupId>cn.dev33</groupId>
+            <artifactId>sa-token-jwt</artifactId>
+            <version>1.34.0</version>
+        </dependency>
+        <!-- Sa-Token 整合 Redis （使用 jdk 序列化方式） -->
+        <dependency>
+            <groupId>cn.dev33</groupId>
+            <artifactId>sa-token-dao-redis</artifactId>
+            <version>1.34.0</version>
+        </dependency>
+        <!-- Sa-Token插件：权限缓存与业务缓存分离 -->
+        <dependency>
+            <groupId>cn.dev33</groupId>
+            <artifactId>sa-token-alone-redis</artifactId>
+            <version>1.34.0</version>
+        </dependency>
+        <!--  Sa-Token插件，还是使用lettuce性能好些 -->
+        <dependency>
+            <groupId>io.lettuce</groupId>
+            <artifactId>lettuce-core</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.apache.commons</groupId>
+            <artifactId>commons-pool2</artifactId>
+        </dependency>
+        <%_ } -%>
+        <!--  Sm4国标加密 -->
+        <dependency>
+            <groupId>org.bouncycastle</groupId>
+            <artifactId>bcprov-jdk15on</artifactId>
+            <version>1.70</version>
+        </dependency>
+        <%_ if (MD.projectInfo.isDubbo) { -%>
+        <!-- Dubbo 依赖 -->
+        <dependency>
+            <groupId>org.apache.dubbo</groupId>
+            <artifactId>dubbo-spring-boot-starter</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.apache.dubbo</groupId>
+            <artifactId>dubbo-registry-nacos</artifactId>
         </dependency>
         <%_ } -%>
     </dependencies>

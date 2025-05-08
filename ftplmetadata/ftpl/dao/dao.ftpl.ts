@@ -90,8 +90,8 @@ export class DaoFtpl extends MainHandler {
             }));
 
         // 生成字典相关的Mapper
-        if (projectInfo.isSyncDict) {
-            if (projectInfo.templateCode !== 'server-runtime') {
+        if (projectInfo.isSyncDict || projectInfo.isThird) {
+            if (projectInfo.templateCode !== 'server-runtime' || projectInfo.isThird) {
                 await fs.writeFile(`${autoSourceBasePath}/dao/DictDataMapper.java`, await ejs.render(
                     await fs.getFtplEjs(`/${autoEjsBasePath}/dao/DictDataMapper.ftpl.ejs`),
                     {
@@ -110,6 +110,18 @@ export class DaoFtpl extends MainHandler {
                         util: util,
                     }));
             }
+        }
+
+        if (projectInfo.isThird) {
+            // 生成国际化配置的Mapper
+            await fs.writeFile(`${autoSourceBasePath}/dao/I18nMapper.java`, await ejs.render(
+                await fs.getFtplEjs(`/${autoEjsBasePath}/dao/I18nMapper.ftpl.ejs`),
+                {
+                    basePackage: basePackage,
+                    projectInfo: projectInfo,
+                    baseDependence: baseDependence,
+                    util: util,
+                }));
         }
 
         // 生成用户多选的Mapper
@@ -177,6 +189,7 @@ export class DaoFtpl extends MainHandler {
                 multiField: "StringValue",
                 util: util,
             }));
+
     }
 
 }

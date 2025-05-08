@@ -11,6 +11,9 @@ import cn.afterturn.easypoi.excel.entity.result.ExcelImportResult;
 import cn.afterturn.easypoi.handler.inter.IExcelDictHandler;
 import cn.flydiy.cloud.base.exception.plugin.PoiException;
 import cn.flydiy.cloud.base.exception.plugin.enums.PoiExceptionEnum;
+<%_ if (projectInfo.isDubbo) { -%>
+import org.apache.dubbo.config.annotation.DubboReference;
+<%_ } -%>
 import org.apache.poi.hssf.util.HSSFColor;
 import org.apache.poi.openxml4j.util.ZipSecureFile;
 import org.apache.poi.ss.usermodel.Workbook;
@@ -69,11 +72,13 @@ public class <%- className %>Controller {
     @Resource
     private ExcelTemplate excelTemplate;
 
-    @Resource
-    private IExcelDictHandler excelDictHandler;
-
+    <%_ if (projectInfo.isDubbo) { -%>
+    @DubboReference
+    private <%- className %>RemoteService <%- classNameLower %>Service;
+    <%_ } else { -%>
     @Resource
     private <%- className %>Service <%- classNameLower %>Service;
+    <%_ } -%>
 
     <%_ if (skipControllers.indexOf('CREATE') == -1) { -%>
     /**
@@ -704,6 +709,44 @@ public class <%- className %>Controller {
         // 调用Service
         List<<%- className %>ImportExcelForm> failureDataList = <%- classNameLower %>Service.importExcel(importMode, excelFormList, importResultVO);
 
+        <%_ if (projectInfo.isDubbo) { -%>
+        // 设置失败数量
+        int failure = failureDataList != null ? failureDataList.size() : 0;
+        importResultVO.setFailureSize(failure);
+
+        // 根据importMode设置成功数量
+        if (ImportModeEnum.CREATE.getValue().equals(importMode)) {
+            importResultVO.setCreateSuccessSize(excelFormList.size() - failure);
+            importResultVO.setUpdateSuccessSize(0);
+        } else if (ImportModeEnum.UPDATE.getValue().equals(importMode)) {
+            importResultVO.setCreateSuccessSize(0);
+            importResultVO.setUpdateSuccessSize(excelFormList.size() - failure);
+        } else if (ImportModeEnum.CREATE_OR_UPDATE.getValue().equals(importMode)) {
+            // 统计新增和更新的数量
+            int createCount = 0;
+            int updateCount = 0;
+            for (<%- className %>ImportExcelForm form : excelFormList) {
+                if (form.getId() == null) {
+                    createCount++;
+                } else {
+                    updateCount++;
+                }
+            }
+            // 根据失败数据调整成功数量
+            if (failureDataList != null) {
+                for (<%- className %>ImportExcelForm failureForm : failureDataList) {
+                    if (failureForm.getId() == null) {
+                        createCount--;
+                    } else {
+                        updateCount--;
+                    }
+                }
+            }
+            importResultVO.setCreateSuccessSize(createCount);
+            importResultVO.setUpdateSuccessSize(updateCount);
+        }
+        <%_ } -%>
+
         if (CollUtil.isNotEmpty(failureDataList)) {
 
             ExportParams exportParams = new ExportParams(null, null, ExcelType.XSSF);
@@ -1247,7 +1290,7 @@ public class <%- className %>Controller {
     }
 
     <%_ } -%>
-    <%_ if (skipControllers.indexOf('PROCESS_START') == -1) { -%>
+    <%_ if (skipControllers.indexOf('PROCESS_START') == -1 && !projectInfo.isMonolithic) { -%>
     /**
      * 新版启动流程
      */
@@ -1273,7 +1316,7 @@ public class <%- className %>Controller {
     }
 
     <%_ } -%>
-    <%_ if (skipControllers.indexOf('PROCESS_TASK_HANDLE') == -1) { -%>
+    <%_ if (skipControllers.indexOf('PROCESS_TASK_HANDLE') == -1 && !projectInfo.isMonolithic) { -%>
     /**
      * 新版流程任务操作
      */
@@ -1299,7 +1342,7 @@ public class <%- className %>Controller {
     }
 
     <%_ } -%>
-    <%_ if (skipControllers.indexOf('PROCESS_TASKS') == -1) { -%>
+    <%_ if (skipControllers.indexOf('PROCESS_TASKS') == -1 && !projectInfo.isMonolithic) { -%>
     /**
      * 新版查询审批任务列表
      */
@@ -1324,7 +1367,7 @@ public class <%- className %>Controller {
     }
 
     <%_ } -%>
-    <%_ if (skipControllers.indexOf('PROCESS_CHART') == -1) { -%>
+    <%_ if (skipControllers.indexOf('PROCESS_CHART') == -1 && !projectInfo.isMonolithic) { -%>
     /**
      * 新版查询流程图
      */
@@ -1349,7 +1392,7 @@ public class <%- className %>Controller {
     }
 
     <%_ } -%>
-    <%_ if (skipControllers.indexOf('PROCESS_STATUS') == -1) { -%>
+    <%_ if (skipControllers.indexOf('PROCESS_STATUS') == -1 && !projectInfo.isMonolithic) { -%>
     /**
      * 查询流程状态
      */
@@ -1374,7 +1417,7 @@ public class <%- className %>Controller {
     }
 
     <%_ } -%>
-    <%_ if (skipControllers.indexOf('PROCESS_PERMS') == -1) { -%>
+    <%_ if (skipControllers.indexOf('PROCESS_PERMS') == -1 && !projectInfo.isMonolithic) { -%>
     /**
      * 获取节点模型字段权限和操作权限
      */

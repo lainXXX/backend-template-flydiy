@@ -4,6 +4,9 @@ import cn.flydiy.cloud.base.response.ResponseInfo;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import lombok.extern.slf4j.Slf4j;
+<%_ if (projectInfo.isDubbo) { -%>
+import org.apache.dubbo.config.annotation.DubboReference;
+<%_ } -%>
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -11,25 +14,30 @@ import org.springframework.web.bind.annotation.RestController;
 import cn.flydiy.cloud.runtime.support.security.authorization.annotation.MenuRef;
 <%_ if (commonDataImports != null && commonDataImports.length > 0) { -%>
 <%_ commonDataImports.forEach(commonDataImport => { -%>
-<%- commonDataImport %>
+    <%- commonDataImport %>
 <%_}) -%>
 <%_} -%>
 
 import javax.annotation.Resource;
 
 /**
-* Controller控制器
-*
-* @author 飞速低代码平台
-*/
+ * Controller控制器
+ *
+ * @author 飞速低代码平台
+ */
 @Slf4j
 @Api(tags = "公共数据")
 @RestController
 @RequestMapping("/api/v1/common-data")
 public class CommonDataController {
 
+    <%_ if (projectInfo.isDubbo) { -%>
+    @DubboReference
+    private CommonRemoteService commonService;
+    <%_ } else { -%>
     @Resource
     private CommonService commonService;
+    <%_ } -%>
 
     /**
      * 查询数据
@@ -39,11 +47,11 @@ public class CommonDataController {
     @PostMapping({"/query"})
     public ResponseInfo<CommonDataVO> query(@RequestBody CommonDataQuery query) {
 
-        // 调用Service
-        CommonDataVO result = commonService.query(query);
+    // 调用Service
+    CommonDataVO result = commonService.query(query);
 
-        // 返回结果
-        return ResponseInfo.<CommonDataVO>success().data(result);
+    // 返回结果
+    return ResponseInfo.<CommonDataVO>success().data(result);
     }
 
 }

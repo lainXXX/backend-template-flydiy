@@ -61,13 +61,16 @@ import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.NumberUtil;
 import cn.flydiy.cloud.data.mybatis.wrapper.MPJLambdaWrapper;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+<%_ if (projectInfo.isDubbo) { -%>
+import org.apache.dubbo.config.annotation.DubboService;
+<%_ } -%>
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import org.javers.core.diff.Change;
 import org.springframework.transaction.interceptor.TransactionAspectSupport;
-<%_ if (projectInfo.templateCode === 'server-runtime') { -%>
+<%_ if (projectInfo.templateCode === 'server-runtime' && !projectInfo.isMonolithic) { -%>
 import cn.flydiy.cloud.plugin.process.engine.support.feign.ProcessEngineFeignClient;
 <%_ } -%>
 <%_ if (projectInfo.modelVersionType == "1") { -%>
@@ -92,6 +95,9 @@ import java.util.stream.Collectors;
  * @author 飞速低代码平台
  */
 @Service
+<%_ if (projectInfo.isDubbo) { -%>
+@DubboService(interfaceClass = <%- className %>RemoteService.class)
+<%_ } -%>
 <%_ if (modelConfig && modelConfig.enableTreeStructure) { -%>
 public class <%- className %>ServiceImpl extends SimpleTreeServiceImpl<<%- pojoPOClassName %>, <%- idType %>, <%- className %>Mapper> implements <%- className %>Service {
 <%_ } else { -%>
@@ -108,7 +114,7 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- pojoPOClass
 
         <%_ }) -%>
     <%_ } -%>
-<%_ if (projectInfo.templateCode === 'server-runtime') { -%>
+<%_ if (projectInfo.templateCode === 'server-runtime' && !projectInfo.isMonolithic) { -%>
     @Resource
     private ProcessEngineFeignClient processEngineFeignClient;
 
@@ -145,6 +151,7 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- pojoPOClass
     private AutoAddressRefMapper autoAddressRefMapper;
 
 <%_ } -%>
+<%_ if (!projectInfo.isMonolithic) { -%>
     @Resource
     private FlowCenterFeignClient flowCenterFeignClient;
 
@@ -153,6 +160,7 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- pojoPOClass
 
     private static final String FLOW_STATE_START = "PAUTH";
 
+<%_ } -%>
 <%_ if (projectInfo.modelVersionType == "1") { -%>
     @Resource
     private DataSourceTransactionManager dataSourceTransactionManager;
@@ -205,7 +213,10 @@ if (table.modelUniqueIndex) { -%>
     let pairStr = "";
     complexIndex.columns.forEach((col, idx) => {
         const uniqueName = util.capFirst(col.fieldName);
-        const uniqueValue = 'record.get' + uniqueName + '()'
+        let uniqueValue = 'record.get' + uniqueName + '()'
+        if (uniqueName == "CreatedBy") {
+            uniqueValue = 'SecurityUtils.getUsername()'
+        }
         if(pairStr) {
             pairStr = pairStr + ',';
         }
@@ -718,6 +729,9 @@ if (table.modelUniqueIndex) { -%>
 if (table.modelUniqueIndex) { -%>
     // 验证字段组合唯一性是否重复
     <%_ table.modelUniqueIndex.forEach((complexIndex, cidx) => {
+     -%>
+    if (ObjectUtil.isNotEmpty(form.getId())) {
+    <%_
     let pairStr = "";
     complexIndex.columns.forEach((col, idx) => {
         const uniqueName = util.capFirst(col.fieldName)
@@ -726,10 +740,24 @@ if (table.modelUniqueIndex) { -%>
             pairStr = pairStr + ',';
         }
         pairStr = pairStr + 'Pair.of(' + pojoPOClassName + '::get' + uniqueName + ', ' + uniqueValue + ')';
-        })  -%>
-    if (ObjectUtil.isEmpty(form.getId())) {
+        })
+    -%>
         DataCheckUtil.checkUniIndex(mapper, <%- modelConfig.enableLogicDelete -%>, DataCheckUtil.of(<%-pairStr %>), DataCheckUtil.of(Pair.of(<%- pojoPOClassName %>::getId,record.getId())));
     } else {
+    <%_
+    pairStr = "";
+    complexIndex.columns.forEach((col, idx) => {
+        const uniqueName = util.capFirst(col.fieldName)
+        let uniqueValue = 'record.get' + uniqueName + '()'
+        if (uniqueName == "CreatedBy") {
+            uniqueValue = 'SecurityUtils.getUsername()'
+        }
+        if(pairStr) {
+            pairStr = pairStr + ',';
+        }
+        pairStr = pairStr + 'Pair.of(' + pojoPOClassName + '::get' + uniqueName + ', ' + uniqueValue + ')';
+        })
+    -%>
         DataCheckUtil.checkUniIndex(mapper, <%- modelConfig.enableLogicDelete -%>, DataCheckUtil.of(<%-pairStr %>));
     }
     <%_ })
@@ -1043,7 +1071,7 @@ if (table.modelUniqueIndex) { -%>
                     return true;
                 }
             -%>
-                <%_ if (field.nullable && !field.isSys) { -%>
+                <%_ if (!field.nullable && !field.isSys) { -%>
         List<<%- importFormClassName %>> <%- util.uncapFirst(field.fieldName)%>NotNullCollect = forms.stream()
                 .filter(importExcelForm ->
                         ObjUtil.isEmpty(importExcelForm.get<%- util.capFirst(field.fieldName) %>())
@@ -2868,6 +2896,7 @@ if (table.modelUniqueIndex) { -%>
         return count;
     }
 
+    <%_ if (!projectInfo.isMonolithic) { -%>
     @Override
     @Transactional(rollbackFor = Exception.class)
     public <%- className %>ProcessStartVO processStart(<%- className %>ProcessStartForm form) {
@@ -3022,7 +3051,11 @@ if (table.modelUniqueIndex) { -%>
     }
 
     @Override
+    <%_ if (!projectInfo.isDubbo) { -%>
     public <%- className %>ProcessStartVO processStart(<%- pojoPOClassName %> record, String title, String processDefinitionKey, String processDefinitionId, Integer priority) {
+    <%_ } else { -%>
+    public <%- className %>ProcessStartVO processStart(<%- className %>Form record, String title, String processDefinitionKey, String processDefinitionId, Integer priority) {
+    <%_ } -%>
 
         <%- className %>ProcessStartVO vo = null;
         // 获取当前登录用户信息
@@ -3326,7 +3359,8 @@ if (table.modelUniqueIndex) { -%>
         return null;
     }
 
-    <%_ if (table.modelConfig && table.modelConfig.enableWorkflow) { -%>
+    <%_ } -%>
+    <%_ if (table.modelConfig && table.modelConfig.enableWorkflow && !projectInfo.isMonolithic) { -%>
     @Override
     @Transactional(rollbackFor = Exception.class)
     public ResponseInfo<<%- defaultObjectClassName %>> startFlow(<%- className %>DTO dto) {

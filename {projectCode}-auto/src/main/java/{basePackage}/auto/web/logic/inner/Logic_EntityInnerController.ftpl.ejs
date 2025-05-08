@@ -3,6 +3,7 @@
 const className = apiClassName;
 const logicControllerType = logicClassNamePrefix + className + 'LogicInnerController';
 const logicServiceType = logicClassNamePrefix + className + 'LogicService';
+const logicRemoteServiceType = logicClassNamePrefix + className + 'LogicRemoteService';
 const logicServiceTypeVarName = util.uncapFirst(logicServiceType);
 const controllerDisplayName = api.displayName;
 const DATA_DOMAIN_OBJECT = 'Object';
@@ -23,6 +24,9 @@ import cn.flydiy.cloud.base.request.PageQuery;
 import cn.flydiy.cloud.base.response.data.PageData;
 import cn.flydiy.cloud.base.response.ResponseInfo;
 import cn.flydiy.cloud.plugin.poi.ExcelTemplate;
+<%_ if (projectInfo.isDubbo) { -%>
+import org.apache.dubbo.config.annotation.DubboReference;
+<%_ } -%>
 import org.apache.poi.openxml4j.util.ZipSecureFile;
 import cn.flydiy.cloud.plugin.validator.support.ParameterSupport;
 import cn.flydiy.cloud.plugin.validator.rule.RequiredRuleSupport;
@@ -72,13 +76,15 @@ import java.util.stream.Collectors;
 public class <%- logicControllerType %> {
 
     @Resource
-    private IExcelDictHandler excelDictHandler;
-
-    @Resource
     private ExcelTemplate excelTemplate;
 
+    <%_ if (projectInfo.isDubbo) { -%>
+    @DubboReference
+    private <%- logicRemoteServiceType %> <%- logicServiceTypeVarName %>;
+    <%_ } else { -%>
     @Resource
     private <%- logicServiceType %> <%- logicServiceTypeVarName %>;
+    <%_ } -%>
 <%# 遍历接口定义，生成对应的控制器方法 %>
 <%_
 let flag = false
@@ -310,9 +316,6 @@ api.apiDefinitions.forEach(apiDefinition => {
 
         ExportParams exportParams = new ExportParams(null, null, ExcelType.XSSF);
 
-        // 设置字典处理器
-        exportParams.setDictHandler(excelDictHandler);
-
         // 替换下划线
         if (CollUtil.isNotEmpty(query.getTitleList())) {
             query.setTitleList(query.getTitleList().stream().peek(t -> t.setLabel(t.getLabel().replace("_", "-"))).collect(Collectors.toList()));
@@ -402,6 +405,44 @@ api.apiDefinitions.forEach(apiDefinition => {
         // 调用Service
         List<<%- pojoClassName %>Form> failureDataList = <%- logicServiceTypeVarName %>.<%- methodName %>(importMode, excelFormList, importResultVO);
 
+        <%_ if (projectInfo.isDubbo) { -%>
+        // 设置失败数量
+        int failure = failureDataList != null ? failureDataList.size() : 0;
+        importResultVO.setFailureSize(failure);
+
+        // 根据importMode设置成功数量
+        if (ImportModeEnum.CREATE.getValue().equals(importMode)) {
+            importResultVO.setCreateSuccessSize(excelFormList.size() - failure);
+            importResultVO.setUpdateSuccessSize(0);
+        } else if (ImportModeEnum.UPDATE.getValue().equals(importMode)) {
+            importResultVO.setCreateSuccessSize(0);
+            importResultVO.setUpdateSuccessSize(excelFormList.size() - failure);
+        } else if (ImportModeEnum.CREATE_OR_UPDATE.getValue().equals(importMode)) {
+            // 统计新增和更新的数量
+            int createCount = 0;
+            int updateCount = 0;
+            for (<%- pojoClassName %>Form form : excelFormList) {
+                if (form.getId() == null) {
+                    createCount++;
+                } else {
+                    updateCount++;
+                }
+            }
+            // 根据失败数据调整成功数量
+            if (failureDataList != null) {
+                for (<%- pojoClassName %>Form failureForm : failureDataList) {
+                    if (failureForm.getId() == null) {
+                        createCount--;
+                    } else {
+                        updateCount--;
+                    }
+                }
+            }
+            importResultVO.setCreateSuccessSize(createCount);
+            importResultVO.setUpdateSuccessSize(updateCount);
+        }
+        <%_ } -%>
+
         if (CollUtil.isNotEmpty(failureDataList)) {
 
             ExportParams exportParams = new ExportParams(null, null, ExcelType.XSSF);
@@ -426,16 +467,13 @@ api.apiDefinitions.forEach(apiDefinition => {
 
         ExportParams exportParams = new ExportParams(null, null, ExcelType.XSSF);
 
-        // 设置字典处理器
-        exportParams.setDictHandler(excelDictHandler);
-
         ExportResultVO exportResultVO = <%- logicServiceTypeVarName %>.<%- methodName %>(advance, pageDTO, exportParams);
 
         return ResponseInfo.<ExportResultVO>success(exportResultVO);
 
     }
 
-<%_ } else if (apiType === 'START_WORK_FLOW') { -%>
+<%_ } else if (apiType === 'START_WORK_FLOW' && !projectInfo.isMonolithic) { -%>
     public ResponseInfo<Object> <%- methodName %>(@RequestBody <%- util.capFirst(logicClassNamePrefix + className) + util.capFirst(methodName) -%>DTO <%- inObject %>) {
     <%_ if(inObject){ -%>
 

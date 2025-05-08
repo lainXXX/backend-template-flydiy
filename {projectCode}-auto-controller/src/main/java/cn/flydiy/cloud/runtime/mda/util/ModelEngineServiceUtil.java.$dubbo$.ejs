@@ -1,0 +1,70 @@
+/*
+ * Project Name: lowcode-framework
+ * File Name: ModelEngineUtil.java
+ * Copyright(c)2020-2024, www.flydiy.cn Ltd. All rights reserved.
+ * 注意：本内容仅限于深圳飞速创软科技有限公司内部传阅，禁止外泄以及用于其他的商业目的
+ */
+
+package cn.flydiy.cloud.runtime.mda.util;
+
+import cn.flydiy.cloud.data.mybatis.service.CrudService;
+import cn.flydiy.cloud.runtime.mda.bean.Model;
+import cn.flydiy.cloud.runtime.mda.share.MdaStore;
+import cn.hutool.core.util.StrUtil;
+import cn.hutool.extra.spring.SpringUtil;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Component;
+
+import javax.annotation.PostConstruct;
+import java.util.HashMap;
+import java.util.Map;
+
+/**
+ * <p>描述: 模型引擎-Service工具 </p>
+ *
+ * @author zaki
+ * @version 1.0
+ * @date 12/3/24 13:20
+ */
+@Slf4j
+@Component
+public class ModelEngineServiceUtil {
+    private static ModelEngineServiceUtil INSTANCE;
+
+    /**
+     * 模型元数据缓存（K：主模型编码 V：该模型的Service）
+     */
+    private final static Map<String, CrudService<?, ?, ?>> SERVICE_CACHE = new HashMap<>();
+
+    @PostConstruct
+    public void init() {
+        INSTANCE = this;
+    }
+
+    @Autowired
+    private MdaStore mdaStore;
+
+    /**
+     * 根据模型元数据获取对应的CrudService
+     *
+     * @return 模型的CrudService
+     */
+    public static CrudService getCurdService(Model model) {
+        // Object refRecord = customerService.getById(refRecordId);
+        // 先从缓存拿
+        CrudService service = SERVICE_CACHE.get(model.getModelCode());
+        if (service != null) {
+            return service;
+        }
+        try {
+            service = (CrudService) SpringUtil.getBean(Class.forName(INSTANCE.mdaStore.getBasicsServicePackage() + StrUtil.DOT + model.getModelCode() + "RemoteService"));
+            SERVICE_CACHE.put(model.getModelCode(), service);
+            return service;
+        } catch (ClassNotFoundException e) {
+            log.error("未找到对应的CrudService类：{}", model.getModelCode(), e);
+            return null;
+        }
+    }
+
+}

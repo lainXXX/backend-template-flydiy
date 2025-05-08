@@ -36,11 +36,19 @@ import java.util.List;
  * @author 飞速低代码平台
  */
 <%_ if (modelConfig && modelConfig.enableTreeStructure) {-%>
+    <%_ if (projectInfo.isDubbo) { -%>
+public interface <%- className %>Service extends SimpleTreeService<<%- pojoPOClassName %>, <%- idType %>, <%- className %>Mapper>, <%- className %>RemoteService {
+    <%_ } else {-%>
 public interface <%- className %>Service extends SimpleTreeService<<%- pojoPOClassName %>, <%- idType %>, <%- className %>Mapper> {
+    <%_ } -%>
 <%_ } else { -%>
+    <%_ if (projectInfo.isDubbo) { -%>
+public interface <%- className %>Service extends CrudService<<%- pojoPOClassName %>, <%- idType %>, <%- className %>Mapper>, <%- className %>RemoteService {
+    <%_ } else {-%>
 public interface <%- className %>Service extends CrudService<<%- pojoPOClassName %>, <%- idType %>, <%- className %>Mapper> {
+    <%_ } -%>
 <%_ } -%>
-
+<%_ if (!projectInfo.isDubbo) { -%>
     /**
      * 单条新增
      *
@@ -260,7 +268,7 @@ public interface <%- className %>Service extends CrudService<<%- pojoPOClassName
      */
     Long advanceListCount(<%- className %>AdvanceListCountCriteria query);
 
-    <%_ if (table.modelConfig && table.modelConfig.enableWorkflow) { -%>
+    <%_ if (table.modelConfig && table.modelConfig.enableWorkflow && !projectInfo.isMonolithic) { -%>
     /**
      * 启动流程
      *
@@ -327,6 +335,7 @@ public interface <%- className %>Service extends CrudService<<%- pojoPOClassName
      */
     Long getAdvanceExportTotal(<%- className %>AdvanceExportCriteria query);
 
+    <%_ if (!projectInfo.isMonolithic) { -%>
     /**
      * 新版启动流程
      *
@@ -387,6 +396,7 @@ public interface <%- className %>Service extends CrudService<<%- pojoPOClassName
      */
     <%- className %>ProcessPermsVO processPerms(<%- className %>ProcessPermsQuery query);
 
+    <%_ } -%>
     /**
      * 根据模式导入
      *
@@ -488,6 +498,6 @@ public interface <%- className %>Service extends CrudService<<%- pojoPOClassName
      * @return 流程操作结果
      */
     <%- className %>FlowVO flow(<%- className %>FlowForm form);
-
+    <%_ } -%>
 <%_ } -%>
 }

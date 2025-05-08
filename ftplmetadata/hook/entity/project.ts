@@ -16,6 +16,9 @@ export class Project {
     parentFrameworkVersion: string;
     workId: string;
     modelVersionType: string;
+    isMonolithic: boolean;
+    isThird: boolean;
+    isDubbo: boolean;
 }
 
 //平台配置
