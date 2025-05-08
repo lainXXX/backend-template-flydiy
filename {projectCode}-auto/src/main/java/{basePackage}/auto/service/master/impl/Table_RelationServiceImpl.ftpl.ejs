@@ -52,6 +52,7 @@ import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.ObjUtil;
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.util.NumberUtil;
+import cn.hutool.core.util.ObjectUtil;
 <%_ if (projectInfo.isDubbo) { -%>
 import org.apache.dubbo.config.annotation.DubboService;
 import org.springframework.context.annotation.Lazy;
@@ -201,7 +202,10 @@ let optimisticLockType = null
     let pairStr = "";
     complexIndex.columns.forEach((col, idx) => {
         const uniqueName = util.capFirst(col.fieldName);
-        const uniqueValue = 'form.get' + uniqueName + '()'
+        let uniqueValue = 'form.get' + uniqueName + '()'
+        if (uniqueName == "CreatedBy") {
+            uniqueValue = 'SecurityUtils.getUsername()'
+        }
         if (pairStr) {
             pairStr = pairStr + ',';
         }
@@ -739,6 +743,9 @@ table.children.forEach(child => {
 <%_ if (table.modelUniqueIndex) { -%>
         // 验证字段组合唯一性是否重复
         <%_ table.modelUniqueIndex.forEach((complexIndex, cidx) => {
+        -%>
+        if (ObjectUtil.isNotEmpty(form.getId())) {
+        <%_
             let pairStr = "";
             complexIndex.columns.forEach((col, idx) => {
                 const uniqueName = util.capFirst(col.fieldName);
@@ -747,8 +754,26 @@ table.children.forEach(child => {
                     pairStr = pairStr + ',';
                 }
                 pairStr = pairStr + 'Pair.of(' + masterClassPOName + '::get' + uniqueName + ', ' + uniqueValue + ')';
-            });  -%>
-        DataCheckUtil.checkUniIndex(mapper, <%- modelConfig.enableLogicDelete -%>, DataCheckUtil.of(<%-pairStr %>), DataCheckUtil.of(Pair.of(<%- masterClassPOName %>::getId, form.getId())));
+            });
+        -%>
+            DataCheckUtil.checkUniIndex(mapper, <%- modelConfig.enableLogicDelete -%>, DataCheckUtil.of(<%-pairStr %>), DataCheckUtil.of(Pair.of(<%- masterClassPOName %>::getId, form.getId())));
+        } else {
+        <%_
+            pairStr = "";
+            complexIndex.columns.forEach((col, idx) => {
+                const uniqueName = util.capFirst(col.fieldName);
+                let uniqueValue = 'form.get' + uniqueName + '()'
+                if (uniqueName == "CreatedBy") {
+                    uniqueValue = 'SecurityUtils.getUsername()'
+                }
+                if(pairStr) {
+                    pairStr = pairStr + ',';
+                }
+                pairStr = pairStr + 'Pair.of(' + masterClassPOName + '::get' + uniqueName + ', ' + uniqueValue + ')';
+            });
+        -%>
+            DataCheckUtil.checkUniIndex(mapper, <%- modelConfig.enableLogicDelete -%>, DataCheckUtil.of(<%-pairStr %>));
+        }
 
         <%_ });
 }  -%>
@@ -3299,7 +3324,10 @@ table.children.forEach(child => {
             let pairStr = "";
             complexIndex.columns.forEach((col, idx) => {
                 const uniqueName = util.capFirst(col.fieldName);
-                const uniqueValue = 'form.get' + uniqueName + '()'
+                let uniqueValue = 'form.get' + uniqueName + '()'
+                if (uniqueName == "CreatedBy") {
+                    uniqueValue = 'SecurityUtils.getUsername()'
+                }
                 if (pairStr) {
                     pairStr = pairStr + ',';
                 }
