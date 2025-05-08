@@ -213,7 +213,10 @@ if (table.modelUniqueIndex) { -%>
     let pairStr = "";
     complexIndex.columns.forEach((col, idx) => {
         const uniqueName = util.capFirst(col.fieldName);
-        const uniqueValue = 'record.get' + uniqueName + '()'
+        let uniqueValue = 'record.get' + uniqueName + '()'
+        if (uniqueName == "CreatedBy") {
+            uniqueValue = 'SecurityUtils.getUsername()'
+        }
         if(pairStr) {
             pairStr = pairStr + ',';
         }
@@ -726,6 +729,9 @@ if (table.modelUniqueIndex) { -%>
 if (table.modelUniqueIndex) { -%>
     // 验证字段组合唯一性是否重复
     <%_ table.modelUniqueIndex.forEach((complexIndex, cidx) => {
+     -%>
+    if (ObjectUtil.isNotEmpty(form.getId())) {
+    <%_
     let pairStr = "";
     complexIndex.columns.forEach((col, idx) => {
         const uniqueName = util.capFirst(col.fieldName)
@@ -734,10 +740,24 @@ if (table.modelUniqueIndex) { -%>
             pairStr = pairStr + ',';
         }
         pairStr = pairStr + 'Pair.of(' + pojoPOClassName + '::get' + uniqueName + ', ' + uniqueValue + ')';
-        })  -%>
-    if (ObjectUtil.isEmpty(form.getId())) {
+        })
+    -%>
         DataCheckUtil.checkUniIndex(mapper, <%- modelConfig.enableLogicDelete -%>, DataCheckUtil.of(<%-pairStr %>), DataCheckUtil.of(Pair.of(<%- pojoPOClassName %>::getId,record.getId())));
     } else {
+    <%_
+    pairStr = "";
+    complexIndex.columns.forEach((col, idx) => {
+        const uniqueName = util.capFirst(col.fieldName)
+        let uniqueValue = 'record.get' + uniqueName + '()'
+        if (uniqueName == "CreatedBy") {
+            uniqueValue = 'SecurityUtils.getUsername()'
+        }
+        if(pairStr) {
+            pairStr = pairStr + ',';
+        }
+        pairStr = pairStr + 'Pair.of(' + pojoPOClassName + '::get' + uniqueName + ', ' + uniqueValue + ')';
+        })
+    -%>
         DataCheckUtil.checkUniIndex(mapper, <%- modelConfig.enableLogicDelete -%>, DataCheckUtil.of(<%-pairStr %>));
     }
     <%_ })
