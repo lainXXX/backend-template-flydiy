@@ -234,7 +234,6 @@ public class RemoteUserApiServiceImpl implements RemoteUserApiService {
         try {
             String tenantId = TenantContext.getTenantId();
             EmpUserInnerListQuery empUserInnerListQuery = BeanUtil.copyProperties(query, EmpUserInnerListQuery.class);
-            empUserInnerGetListByUsernameQuery.setUsernames(query.getUserNames());
             ResponseInfo<List<EmpUserInnerListDTO>> responseInfo;
             HttpServletRequest request = RequestContext.getContext().getRequest();
             String centerService = request.getHeader(SsoConstant.HEADER_X_FLY_CENTER_SERVICE);
@@ -259,6 +258,7 @@ public class RemoteUserApiServiceImpl implements RemoteUserApiService {
         try {
             String tenantId = TenantContext.getTenantId();
             EmpUserInnerGetListByUsernameQuery empUserInnerGetListByUsernameQuery = BeanUtil.copyProperties(query, EmpUserInnerGetListByUsernameQuery.class);
+            empUserInnerGetListByUsernameQuery.setUsernames(query.getUserNames());
             ResponseInfo<List<EmpUserInnerGetListByUsernameDTO>> responseInfo;
             HttpServletRequest request = RequestContext.getContext().getRequest();
             String centerService = request.getHeader(SsoConstant.HEADER_X_FLY_CENTER_SERVICE);
