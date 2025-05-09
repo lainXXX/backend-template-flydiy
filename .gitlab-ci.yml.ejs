@@ -45,10 +45,10 @@ mvn_build_and_publish:
     - echo "$dockerfileContent" > Dockerfile
 
     - echo "📦 准备构建镜像所需文件"
+    <%_ if (MD.projectInfo.isDubbo) { -%>
     - mkdir -p target/provider target/controller
     # 复制provider的jar包
     - cp <%- MD.projectInfo.moduleName %>-start/target/*.jar target/provider/
-    <%_ if (MD.projectInfo.isDubbo) { -%>
 
     # 复制controller的jar包
     - cp <%- MD.projectInfo.moduleName %>-controller-start/target/*.jar target/controller/
@@ -67,13 +67,15 @@ mvn_build_and_publish:
     - sed -i 's|target/provider/\*\.jar|target/controller/*.jar|g' Dockerfile
     - /kaniko/executor --insecure --insecure-pull --skip-tls-verify --context . --dockerfile ./Dockerfile --destination="$DEV_CI_REGISTRY_PUSH/$HARBOR_NAMESPACE/$PROJECT_NAME:$EXECUTE_TIME-$CI_COMMIT_SHORT_SHA"
     <%_ } else { -%>
+    - mkdir -p target
+    # 复制jar包
+    - cp <%- MD.projectInfo.moduleName %>-start/target/*.jar target/
 
     - echo "📦 查询jar包文件"
-    - ls -l target/provider
+    - ls -l target
 
-    - echo "🐳 构建 controller 镜像"
+    - echo "🐳 构建镜像"
     - echo "使用的镜像：$DEV_CI_REGISTRY_PUSH/$HARBOR_NAMESPACE/$PROJECT_NAME:$EXECUTE_TIME-$CI_COMMIT_SHORT_SHA"
-    - sed -i 's|target/\*\.jar|target/provider/*.jar|g' Dockerfile
     - /kaniko/executor --insecure --insecure-pull --skip-tls-verify --context . --dockerfile ./Dockerfile --destination="$DEV_CI_REGISTRY_PUSH/$HARBOR_NAMESPACE/$PROJECT_NAME:$EXECUTE_TIME-$CI_COMMIT_SHORT_SHA"
     <%_ } -%>
 
