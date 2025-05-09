@@ -212,7 +212,8 @@ export class SqlFtpl extends MainHandler {
                         BASE: BASE,
                         baseDependence: baseDependence,
                         util: util,
-                        logicClassNamePrefix: logicClassNamePrefix
+                        logicClassNamePrefix: logicClassNamePrefix,
+                        projectInfo: projectInfo
                     }));
 
             fs.writeFile(projectCode + '-auto-service/src/main/java/' + this.in.basePackage + '/auto/service/sql/' + util.capFirst(logicClassNamePrefix + obj.className) + 'SqlService.java',
@@ -225,7 +226,8 @@ export class SqlFtpl extends MainHandler {
                         BASE: BASE,
                         baseDependence: baseDependence,
                         util: util,
-                        logicClassNamePrefix: logicClassNamePrefix
+                        logicClassNamePrefix: logicClassNamePrefix,
+                        projectInfo: projectInfo
                     }));
         } else {
             fs.writeFile(projectCode + '-auto/src/main/java/' + this.in.basePackage + '/auto/service/sql/' + util.capFirst(logicClassNamePrefix + obj.className) + 'SqlService.java',
@@ -238,7 +240,8 @@ export class SqlFtpl extends MainHandler {
                         BASE: BASE,
                         baseDependence: baseDependence,
                         util: util,
-                        logicClassNamePrefix: logicClassNamePrefix
+                        logicClassNamePrefix: logicClassNamePrefix,
+                        projectInfo: projectInfo
                     }));
         }
 
@@ -280,7 +283,8 @@ export class SqlFtpl extends MainHandler {
                         BASE: BASE,
                         baseDependence: baseDependence,
                         util: util,
-                        logicClassNamePrefix: logicClassNamePrefix
+                        logicClassNamePrefix: logicClassNamePrefix,
+                        projectInfo: projectInfo
                     }));
         } else {
             fs.writeFile(projectCode + '-auto/src/main/java/' + this.in.basePackage + '/auto/service/sql/impl/' + util.capFirst(logicClassNamePrefix + obj.className) + 'SqlServiceImpl.java',
@@ -293,7 +297,8 @@ export class SqlFtpl extends MainHandler {
                         BASE: BASE,
                         baseDependence: baseDependence,
                         util: util,
-                        logicClassNamePrefix: logicClassNamePrefix
+                        logicClassNamePrefix: logicClassNamePrefix,
+                        projectInfo: projectInfo
                     }));
         }
     }
