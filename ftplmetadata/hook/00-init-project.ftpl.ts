@@ -10,10 +10,40 @@ import {
 } from "./entity/6.0/project-6.0";
 import {BasicConfig, Component, LowCodeConfig, Project} from "./entity/project";
 import {MainHandler} from "../handler.interface";
+import * as crypto from 'crypto';
 
 
 export function register() {
     return new InitProject();
+}
+
+// 固定盐值，必须与 Java 代码一致
+const salt = "skdSfuew#sdfj@sqwasd*o2131";
+
+/**
+ * 实现 Java 的 String.hashCode() 方法
+ * @param str 输入字符串
+ * @returns 与 Java String.hashCode() 一致的 hash 值（可能为负）
+ */
+function hashCode(str: string): number {
+    let hash = 0;
+    for (let i = 0; i < str.length; i++) {
+        hash = (31 * hash + str.charCodeAt(i)) | 0; // 保持与 Java int 一致（32位有符号整数）
+    }
+    return hash;
+}
+
+/**
+ * 模拟 Java 的 dbPasswordConvert(String str) 方法
+ * 生成一个基于 hash 的复杂密码，截取前16位
+ * @param str 原始用户名（或其他标识）
+ * @returns 加密后的密码字符串（16位，非字母数字将替换为 `#`）
+ */
+function dbPasswordConvert(str: string): string {
+    const hashInput = salt + hashCode(str);
+    const hash = crypto.createHash('sha256').update(hashInput, 'utf8').digest();
+    const base64 = hash.toString('base64');
+    return base64.replace(/[^a-zA-Z0-9]/g, '#').substring(0, 16);
 }
 
 export class InitProject extends MainHandler {
@@ -98,6 +128,8 @@ export class InitProject extends MainHandler {
         projectInfo.dbAccount = project.code;
         projectInfo.workId = project.workId;
         projectInfo.isSyncDict = true;
+        const reg = new RegExp('-', 'g');
+        projectInfo.dbPassword = dbPasswordConvert(projectInfo.dbAccount.replace(reg, '_') + 'dev');
         if (project.templateCode === 'server-runtime' || project.templateCode === 'server-runtime-mda'
             || project.templateCode === 'server-monolithic-mda' || project.templateCode === 'server-dubbo-mda') {
             if (project.templateCode === 'server-monolithic-mda' || project.isMonolithic) {
