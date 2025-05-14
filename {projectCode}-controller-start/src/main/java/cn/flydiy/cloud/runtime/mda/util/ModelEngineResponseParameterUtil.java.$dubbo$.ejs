@@ -10,6 +10,7 @@ import cn.flydiy.cloud.web.jackson.BeforeRenderHandler;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.StrUtil;
 import com.alibaba.fastjson2.JSON;
+import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
 import com.jayway.jsonpath.Configuration;
 import com.jayway.jsonpath.DocumentContext;
@@ -314,4 +315,32 @@ public class ModelEngineResponseParameterUtil {
 
         return jsonObject.toJavaObject(saveOrUpdateVoClass);
     }
+
+    /**
+     * 将JSON的long类型的ID,转成String,以防止精度丢失
+     */
+    public static JSONObject longToString(JSONObject jsonObject){
+
+        Iterator iter = jsonObject.entrySet().iterator();
+        while (iter.hasNext()) {
+            Map.Entry entry = (Map.Entry) iter.next();
+
+            if (entry.getValue() instanceof JSONObject) {
+                longToString(jsonObject.getJSONObject(entry.getKey().toString()));
+            }
+            if (entry.getValue() instanceof JSONArray) {
+                for (int i = 0; i < ((JSONArray) entry.getValue()).size(); i++) {
+                    if (((JSONArray) entry.getValue()).get(i) instanceof JSONObject) {
+                        longToString(((JSONArray) entry.getValue()).getJSONObject(i));
+                    }
+                }
+            }
+            if (StrUtil.equalsIgnoreCase("id", entry.getKey().toString()) && (entry.getValue() instanceof Long)) {
+                jsonObject.put(entry.getKey().toString(),String.valueOf(entry.getValue()));
+            }
+
+        }
+        return jsonObject;
+    }
+
 }
