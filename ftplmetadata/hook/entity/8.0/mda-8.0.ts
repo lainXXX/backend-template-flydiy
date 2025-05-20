@@ -56,6 +56,11 @@ export class Model {
      * 模型索引
      */
     modelUniqueIndexes: Model_Index[];
+
+    /**
+     * 模型字段默认排序规则
+     */
+    modelFieldSortRules: Model_Field_Sort_Rule_Json[];
 }
 
 /**
@@ -247,3 +252,26 @@ export class Model_Index_Column {
      */
     direction: string;
 }
+
+/**
+ * 模型字段默认排序规则
+ */
+export class Model_Field_Sort_Rule_Json {
+
+    /**
+     * 字段名称
+     */
+    fieldName: string;
+
+    /**
+     * 排序方向 
+     */
+    direction: string;
+
+    /**
+     * 排序优先级
+     */
+    priority: number;
+
+}
+

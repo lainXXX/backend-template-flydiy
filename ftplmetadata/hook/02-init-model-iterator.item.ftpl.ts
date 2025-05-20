@@ -58,6 +58,7 @@ export class InitModelIteratorItem extends MainIteratorItemHandler<Model_V2, any
                     modelConfigMetadata.enableWorkflow = modelConfig.enableWorkflow == "1" ? true : false;
                     modelConfigMetadata.fuzzyMatchColumns = modelConfig.fuzzyMatchFieldNames;
                     modelConfigMetadata.extendJson = modelConfig.extendJson;
+                    modelConfigMetadata.modelFieldSortRules = modelConfig.modelFieldSortRules;
                     modelMetadata.modelConfig = modelConfigMetadata;
                 }
             }
@@ -213,6 +214,7 @@ export class InitModelIteratorItem extends MainIteratorItemHandler<Model_V2, any
                                         modelConfigMetadata.enableWorkflow = modelConfig.enableWorkflow == "1" ? true : false;
                                         modelConfigMetadata.fuzzyMatchColumns = modelConfig.fuzzyMatchFieldNames;
                                         modelConfigMetadata.extendJson = modelConfig.extendJson;
+                                        modelConfigMetadata.modelFieldSortRules = modelConfig.modelFieldSortRules;
                                         child.modelConfig = modelConfigMetadata;
                                     }
                                 }
