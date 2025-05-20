@@ -7,11 +7,10 @@ import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.core.toolkit.support.SFunction;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.flydiy.example.auto.dao.*;
 
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
+import java.util.function.Function;
 import java.util.stream.Collectors;
 
 /**
@@ -78,6 +77,53 @@ public class MasterRefUtil {
             map = list.stream().collect(Collectors.groupingBy(refField));
         }
         return map;
+    }
+
+    /**
+     * 查询关联数据
+     * @param mapper       对应的Mapper接口
+     * @param tableName    主表名称
+     * @param fieldName    字段名称
+     * @param refIds       关联ID集合
+     * @param keyExtractor 分组Key提取函数
+     * @param <T>          返回结果类型
+     * @param <R>          Mapper类型
+     * @return 按refId分组的映射表
+     */
+    public static <T, R> Map<String, List<T>> getListRefFieldMap(R mapper, String tableName, String fieldName, List<String> refIds, Function<T, String> keyExtractor) {
+
+        if (CollUtil.isEmpty(refIds)) {
+            return Collections.emptyMap();
+        }
+
+        if (mapper instanceof MultiFileRefMapper) {
+            // 附件
+            List<T> result = (List<T>) ((MultiFileRefMapper) mapper)
+                    .selectByRefIds(tableName, fieldName, refIds);
+            return result.stream().collect(Collectors.groupingBy(keyExtractor));
+        } else if (mapper instanceof MultiOptionRefMapper) {
+            // 选项多选
+            List<T> result = (List<T>) ((MultiOptionRefMapper) mapper)
+                    .selectByRefIds(tableName, fieldName, refIds);
+            return result.stream().collect(Collectors.groupingBy(keyExtractor));
+        } else if (mapper instanceof MultiUserRefMapper) {
+            // 人员多选
+            List<T> result = (List<T>) ((MultiUserRefMapper) mapper)
+                    .selectByRefIds(tableName, fieldName, refIds);
+            return result.stream().collect(Collectors.groupingBy(keyExtractor));
+        } else if (mapper instanceof MultiDeptRefMapper) {
+            // 部门多选
+            List<T> result = (List<T>) ((MultiDeptRefMapper) mapper)
+                    .selectByRefIds(tableName, fieldName, refIds);
+            return result.stream().collect(Collectors.groupingBy(keyExtractor));
+        } else if (mapper instanceof AutoAddressRefMapper) {
+            // 地址
+            List<T> result = (List<T>) ((AutoAddressRefMapper) mapper)
+                    .selectByRefIds(tableName, fieldName, refIds);
+            return result.stream().collect(Collectors.groupingBy(keyExtractor));
+        }
+
+        throw new UnsupportedOperationException("不支持的Mapper类型: " + mapper.getClass());
     }
 
 }
