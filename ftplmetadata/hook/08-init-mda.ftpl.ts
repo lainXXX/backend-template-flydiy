@@ -73,6 +73,7 @@ export class InitMdaComponent extends MainHandler {
                 model.tableName = table.name;
                 model.enableTreeStructure = table.modelConfig.enableTreeStructure;
                 model.enableLogicDelete = table.modelConfig.enableLogicDelete;
+                model.modelFieldSortRules = table.modelConfig.modelFieldSortRules;
 
                 let modelFieldPath = new ModelFieldPath();
                 let userArray: string[] = [];
