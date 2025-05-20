@@ -97,7 +97,7 @@ masterTableInfo.fields.forEach(field => {
     <%_ } -%>
 
     @Override
-    public PageData<<%- pageListVOClassName %>> pageList(<%- className %>QueryRule query, PageQuery pageQuery) {
+    public PageData<<%- pageListVOClassName %>> pageList(<%- className %>QueryRule query, PageQuery pageQuery, List<String> searchModels) {
 
         // 构建上下文
         Map<String, Object> context = new HashMap<>();
@@ -174,7 +174,12 @@ tableRelation.children.forEach(children => {
             <%_ distinctAttr.push(util.uncapFirst(children.slaveClassName));
         } else { -%>
 
-                Map<<%- refField.propertyType %>, <%- util.capFirst(children.slaveClassName) %>PO> <%- util.uncapFirst(util.uncapFirst(children.slaveName)) %>POMap = MasterRefUtil.getObjectRefMap(masterRecords, <%- util.capFirst(masterClassName) %>PO::get<%- util.capFirst(children.masterPropertyName) %>, <%- util.uncapFirst(tableClassNamePrefix + children.slaveClassName) %>Mapper, <%- util.capFirst(children.slaveClassName) %>PO::get<%- util.capFirst(children.slavePropertyName) %>, <%- slaveTableInfo.table.logicEnable %>);
+                Map<<%- refField.propertyType %>, <%- util.capFirst(children.slaveClassName) %>PO> <%- util.uncapFirst(util.uncapFirst(children.slaveName)) %>POMap;
+                if (CollUtil.isNotEmpty(searchModels) && searchModels.contains("<%- util.capFirst(children.slaveClassName) %>")) {
+                    <%- util.uncapFirst(util.uncapFirst(children.slaveName)) %>POMap = MasterRefUtil.getObjectRefMap(masterRecords, <%- util.capFirst(masterClassName) %>PO::get<%- util.capFirst(children.masterPropertyName) %>, <%- util.uncapFirst(tableClassNamePrefix + children.slaveClassName) %>Mapper, <%- util.capFirst(children.slaveClassName) %>PO::get<%- util.capFirst(children.slavePropertyName) %>, <%- slaveTableInfo.table.logicEnable %>);
+                } else {
+                    <%- util.uncapFirst(util.uncapFirst(children.slaveName)) %>POMap = new HashMap<>();
+                }
 
 <%_ }
 }); -%>
@@ -253,7 +258,7 @@ tableRelation.children.forEach(children => {
     }
 
     @Override
-    public PageData<<%- pageListVOClassName %>> pageList(<%- className %>QueryRule query, PageQuery pageQuery, Long maxOutput) {
+    public PageData<<%- pageListVOClassName %>> pageList(<%- className %>QueryRule query, PageQuery pageQuery, Long maxOutput, List<String> searchModels) {
 
         // 构建上下文
         Map<String, Object> context = new HashMap<>();
@@ -339,7 +344,12 @@ tableRelation.children.forEach(children => {
             <%_ distinctMaxAttr.push(util.uncapFirst(children.slaveClassName));
         } else { -%>
 
-                Map<<%- refField.propertyType %>, <%- util.capFirst(children.slaveClassName) %>PO> <%- util.uncapFirst(util.uncapFirst(children.slaveName)) %>POMap = MasterRefUtil.getObjectRefMap(masterRecords, <%- util.capFirst(masterClassName) %>PO::get<%- util.capFirst(children.masterPropertyName) %>, <%- util.uncapFirst(tableClassNamePrefix + children.slaveClassName) %>Mapper, <%- util.capFirst(children.slaveClassName) %>PO::get<%- util.capFirst(children.slavePropertyName) %>, <%- slaveTableInfo.table.logicEnable %>);
+                Map<<%- refField.propertyType %>, <%- util.capFirst(children.slaveClassName) %>PO> <%- util.uncapFirst(util.uncapFirst(children.slaveName)) %>POMap;
+                if (CollUtil.isNotEmpty(searchModels) && searchModels.contains("<%- util.capFirst(children.slaveClassName) %>")) {
+                    <%- util.uncapFirst(util.uncapFirst(children.slaveName)) %>POMap = MasterRefUtil.getObjectRefMap(masterRecords, <%- util.capFirst(masterClassName) %>PO::get<%- util.capFirst(children.masterPropertyName) %>, <%- util.uncapFirst(tableClassNamePrefix + children.slaveClassName) %>Mapper, <%- util.capFirst(children.slaveClassName) %>PO::get<%- util.capFirst(children.slavePropertyName) %>, <%- slaveTableInfo.table.logicEnable %>);
+                } else {
+                    <%- util.uncapFirst(util.uncapFirst(children.slaveName)) %>POMap = new HashMap<>();
+                }
 
 <%_ }
 }); -%>
@@ -683,7 +693,7 @@ tableRelation.children.forEach(children => {
     }
 
     @Override
-    public List<<%- listVOClassName %>> list(<%- className %>QueryRule query) {
+    public List<<%- listVOClassName %>> list(<%- className %>QueryRule query, List<String> searchModels) {
 
         // 构建上下文
         Map<String, Object> context = new HashMap<>();
@@ -757,7 +767,12 @@ tableRelation.children.forEach(children => {
 
                 <%_ distinctAttr1.push(util.uncapFirst(children.slaveClassName));
         } else { -%>
-            Map<<%- refField.propertyType %>, <%- util.capFirst(children.slaveClassName) %>PO> <%- util.uncapFirst(util.uncapFirst(children.slaveName)) %>POMap = MasterRefUtil.getObjectRefMap(masterRecords, <%- util.capFirst(masterClassName) %>PO::get<%- util.capFirst(children.masterPropertyName) %>, <%- util.uncapFirst(tableClassNamePrefix + children.slaveClassName) %>Mapper, <%- util.capFirst(children.slaveClassName) %>PO::get<%- util.capFirst(children.slavePropertyName) %>, <%- slaveTableInfo.table.logicEnable %>);
+            Map<<%- refField.propertyType %>, <%- util.capFirst(children.slaveClassName) %>PO> <%- util.uncapFirst(util.uncapFirst(children.slaveName)) %>POMap;
+            if (CollUtil.isNotEmpty(searchModels) && searchModels.contains("<%- util.capFirst(children.slaveClassName) %>")) {
+                <%- util.uncapFirst(util.uncapFirst(children.slaveName)) %>POMap = MasterRefUtil.getObjectRefMap(masterRecords, <%- util.capFirst(masterClassName) %>PO::get<%- util.capFirst(children.masterPropertyName) %>, <%- util.uncapFirst(tableClassNamePrefix + children.slaveClassName) %>Mapper, <%- util.capFirst(children.slaveClassName) %>PO::get<%- util.capFirst(children.slavePropertyName) %>, <%- slaveTableInfo.table.logicEnable %>);
+            } else {
+                <%- util.uncapFirst(util.uncapFirst(children.slaveName)) %>POMap = new HashMap<>();
+            }
 
 <%_ }
 }); -%>
