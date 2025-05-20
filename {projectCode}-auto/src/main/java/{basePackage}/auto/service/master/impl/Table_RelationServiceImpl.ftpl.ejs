@@ -2023,6 +2023,27 @@ table.children.forEach(child => {
         List<List<<%- masterClassPOName %>>> masterSplitList = ListUtil.split(records, 200);
 
         masterSplitList.forEach(masterRecords -> {
+        <%_ if (multiMeta.length > 0 || attachMeta.length > 0 || addressMeta.length > 0) { -%>
+
+            // 主表关联数据数据查询
+            List<<%- defaultStringClassName %>> <%- util.uncapFirst(className) %>RefIds = masterRecords.stream().map(t -> String.valueOf(t.getId())).collect(Collectors.toList());
+        <%_ } -%>
+        <%_ if (multiMeta.length > 0) {
+            multiMeta.forEach(m => { -%>
+            // 查询主表人员部门选项多选记录
+            Map<<%- defaultStringClassName %>, List<<%- m.poName %>>> <%- util.uncapFirst(table.code) %><%- util.capFirst(m.propertyName) %>Map = MasterRefUtil.getListRefFieldMap(<%- m.multiMapper %>, <%- m.tableName %>, <%- m.columnName %>, <%- util.uncapFirst(className) %>RefIds, <%- m.poName %>::getRefId);
+        <%_ })} -%>
+        <%_ if (attachMeta.length > 0) {
+            attachMeta.forEach(m => { -%>
+            // 查询主表附件
+            Map<<%- defaultStringClassName %>, List<<%- m.poName %>>> <%- util.uncapFirst(table.code) %><%- util.capFirst(m.propertyName) %>Map = MasterRefUtil.getListRefFieldMap(multiFileRefMapper, <%- m.tableName %>, <%- m.columnName %>, <%- util.uncapFirst(className) %>RefIds, <%- m.poName %>::getRefId);
+        <%_ })} -%>
+        <%_ if (addressMeta.length > 0) {
+            addressMeta.forEach(m => { -%>
+            // 查询主表地址
+            Map<<%- defaultStringClassName %>, List<<%- m.poName %>>> <%- util.uncapFirst(table.code) %><%- util.capFirst(m.propertyName) %>Map = MasterRefUtil.getListRefFieldMap(<%- m.addressMapper %>, <%- m.tableName %>, <%- m.columnName %>, <%- util.uncapFirst(className) %>RefIds, <%- m.poName %>::getRefId);
+        <%_ })} -%>
+
         <%_ let distinctAttr = [];
         if (table.children && table.children.length > 0) {
         table.children.forEach(child => {
@@ -2038,8 +2059,28 @@ table.children.forEach(child => {
             List<<%- idType %>> masterIds = masterRecords.stream().map(<%- masterClassPOName %>::getId).collect(Collectors.toList());
         <%_ distinctAttr.push('masterIds');
         } -%>
-
             Map<<%- refField.codeFieldType %>, List<<%- util.capFirst(child.code) + 'PO' %>>> <%- util.uncapFirst(util.uncapFirst(slaveName)) %>POsMap = MasterRefUtil.<<%- refField.codeFieldType %>, <%- util.capFirst(child.code) %>PO>getListRefMap(masterIds, <%- util.uncapFirst(tableClassNamePrefix + child.code) %>Mapper, <%- util.capFirst(child.code) %>PO::get<%- util.capFirst(child.relationField.fieldName) %>, <%- childEnableLogicDelete %>);
+            <%_ if ((slaveMultiMetaRecord != null && slaveMultiMetaRecord[child.code] != null && slaveMultiMetaRecord[child.code].length > 0)
+                        || (slaveAttachMetaRecord != null && slaveAttachMetaRecord[child.code] != null && slaveAttachMetaRecord[child.code].length > 0)
+                        || (slaveAddressMetaRecord != null && slaveAddressMetaRecord[child.code] != null && slaveAddressMetaRecord[child.code].length > 0)) { -%>
+            // 从表关联数据查询
+            List<<%- defaultStringClassName %>> <%- util.uncapFirst(child.code) %>RefIds = <%- util.uncapFirst(slaveName) %>POsMap.values().stream().flatMap(List::stream).map(<%- util.capFirst(child.code) + 'PO' %>::getId).filter(Objects::nonNull).map(String::valueOf).collect(Collectors.toList());;
+            <%_ } -%>
+            <%_ if (slaveMultiMetaRecord != null && slaveMultiMetaRecord[child.code] != null && slaveMultiMetaRecord[child.code].length > 0) {
+            slaveMultiMetaRecord[child.code].forEach(m => { -%>
+            // 查询从表人员部门选项多选记录
+            Map<<%- defaultStringClassName %>, List<<%- m.poName %>>> <%- util.uncapFirst(child.code) %><%- util.capFirst(m.propertyName) %>Map = MasterRefUtil.getListRefFieldMap(<%- m.multiMapper %>, <%- m.tableName %>, <%- m.columnName %>, <%- util.uncapFirst(child.code) %>RefIds, <%- m.poName %>::getRefId);
+            <%_ })} -%>
+            <%_ if (slaveAttachMetaRecord != null && slaveAttachMetaRecord[child.code] != null && slaveAttachMetaRecord[child.code].length > 0) {
+            slaveAttachMetaRecord[child.code].forEach(m => { -%>
+            // 查询从表附件
+            Map<<%- defaultStringClassName %>, List<<%- m.poName %>>> <%- util.uncapFirst(child.code) %><%- util.capFirst(m.propertyName) %>Map = MasterRefUtil.getListRefFieldMap(multiFileRefMapper, <%- m.tableName %>, <%- m.columnName %>, <%- util.uncapFirst(child.code) %>RefIds, <%- m.poName %>::getRefId);
+            <%_ })} -%>
+            <%_ if (slaveAddressMetaRecord != null && slaveAddressMetaRecord[child.code] != null && slaveAddressMetaRecord[child.code].length > 0) {
+            slaveAddressMetaRecord[child.code].forEach(m => { -%>
+            // 查询从表地址
+            Map<<%- defaultStringClassName %>, List<<%- m.poName %>>> <%- util.uncapFirst(child.code) %><%- util.capFirst(m.propertyName) %>Map = MasterRefUtil.getListRefFieldMap(<%- m.addressMapper %>, <%- m.tableName %>, <%- m.columnName %>, <%- util.uncapFirst(child.code) %>RefIds, <%- m.poName %>::getRefId);
+            <%_ })} -%>
         <%_ } else {
             let slaveField = child.relationField.fieldName
             let slaveFieldType = refField.codeFieldType
@@ -2048,8 +2089,28 @@ table.children.forEach(child => {
                 slaveFieldType = child.masterRelationField.codeFieldType
             }
         -%>
-
             Map<<%- slaveFieldType %>, <%- util.capFirst(child.code) %>PO> <%- util.uncapFirst(util.uncapFirst(slaveName)) %>POMap = MasterRefUtil.getObjectRefMap(masterRecords, <%- util.capFirst(masterClassName) %>PO::get<%- util.capFirst(child.masterRelationField.fieldName) %>, <%- util.uncapFirst(tableClassNamePrefix + child.code) %>Mapper, <%- util.capFirst(child.code) %>PO::get<%- util.capFirst(slaveField) %>, <%- childEnableLogicDelete %>);
+            <%_ if ((slaveMultiMetaRecord != null && slaveMultiMetaRecord[child.code] != null && slaveMultiMetaRecord[child.code].length > 0)
+                        || (slaveAttachMetaRecord != null && slaveAttachMetaRecord[child.code] != null && slaveAttachMetaRecord[child.code].length > 0)
+                        || (slaveAddressMetaRecord != null && slaveAddressMetaRecord[child.code] != null && slaveAddressMetaRecord[child.code].length > 0)) { -%>
+            // 引用表关联数据查询
+            List<<%- defaultStringClassName %>> <%- util.uncapFirst(child.code) %>RefIds = <%- util.uncapFirst(slaveName) %>POMap.values().stream().filter(Objects::nonNull).map(t -> String.valueOf(t.getId())).collect(Collectors.toList());
+            <%_ } -%>
+            <%_ if (slaveMultiMetaRecord != null && slaveMultiMetaRecord[child.code] != null && slaveMultiMetaRecord[child.code].length > 0) {
+            slaveMultiMetaRecord[child.code].forEach(m => { -%>
+            // 查询引用表人员部门选项多选记录
+            Map<<%- defaultStringClassName %>, List<<%- m.poName %>>> <%- util.uncapFirst(child.code) %><%- util.capFirst(m.propertyName) %>Map = MasterRefUtil.getListRefFieldMap(<%- m.multiMapper %>, <%- m.tableName %>, <%- m.columnName %>, <%- util.uncapFirst(child.code) %>RefIds, <%- m.poName %>::getRefId);
+            <%_ })} -%>
+            <%_ if (slaveAttachMetaRecord != null && slaveAttachMetaRecord[child.code] != null && slaveAttachMetaRecord[child.code].length > 0) {
+            slaveAttachMetaRecord[child.code].forEach(m => { -%>
+            // 查询引用表附件
+            Map<<%- defaultStringClassName %>, List<<%- m.poName %>>> <%- util.uncapFirst(child.code) %><%- util.capFirst(m.propertyName) %>Map = MasterRefUtil.getListRefFieldMap(multiFileRefMapper, <%- m.tableName %>, <%- m.columnName %>, <%- util.uncapFirst(child.code) %>RefIds, <%- m.poName %>::getRefId);
+            <%_ })} -%>
+            <%_ if (slaveAddressMetaRecord != null && slaveAddressMetaRecord[child.code] != null && slaveAddressMetaRecord[child.code].length > 0) {
+            slaveAddressMetaRecord[child.code].forEach(m => { -%>
+            // 查询引用表地址
+            Map<<%- defaultStringClassName %>, List<<%- m.poName %>>> <%- util.uncapFirst(child.code) %><%- util.capFirst(m.propertyName) %>Map = MasterRefUtil.getListRefFieldMap(<%- m.addressMapper %>, <%- m.tableName %>, <%- m.columnName %>, <%- util.uncapFirst(child.code) %>RefIds, <%- m.poName %>::getRefId);
+            <%_ })} -%>
         <%_ }
         });} -%>
 
@@ -2073,107 +2134,78 @@ table.children.forEach(child => {
 
         <%_ if (multiMeta.length > 0) {
             multiMeta.forEach(m => { -%>
-                // 查询主表人员部门多选记录
-                List<<%- m.poName %>> <%- util.uncapFirst(m.varName) %>POList = <%- m.multiMapper %>.selectByRefId(<%- m.tableName %>, <%- m.columnName %>, String.valueOf(record.getId()));
-                List<<%- defaultStringClassName %>> <%- m.propertyName %>MultiIds = <%- util.uncapFirst(m.varName) %>POList.stream().map(<%- m.poName %>::get<%- util.capFirst(m.multiField) %>).collect(Collectors.toList());
+                // 查询主表人员部门选项多选记录
+                List<<%- defaultStringClassName %>> <%- m.propertyName %>MultiIds = <%- util.uncapFirst(table.code) %><%- util.capFirst(m.propertyName) %>Map.getOrDefault(String.valueOf(record.getId()), Collections.emptyList()).stream().map(<%- m.poName %>::get<%- util.capFirst(m.multiField) %>).collect(Collectors.toList());
                 result.set<%- util.capFirst(m.propertyName) %>(<%- m.propertyName %>MultiIds);
         <%_ })} -%>
         <%_ if (attachMeta.length > 0) {
             attachMeta.forEach(m => { -%>
                 // 查询主表附件
-                List<<%- m.poName %>> <%- util.uncapFirst(m.varName) %>POList = multiFileRefMapper.selectByRefId(<%- m.tableName %>, <%- m.columnName %>, String.valueOf(record.getId()));
-                List<<%- defaultAttachmentFieldInfoClassName %>> <%- m.propertyName %>Attachments = <%- util.uncapFirst(m.varName) %>POList.stream().map(AttachmentFieldInfoConvert::toVO).collect(Collectors.toList());
+                List<<%- defaultAttachmentFieldInfoClassName %>> <%- m.propertyName %>Attachments = <%- util.uncapFirst(table.code) %><%- util.capFirst(m.propertyName) %>Map.getOrDefault(String.valueOf(record.getId()), Collections.emptyList()).stream().map(AttachmentFieldInfoConvert::toVO).collect(Collectors.toList());
                 result.set<%- util.capFirst(m.propertyName) %>(<%- m.propertyName %>Attachments);
         <%_ })} -%>
         <%_ if (addressMeta.length > 0) {
             addressMeta.forEach(m => { -%>
                 // 查询主表地址
-                List<<%- m.poName %>> <%- util.uncapFirst(m.varName) %>POList = <%- m.addressMapper %>.selectByRefId(<%- m.tableName %>, <%- m.columnName %>, String.valueOf(record.getId()));
-                List<<%- defaultAddressFieldInfoClassName %>> <%- m.propertyName %>Address = <%- util.uncapFirst(m.varName) %>POList.stream().map(AddressFieldInfoConvert::toVO).collect(Collectors.toList());
+                List<<%- defaultAddressFieldInfoClassName %>> <%- m.propertyName %>Address = <%- util.uncapFirst(table.code) %><%- util.capFirst(m.propertyName) %>Map.getOrDefault(String.valueOf(record.getId()), Collections.emptyList()).stream().map(AddressFieldInfoConvert::toVO).collect(Collectors.toList());
                 if (CollUtil.isNotEmpty(<%- m.propertyName %>Address)) {
                     result.set<%- util.capFirst(m.propertyName) %>(<%- m.propertyName %>Address.get(0));
                 }
         <%_ })} -%>
         <%_ if (table.children && table.children.length > 0) {
         table.children.forEach(child => {
-            if ((slaveMultiMetaRecord != null && slaveMultiMetaRecord[child.code] != null && slaveMultiMetaRecord[child.code].length > 0) || (slaveAttachMetaRecord != null && slaveAttachMetaRecord[child.code] != null && slaveAttachMetaRecord[child.code].length > 0) || (slaveAddressMetaRecord != null && slaveAddressMetaRecord[child.code] != null && slaveAddressMetaRecord[child.code].length > 0)) {
+        if ((slaveMultiMetaRecord != null && slaveMultiMetaRecord[child.code] != null && slaveMultiMetaRecord[child.code].length > 0)
+                || (slaveAttachMetaRecord != null && slaveAttachMetaRecord[child.code] != null && slaveAttachMetaRecord[child.code].length > 0)
+                || (slaveAddressMetaRecord != null && slaveAddressMetaRecord[child.code] != null && slaveAddressMetaRecord[child.code].length > 0)) {
                 let slaveVO = className + 'FindByIdsVO.' + className + 'FindByIds' + util.capFirst(child.code) + 'VO';
                 let slaveName = util.uncapFirst(child.relationField.refModelFieldName) + util.capFirst(child.code) + util.capFirst(child.relationField.fieldName); -%>
                 <%_ if(child.relationType == 'RELATION_MS_SLAVE'){ -%>
                 List<<%- slaveVO %>> <%- slaveName %> = result.get<%- util.capFirst(slaveName) %>();
                 if (CollUtil.isNotEmpty(<%- slaveName %>)) {
-                    List<<%- defaultStringClassName %>> <%- slaveName %>List = <%- slaveName %>.stream().map(t -> String.valueOf(t.getId())).collect(Collectors.toList());
-                    <%_ if (slaveMultiMetaRecord != null && slaveMultiMetaRecord[child.code] != null && slaveMultiMetaRecord[child.code].length > 0) {
-                    slaveMultiMetaRecord[child.code].forEach(m => { -%>
-
-                    // 查询从表人员部门多选记录
-                    List<<%- m.poName %>> <%- m.propertyName %>MultiList = <%- m.multiMapper %>.selectByRefIds(<%- m.tableName %>, <%- m.columnName %>, <%- slaveName %>List);
-                    if (CollUtil.isNotEmpty(<%- m.propertyName %>MultiList)) {
-                        Map<String, List<<%- defaultStringClassName %>>> <%- m.propertyName %>RefMap = <%- m.propertyName %>MultiList.stream().collect(Collectors.groupingBy(t -> t.getRefId(), Collectors.mapping(<%- m.poName %>::get<%- util.capFirst(m.multiField) %>, Collectors.toList())));
-                        for (<%- slaveVO %> <%- slaveName %>VO : <%- slaveName %>) {
-                            <%- slaveName %>VO.set<%- util.capFirst(m.propertyName) %>(<%- m.propertyName %>RefMap.get(String.valueOf(<%- slaveName %>VO.getId())));
+                    for (<%- slaveVO %> <%- slaveName %>VO : <%- slaveName %>) {
+                        <%_ if (slaveMultiMetaRecord != null && slaveMultiMetaRecord[child.code] != null && slaveMultiMetaRecord[child.code].length > 0) {
+                        slaveMultiMetaRecord[child.code].forEach(m => { -%>
+                        // 查询从表人员部门选项多选记录
+                        List<<%- defaultStringClassName %>> <%- m.propertyName %>MultiList = <%- util.uncapFirst(child.code) %><%- util.capFirst(m.propertyName) %>Map.getOrDefault(String.valueOf(<%- slaveName %>VO.getId()), Collections.emptyList()).stream().map(<%- m.poName %>::get<%- util.capFirst(m.multiField) %>).collect(Collectors.toList());
+                        <%- slaveName %>VO.set<%- util.capFirst(m.propertyName) %>(<%- m.propertyName %>MultiList);
+                        <%_ })} -%>
+                        <%_ if (slaveAttachMetaRecord != null && slaveAttachMetaRecord[child.code] != null && slaveAttachMetaRecord[child.code].length > 0) {
+                        slaveAttachMetaRecord[child.code].forEach(m => { -%>
+                        // 查询从表附件
+                        List<<%- defaultAttachmentFieldInfoClassName %>> <%- m.propertyName %>AttachmentList = <%- util.uncapFirst(child.code) %><%- util.capFirst(m.propertyName) %>Map.getOrDefault(String.valueOf(<%- slaveName %>VO.getId()), Collections.emptyList()).stream().map(AttachmentFieldInfoConvert::toVO).collect(Collectors.toList());
+                        <%- slaveName %>VO.set<%- util.capFirst(m.propertyName) %>(<%- m.propertyName %>AttachmentList);
+                        <%_ })} -%>
+                        <%_ if (slaveAddressMetaRecord != null && slaveAddressMetaRecord[child.code] != null && slaveAddressMetaRecord[child.code].length > 0) {
+                        slaveAddressMetaRecord[child.code].forEach(m => { -%>
+                        // 查询从表地址
+                        List<<%- defaultAddressFieldInfoClassName %>> <%- m.propertyName %>AddressList = <%- util.uncapFirst(child.code) %><%- util.capFirst(m.propertyName) %>Map.getOrDefault(String.valueOf(<%- slaveName %>VO.getId()), Collections.emptyList()).stream().map(AddressFieldInfoConvert::toVO).collect(Collectors.toList());
+                        if (CollUtil.isNotEmpty(<%- m.propertyName %>AddressList)) {
+                            <%- slaveName %>VO.set<%- util.capFirst(m.propertyName) %>(<%- m.propertyName %>AddressList.get(0));
                         }
+                        <%_ })} -%>
                     }
-                    <%_ })} -%>
-
-                    <%_ if (slaveAttachMetaRecord != null && slaveAttachMetaRecord[child.code] != null && slaveAttachMetaRecord[child.code].length > 0) {
-                    slaveAttachMetaRecord[child.code].forEach(m => { -%>
-
-                    // 查询从表附件
-                    List<<%- m.poName %>> <%- m.propertyName %>AttachmentList = multiFileRefMapper.selectByRefIds(<%- m.tableName %>, <%- m.columnName %>, <%- slaveName %>List);
-                    if (CollUtil.isNotEmpty(<%- m.propertyName %>AttachmentList)) {
-                        Map<String, List<<%- defaultAttachmentFieldInfoClassName %>>> <%- m.propertyName %>RefMap = <%- m.propertyName %>AttachmentList.stream().map(AttachmentFieldInfoConvert::toVO).collect(Collectors.groupingBy(t -> t.getRefId()));
-                        for (<%- slaveVO %> <%- slaveName %>VO : <%- slaveName %>) {
-                            <%- slaveName %>VO.set<%- util.capFirst(m.propertyName) %>(<%- m.propertyName %>RefMap.get(String.valueOf(<%- slaveName %>VO.getId())));
-                        }
-                    }
-                    <%_ })} -%>
-                    <%_ if (slaveAddressMetaRecord != null && slaveAddressMetaRecord[child.code] != null && slaveAddressMetaRecord[child.code].length > 0) {
-                    slaveAddressMetaRecord[child.code].forEach(m => { -%>
-
-                    // 查询从表地址
-                    List<<%- m.poName %>> <%- m.propertyName %>AddressList = <%- m.addressMapper %>.selectByRefIds(<%- m.tableName %>, <%- m.columnName %>, <%- slaveName %>List);
-                    if (CollUtil.isNotEmpty(<%- m.propertyName %>AddressList)) {
-                        Map<String, List<<%- m.poName %>>> <%- m.propertyName %>RefMap = <%- m.propertyName %>AddressList.stream().collect(Collectors.groupingBy(t -> t.getRefId()));
-                        for (<%- slaveVO %> <%- slaveName %>VO : <%- slaveName %>) {
-                            List<<%- defaultAutoAddressRefPOClassName %>> addressFieldInfoPOList = <%- m.propertyName %>RefMap.get(String.valueOf(result.getId()));
-                            if (CollUtil.isNotEmpty(addressFieldInfoPOList)) {
-                                <%- slaveName %>VO.set<%- util.capFirst(m.propertyName) %>(AddressFieldInfoConvert.toVOs(addressFieldInfoPOList).get(0));
-                            }
-                        }
-                    }
-                    <%_ })} -%>
                 }
                 <%_ } else { -%>
                 <%- slaveVO %> <%- slaveName %> = result.get<%- util.capFirst(slaveName) %>();
                 if (<%- slaveName %> != null) {
                     <%_ if (slaveMultiMetaRecord != null && slaveMultiMetaRecord[child.code] != null && slaveMultiMetaRecord[child.code].length > 0) {
                     slaveMultiMetaRecord[child.code].forEach(m => { -%>
-
-                    List<<%- m.poName %>> <%- m.propertyName %>MultiList = <%- m.multiMapper %>.selectByRefId(<%- m.tableName %>, <%- m.columnName %>, String.valueOf(<%- slaveName %>.getId()));
-                    if (CollUtil.isNotEmpty(<%- m.propertyName %>MultiList)) {
-                        List<<%- defaultStringClassName %>> refIds = <%- m.propertyName %>MultiList.stream().map(<%- m.poName %>::get<%- util.capFirst(m.multiField) %>).collect(Collectors.toList());
-                        <%- slaveName %>.set<%- util.capFirst(m.propertyName) %>(refIds);
-                    }
+                    // 查询引用表人员部门选项多选记录
+                    List<<%- defaultStringClassName %>> <%- m.propertyName %>MultiList = <%- util.uncapFirst(child.code) %><%- util.capFirst(m.propertyName) %>Map.getOrDefault(String.valueOf(<%- slaveName %>.getId()), Collections.emptyList()).stream().map(<%- m.poName %>::get<%- util.capFirst(m.multiField) %>).collect(Collectors.toList());
+                    <%- slaveName %>.set<%- util.capFirst(m.propertyName) %>(<%- m.propertyName %>MultiList);
                     <%_ })} -%>
                     <%_ if (slaveAttachMetaRecord != null && slaveAttachMetaRecord[child.code] != null && slaveAttachMetaRecord[child.code].length > 0) {
                     slaveAttachMetaRecord[child.code].forEach(m => { -%>
-
-                    List<<%- m.poName %>> <%- m.propertyName %>AttachmentList = multiFileRefMapper.selectByRefId(<%- m.tableName %>, <%- m.columnName %>, String.valueOf(<%- slaveName %>.getId()));
-                    if (CollUtil.isNotEmpty(<%- m.propertyName %>AttachmentList)) {
-                        List<<%- defaultAttachmentFieldInfoClassName %>> <%- m.propertyName %>AttachList = <%- m.propertyName %>AttachmentList.stream().map(AttachmentFieldInfoConvert::toVO).collect(Collectors.toList());
-                        <%- slaveName %>.set<%- util.capFirst(m.propertyName) %>(<%- m.propertyName %>AttachList);
-                    }
+                    // 查询引用表附件
+                    List<<%- defaultAttachmentFieldInfoClassName %>> <%- m.propertyName %>AttachmentList = <%- util.uncapFirst(child.code) %><%- util.capFirst(m.propertyName) %>Map.getOrDefault(String.valueOf(<%- slaveName %>.getId()), Collections.emptyList()).stream().map(AttachmentFieldInfoConvert::toVO).collect(Collectors.toList());
+                    <%- slaveName %>.set<%- util.capFirst(m.propertyName) %>(<%- m.propertyName %>AttachmentList);
                     <%_ })} -%>
                     <%_ if (slaveAddressMetaRecord != null && slaveAddressMetaRecord[child.code] != null && slaveAddressMetaRecord[child.code].length > 0) {
                     slaveAddressMetaRecord[child.code].forEach(m => { -%>
-
-                    List<<%- m.poName %>> <%- m.propertyName %>AddressList = <%- m.addressMapper %>.selectByRefId(<%- m.tableName %>, <%- m.columnName %>, String.valueOf(<%- slaveName %>.getId()));
+                    // 查询引用表附件
+                    List<<%- defaultAddressFieldInfoClassName %>> <%- m.propertyName %>AddressList = <%- util.uncapFirst(child.code) %><%- util.capFirst(m.propertyName) %>Map.getOrDefault(String.valueOf(<%- slaveName %>.getId()), Collections.emptyList()).stream().map(AddressFieldInfoConvert::toVO).collect(Collectors.toList());
                     if (CollUtil.isNotEmpty(<%- m.propertyName %>AddressList)) {
-                        List<<%- defaultAddressFieldInfoClassName %>> addressFieldInfoList = <%- m.propertyName %>AddressList.stream().map(AddressFieldInfoConvert::toVO).collect(Collectors.toList());
-                        if (CollUtil.isNotEmpty(addressFieldInfoList)) {
-                            <%- slaveName %>.set<%- util.capFirst(m.propertyName) %>(addressFieldInfoList.get(0));
-                        }
+                        <%- slaveName %>.set<%- util.capFirst(m.propertyName) %>(<%- m.propertyName %>AddressList.get(0));
                     }
                     <%_ })} -%>
                 }
@@ -2252,6 +2284,26 @@ table.children.forEach(child => {
             List<List<<%- masterClassPOName %>>> masterSplitList = ListUtil.split(records, 200);
 
             masterSplitList.forEach(masterRecords -> {
+            <%_ if (multiMeta.length > 0 || attachMeta.length > 0 || addressMeta.length > 0) { -%>
+
+                // 主表关联数据数据查询
+                List<<%- defaultStringClassName %>> <%- util.uncapFirst(className) %>RefIds = masterRecords.stream().map(t -> String.valueOf(t.getId())).collect(Collectors.toList());
+            <%_ } -%>
+            <%_ if (multiMeta.length > 0) {
+                multiMeta.forEach(m => { -%>
+                // 查询主表人员部门选项多选记录
+                Map<<%- defaultStringClassName %>, List<<%- m.poName %>>> <%- util.uncapFirst(table.code) %><%- util.capFirst(m.propertyName) %>Map = MasterRefUtil.getListRefFieldMap(<%- m.multiMapper %>, <%- m.tableName %>, <%- m.columnName %>, <%- util.uncapFirst(className) %>RefIds, <%- m.poName %>::getRefId);
+            <%_ })} -%>
+            <%_ if (attachMeta.length > 0) {
+                attachMeta.forEach(m => { -%>
+                // 查询主表附件
+                Map<<%- defaultStringClassName %>, List<<%- m.poName %>>> <%- util.uncapFirst(table.code) %><%- util.capFirst(m.propertyName) %>Map = MasterRefUtil.getListRefFieldMap(multiFileRefMapper, <%- m.tableName %>, <%- m.columnName %>, <%- util.uncapFirst(className) %>RefIds, <%- m.poName %>::getRefId);
+            <%_ })} -%>
+            <%_ if (addressMeta.length > 0) {
+                addressMeta.forEach(m => { -%>
+                // 查询主表地址
+                Map<<%- defaultStringClassName %>, List<<%- m.poName %>>> <%- util.uncapFirst(table.code) %><%- util.capFirst(m.propertyName) %>Map = MasterRefUtil.getListRefFieldMap(<%- m.addressMapper %>, <%- m.tableName %>, <%- m.columnName %>, <%- util.uncapFirst(className) %>RefIds, <%- m.poName %>::getRefId);
+            <%_ })} -%>
 
 <%_  distinctAttr = [];
 if (table.children && table.children.length > 0) {
@@ -2264,12 +2316,32 @@ table.children.forEach(child => {
     if (child.relationType === 'RELATION_MS_SLAVE') {
         let slaveName = util.uncapFirst(child.relationField.refModelFieldName) + util.capFirst(child.code) + util.capFirst(child.relationField.fieldName);
         if (distinctAttr.indexOf('masterIds') < 0) { -%>
-                List<<%- idType %>> masterIds = masterRecords.stream().map(<%- masterClassPOName %>::getId).collect(Collectors.toList());
 
+                List<<%- idType %>> masterIds = masterRecords.stream().map(<%- masterClassPOName %>::getId).collect(Collectors.toList());
         <%_ distinctAttr.push('masterIds');
         } -%>
                 Map<<%- refField.codeFieldType %>, List<<%- util.capFirst(child.code) + 'PO' %>>> <%- util.uncapFirst(slaveName) %>POsMap = MasterRefUtil.<<%- refField.codeFieldType %>, <%- util.capFirst(child.code) %>PO>getListRefMap(masterIds, <%- util.uncapFirst(tableClassNamePrefix + child.code) %>Mapper, <%- util.capFirst(child.code) %>PO::get<%- util.capFirst(child.relationField.fieldName) %>, <%- childEnableLogicDelete %>);
-
+                <%_ if ((slaveMultiMetaRecord != null && slaveMultiMetaRecord[child.code] != null && slaveMultiMetaRecord[child.code].length > 0)
+                        || (slaveAttachMetaRecord != null && slaveAttachMetaRecord[child.code] != null && slaveAttachMetaRecord[child.code].length > 0)
+                        || (slaveAddressMetaRecord != null && slaveAddressMetaRecord[child.code] != null && slaveAddressMetaRecord[child.code].length > 0)) { -%>
+                // 从表关联数据查询
+                List<<%- defaultStringClassName %>> <%- util.uncapFirst(child.code) %>RefIds = <%- util.uncapFirst(slaveName) %>POsMap.values().stream().flatMap(List::stream).map(<%- util.capFirst(child.code) + 'PO' %>::getId).filter(Objects::nonNull).map(String::valueOf).collect(Collectors.toList());;
+                <%_ } -%>
+                <%_ if (slaveMultiMetaRecord != null && slaveMultiMetaRecord[child.code] != null && slaveMultiMetaRecord[child.code].length > 0) {
+                slaveMultiMetaRecord[child.code].forEach(m => { -%>
+                // 查询从表人员部门选项多选记录
+                Map<<%- defaultStringClassName %>, List<<%- m.poName %>>> <%- util.uncapFirst(child.code) %><%- util.capFirst(m.propertyName) %>Map = MasterRefUtil.getListRefFieldMap(<%- m.multiMapper %>, <%- m.tableName %>, <%- m.columnName %>, <%- util.uncapFirst(child.code) %>RefIds, <%- m.poName %>::getRefId);
+                <%_ })} -%>
+                <%_ if (slaveAttachMetaRecord != null && slaveAttachMetaRecord[child.code] != null && slaveAttachMetaRecord[child.code].length > 0) {
+                slaveAttachMetaRecord[child.code].forEach(m => { -%>
+                // 查询从表附件
+                Map<<%- defaultStringClassName %>, List<<%- m.poName %>>> <%- util.uncapFirst(child.code) %><%- util.capFirst(m.propertyName) %>Map = MasterRefUtil.getListRefFieldMap(multiFileRefMapper, <%- m.tableName %>, <%- m.columnName %>, <%- util.uncapFirst(child.code) %>RefIds, <%- m.poName %>::getRefId);
+                <%_ })} -%>
+                <%_ if (slaveAddressMetaRecord != null && slaveAddressMetaRecord[child.code] != null && slaveAddressMetaRecord[child.code].length > 0) {
+                slaveAddressMetaRecord[child.code].forEach(m => { -%>
+                // 查询从表地址
+                Map<<%- defaultStringClassName %>, List<<%- m.poName %>>> <%- util.uncapFirst(child.code) %><%- util.capFirst(m.propertyName) %>Map = MasterRefUtil.getListRefFieldMap(<%- m.addressMapper %>, <%- m.tableName %>, <%- m.columnName %>, <%- util.uncapFirst(child.code) %>RefIds, <%- m.poName %>::getRefId);
+                <%_ })} -%>
 <%_ } else {
     let slaveField = child.relationField.fieldName
     let slaveFieldType = refField.codeFieldType
@@ -2280,7 +2352,27 @@ table.children.forEach(child => {
     let slaveName = util.uncapFirst(child.relationField.refModelFieldName) + util.capFirst(child.code) + util.capFirst(child.relationField.fieldName);
             -%>
                 Map<<%- slaveFieldType %>, <%- util.capFirst(child.code) %>PO> <%- util.uncapFirst(slaveName) %>POMap = MasterRefUtil.getObjectRefMap(masterRecords, <%- util.capFirst(masterClassName) %>PO::get<%- util.capFirst(child.masterRelationField.fieldName) %>, <%- util.uncapFirst(tableClassNamePrefix + child.code) %>Mapper, <%- util.capFirst(child.code) %>PO::get<%- util.capFirst(slaveField) %>, <%- childEnableLogicDelete %>);
-
+                <%_ if ((slaveMultiMetaRecord != null && slaveMultiMetaRecord[child.code] != null && slaveMultiMetaRecord[child.code].length > 0)
+                        || (slaveAttachMetaRecord != null && slaveAttachMetaRecord[child.code] != null && slaveAttachMetaRecord[child.code].length > 0)
+                        || (slaveAddressMetaRecord != null && slaveAddressMetaRecord[child.code] != null && slaveAddressMetaRecord[child.code].length > 0)) { -%>
+                // 引用表关联数据查询
+                List<<%- defaultStringClassName %>> <%- util.uncapFirst(child.code) %>RefIds = <%- util.uncapFirst(slaveName) %>POMap.values().stream().filter(Objects::nonNull).map(t -> String.valueOf(t.getId())).collect(Collectors.toList());
+                <%_ } -%>
+                <%_ if (slaveMultiMetaRecord != null && slaveMultiMetaRecord[child.code] != null && slaveMultiMetaRecord[child.code].length > 0) {
+                slaveMultiMetaRecord[child.code].forEach(m => { -%>
+                // 查询引用表人员部门选项多选记录
+                Map<<%- defaultStringClassName %>, List<<%- m.poName %>>> <%- util.uncapFirst(child.code) %><%- util.capFirst(m.propertyName) %>Map = MasterRefUtil.getListRefFieldMap(<%- m.multiMapper %>, <%- m.tableName %>, <%- m.columnName %>, <%- util.uncapFirst(child.code) %>RefIds, <%- m.poName %>::getRefId);
+                <%_ })} -%>
+                <%_ if (slaveAttachMetaRecord != null && slaveAttachMetaRecord[child.code] != null && slaveAttachMetaRecord[child.code].length > 0) {
+                slaveAttachMetaRecord[child.code].forEach(m => { -%>
+                // 查询引用表附件
+                Map<<%- defaultStringClassName %>, List<<%- m.poName %>>> <%- util.uncapFirst(child.code) %><%- util.capFirst(m.propertyName) %>Map = MasterRefUtil.getListRefFieldMap(multiFileRefMapper, <%- m.tableName %>, <%- m.columnName %>, <%- util.uncapFirst(child.code) %>RefIds, <%- m.poName %>::getRefId);
+                <%_ })} -%>
+                <%_ if (slaveAddressMetaRecord != null && slaveAddressMetaRecord[child.code] != null && slaveAddressMetaRecord[child.code].length > 0) {
+                slaveAddressMetaRecord[child.code].forEach(m => { -%>
+                // 查询引用表地址
+                Map<<%- defaultStringClassName %>, List<<%- m.poName %>>> <%- util.uncapFirst(child.code) %><%- util.capFirst(m.propertyName) %>Map = MasterRefUtil.getListRefFieldMap(<%- m.addressMapper %>, <%- m.tableName %>, <%- m.columnName %>, <%- util.uncapFirst(child.code) %>RefIds, <%- m.poName %>::getRefId);
+                <%_ })} -%>
 <%_ }
 });} -%>
                 for (<%- masterClassPOName %> record : masterRecords) {
@@ -2303,106 +2395,79 @@ table.children.forEach(child => {
 
             <%_ if (multiMeta.length > 0) {
                 multiMeta.forEach(m => { -%>
-
-                    // 查询主表人员部门多选记录
-                    List<<%- m.poName %>> <%- util.uncapFirst(m.varName) %>POList = <%- m.multiMapper %>.selectByRefId(<%- m.tableName %>, <%- m.columnName %>, String.valueOf(record.getId()));
-                    List<<%- defaultStringClassName %>> <%- m.propertyName %>MultiIds = <%- util.uncapFirst(m.varName) %>POList.stream().map(<%- m.poName %>::get<%- util.capFirst(m.multiField) %>).collect(Collectors.toList());
+                    // 查询主表人员部门选项多选记录
+                    List<<%- defaultStringClassName %>> <%- m.propertyName %>MultiIds = <%- util.uncapFirst(table.code) %><%- util.capFirst(m.propertyName) %>Map.getOrDefault(String.valueOf(record.getId()), Collections.emptyList()).stream().map(<%- m.poName %>::get<%- util.capFirst(m.multiField) %>).collect(Collectors.toList());
                     result.set<%- util.capFirst(m.propertyName) %>(<%- m.propertyName %>MultiIds);
             <%_ })} -%>
             <%_ if (attachMeta.length > 0) {
                 attachMeta.forEach(m => { -%>
                     // 查询主表附件
-                    List<<%- m.poName %>> <%- util.uncapFirst(m.varName) %>POList = multiFileRefMapper.selectByRefId(<%- m.tableName %>, <%- m.columnName %>, String.valueOf(record.getId()));
-                    List<<%- defaultAttachmentFieldInfoClassName %>> <%- m.propertyName %>Attachments = <%- util.uncapFirst(m.varName) %>POList.stream().map(AttachmentFieldInfoConvert::toVO).collect(Collectors.toList());
+                    List<<%- defaultAttachmentFieldInfoClassName %>> <%- m.propertyName %>Attachments = <%- util.uncapFirst(table.code) %><%- util.capFirst(m.propertyName) %>Map.getOrDefault(String.valueOf(record.getId()), Collections.emptyList()).stream().map(AttachmentFieldInfoConvert::toVO).collect(Collectors.toList());
                     result.set<%- util.capFirst(m.propertyName) %>(<%- m.propertyName %>Attachments);
             <%_ })} -%>
             <%_ if (addressMeta.length > 0) {
                 addressMeta.forEach(m => { -%>
-                        // 查询主表地址
-                        List<<%- m.poName %>> <%- util.uncapFirst(m.varName) %>POList = <%- m.addressMapper %>.selectByRefId(<%- m.tableName %>, <%- m.columnName %>, String.valueOf(record.getId()));
-                        List<<%- defaultAddressFieldInfoClassName %>> <%- m.propertyName %>Address = <%- util.uncapFirst(m.varName) %>POList.stream().map(AddressFieldInfoConvert::toVO).collect(Collectors.toList());
-                        if (CollUtil.isNotEmpty(<%- m.propertyName %>Address)) {
-                            result.set<%- util.capFirst(m.propertyName) %>(<%- m.propertyName %>Address.get(0));
-                        }
-                <%_ })} -%>
+                    // 查询主表地址
+                    List<<%- defaultAddressFieldInfoClassName %>> <%- m.propertyName %>Address = <%- util.uncapFirst(table.code) %><%- util.capFirst(m.propertyName) %>Map.getOrDefault(String.valueOf(record.getId()), Collections.emptyList()).stream().map(AddressFieldInfoConvert::toVO).collect(Collectors.toList());
+                    if (CollUtil.isNotEmpty(<%- m.propertyName %>Address)) {
+                        result.set<%- util.capFirst(m.propertyName) %>(<%- m.propertyName %>Address.get(0));
+                    }
+            <%_ })} -%>
             <%_ if (table.children && table.children.length > 0) {
             table.children.forEach(child => {
-                if ((slaveMultiMetaRecord != null && slaveMultiMetaRecord[child.code] != null && slaveMultiMetaRecord[child.code].length > 0) || (slaveAttachMetaRecord != null && slaveAttachMetaRecord[child.code] != null && slaveAttachMetaRecord[child.code].length > 0) || (slaveAddressMetaRecord != null && slaveAddressMetaRecord[child.code] != null && slaveAddressMetaRecord[child.code].length > 0)) {
+            if ((slaveMultiMetaRecord != null && slaveMultiMetaRecord[child.code] != null && slaveMultiMetaRecord[child.code].length > 0)
+                    || (slaveAttachMetaRecord != null && slaveAttachMetaRecord[child.code] != null && slaveAttachMetaRecord[child.code].length > 0)
+                    || (slaveAddressMetaRecord != null && slaveAddressMetaRecord[child.code] != null && slaveAddressMetaRecord[child.code].length > 0)) {
                     let slaveVO = className + 'PageListVO.' + className + 'PageList' + util.capFirst(child.code) + 'VO';
                     let slaveName = util.uncapFirst(child.relationField.refModelFieldName) + util.capFirst(child.code) + util.capFirst(child.relationField.fieldName); -%>
 
-                    // 查询从表人员部门多选记录
                     <%_ if(child.relationType == 'RELATION_MS_SLAVE'){ -%>
                     List<<%- slaveVO %>> <%- slaveName %> = result.get<%- util.capFirst(slaveName) %>();
                     if (CollUtil.isNotEmpty(<%- slaveName %>)) {
-                        List<<%- defaultStringClassName %>> <%- slaveName %>List = <%- slaveName %>.stream().map(t -> String.valueOf(t.getId())).collect(Collectors.toList());
-                        <%_ if (slaveMultiMetaRecord != null && slaveMultiMetaRecord[child.code] != null && slaveMultiMetaRecord[child.code].length > 0) {
-                        slaveMultiMetaRecord[child.code].forEach(m => { -%>
-                        List<<%- m.poName %>> <%- m.propertyName %>MultiList = <%- m.multiMapper %>.selectByRefIds(<%- m.tableName %>, <%- m.columnName %>, <%- slaveName %>List);
-                        if (CollUtil.isNotEmpty(<%- m.propertyName %>MultiList)) {
-                            Map<String, List<<%- defaultStringClassName %>>> <%- m.propertyName %>RefMap = <%- m.propertyName %>MultiList.stream().collect(Collectors.groupingBy(t -> t.getRefId(), Collectors.mapping(<%- m.poName %>::get<%- util.capFirst(m.multiField) %>, Collectors.toList())));
-                            for (<%- slaveVO %> <%- slaveName %>VO : <%- slaveName %>) {
-                                <%- slaveName %>VO.set<%- util.capFirst(m.propertyName) %>(<%- m.propertyName %>RefMap.get(String.valueOf(<%- slaveName %>VO.getId())));
+                        for (<%- slaveVO %> <%- slaveName %>VO : <%- slaveName %>) {
+                            <%_ if (slaveMultiMetaRecord != null && slaveMultiMetaRecord[child.code] != null && slaveMultiMetaRecord[child.code].length > 0) {
+                            slaveMultiMetaRecord[child.code].forEach(m => { -%>
+                            // 查询从表人员部门选项多选记录
+                            List<<%- defaultStringClassName %>> <%- m.propertyName %>MultiList = <%- util.uncapFirst(child.code) %><%- util.capFirst(m.propertyName) %>Map.getOrDefault(String.valueOf(<%- slaveName %>VO.getId()), Collections.emptyList()).stream().map(<%- m.poName %>::get<%- util.capFirst(m.multiField) %>).collect(Collectors.toList());
+                            <%- slaveName %>VO.set<%- util.capFirst(m.propertyName) %>(<%- m.propertyName %>MultiList);
+                            <%_ })} -%>
+                            <%_ if (slaveAttachMetaRecord != null && slaveAttachMetaRecord[child.code] != null && slaveAttachMetaRecord[child.code].length > 0) {
+                            slaveAttachMetaRecord[child.code].forEach(m => { -%>
+                            // 查询从表附件
+                            List<<%- defaultAttachmentFieldInfoClassName %>> <%- m.propertyName %>AttachmentList = <%- util.uncapFirst(child.code) %><%- util.capFirst(m.propertyName) %>Map.getOrDefault(String.valueOf(<%- slaveName %>VO.getId()), Collections.emptyList()).stream().map(AttachmentFieldInfoConvert::toVO).collect(Collectors.toList());
+                            <%- slaveName %>VO.set<%- util.capFirst(m.propertyName) %>(<%- m.propertyName %>AttachmentList);
+                            <%_ })} -%>
+                            <%_ if (slaveAddressMetaRecord != null && slaveAddressMetaRecord[child.code] != null && slaveAddressMetaRecord[child.code].length > 0) {
+                            slaveAddressMetaRecord[child.code].forEach(m => { -%>
+                            // 查询从表地址
+                            List<<%- defaultAddressFieldInfoClassName %>> <%- m.propertyName %>AddressList = <%- util.uncapFirst(child.code) %><%- util.capFirst(m.propertyName) %>Map.getOrDefault(String.valueOf(<%- slaveName %>VO.getId()), Collections.emptyList()).stream().map(AddressFieldInfoConvert::toVO).collect(Collectors.toList());
+                            if (CollUtil.isNotEmpty(<%- m.propertyName %>AddressList)) {
+                                <%- slaveName %>VO.set<%- util.capFirst(m.propertyName) %>(<%- m.propertyName %>AddressList.get(0));
                             }
+                            <%_ })} -%>
                         }
-                        <%_ })} -%>
-                        <%_ if (slaveAttachMetaRecord != null && slaveAttachMetaRecord[child.code] != null && slaveAttachMetaRecord[child.code].length > 0) {
-                        slaveAttachMetaRecord[child.code].forEach(m => { -%>
-
-                        // 查询从表附件
-                        List<<%- m.poName %>> <%- m.propertyName %>AttachmentList = multiFileRefMapper.selectByRefIds(<%- m.tableName %>, <%- m.columnName %>, <%- slaveName %>List);
-                        if (CollUtil.isNotEmpty(<%- m.propertyName %>AttachmentList)) {
-                            Map<String, List<<%- defaultAttachmentFieldInfoClassName %>>> <%- m.propertyName %>RefMap = <%- m.propertyName %>AttachmentList.stream().map(AttachmentFieldInfoConvert::toVO).collect(Collectors.groupingBy(t -> t.getRefId()));
-                            for (<%- slaveVO %> <%- slaveName %>VO : <%- slaveName %>) {
-                                <%- slaveName %>VO.set<%- util.capFirst(m.propertyName) %>(<%- m.propertyName %>RefMap.get(String.valueOf(<%- slaveName %>VO.getId())));
-                            }
-                        }
-                        <%_ })} -%>
-                        <%_ if (slaveAddressMetaRecord != null && slaveAddressMetaRecord[child.code] != null && slaveAddressMetaRecord[child.code].length > 0) {
-                        slaveAddressMetaRecord[child.code].forEach(m => { -%>
-
-                        // 查询从表地址
-                        List<<%- m.poName %>> <%- m.propertyName %>AddressList = <%- m.addressMapper %>.selectByRefIds(<%- m.tableName %>, <%- m.columnName %>, <%- slaveName %>List);
-                        if (CollUtil.isNotEmpty(<%- m.propertyName %>AddressList)) {
-                            Map<String, List<<%- m.poName %>>> <%- m.propertyName %>RefMap = <%- m.propertyName %>AddressList.stream().collect(Collectors.groupingBy(t -> t.getRefId()));
-                            for (<%- slaveVO %> <%- slaveName %>VO : <%- slaveName %>) {
-                                List<<%- defaultAutoAddressRefPOClassName %>> addressFieldInfoPOList = <%- m.propertyName %>RefMap.get(String.valueOf(result.getId()));
-                                if (CollUtil.isNotEmpty(addressFieldInfoPOList)) {
-                                    <%- slaveName %>VO.set<%- util.capFirst(m.propertyName) %>(AddressFieldInfoConvert.toVOs(addressFieldInfoPOList).get(0));
-                                }
-                            }
-                        }
-                        <%_ })} -%>
                     }
                     <%_ } else { -%>
                     <%- slaveVO %> <%- slaveName %> = result.get<%- util.capFirst(slaveName) %>();
                     if (<%- slaveName %> != null) {
                         <%_ if (slaveMultiMetaRecord != null && slaveMultiMetaRecord[child.code] != null && slaveMultiMetaRecord[child.code].length > 0) {
                         slaveMultiMetaRecord[child.code].forEach(m => { -%>
-                        List<<%- m.poName %>> <%- m.propertyName %>MultiList = <%- m.multiMapper %>.selectByRefId(<%- m.tableName %>, <%- m.columnName %>, String.valueOf(<%- slaveName %>.getId()));
-                        if (CollUtil.isNotEmpty(<%- m.propertyName %>MultiList)) {
-                            List<<%- defaultStringClassName %>> refIds = <%- m.propertyName %>MultiList.stream().map(<%- m.poName %>::get<%- util.capFirst(m.multiField) %>).collect(Collectors.toList());
-                            <%- slaveName %>.set<%- util.capFirst(m.propertyName) %>(refIds);
-                        }
+                        // 查询引用表人员部门选项多选记录
+                        List<<%- defaultStringClassName %>> <%- m.propertyName %>MultiList = <%- util.uncapFirst(child.code) %><%- util.capFirst(m.propertyName) %>Map.getOrDefault(String.valueOf(<%- slaveName %>.getId()), Collections.emptyList()).stream().map(<%- m.poName %>::get<%- util.capFirst(m.multiField) %>).collect(Collectors.toList());
+                        <%- slaveName %>.set<%- util.capFirst(m.propertyName) %>(<%- m.propertyName %>MultiList);
                         <%_ })} -%>
                         <%_ if (slaveAttachMetaRecord != null && slaveAttachMetaRecord[child.code] != null && slaveAttachMetaRecord[child.code].length > 0) {
                         slaveAttachMetaRecord[child.code].forEach(m => { -%>
-
-                        List<<%- m.poName %>> <%- m.propertyName %>AttachmentList = multiFileRefMapper.selectByRefId(<%- m.tableName %>, <%- m.columnName %>, String.valueOf(<%- slaveName %>.getId()));
-                        if (CollUtil.isNotEmpty(<%- m.propertyName %>AttachmentList)) {
-                            List<<%- defaultAttachmentFieldInfoClassName %>> <%- m.propertyName %>AttachList = <%- m.propertyName %>AttachmentList.stream().map(AttachmentFieldInfoConvert::toVO).collect(Collectors.toList());
-                            <%- slaveName %>.set<%- util.capFirst(m.propertyName) %>(<%- m.propertyName %>AttachList);
-                        }
+                        // 查询引用表附件
+                        List<<%- defaultAttachmentFieldInfoClassName %>> <%- m.propertyName %>AttachmentList = <%- util.uncapFirst(child.code) %><%- util.capFirst(m.propertyName) %>Map.getOrDefault(String.valueOf(<%- slaveName %>.getId()), Collections.emptyList()).stream().map(AttachmentFieldInfoConvert::toVO).collect(Collectors.toList());
+                        <%- slaveName %>.set<%- util.capFirst(m.propertyName) %>(<%- m.propertyName %>AttachmentList);
                         <%_ })} -%>
                         <%_ if (slaveAddressMetaRecord != null && slaveAddressMetaRecord[child.code] != null && slaveAddressMetaRecord[child.code].length > 0) {
                         slaveAddressMetaRecord[child.code].forEach(m => { -%>
-
-                        List<<%- m.poName %>> <%- m.propertyName %>AddressList = <%- m.addressMapper %>.selectByRefId(<%- m.tableName %>, <%- m.columnName %>, String.valueOf(<%- slaveName %>.getId()));
+                        // 查询引用表附件
+                        List<<%- defaultAddressFieldInfoClassName %>> <%- m.propertyName %>AddressList = <%- util.uncapFirst(child.code) %><%- util.capFirst(m.propertyName) %>Map.getOrDefault(String.valueOf(<%- slaveName %>.getId()), Collections.emptyList()).stream().map(AddressFieldInfoConvert::toVO).collect(Collectors.toList());
                         if (CollUtil.isNotEmpty(<%- m.propertyName %>AddressList)) {
-                            List<<%- defaultAddressFieldInfoClassName %>> addressFieldInfoList = <%- m.propertyName %>AddressList.stream().map(AddressFieldInfoConvert::toVO).collect(Collectors.toList());
-                            if (CollUtil.isNotEmpty(addressFieldInfoList)) {
-                                <%- slaveName %>.set<%- util.capFirst(m.propertyName) %>(addressFieldInfoList.get(0));
-                            }
+                            <%- slaveName %>.set<%- util.capFirst(m.propertyName) %>(<%- m.propertyName %>AddressList.get(0));
                         }
                         <%_ })} -%>
                     }
@@ -2806,6 +2871,27 @@ table.children.forEach(child => {
         // 转换数据
         List<List<<%- masterClassPOName %>>> masterSplitList = ListUtil.split(records, 200);
         masterSplitList.forEach(masterRecords -> {
+        <%_ if (multiMeta.length > 0 || attachMeta.length > 0 || addressMeta.length > 0) { -%>
+
+            // 主表关联数据数据查询
+            List<<%- defaultStringClassName %>> <%- util.uncapFirst(className) %>RefIds = masterRecords.stream().map(t -> String.valueOf(t.getId())).collect(Collectors.toList());
+        <%_ } -%>
+        <%_ if (multiMeta.length > 0) {
+            multiMeta.forEach(m => { -%>
+            // 查询主表人员部门选项多选记录
+            Map<<%- defaultStringClassName %>, List<<%- m.poName %>>> <%- util.uncapFirst(table.code) %><%- util.capFirst(m.propertyName) %>Map = MasterRefUtil.getListRefFieldMap(<%- m.multiMapper %>, <%- m.tableName %>, <%- m.columnName %>, <%- util.uncapFirst(className) %>RefIds, <%- m.poName %>::getRefId);
+        <%_ })} -%>
+        <%_ if (attachMeta.length > 0) {
+            attachMeta.forEach(m => { -%>
+            // 查询主表附件
+            Map<<%- defaultStringClassName %>, List<<%- m.poName %>>> <%- util.uncapFirst(table.code) %><%- util.capFirst(m.propertyName) %>Map = MasterRefUtil.getListRefFieldMap(multiFileRefMapper, <%- m.tableName %>, <%- m.columnName %>, <%- util.uncapFirst(className) %>RefIds, <%- m.poName %>::getRefId);
+        <%_ })} -%>
+        <%_ if (addressMeta.length > 0) {
+            addressMeta.forEach(m => { -%>
+            // 查询主表地址
+            Map<<%- defaultStringClassName %>, List<<%- m.poName %>>> <%- util.uncapFirst(table.code) %><%- util.capFirst(m.propertyName) %>Map = MasterRefUtil.getListRefFieldMap(<%- m.addressMapper %>, <%- m.tableName %>, <%- m.columnName %>, <%- util.uncapFirst(className) %>RefIds, <%- m.poName %>::getRefId);
+        <%_ })} -%>
+
 <%_ let distinctAttr1 = [];
 if (table.children && table.children.length > 0) {
 table.children.forEach(child => {
@@ -2817,10 +2903,32 @@ table.children.forEach(child => {
     let slaveName = util.uncapFirst(child.relationField.refModelFieldName) + util.capFirst(child.code) + util.capFirst(child.relationField.fieldName);
     if (child.relationType === 'RELATION_MS_SLAVE') {
         if (distinctAttr1.indexOf('masterIds') < 0) { -%>
+
             List<<%- idType %>> masterIds = masterRecords.stream().map(<%- masterClassPOName %>::getId).collect(Collectors.toList());
         <%_ distinctAttr1.push('masterIds');
         } -%>
             Map<<%- refField.codeFieldType %>, List<<%- util.capFirst(child.code) + 'PO' %>>> <%- util.uncapFirst(util.uncapFirst(slaveName)) %>POsMap = MasterRefUtil.<<%- refField.codeFieldType %>, <%- util.capFirst(child.code) %>PO>getListRefMap(masterIds, <%- util.uncapFirst(tableClassNamePrefix + child.code) %>Mapper, <%- util.capFirst(child.code) %>PO::get<%- util.capFirst(child.relationField.fieldName) %>, <%- childEnableLogicDelete %>);
+            <%_ if ((slaveMultiMetaRecord != null && slaveMultiMetaRecord[child.code] != null && slaveMultiMetaRecord[child.code].length > 0)
+                    || (slaveAttachMetaRecord != null && slaveAttachMetaRecord[child.code] != null && slaveAttachMetaRecord[child.code].length > 0)
+                    || (slaveAddressMetaRecord != null && slaveAddressMetaRecord[child.code] != null && slaveAddressMetaRecord[child.code].length > 0)) { -%>
+            // 从表关联数据查询
+            List<<%- defaultStringClassName %>> <%- util.uncapFirst(child.code) %>RefIds = <%- util.uncapFirst(slaveName) %>POsMap.values().stream().flatMap(List::stream).map(<%- util.capFirst(child.code) + 'PO' %>::getId).filter(Objects::nonNull).map(String::valueOf).collect(Collectors.toList());;
+            <%_ } -%>
+            <%_ if (slaveMultiMetaRecord != null && slaveMultiMetaRecord[child.code] != null && slaveMultiMetaRecord[child.code].length > 0) {
+            slaveMultiMetaRecord[child.code].forEach(m => { -%>
+            // 查询从表人员部门选项多选记录
+            Map<<%- defaultStringClassName %>, List<<%- m.poName %>>> <%- util.uncapFirst(child.code) %><%- util.capFirst(m.propertyName) %>Map = MasterRefUtil.getListRefFieldMap(<%- m.multiMapper %>, <%- m.tableName %>, <%- m.columnName %>, <%- util.uncapFirst(child.code) %>RefIds, <%- m.poName %>::getRefId);
+            <%_ })} -%>
+            <%_ if (slaveAttachMetaRecord != null && slaveAttachMetaRecord[child.code] != null && slaveAttachMetaRecord[child.code].length > 0) {
+            slaveAttachMetaRecord[child.code].forEach(m => { -%>
+            // 查询从表附件
+            Map<<%- defaultStringClassName %>, List<<%- m.poName %>>> <%- util.uncapFirst(child.code) %><%- util.capFirst(m.propertyName) %>Map = MasterRefUtil.getListRefFieldMap(multiFileRefMapper, <%- m.tableName %>, <%- m.columnName %>, <%- util.uncapFirst(child.code) %>RefIds, <%- m.poName %>::getRefId);
+            <%_ })} -%>
+            <%_ if (slaveAddressMetaRecord != null && slaveAddressMetaRecord[child.code] != null && slaveAddressMetaRecord[child.code].length > 0) {
+            slaveAddressMetaRecord[child.code].forEach(m => { -%>
+            // 查询从表地址
+            Map<<%- defaultStringClassName %>, List<<%- m.poName %>>> <%- util.uncapFirst(child.code) %><%- util.capFirst(m.propertyName) %>Map = MasterRefUtil.getListRefFieldMap(<%- m.addressMapper %>, <%- m.tableName %>, <%- m.columnName %>, <%- util.uncapFirst(child.code) %>RefIds, <%- m.poName %>::getRefId);
+            <%_ })} -%>
 <%_ } else {
     let slaveField = child.relationField.fieldName
     let slaveFieldType = refField.codeFieldType
@@ -2830,6 +2938,27 @@ table.children.forEach(child => {
     }
 -%>
             Map<<%- slaveFieldType %>, <%- util.capFirst(child.code) %>PO> <%- util.uncapFirst(util.uncapFirst(slaveName)) %>POMap = MasterRefUtil.getObjectRefMap(masterRecords, <%- util.capFirst(masterClassName) %>PO::get<%- util.capFirst(child.masterRelationField.fieldName) %>, <%- util.uncapFirst(tableClassNamePrefix + child.code) %>Mapper, <%- util.capFirst(child.code) %>PO::get<%- util.capFirst(slaveField) %>, <%- childEnableLogicDelete %>);
+            <%_ if ((slaveMultiMetaRecord != null && slaveMultiMetaRecord[child.code] != null && slaveMultiMetaRecord[child.code].length > 0)
+                        || (slaveAttachMetaRecord != null && slaveAttachMetaRecord[child.code] != null && slaveAttachMetaRecord[child.code].length > 0)
+                        || (slaveAddressMetaRecord != null && slaveAddressMetaRecord[child.code] != null && slaveAddressMetaRecord[child.code].length > 0)) { -%>
+            // 引用表关联数据查询
+            List<<%- defaultStringClassName %>> <%- util.uncapFirst(child.code) %>RefIds = <%- util.uncapFirst(slaveName) %>POMap.values().stream().filter(Objects::nonNull).map(t -> String.valueOf(t.getId())).collect(Collectors.toList());
+            <%_ } -%>
+            <%_ if (slaveMultiMetaRecord != null && slaveMultiMetaRecord[child.code] != null && slaveMultiMetaRecord[child.code].length > 0) {
+            slaveMultiMetaRecord[child.code].forEach(m => { -%>
+            // 查询引用表人员部门选项多选记录
+            Map<<%- defaultStringClassName %>, List<<%- m.poName %>>> <%- util.uncapFirst(child.code) %><%- util.capFirst(m.propertyName) %>Map = MasterRefUtil.getListRefFieldMap(<%- m.multiMapper %>, <%- m.tableName %>, <%- m.columnName %>, <%- util.uncapFirst(child.code) %>RefIds, <%- m.poName %>::getRefId);
+            <%_ })} -%>
+            <%_ if (slaveAttachMetaRecord != null && slaveAttachMetaRecord[child.code] != null && slaveAttachMetaRecord[child.code].length > 0) {
+            slaveAttachMetaRecord[child.code].forEach(m => { -%>
+            // 查询引用表附件
+            Map<<%- defaultStringClassName %>, List<<%- m.poName %>>> <%- util.uncapFirst(child.code) %><%- util.capFirst(m.propertyName) %>Map = MasterRefUtil.getListRefFieldMap(multiFileRefMapper, <%- m.tableName %>, <%- m.columnName %>, <%- util.uncapFirst(child.code) %>RefIds, <%- m.poName %>::getRefId);
+            <%_ })} -%>
+            <%_ if (slaveAddressMetaRecord != null && slaveAddressMetaRecord[child.code] != null && slaveAddressMetaRecord[child.code].length > 0) {
+            slaveAddressMetaRecord[child.code].forEach(m => { -%>
+            // 查询引用表地址
+            Map<<%- defaultStringClassName %>, List<<%- m.poName %>>> <%- util.uncapFirst(child.code) %><%- util.capFirst(m.propertyName) %>Map = MasterRefUtil.getListRefFieldMap(<%- m.addressMapper %>, <%- m.tableName %>, <%- m.columnName %>, <%- util.uncapFirst(child.code) %>RefIds, <%- m.poName %>::getRefId);
+            <%_ })} -%>
 <%_ }
 });} -%>
             for (<%- masterClassPOName %> record : masterRecords) {
@@ -2850,111 +2979,84 @@ table.children.forEach(child => {
 
         <%_ if (multiMeta.length > 0) {
             multiMeta.forEach(m => { -%>
-
-                // 查询主表人员部门多选记录
-                List<<%- m.poName %>> <%- util.uncapFirst(m.varName) %>POList = <%- m.multiMapper %>.selectByRefId(<%- m.tableName %>, <%- m.columnName %>, String.valueOf(record.getId()));
-                List<<%- defaultStringClassName %>> <%- m.propertyName %>MultiIds = <%- util.uncapFirst(m.varName) %>POList.stream().map(<%- m.poName %>::get<%- util.capFirst(m.multiField) %>).collect(Collectors.toList());
+                // 查询主表人员部门选项多选记录
+                List<<%- defaultStringClassName %>> <%- m.propertyName %>MultiIds = <%- util.uncapFirst(table.code) %><%- util.capFirst(m.propertyName) %>Map.getOrDefault(String.valueOf(record.getId()), Collections.emptyList()).stream().map(<%- m.poName %>::get<%- util.capFirst(m.multiField) %>).collect(Collectors.toList());
                 result.set<%- util.capFirst(m.propertyName) %>(<%- m.propertyName %>MultiIds);
         <%_ })} -%>
         <%_ if (attachMeta.length > 0) {
             attachMeta.forEach(m => { -%>
                 // 查询主表附件
-                List<<%- m.poName %>> <%- util.uncapFirst(m.varName) %>POList = multiFileRefMapper.selectByRefId(<%- m.tableName %>, <%- m.columnName %>, String.valueOf(record.getId()));
-                List<<%- defaultAttachmentFieldInfoClassName %>> <%- m.propertyName %>Attachments = <%- util.uncapFirst(m.varName) %>POList.stream().map(AttachmentFieldInfoConvert::toVO).collect(Collectors.toList());
+                List<<%- defaultAttachmentFieldInfoClassName %>> <%- m.propertyName %>Attachments = <%- util.uncapFirst(table.code) %><%- util.capFirst(m.propertyName) %>Map.getOrDefault(String.valueOf(record.getId()), Collections.emptyList()).stream().map(AttachmentFieldInfoConvert::toVO).collect(Collectors.toList());
                 result.set<%- util.capFirst(m.propertyName) %>(<%- m.propertyName %>Attachments);
         <%_ })} -%>
         <%_ if (addressMeta.length > 0) {
             addressMeta.forEach(m => { -%>
                 // 查询主表地址
-                List<<%- m.poName %>> <%- util.uncapFirst(m.varName) %>POList = <%- m.addressMapper %>.selectByRefId(<%- m.tableName %>, <%- m.columnName %>, String.valueOf(record.getId()));
-                List<<%- defaultAddressFieldInfoClassName %>> <%- m.propertyName %>Address = <%- util.uncapFirst(m.varName) %>POList.stream().map(AddressFieldInfoConvert::toVO).collect(Collectors.toList());
+                List<<%- defaultAddressFieldInfoClassName %>> <%- m.propertyName %>Address = <%- util.uncapFirst(table.code) %><%- util.capFirst(m.propertyName) %>Map.getOrDefault(String.valueOf(record.getId()), Collections.emptyList()).stream().map(AddressFieldInfoConvert::toVO).collect(Collectors.toList());
                 if (CollUtil.isNotEmpty(<%- m.propertyName %>Address)) {
                     result.set<%- util.capFirst(m.propertyName) %>(<%- m.propertyName %>Address.get(0));
                 }
         <%_ })} -%>
         <%_ if (table.children && table.children.length > 0) {
         table.children.forEach(child => {
+        if ((slaveMultiMetaRecord != null && slaveMultiMetaRecord[child.code] != null && slaveMultiMetaRecord[child.code].length > 0)
+                || (slaveAttachMetaRecord != null && slaveAttachMetaRecord[child.code] != null && slaveAttachMetaRecord[child.code].length > 0)
+                || (slaveAddressMetaRecord != null && slaveAddressMetaRecord[child.code] != null && slaveAddressMetaRecord[child.code].length > 0)) {
                 let slaveVO = className + 'ListVO.' + className + 'List' + util.capFirst(child.code) + 'VO';
                 let slaveName = util.uncapFirst(child.relationField.refModelFieldName) + util.capFirst(child.code) + util.capFirst(child.relationField.fieldName); -%>
 
                 <%_ if(child.relationType == 'RELATION_MS_SLAVE'){ -%>
                 List<<%- slaveVO %>> <%- slaveName %> = result.get<%- util.capFirst(slaveName) %>();
                 if (CollUtil.isNotEmpty(<%- slaveName %>)) {
-                    List<<%- defaultStringClassName %>> <%- slaveName %>List = <%- slaveName %>.stream().map(t -> String.valueOf(t.getId())).collect(Collectors.toList());
-                    <%_ if (slaveMultiMetaRecord != null && slaveMultiMetaRecord[child.code] != null && slaveMultiMetaRecord[child.code].length > 0) {
-                    slaveMultiMetaRecord[child.code].forEach(m => { -%>
-
-                    // 查询从表人员部门多选记录
-                    List<<%- m.poName %>> <%- m.propertyName %>MultiList = <%- m.multiMapper %>.selectByRefIds(<%- m.tableName %>, <%- m.columnName %>, <%- slaveName %>List);
-                    if (CollUtil.isNotEmpty(<%- m.propertyName %>MultiList)) {
-                        Map<String, List<<%- defaultStringClassName %>>> <%- m.propertyName %>RefMap = <%- m.propertyName %>MultiList.stream().collect(Collectors.groupingBy(t -> t.getRefId(), Collectors.mapping(<%- m.poName %>::get<%- util.capFirst(m.multiField) %>, Collectors.toList())));
-                        for (<%- slaveVO %> <%- slaveName %>VO : <%- slaveName %>) {
-                            <%- slaveName %>VO.set<%- util.capFirst(m.propertyName) %>(<%- m.propertyName %>RefMap.get(String.valueOf(<%- slaveName %>VO.getId())));
+                    for (<%- slaveVO %> <%- slaveName %>VO : <%- slaveName %>) {
+                        <%_ if (slaveMultiMetaRecord != null && slaveMultiMetaRecord[child.code] != null && slaveMultiMetaRecord[child.code].length > 0) {
+                        slaveMultiMetaRecord[child.code].forEach(m => { -%>
+                        // 查询从表人员部门选项多选记录
+                        List<<%- defaultStringClassName %>> <%- m.propertyName %>MultiList = <%- util.uncapFirst(child.code) %><%- util.capFirst(m.propertyName) %>Map.getOrDefault(String.valueOf(<%- slaveName %>VO.getId()), Collections.emptyList()).stream().map(<%- m.poName %>::get<%- util.capFirst(m.multiField) %>).collect(Collectors.toList());
+                        <%- slaveName %>VO.set<%- util.capFirst(m.propertyName) %>(<%- m.propertyName %>MultiList);
+                        <%_ })} -%>
+                        <%_ if (slaveAttachMetaRecord != null && slaveAttachMetaRecord[child.code] != null && slaveAttachMetaRecord[child.code].length > 0) {
+                        slaveAttachMetaRecord[child.code].forEach(m => { -%>
+                        // 查询从表附件
+                        List<<%- defaultAttachmentFieldInfoClassName %>> <%- m.propertyName %>AttachmentList = <%- util.uncapFirst(child.code) %><%- util.capFirst(m.propertyName) %>Map.getOrDefault(String.valueOf(<%- slaveName %>VO.getId()), Collections.emptyList()).stream().map(AttachmentFieldInfoConvert::toVO).collect(Collectors.toList());
+                        <%- slaveName %>VO.set<%- util.capFirst(m.propertyName) %>(<%- m.propertyName %>AttachmentList);
+                        <%_ })} -%>
+                        <%_ if (slaveAddressMetaRecord != null && slaveAddressMetaRecord[child.code] != null && slaveAddressMetaRecord[child.code].length > 0) {
+                        slaveAddressMetaRecord[child.code].forEach(m => { -%>
+                        // 查询从表地址
+                        List<<%- defaultAddressFieldInfoClassName %>> <%- m.propertyName %>AddressList = <%- util.uncapFirst(child.code) %><%- util.capFirst(m.propertyName) %>Map.getOrDefault(String.valueOf(<%- slaveName %>VO.getId()), Collections.emptyList()).stream().map(AddressFieldInfoConvert::toVO).collect(Collectors.toList());
+                        if (CollUtil.isNotEmpty(<%- m.propertyName %>AddressList)) {
+                            <%- slaveName %>VO.set<%- util.capFirst(m.propertyName) %>(<%- m.propertyName %>AddressList.get(0));
                         }
+                        <%_ })} -%>
                     }
-                    <%_ })} -%>
-                    <%_ if (slaveAttachMetaRecord != null && slaveAttachMetaRecord[child.code] != null && slaveAttachMetaRecord[child.code].length > 0) {
-                    slaveAttachMetaRecord[child.code].forEach(m => { -%>
-
-                    // 查询从表附件
-                    List<<%- m.poName %>> <%- m.propertyName %>AttachmentList = multiFileRefMapper.selectByRefIds(<%- m.tableName %>, <%- m.columnName %>, <%- slaveName %>List);
-                    if (CollUtil.isNotEmpty(<%- m.propertyName %>AttachmentList)) {
-                        Map<String, List<<%- defaultAttachmentFieldInfoClassName %>>> <%- m.propertyName %>RefMap = <%- m.propertyName %>AttachmentList.stream().map(AttachmentFieldInfoConvert::toVO).collect(Collectors.groupingBy(t -> t.getRefId()));
-                        for (<%- slaveVO %> <%- slaveName %>VO : <%- slaveName %>) {
-                            <%- slaveName %>VO.set<%- util.capFirst(m.propertyName) %>(<%- m.propertyName %>RefMap.get(String.valueOf(<%- slaveName %>VO.getId())));
-                        }
-                    }
-                    <%_ })} -%>
-                    <%_ if (slaveAddressMetaRecord != null && slaveAddressMetaRecord[child.code] != null && slaveAddressMetaRecord[child.code].length > 0) {
-                    slaveAddressMetaRecord[child.code].forEach(m => { -%>
-
-                    // 查询从表地址
-                    List<<%- m.poName %>> <%- m.propertyName %>AddressList = <%- m.addressMapper %>.selectByRefIds(<%- m.tableName %>, <%- m.columnName %>, <%- slaveName %>List);
-                    if (CollUtil.isNotEmpty(<%- m.propertyName %>AddressList)) {
-                        Map<String, List<<%- m.poName %>>> <%- m.propertyName %>RefMap = <%- m.propertyName %>AddressList.stream().collect(Collectors.groupingBy(t -> t.getRefId()));
-                        for (<%- slaveVO %> <%- slaveName %>VO : <%- slaveName %>) {
-                            List<<%- defaultAutoAddressRefPOClassName %>> addressFieldInfoPOList = <%- m.propertyName %>RefMap.get(String.valueOf(result.getId()));
-                            if (CollUtil.isNotEmpty(addressFieldInfoPOList)) {
-                                <%- slaveName %>VO.set<%- util.capFirst(m.propertyName) %>(AddressFieldInfoConvert.toVOs(addressFieldInfoPOList).get(0));
-                            }
-                        }
-                    }
-                <%_ })} -%>
                 }
                 <%_ } else { -%>
                 <%- slaveVO %> <%- slaveName %> = result.get<%- util.capFirst(slaveName) %>();
                 if (<%- slaveName %> != null) {
                     <%_ if (slaveMultiMetaRecord != null && slaveMultiMetaRecord[child.code] != null && slaveMultiMetaRecord[child.code].length > 0) {
                     slaveMultiMetaRecord[child.code].forEach(m => { -%>
-                    List<<%- m.poName %>> <%- m.propertyName %>MultiList = <%- m.multiMapper %>.selectByRefId(<%- m.tableName %>, <%- m.columnName %>, String.valueOf(<%- slaveName %>.getId()));
-                    if (CollUtil.isNotEmpty(<%- m.propertyName %>MultiList)) {
-                        List<<%- defaultStringClassName %>> refIds = <%- m.propertyName %>MultiList.stream().map(<%- m.poName %>::get<%- util.capFirst(m.multiField) %>).collect(Collectors.toList());
-                        <%- slaveName %>.set<%- util.capFirst(m.propertyName) %>(refIds);
-                    }
+                    // 查询引用表人员部门选项多选记录
+                    List<<%- defaultStringClassName %>> <%- m.propertyName %>MultiList = <%- util.uncapFirst(child.code) %><%- util.capFirst(m.propertyName) %>Map.getOrDefault(String.valueOf(<%- slaveName %>.getId()), Collections.emptyList()).stream().map(<%- m.poName %>::get<%- util.capFirst(m.multiField) %>).collect(Collectors.toList());
+                    <%- slaveName %>.set<%- util.capFirst(m.propertyName) %>(<%- m.propertyName %>MultiList);
                     <%_ })} -%>
                     <%_ if (slaveAttachMetaRecord != null && slaveAttachMetaRecord[child.code] != null && slaveAttachMetaRecord[child.code].length > 0) {
                     slaveAttachMetaRecord[child.code].forEach(m => { -%>
-
-                    List<<%- m.poName %>> <%- m.propertyName %>AttachmentList = multiFileRefMapper.selectByRefId(<%- m.tableName %>, <%- m.columnName %>, String.valueOf(<%- slaveName %>.getId()));
-                    if (CollUtil.isNotEmpty(<%- m.propertyName %>AttachmentList)) {
-                        List<<%- defaultAttachmentFieldInfoClassName %>> <%- m.propertyName %>AttachList = <%- m.propertyName %>AttachmentList.stream().map(AttachmentFieldInfoConvert::toVO).collect(Collectors.toList());
-                        <%- slaveName %>.set<%- util.capFirst(m.propertyName) %>(<%- m.propertyName %>AttachList);
-                    }
+                    // 查询引用表附件
+                    List<<%- defaultAttachmentFieldInfoClassName %>> <%- m.propertyName %>AttachmentList = <%- util.uncapFirst(child.code) %><%- util.capFirst(m.propertyName) %>Map.getOrDefault(String.valueOf(<%- slaveName %>.getId()), Collections.emptyList()).stream().map(AttachmentFieldInfoConvert::toVO).collect(Collectors.toList());
+                    <%- slaveName %>.set<%- util.capFirst(m.propertyName) %>(<%- m.propertyName %>AttachmentList);
                     <%_ })} -%>
                     <%_ if (slaveAddressMetaRecord != null && slaveAddressMetaRecord[child.code] != null && slaveAddressMetaRecord[child.code].length > 0) {
                     slaveAddressMetaRecord[child.code].forEach(m => { -%>
-
-                    List<<%- m.poName %>> <%- m.propertyName %>AddressList = <%- m.addressMapper %>.selectByRefId(<%- m.tableName %>, <%- m.columnName %>, String.valueOf(<%- slaveName %>.getId()));
+                    // 查询引用表附件
+                    List<<%- defaultAddressFieldInfoClassName %>> <%- m.propertyName %>AddressList = <%- util.uncapFirst(child.code) %><%- util.capFirst(m.propertyName) %>Map.getOrDefault(String.valueOf(<%- slaveName %>.getId()), Collections.emptyList()).stream().map(AddressFieldInfoConvert::toVO).collect(Collectors.toList());
                     if (CollUtil.isNotEmpty(<%- m.propertyName %>AddressList)) {
-                        List<<%- defaultAddressFieldInfoClassName %>> addressFieldInfoList = <%- m.propertyName %>AddressList.stream().map(AddressFieldInfoConvert::toVO).collect(Collectors.toList());
-                        if (CollUtil.isNotEmpty(addressFieldInfoList)) {
-                            <%- slaveName %>.set<%- util.capFirst(m.propertyName) %>(addressFieldInfoList.get(0));
-                        }
+                        <%- slaveName %>.set<%- util.capFirst(m.propertyName) %>(<%- m.propertyName %>AddressList.get(0));
                     }
                     <%_ })} -%>
                 }
                 <%_ } -%>
-        <%_ })} -%>
+        <%_ }})} -%>
                 // 执行预留后置事件
                 <%- classNameLower %>Plugin.afterOnQuery(result, "list", context);
 
