@@ -84,7 +84,11 @@ public class I18nPO extends BasePO<String> {
     /**
      * 是否删除
      */
+    <%_ if (projectInfo.databaseType === 'POSTGRESQL') { -%>
+    @TableLogicField(value = "0", delval = "floor(extract(epoch from now())*1000)")
+    <%_ } else { -%>
     @TableLogicField(value = "0", delval = "NOW()")
+    <%_ } -%>
     @TableField(value = "<%- databaseSplitChar %>is_deleted<%- databaseSplitChar %>", fill = FieldFill.INSERT)
     @Comment("是否删除")
     @Column(name = "<%- databaseSplitChar %>is_deleted<%- databaseSplitChar %>", nullable = false)

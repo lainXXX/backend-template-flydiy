@@ -459,7 +459,7 @@ public class CommonServiceImpl extends BaseServiceImpl implements CommonService 
     @Override
     public List<I18nDefinitionVO> getDefinition(I18nDefinitionQuery query) {
         List<I18nPO> i18nPOS = i18nMapper.selectList(new QueryWrapper<I18nPO>().lambda()
-                .groupBy(I18nPO::getLang));
+                .eq(I18nPO::getType, I18nTypeEnum.DEFINITION.getValue()));
         if (CollUtil.isNotEmpty(i18nPOS)) {
             List<I18nDefinitionVO> i18nDefinitionVOS = BeanUtil.copyToList(i18nPOS, I18nDefinitionVO.class);
             return i18nDefinitionVOS;
@@ -469,6 +469,7 @@ public class CommonServiceImpl extends BaseServiceImpl implements CommonService 
 
     @Override
     public List<I18nTranslVO> translList(I18nTranslListQuery query) {
+        <%_ if (projectInfo.databaseType === 'MYSQL' || projectInfo.databaseType === 'TI') { -%>
         List<Map<String, Object>> records = i18nMapper.selectMaps(Wrappers.<I18nPO>query()
                 .select(
                         "id",
@@ -515,6 +516,32 @@ public class CommonServiceImpl extends BaseServiceImpl implements CommonService 
                 .groupBy("transl_Key")
                 .orderByAsc("sort")
         );
+        <%_ } else { -%>
+        List<Map<String, Object>> records = i18nMapper.selectMaps(Wrappers.<I18nPO>query()
+                .select(
+                        "transl_key AS translKey",
+                        // 这个函数对分组数据进行拼接，例如：zh_CN,你好世界;en_US,hello world
+                        "STRING_AGG(lang || '<|,|>' || transl_value, '<|,|>') AS translValues"
+                )
+                .eq("service_code", query.getServiceCode())
+                .eq(StrUtil.isNotBlank(query.getLang()), "lang", query.getLang())
+                .eq("type", I18nTypeEnum.TRANSL.getValue())
+                .groupBy("transl_Key")
+        );
+
+        // 查询字典语言
+        List<Map<String, Object>> dictsList = i18nMapper.selectMaps(Wrappers.<I18nPO>query()
+                .select(
+                        "transl_key AS translKey",
+                        // 这个函数对分组数据进行拼接，例如：zh_CN,你好世界;en_US,hello world
+                        "STRING_AGG(lang || '<|,|>' || transl_value, '<|,|>') AS translValues"
+                )
+                .eq("type", I18nTypeEnum.TRANSL.getValue())
+                .isNull("service_code")
+                .eq("lang", query.getLang())
+                .groupBy("transl_Key")
+        );
+        <%_ } -%>
         records.addAll(dictsList);
 
         // 包装下返回结构
