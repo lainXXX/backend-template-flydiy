@@ -19,6 +19,7 @@ const children = table.children;
 -%>
 package <%- basePackage %>;
 
+import <%- projectInfo.basePackage %>.auto.util.WebUtil;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import cn.flydiy.cloud.common.bean.BeanUtil;
@@ -174,6 +175,8 @@ children.forEach(child => { -%>
 
             List<List<<%- masterClassPOName %>>> masterSplitList = ListUtil.split(records, 200);
 
+            List<String> searchModels = WebUtil.getSeachModel();
+
             masterSplitList.forEach(masterRecords -> {
             <%_ if (multiMeta.length > 0 || attachMeta.length > 0 || addressMeta.length > 0) { -%>
 
@@ -208,10 +211,16 @@ if (table.children && table.children.length > 0) {
         if (child.relationType === 'RELATION_MS_SLAVE') {
             if (distinctAttr.indexOf('masterIds') < 0) { -%>
 
-                    List<<%- idType %>> masterIds = masterRecords.stream().map(<%- masterClassPOName %>::getId).collect(Collectors.toList());
+                List<<%- idType %>> masterIds = masterRecords.stream().map(<%- masterClassPOName %>::getId).collect(Collectors.toList());
             <%_ distinctAttr.push('masterIds');
             } -%>
-                Map<<%- refField.codeFieldType %>, List<<%- util.capFirst(child.code) + 'PO' %>>> <%- util.uncapFirst(util.uncapFirst(slaveName)) %>POsMap = MasterRefUtil.<<%- refField.codeFieldType %>, <%- util.capFirst(child.code) %>PO>getListRefMap(masterIds, <%- util.uncapFirst(tableClassNamePrefix + child.code) %>Mapper, <%- util.capFirst(child.code) %>PO::get<%- util.capFirst(child.relationField.fieldName) %>, <%- childEnableLogicDelete %>);
+
+                Map<<%- refField.codeFieldType %>, List<<%- util.capFirst(child.code) + 'PO' %>>> <%- util.uncapFirst(util.uncapFirst(slaveName)) %>POsMap;
+                if (CollUtil.isNotEmpty(searchModels) && searchModels.contains("<%- child.code %>")) {
+                    <%- util.uncapFirst(util.uncapFirst(slaveName)) %>POsMap = MasterRefUtil.<<%- refField.codeFieldType %>, <%- util.capFirst(child.code) %>PO>getListRefMap(masterIds, <%- util.uncapFirst(tableClassNamePrefix + child.code) %>Mapper, <%- util.capFirst(child.code) %>PO::get<%- util.capFirst(child.relationField.fieldName) %>, <%- childEnableLogicDelete %>);
+                } else {
+                    <%- util.uncapFirst(util.uncapFirst(slaveName)) %>POsMap = new HashMap<>();
+                }
                 <%_ if ((slaveMultiMetaRecord != null && slaveMultiMetaRecord[child.code] != null && slaveMultiMetaRecord[child.code].length > 0)
                         || (slaveAttachMetaRecord != null && slaveAttachMetaRecord[child.code] != null && slaveAttachMetaRecord[child.code].length > 0)
                         || (slaveAddressMetaRecord != null && slaveAddressMetaRecord[child.code] != null && slaveAddressMetaRecord[child.code].length > 0)) { -%>
@@ -241,7 +250,13 @@ if (table.children && table.children.length > 0) {
                 slaveFieldType = child.masterRelationField.codeFieldType
             }
         -%>
-                Map<<%- slaveFieldType %>, <%- util.capFirst(child.code) %>PO> <%- util.uncapFirst(util.uncapFirst(slaveName)) %>POMap = MasterRefUtil.getObjectRefMap(masterRecords, <%- util.capFirst(masterClassName) %>PO::get<%- util.capFirst(child.masterRelationField.fieldName) %>, <%- util.uncapFirst(tableClassNamePrefix + child.code) %>Mapper, <%- util.capFirst(child.code) %>PO::get<%- util.capFirst(slaveField) %>, <%- childEnableLogicDelete %>);
+
+                Map<<%- slaveFieldType %>, <%- util.capFirst(child.code) %>PO> <%- util.uncapFirst(util.uncapFirst(slaveName)) %>POMap;
+                if (CollUtil.isNotEmpty(searchModels) && searchModels.contains("<%- child.code %>")) {
+                    <%- util.uncapFirst(util.uncapFirst(slaveName)) %>POMap = MasterRefUtil.getObjectRefMap(masterRecords, <%- util.capFirst(masterClassName) %>PO::get<%- util.capFirst(child.masterRelationField.fieldName) %>, <%- util.uncapFirst(tableClassNamePrefix + child.code) %>Mapper, <%- util.capFirst(child.code) %>PO::get<%- util.capFirst(slaveField) %>, <%- childEnableLogicDelete %>);
+                } else {
+                    <%- util.uncapFirst(util.uncapFirst(slaveName)) %>POMap = new HashMap<>();
+                }
                 <%_ if ((slaveMultiMetaRecord != null && slaveMultiMetaRecord[child.code] != null && slaveMultiMetaRecord[child.code].length > 0)
                         || (slaveAttachMetaRecord != null && slaveAttachMetaRecord[child.code] != null && slaveAttachMetaRecord[child.code].length > 0)
                         || (slaveAddressMetaRecord != null && slaveAddressMetaRecord[child.code] != null && slaveAddressMetaRecord[child.code].length > 0)) { -%>
@@ -441,6 +456,8 @@ if (table.children && table.children.length > 0) {
 
             List<List<<%- masterClassPOName %>>> masterSplitList = ListUtil.split(records, 200);
 
+            List<String> searchModels = WebUtil.getSeachModel();
+
             masterSplitList.forEach(masterRecords -> {
             <%_ if (multiMeta.length > 0 || attachMeta.length > 0 || addressMeta.length > 0) { -%>
 
@@ -478,7 +495,13 @@ if (table.children && table.children.length > 0) {
                 List<<%- idType %>> masterIds = masterRecords.stream().map(<%- masterClassPOName %>::getId).collect(Collectors.toList());
             <%_ distinctMaxAttr.push('masterIds');
             } -%>
-                Map<<%- refField.codeFieldType %>, List<<%- util.capFirst(child.code) + 'PO' %>>> <%- util.uncapFirst(slaveName) %>POsMap = MasterRefUtil.<<%- refField.codeFieldType %>, <%- util.capFirst(child.code) %>PO>getListRefMap(masterIds, <%- util.uncapFirst(tableClassNamePrefix + child.code) %>Mapper, <%- util.capFirst(child.code) %>PO::get<%- util.capFirst(child.relationField.fieldName) %>, <%- childEnableLogicDelete %>);
+
+                Map<<%- refField.codeFieldType %>, List<<%- util.capFirst(child.code) + 'PO' %>>> <%- util.uncapFirst(slaveName) %>POsMap;
+                if (CollUtil.isNotEmpty(searchModels) && searchModels.contains("<%- child.code %>")) {
+                    <%- util.uncapFirst(slaveName) %>POsMap = MasterRefUtil.<<%- refField.codeFieldType %>, <%- util.capFirst(child.code) %>PO>getListRefMap(masterIds, <%- util.uncapFirst(tableClassNamePrefix + child.code) %>Mapper, <%- util.capFirst(child.code) %>PO::get<%- util.capFirst(child.relationField.fieldName) %>, <%- childEnableLogicDelete %>);
+                } else {
+                    <%- util.uncapFirst(slaveName) %>POsMap = new HashMap<>();
+                }
                 <%_ if ((slaveMultiMetaRecord != null && slaveMultiMetaRecord[child.code] != null && slaveMultiMetaRecord[child.code].length > 0)
                         || (slaveAttachMetaRecord != null && slaveAttachMetaRecord[child.code] != null && slaveAttachMetaRecord[child.code].length > 0)
                         || (slaveAddressMetaRecord != null && slaveAddressMetaRecord[child.code] != null && slaveAddressMetaRecord[child.code].length > 0)) { -%>
@@ -508,7 +531,13 @@ if (table.children && table.children.length > 0) {
                 slaveFieldType = child.masterRelationField.codeFieldType
             }
         -%>
-                Map<<%- slaveFieldType %>, <%- util.capFirst(child.code) %>PO> <%- util.uncapFirst(slaveName) %>POMap = MasterRefUtil.getObjectRefMap(masterRecords, <%- util.capFirst(masterClassName) %>PO::get<%- util.capFirst(child.masterRelationField.fieldName) %>, <%- util.uncapFirst(tableClassNamePrefix + child.code) %>Mapper, <%- util.capFirst(child.code) %>PO::get<%- util.capFirst(slaveField) %>, <%- childEnableLogicDelete %>);
+
+                Map<<%- slaveFieldType %>, <%- util.capFirst(child.code) %>PO> <%- util.uncapFirst(slaveName) %>POMap;
+                if (CollUtil.isNotEmpty(searchModels) && searchModels.contains("<%- child.code %>")) {
+                    <%- util.uncapFirst(slaveName) %>POMap = MasterRefUtil.getObjectRefMap(masterRecords, <%- util.capFirst(masterClassName) %>PO::get<%- util.capFirst(child.masterRelationField.fieldName) %>, <%- util.uncapFirst(tableClassNamePrefix + child.code) %>Mapper, <%- util.capFirst(child.code) %>PO::get<%- util.capFirst(slaveField) %>, <%- childEnableLogicDelete %>);
+                } else {
+                    <%- util.uncapFirst(slaveName) %>POMap = new HashMap<>();
+                }
                 <%_ if ((slaveMultiMetaRecord != null && slaveMultiMetaRecord[child.code] != null && slaveMultiMetaRecord[child.code].length > 0)
                         || (slaveAttachMetaRecord != null && slaveAttachMetaRecord[child.code] != null && slaveAttachMetaRecord[child.code].length > 0)
                         || (slaveAddressMetaRecord != null && slaveAddressMetaRecord[child.code] != null && slaveAddressMetaRecord[child.code].length > 0)) { -%>
@@ -1164,6 +1193,8 @@ if (table.children && table.children.length > 0) {
         // 转换数据
         List<List<<%- masterClassPOName %>>> masterSplitList = ListUtil.split(records, 200);
 
+        List<String> searchModels = WebUtil.getSeachModel();
+
         masterSplitList.forEach(masterRecords -> {
         <%_ if (multiMeta.length > 0 || attachMeta.length > 0 || addressMeta.length > 0) { -%>
 
@@ -1201,7 +1232,13 @@ if (table.children && table.children.length > 0) {
             List<<%- idType %>> masterIds = masterRecords.stream().map(<%- masterClassPOName %>::getId).collect(Collectors.toList());
         <%_ distinctAttr1.push('masterIds');
         } -%>
-            Map<<%- refField.codeFieldType %>, List<<%- util.capFirst(child.code) + 'PO' %>>> <%- util.uncapFirst(util.uncapFirst(slaveName)) %>POsMap = MasterRefUtil.<<%- refField.codeFieldType %>, <%- util.capFirst(child.code) %>PO>getListRefMap(masterIds, <%- util.uncapFirst(tableClassNamePrefix + child.code) %>Mapper, <%- util.capFirst(child.code) %>PO::get<%- util.capFirst(child.relationField.fieldName) %>, <%- childEnableLogicDelete %>);
+
+            Map<<%- refField.codeFieldType %>, List<<%- util.capFirst(child.code) + 'PO' %>>> <%- util.uncapFirst(util.uncapFirst(slaveName)) %>POsMap;
+            if (CollUtil.isNotEmpty(searchModels) && searchModels.contains("<%- child.code %>")) {
+                <%- util.uncapFirst(util.uncapFirst(slaveName)) %>POsMap = MasterRefUtil.<<%- refField.codeFieldType %>, <%- util.capFirst(child.code) %>PO>getListRefMap(masterIds, <%- util.uncapFirst(tableClassNamePrefix + child.code) %>Mapper, <%- util.capFirst(child.code) %>PO::get<%- util.capFirst(child.relationField.fieldName) %>, <%- childEnableLogicDelete %>);
+            } else {
+                <%- util.uncapFirst(util.uncapFirst(slaveName)) %>POsMap = new HashMap<>();
+            }
             <%_ if ((slaveMultiMetaRecord != null && slaveMultiMetaRecord[child.code] != null && slaveMultiMetaRecord[child.code].length > 0)
                     || (slaveAttachMetaRecord != null && slaveAttachMetaRecord[child.code] != null && slaveAttachMetaRecord[child.code].length > 0)
                     || (slaveAddressMetaRecord != null && slaveAddressMetaRecord[child.code] != null && slaveAddressMetaRecord[child.code].length > 0)) { -%>
@@ -1231,7 +1268,13 @@ if (table.children && table.children.length > 0) {
         slaveFieldType = child.masterRelationField.codeFieldType
     }
 -%>
-            Map<<%- slaveFieldType %>, <%- util.capFirst(child.code) %>PO> <%- util.uncapFirst(util.uncapFirst(slaveName)) %>POMap = MasterRefUtil.getObjectRefMap(masterRecords, <%- util.capFirst(masterClassName) %>PO::get<%- util.capFirst(child.masterRelationField.fieldName) %>, <%- util.uncapFirst(tableClassNamePrefix + child.code) %>Mapper, <%- util.capFirst(child.code) %>PO::get<%- util.capFirst(slaveField) %>, <%- childEnableLogicDelete %>);
+
+            Map<<%- slaveFieldType %>, <%- util.capFirst(child.code) %>PO> <%- util.uncapFirst(util.uncapFirst(slaveName)) %>POMap;
+            if (CollUtil.isNotEmpty(searchModels) && searchModels.contains("<%- child.code %>")) {
+                <%- util.uncapFirst(util.uncapFirst(slaveName)) %>POMap = MasterRefUtil.getObjectRefMap(masterRecords, <%- util.capFirst(masterClassName) %>PO::get<%- util.capFirst(child.masterRelationField.fieldName) %>, <%- util.uncapFirst(tableClassNamePrefix + child.code) %>Mapper, <%- util.capFirst(child.code) %>PO::get<%- util.capFirst(slaveField) %>, <%- childEnableLogicDelete %>);
+            } else {
+                <%- util.uncapFirst(util.uncapFirst(slaveName)) %>POMap = new HashMap<>();
+            }
             <%_ if ((slaveMultiMetaRecord != null && slaveMultiMetaRecord[child.code] != null && slaveMultiMetaRecord[child.code].length > 0)
                         || (slaveAttachMetaRecord != null && slaveAttachMetaRecord[child.code] != null && slaveAttachMetaRecord[child.code].length > 0)
                         || (slaveAddressMetaRecord != null && slaveAddressMetaRecord[child.code] != null && slaveAddressMetaRecord[child.code].length > 0)) { -%>
