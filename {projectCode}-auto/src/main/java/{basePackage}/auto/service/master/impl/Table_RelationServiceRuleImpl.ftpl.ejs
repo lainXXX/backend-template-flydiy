@@ -16,6 +16,7 @@ const childrens = tableRelation.children;
 -%>
 package <%- basePackage %>;
 
+import <%- projectInfo.basePackage %>.auto.util.WebUtil;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import cn.flydiy.cloud.common.bean.BeanUtil;
@@ -97,7 +98,7 @@ masterTableInfo.fields.forEach(field => {
     <%_ } -%>
 
     @Override
-    public PageData<<%- pageListVOClassName %>> pageList(<%- className %>QueryRule query, PageQuery pageQuery, List<String> searchModels) {
+    public PageData<<%- pageListVOClassName %>> pageList(<%- className %>QueryRule query, PageQuery pageQuery) {
 
         // 构建上下文
         Map<String, Object> context = new HashMap<>();
@@ -147,6 +148,8 @@ masterTableInfo.fields.forEach(field => {
             List<<%- pageListVOClassName %>> results = new ArrayList<>();
 
             List<List<<%- masterClassPOName %>>> masterSplitList = ListUtil.split(records, 200);
+
+            List<String> searchModels = WebUtil.getSeachModel();
 
             masterSplitList.forEach(masterRecords -> {
 
@@ -258,7 +261,7 @@ tableRelation.children.forEach(children => {
     }
 
     @Override
-    public PageData<<%- pageListVOClassName %>> pageList(<%- className %>QueryRule query, PageQuery pageQuery, Long maxOutput, List<String> searchModels) {
+    public PageData<<%- pageListVOClassName %>> pageList(<%- className %>QueryRule query, PageQuery pageQuery, Long maxOutput) {
 
         // 构建上下文
         Map<String, Object> context = new HashMap<>();
@@ -317,6 +320,8 @@ tableRelation.children.forEach(children => {
             List<<%- pageListVOClassName %>> results = new ArrayList<>();
 
             List<List<<%- masterClassPOName %>>> masterSplitList = ListUtil.split(records, 200);
+
+            List<String> searchModels = WebUtil.getSeachModel();
 
             masterSplitList.forEach(masterRecords -> {
 
@@ -693,7 +698,7 @@ tableRelation.children.forEach(children => {
     }
 
     @Override
-    public List<<%- listVOClassName %>> list(<%- className %>QueryRule query, List<String> searchModels) {
+    public List<<%- listVOClassName %>> list(<%- className %>QueryRule query) {
 
         // 构建上下文
         Map<String, Object> context = new HashMap<>();
@@ -743,6 +748,8 @@ tableRelation.children.forEach(children => {
 
         // 转换数据
         List<List<<%- masterClassPOName %>>> masterSplitList = ListUtil.split(records, 200);
+
+        List<String> searchModels = WebUtil.getSeachModel();
 
         masterSplitList.forEach(masterRecords -> {
 
