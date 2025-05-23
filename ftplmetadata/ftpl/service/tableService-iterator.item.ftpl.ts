@@ -35,6 +35,7 @@ export class TableServiceIteratorItemFtpl extends MainIteratorItemHandler<Model_
         const autoSourceControllerBasePath = options.autoSourceControllerBasePath;
         const autoEjsControllerBasePath = options.autoEjsControllerBasePath;
         const associationModels = ext.associationModels;
+        const optionList = options.optionList;
 
         // 函数声明
         // 根据类名和属性名获取字段信息
@@ -931,6 +932,7 @@ export class TableServiceIteratorItemFtpl extends MainIteratorItemHandler<Model_
                     inParamType: inParamType,
                     tableFormImports: commonImports,
                     util: util,
+                    optionList: optionList
                 }));
 
         // ImportFORM对象
@@ -949,6 +951,7 @@ export class TableServiceIteratorItemFtpl extends MainIteratorItemHandler<Model_
                     inParamType: inParamType,
                     tableFormImports: commonImports,
                     util: util,
+                    optionList: optionList
                 }));
 
         inParamType = 'ApprovalForm';
@@ -988,6 +991,7 @@ export class TableServiceIteratorItemFtpl extends MainIteratorItemHandler<Model_
                         inParamType: inParamType,
                         tableFormImports: commonImports,
                         util: util,
+                        optionList: optionList
                     }));
 
             // 新版启动流程处理（form生成）
@@ -1007,6 +1011,7 @@ export class TableServiceIteratorItemFtpl extends MainIteratorItemHandler<Model_
                         inParamType: inParamType,
                         tableFormImports: commonImports,
                         util: util,
+                        optionList: optionList
                     }));
 
             // 生成获取模型结构信息工具类(util获取结构生成)
@@ -1046,7 +1051,8 @@ export class TableServiceIteratorItemFtpl extends MainIteratorItemHandler<Model_
                     tableQueryImports: commonImports,
                     util: util,
                     table: table,
-                    type: "default"
+                    type: "default",
+                    optionList: optionList
                 }));
 
         let inParamTypeUniversalSelection = util.capFirst(entityName) + 'UniversalSelectionQuery';
@@ -1081,7 +1087,8 @@ export class TableServiceIteratorItemFtpl extends MainIteratorItemHandler<Model_
                     inParamType: inParamType,
                     tableQueryImports: commonImports,
                     util: util,
-                    type: "fuzzy"
+                    type: "fuzzy",
+                    optionList: optionList
                 }));
 
         // ExportQuery对象
