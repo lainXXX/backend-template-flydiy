@@ -18,6 +18,7 @@ export class TableServiceIteratorFtpl extends MainIteratorHandler<Model_8_0, Tab
         projectCode: string,
         basePackage: string,
         modelColumns: Model_Field_V2[],
+        optionList: any,
     }
 
     fn: {
@@ -33,6 +34,7 @@ export class TableServiceIteratorFtpl extends MainIteratorHandler<Model_8_0, Tab
             projectCode: MD.projectCode,
             basePackage: MD.basePackage,
             modelColumns: MD.modelFieldList as Model_Field_V2[],
+            optionList: MD.optionList,
         }
 
         this.fn = {
@@ -45,6 +47,7 @@ export class TableServiceIteratorFtpl extends MainIteratorHandler<Model_8_0, Tab
         const projectInfo = this.in.projectInfo;
         const tables: Model_8_0[] = this.in.tables;
         const baseDependence = this.in.baseDependence;
+        const optionList = this.in.optionList;
         // 数据表模型类名前缀
         const tableClassNamePrefix = projectInfo.tableClassNamePrefix;
         const logicClassNamePrefix = projectInfo.logicClassNamePrefix;
@@ -79,6 +82,7 @@ export class TableServiceIteratorFtpl extends MainIteratorHandler<Model_8_0, Tab
             autoSourceServiceBasePath: autoSourceServiceBasePath,
             autoSourceControllerBasePath: autoSourceControllerBasePath,
             autoEjsControllerBasePath: autoEjsControllerBasePath,
+            optionList: optionList,
         }
 
         const itemList = tables.map((table) => {
@@ -146,4 +150,5 @@ export class TableServiceOption {
     autoSourceServiceBasePath: string;
     autoSourceControllerBasePath: string;
     autoEjsControllerBasePath: string;
+    optionList: any;
 }
