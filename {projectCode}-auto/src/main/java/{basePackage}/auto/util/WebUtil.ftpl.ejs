@@ -12,6 +12,7 @@ import eu.bitwalker.useragentutils.UserAgent;
 import eu.bitwalker.useragentutils.Version;
 
 import javax.servlet.http.HttpServletRequest;
+import java.util.List;
 
 /**
  * WEB工具类
@@ -19,6 +20,23 @@ import javax.servlet.http.HttpServletRequest;
  * @author 飞速低代码平台
  */
 public class WebUtil {
+
+    /**
+     * 需要查询的引用模型和从模型集合
+     */
+    public static final ThreadLocal<List<String>> seachModel = new ThreadLocal<>();
+
+    public static void setSeachModel(List<String> model) {
+        seachModel.set(model);
+    }
+
+    public static List<String> getSeachModel() {
+        return seachModel.get();
+    }
+
+    public static void removeSeachModel() {
+        seachModel.remove();
+    }
 
     /**
      * 获取客户端IP地址
