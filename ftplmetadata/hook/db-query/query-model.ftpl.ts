@@ -194,6 +194,7 @@ export class QueryModelFtpl extends DatabaseMetadataHandler {
             "t1.enable_index AS enableIndex, " +
             "t1.enable_workflow AS enableWorkflow, " +
             "t1.fuzzy_match_field_names AS fuzzyMatchFieldNames, " +
+            "t1.model_field_sort_rules AS modelFieldSortRules, " +
             "t1.extend_json AS extendJson " +
             "FROM t2_model_config t1 " +
             "WHERE t1.work_id = ? " +

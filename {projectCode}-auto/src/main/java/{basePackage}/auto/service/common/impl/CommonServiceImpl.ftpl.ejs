@@ -339,11 +339,11 @@ public class CommonServiceImpl extends BaseServiceImpl implements CommonService 
 
         List<DictDataPO> dictDataPOS = dictDataMapper.selectList(new QueryWrapper<DictDataPO>().lambda()
                 .in(DictDataPO::getDictTypeId, dictTypeIds)
-                .orderByDesc(DictDataPO::getLastModifiedDate));
+                .orderByAsc(DictDataPO::getTreeSort));
         // 内置字典数据
         List<DictDataPO> sysDictDataPOS = dictDataMapper.selectList(new QueryWrapper<DictDataPO>().lambda()
                 .eq(DictDataPO::getIsSys, YesOrNoEnum.YES.getValue())
-                .orderByDesc(DictDataPO::getLastModifiedDate));
+                .orderByAsc(DictDataPO::getTreeSort));
         if (CollUtil.isNotEmpty(sysDictDataPOS)) {
             dictDataPOS.addAll(sysDictDataPOS);
         }
@@ -383,7 +383,7 @@ public class CommonServiceImpl extends BaseServiceImpl implements CommonService 
     public PageData<GetDictByCodesVO> getByCodes(GetDictByCodesQuery query) {
         List<DictDataPO> dictDataPos = dictDataMapper.logicSelectList(Wrappers.<DictDataPO>lambdaQuery()
                 .in(CollUtil.isNotEmpty(query.getDataCodes()), DictDataPO::getCode, query.getDataCodes())
-                .orderByDesc(DictDataPO::getLastModifiedDate));
+                .orderByAsc(DictDataPO::getTreeSort));
         //排序
         dictDataPos = dictDataPos.stream().sorted(Comparator.comparing(DictDataPO::getTreeSort)).collect(Collectors.toList());
         if (CollUtil.isEmpty(dictDataPos)) {
@@ -445,7 +445,7 @@ public class CommonServiceImpl extends BaseServiceImpl implements CommonService 
 
         List<DictDataPO> dictDataPOS = dictDataMapper.logicSelectList(Wrappers.<DictDataPO>lambdaQuery()
                 .eq(DictDataPO::getDictTypeId, dictTypeId)
-                .orderByDesc(DictDataPO::getLastModifiedDate));
+                .orderByAsc(DictDataPO::getTreeSort));
 
         if (CollUtil.isEmpty(dictDataPOS)) {
             return dictDataListVOS;
@@ -643,7 +643,8 @@ public class CommonServiceImpl extends BaseServiceImpl implements CommonService 
         List<String> dictTypeIds = dictTypePOS.stream().map(DictTypePO::getId).collect(Collectors.toList());
         // 再查出关联的字典数据
         List<DictDataPO> dictDataPOS = dictDataMapper.selectList(new QueryWrapper<DictDataPO>().lambda()
-                .in(DictDataPO::getDictTypeId, dictTypeIds));
+                .in(DictDataPO::getDictTypeId, dictTypeIds)
+                .orderByAsc(DictDataPO::getTreeSort));
         // dictDatas 根据 DictTypeId 进行分组
         Map<String, List<DictDataPO>> dictDataMap = MapUtil.newHashMap();
         if (CollUtil.isNotEmpty(dictDataPOS)) {

@@ -117,11 +117,22 @@ export class QueryRunnerFtpl extends DatabaseMetadataHandler {
             "t_dict_data " +
             "WHERE " +
             "work_id = ? " +
-            "AND is_deleted = '0'",
+            "AND is_deleted = '0'"+
+            "ORDER BY last_modified_date;",
             [
                 workId
             ]
         );
+
+        /**
+         * 处理字典数据的顺序
+         */
+        if (dictDatas != null && dictDatas.length > 0) {
+            let sort = 1;
+            dictDatas.forEach((dictData: DictData_7_0) => {
+                dictData.treeSort = `${sort++}`;
+            })
+        }
 
         this.out.dictDatas = dictDatas;
 

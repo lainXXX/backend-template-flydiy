@@ -50,6 +50,7 @@ export class TableRelationIteratorItemFtpl extends MainIteratorItemHandler<Model
             distinctForm: FN.distinctForm,
             getLogicField: FN.getLogicField_V8,
         }
+        const optionList = options.optionList;
 
         let auditorFields: string[] = [];
 
@@ -1165,6 +1166,7 @@ export class TableRelationIteratorItemFtpl extends MainIteratorItemHandler<Model
                     fn: fn,
                     tableClassNamePrefix: tableClassNamePrefix,
                     tableRelationClassNamePrefix: tableRelationClassNamePrefix,
+                    optionList: optionList
                 }));
 
         let updateClassName = className + 'Update';
@@ -1184,6 +1186,7 @@ export class TableRelationIteratorItemFtpl extends MainIteratorItemHandler<Model
                     fn: fn,
                     tableClassNamePrefix: tableClassNamePrefix,
                     tableRelationClassNamePrefix: tableRelationClassNamePrefix,
+                    optionList: optionList
                 }));
 
         let saveBatchClassName = className + 'SaveBatch';
@@ -1203,6 +1206,7 @@ export class TableRelationIteratorItemFtpl extends MainIteratorItemHandler<Model
                     fn: fn,
                     tableClassNamePrefix: tableClassNamePrefix,
                     tableRelationClassNamePrefix: tableRelationClassNamePrefix,
+                    optionList: optionList
                 }));
 
         let updateBatchClassName = className + 'UpdateBatch';
@@ -1222,6 +1226,7 @@ export class TableRelationIteratorItemFtpl extends MainIteratorItemHandler<Model
                     fn: fn,
                     tableClassNamePrefix: tableClassNamePrefix,
                     tableRelationClassNamePrefix: tableRelationClassNamePrefix,
+                    optionList: optionList
                 }));
 
         let saveOrUpdateClassName = className + 'SaveOrUpdate';
@@ -1241,6 +1246,7 @@ export class TableRelationIteratorItemFtpl extends MainIteratorItemHandler<Model
                     fn: fn,
                     tableClassNamePrefix: tableClassNamePrefix,
                     tableRelationClassNamePrefix: tableRelationClassNamePrefix,
+                    optionList: optionList
                 }));
 
 //         if (workFlow) {
@@ -1287,6 +1293,7 @@ export class TableRelationIteratorItemFtpl extends MainIteratorItemHandler<Model
                         tableClassNamePrefix: tableClassNamePrefix,
                         tableRelationClassNamePrefix: tableRelationClassNamePrefix,
                         // tableRelationClassName: processTaskHandleRelationClassName
+                        optionList: optionList
                     }));
 
             let startProcessClassName = className + 'ProcessStart';
@@ -1308,6 +1315,7 @@ export class TableRelationIteratorItemFtpl extends MainIteratorItemHandler<Model
                         tableClassNamePrefix: tableClassNamePrefix,
                         tableRelationClassNamePrefix: tableRelationClassNamePrefix,
                         //tableRelationClassName: startProcessRelationClassName
+                        optionList: optionList
                     }));
         }
 
@@ -1335,7 +1343,8 @@ export class TableRelationIteratorItemFtpl extends MainIteratorItemHandler<Model
                     util: util,
                     fn: fn,
                     tableClassNamePrefix: tableClassNamePrefix,
-                    tableRelationClassNamePrefix: tableRelationClassNamePrefix
+                    tableRelationClassNamePrefix: tableRelationClassNamePrefix,
+                    optionList: optionList
                 }));
 
         let apiQueryImports: string[] = [];
