@@ -178,7 +178,7 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- pojoPOClass
  let parentPropertyName  = null;
  if (modelConfig && modelConfig.enableOptimisticLock) {
      optimisticLockName = 'version';
-     optimisticLockType = 'Integer';
+     optimisticLockType = fn.getField(table.code, "version").codeFieldType;
  }
 if (modelConfig && modelConfig.enableTreeStructure) {
     parentPropertyName = 'parentId';
