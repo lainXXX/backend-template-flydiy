@@ -82,6 +82,7 @@ export class TableServiceIteratorItemFtpl extends MainIteratorItemHandler<Model_
             getTableByCode: (code: any) => FN.getTableByCode(associationModels, code),
             getFieldById: (tableId: any, fieldId: any) => FN.getFieldById(associationModels, tableId, fieldId),
             getFieldByTableCodeFieldName: (tableCode: any, fieldName: any) => FN.getFieldByTableCodeFieldName(associationModels, tableCode, fieldName),
+            getField: (className: any, propertyName: any) => FN.getField_V8(associationModels, className, propertyName),
         }
 
         // 获取主键类型
