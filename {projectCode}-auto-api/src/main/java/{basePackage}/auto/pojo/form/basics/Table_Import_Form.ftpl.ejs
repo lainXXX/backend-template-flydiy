@@ -65,11 +65,30 @@ public class <%- util.capFirst(className) %> extends FORM implements Serializabl
             return true;
         }
         let paramType = field.codeFieldType;
+        let allowableValues;
+        if (field.fieldType === 'OPTIONS_SINGLE_CHOICE' || field.fieldType == "OPTIONS_MULTIPLE_CHOICE") {
+            let optionsCode = field.optionsCode;
+            if (optionList != null && optionList.length > 0) {
+                optionList.forEach(option => {
+                    if (option.code == optionsCode) {
+                        allowableValues = option.optionDataList && option.optionDataList.length > 0
+                                ? option.optionDataList.map(optionData => optionData.code).join(",")
+                                : "";
+                    }
+                })
+            }
+        }
     -%>
     /**
      * <%- field.displayName %>
      */
+    <%_ if (field.fieldType === 'OPTIONS_SINGLE_CHOICE') { -%>
+    @ApiModelProperty(value = "<%- field.displayName %>", allowableValues = "<%- allowableValues %>")
+    <%_ } else if (field.fieldType == "OPTIONS_MULTIPLE_CHOICE") { -%>
+    @ApiModelProperty("<%- field.displayName %>, 可用值:<%- allowableValues %>")
+    <%_ } else { -%>
     @ApiModelProperty("<%- field.displayName %>")
+    <%_ } -%>
         <%_ if (field.fieldType == "OPTIONS_SINGLE_CHOICE" || field.fieldType == "OPTIONS_MULTIPLE_CHOICE") { -%>
     @JsonDeserialize(using = StringEnumDeserializer.class)
         <%_ } -%>

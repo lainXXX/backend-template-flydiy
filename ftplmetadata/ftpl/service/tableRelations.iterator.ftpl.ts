@@ -14,6 +14,7 @@ export class TableRelationsIteratorFtpl extends MainIteratorHandler<Model_8_0, T
         projectCode: string,
         basePackage: string,
         modelColumns: Model_Field_V2[],
+        optionList: any,
     }
     fn: {
         getPrimaryKey_V8: any
@@ -28,6 +29,7 @@ export class TableRelationsIteratorFtpl extends MainIteratorHandler<Model_8_0, T
             projectCode: MD.projectCode,
             basePackage: MD.basePackage,
             modelColumns: MD.modelColumns as Model_Field_V2[],
+            optionList: MD.optionList,
         }
 
         this.fn = {
@@ -43,6 +45,7 @@ export class TableRelationsIteratorFtpl extends MainIteratorHandler<Model_8_0, T
 
         const tables = this.in.tables;
         const baseDependence = this.in.baseDependence;
+        const optionList = this.in.optionList;
 
         // 数据表模型类名前缀
         const tableClassNamePrefix = projectInfo.tableClassNamePrefix;
@@ -76,6 +79,7 @@ export class TableRelationsIteratorFtpl extends MainIteratorHandler<Model_8_0, T
             autoEjsApiBasePath: autoEjsApiBasePath,
             autoSourceControllerBasePath: autoSourceControllerBasePath,
             autoSourceServiceBasePath: autoSourceServiceBasePath,
+            optionList: optionList,
         }
 
         const itemList = tables.map((table) => {
@@ -105,6 +109,7 @@ export class TableRelationOption {
     autoEjsApiBasePath: string;
     autoSourceControllerBasePath: string;
     autoSourceServiceBasePath: string;
+    optionList: any;
 }
 
 export class TableRelationExt {

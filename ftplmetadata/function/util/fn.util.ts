@@ -415,6 +415,8 @@ export class FN {
         if (field.length != undefined && field.length != null) {
             if (field.codeFieldType === 'Integer' || field.codeFieldType === 'Long' || field.codeFieldType === 'BigDecimal') {
                 columnDefinition = columnDefinition + ', precision = ' + field.length;
+            } else if(field.columnName === "parent_id") {
+                columnDefinition = columnDefinition + ', length = 32';
             } else {
                 columnDefinition = columnDefinition + ', length = ' + field.length;
             }
