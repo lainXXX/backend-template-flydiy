@@ -261,11 +261,12 @@ export class InitModelIteratorItem extends MainIteratorItemHandler<Model_V2, any
                                 child.modelUniqueIndex = modelUniqueIndexMetadataList;
                             }
 
+                            parentModelCodeList.push(child.code);
+
                             // 递归构建子模型的关系
-                            if (depth < maxDepth) {
+                            if (depth < maxDepth && child.relationType === ModelFieldBizTypeEnum.RELATION_MS_MASTER) {
                                 const childModelFieldList: Model_Field_8_0[] = modelFieldRecord[child.id];
                                 if (childModelFieldList && childModelFieldList.length > 0) {
-                                    parentModelCodeList.push(child.code);
                                     this.buildRelation(child, parentModelCodeList, childModelFieldList, modelFieldRecord, modelList, modelIndexList, modelConfigList, depth + 1, maxDepth);
                                 }
                             }
