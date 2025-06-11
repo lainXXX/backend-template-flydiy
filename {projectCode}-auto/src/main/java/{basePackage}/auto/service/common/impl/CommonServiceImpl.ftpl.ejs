@@ -460,7 +460,7 @@ public class CommonServiceImpl extends BaseServiceImpl implements CommonService 
     public List<I18nDefinitionVO> getDefinition(I18nDefinitionQuery query) {
         List<I18nPO> i18nPOS = i18nMapper.selectList(new QueryWrapper<I18nPO>().lambda()
                 .eq(I18nPO::getType, I18nTypeEnum.DEFINITION.getValue())
-                .ne(I18nPO::getWorkId, null)
+                .isNotNull(I18nPO::getWorkId)
         );
         if (CollUtil.isNotEmpty(i18nPOS)) {
             i18nPOS.forEach(i18nPO -> {
