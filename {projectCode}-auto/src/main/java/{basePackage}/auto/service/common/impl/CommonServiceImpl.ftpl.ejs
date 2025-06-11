@@ -461,6 +461,11 @@ public class CommonServiceImpl extends BaseServiceImpl implements CommonService 
         List<I18nPO> i18nPOS = i18nMapper.selectList(new QueryWrapper<I18nPO>().lambda()
                 .eq(I18nPO::getType, I18nTypeEnum.DEFINITION.getValue()));
         if (CollUtil.isNotEmpty(i18nPOS)) {
+            i18nPOS.forEach(i18nPO -> {
+                if (I18nTypeEnum.DEFINITION.getValue().equals(i18nPO.getType()) && StrUtil.isBlank(i18nPO.getDescription())) {
+                    i18nPO.setDescription(i18nPO.getLangName());
+                }
+            });
             List<I18nDefinitionVO> i18nDefinitionVOS = BeanUtil.copyToList(i18nPOS, I18nDefinitionVO.class);
             return i18nDefinitionVOS;
         }
