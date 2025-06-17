@@ -133,6 +133,7 @@ export class WebFtpl extends MainHandler {
                 basicControllerImports.push(`import ${projectInfo.basePackage}.auto.extend.poi.excel.*;`);
                 basicControllerImports.push(`import ${projectInfo.basePackage}.auto.enums.ImportModeEnum;`);
                 basicControllerImports.push(`import ${projectInfo.basePackage}.auto.enums.ImportRuleEnum;`);
+                basicControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.system.ExportResultVO;`);
 
 
                 // 是否有树形接口

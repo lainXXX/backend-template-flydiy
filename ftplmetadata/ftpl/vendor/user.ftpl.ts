@@ -92,6 +92,12 @@ export class UserFtpl extends MainHandler {
             systemApiImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.system.*;`);
             systemApiImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.system.*;`);
 
+            let isThirdImports: string[] = [];
+            isThirdImports.push(`import ${projectInfo.basePackage}.auto.pojo.form.system.*;`);
+            isThirdImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.system.*;`);
+            isThirdImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.system.*;`);
+            isThirdImports.push(`import ${projectInfo.basePackage}.auto.service.system.RemoteUserApiService;`);
+
             // 生成运行态用户操作相关Api服务实现类
             await fs.writeFile(`${autoSourceBasePath}/service/system/impl/RemoteUserApiServiceImpl.java`, await ejs.render(
                 await fs.getFtplEjs(`/${autoEjsBasePath}/service/system/impl/RunTimeUserApiServiceImpl.ftpl.ejs`),
@@ -103,6 +109,7 @@ export class UserFtpl extends MainHandler {
                     baseDependence: baseDependence,
                     basePackage: basePackage,
                     remoteUserApiServiceImplImports: remoteUserApiServiceImplImports,
+                    isThirdImports: isThirdImports,
                     util: util,
                 }));
 

@@ -34,6 +34,9 @@ export class DaoFtpl extends MainHandler {
         // 代码源文件的基础路径
         const autoSourceBasePath = `${this.in.projectCode}-auto/src/main/java/${this.in.basePackage}/auto`;
 
+        let baseImports: string[] = [];
+        baseImports.push(`import ${projectInfo.basePackage}.auto.service.common.CommonService;`);
+
         let basePackage = projectInfo.basePackage + ".auto.facade";
         if (projectInfo.isThird) {
             // 生成CommonDataApiImpl
@@ -43,6 +46,7 @@ export class DaoFtpl extends MainHandler {
                     basePackage: basePackage,
                     projectInfo: projectInfo,
                     baseDependence: baseDependence,
+                    baseImports: baseImports,
                     util: util,
                 }));
         }
