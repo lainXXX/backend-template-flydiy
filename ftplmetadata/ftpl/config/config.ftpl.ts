@@ -157,7 +157,7 @@ export class ConfigFtpl extends MainHandler {
         // 运行态权限相关导包
         let runtimeProcessImports: string[] = [];
         runtimeProcessImports.push(`import ${projectInfo.basePackage}.auto.extend.datascope.RuntimeMultiDataPermissionHandlerImpl;`);
-        runtimeProcessImports.push(`import ${projectInfo.basePackage}.auto.extend.datascope.RuntimeDataPermissionHandlerImpl`);
+        runtimeProcessImports.push(`import ${projectInfo.basePackage}.auto.extend.datascope.RuntimeDataPermissionHandlerImpl;`);
 
         // 生成RestTemplate配置类
         await fs.writeFile(`${autoSourceBasePath}/config/DataPermissionConfig.java`, await ejs.render(
