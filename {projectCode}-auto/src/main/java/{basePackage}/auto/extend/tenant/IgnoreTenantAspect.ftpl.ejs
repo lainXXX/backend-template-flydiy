@@ -1,0 +1,34 @@
+package <%- basePackage %>;
+
+import org.aspectj.lang.ProceedingJoinPoint;
+import org.aspectj.lang.annotation.Around;
+import org.aspectj.lang.annotation.Aspect;
+import org.aspectj.lang.annotation.Pointcut;
+import org.springframework.stereotype.Component;
+
+@Aspect
+@Component
+public class IgnoreTenantAspect {
+
+    /**
+     * 切入点：匹配所有标注了 @IgnoreTenant 的类或方法
+     */
+    @Pointcut("@annotation(<%- basePackage %>.IgnoreTenant) || @within(<%- basePackage %>.IgnoreTenant)")
+    public void ignoreTenantPointCut() {
+    }
+
+    /**
+     * 在执行前开启忽略租户，执行后自动清理
+     */
+    @Around("ignoreTenantPointCut()")
+    public Object around(ProceedingJoinPoint joinPoint) throws Throwable {
+        try {
+            // 开启忽略
+            TenantLineHandlerImpl.ignoreTenant();
+            return joinPoint.proceed();
+        } finally {
+            // 强制清理，避免线程复用污染
+            TenantLineHandlerImpl.enableTenant();
+        }
+    }
+}

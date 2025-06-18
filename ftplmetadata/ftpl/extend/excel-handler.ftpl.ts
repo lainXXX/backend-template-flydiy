@@ -110,6 +110,24 @@ export class ExcelHandlerFtpl extends MainHandler {
                     util: util,
                     fn: this.fn
                 }));
+
+            await fs.writeFile(`${autoSourceBasePath}/extend/tenant/IgnoreTenant.java`, await ejs.render(
+                await fs.getFtplEjs(`/${autoEjsBasePath}/extend/tenant/IgnoreTenant.ftpl.ejs`),
+                {
+                    basePackage: basePackage,
+                    projectInfo: projectInfo,
+                    util: util,
+                    fn: this.fn
+                }));
+
+            await fs.writeFile(`${autoSourceBasePath}/extend/tenant/IgnoreTenantAspect.java`, await ejs.render(
+                await fs.getFtplEjs(`/${autoEjsBasePath}/extend/tenant/IgnoreTenantAspect.ftpl.ejs`),
+                {
+                    basePackage: basePackage,
+                    projectInfo: projectInfo,
+                    util: util,
+                    fn: this.fn
+                }));
         }
     }
 }
