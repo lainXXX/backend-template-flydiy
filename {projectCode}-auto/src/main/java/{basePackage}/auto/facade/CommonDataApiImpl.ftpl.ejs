@@ -12,10 +12,16 @@ import cn.flydiy.cloud.runtime.rpc.i18n.res.vo.I18nDefinitionVO;
 import cn.flydiy.cloud.runtime.rpc.i18n.res.vo.I18nTranslVO;
 import cn.flydiy.cloud.runtime.support.security.inner.annotation.Inner;
 <%_ if (projectInfo.isDubbo) { -%>
-import com.flydiy.example.auto.service.common.CommonRemoteService;
-<%_ } else { -%>
-import com.flydiy.example.auto.service.common.CommonService;
-<%_ } -%>
+<%_ if (baseImports != null && baseImports.length > 0) { -%>
+    <%_ baseImports.forEach(baseImport => { -%>
+<%- baseImport %>
+    <%_ }) -%>
+<%_ } -%><%_ } else { -%>
+<%_ if (baseImports != null && baseImports.length > 0) { -%>
+    <%_ baseImports.forEach(baseImport => { -%>
+<%- baseImport %>
+    <%_ }) -%>
+<%_ } -%><%_ } -%>
 import lombok.extern.slf4j.Slf4j;
 <%_ if (projectInfo.isDubbo) { -%>
 import org.apache.dubbo.config.annotation.DubboReference;

@@ -100,6 +100,10 @@ export class JacksonHandlerFtpl extends MainHandler {
             dictRefHandlerImports.push(`import ${projectInfo.basePackage}.auto.api.system.RuntimeDictApi;`);
             dictRefHandlerImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.system.GetDictByCodesQuery;`);
             dictRefHandlerImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.system.GetDictByCodesVO;`);
+
+            let isThirdImports: string[] = [];
+            isThirdImports.push(`import ${projectInfo.basePackage}.auto.service.common.CommonService;`);
+
             // 生成字典渲染引用处理器实现类
             await fs.writeFile(`${autoSourceBasePath}/extend/web/jackson/handler/toref/DictRenderToRefHandlerImpl.java`, await ejs.render(
                 await fs.getFtplEjs(`/${autoEjsBasePath}/extend/web/jackson/handler/toref/DictRenderToRefHandlerImpl.ftpl.ejs`),
@@ -111,6 +115,7 @@ export class JacksonHandlerFtpl extends MainHandler {
                     dictRefHandlerImports: dictRefHandlerImports,
                     util: util,
                     projectInfo: projectInfo,
+                    isThirdImports: isThirdImports,
                 }));
 
             // 生成人员多选渲染引用处理器所需导包
