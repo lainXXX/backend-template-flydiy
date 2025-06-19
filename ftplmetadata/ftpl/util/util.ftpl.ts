@@ -46,7 +46,8 @@ export class UtilFtpl extends MainHandler {
         await fs.writeFile(`${autoSourceBasePath}/util/MasterRefUtil.java`, await ejs.render(
             await fs.getFtplEjs(`/${autoEjsBasePath}/util/MasterRefUtil.ftpl.ejs`),
             {
-                basePackage: basePackage
+                basePackage: basePackage,
+                projectInfo: projectInfo
             }));
 
         // 生成对象及其属性是否为空校验工具类
