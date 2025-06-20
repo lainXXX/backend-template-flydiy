@@ -124,6 +124,27 @@ public class TenantLineHandlerImpl implements TenantLineHandler {
             "t_i18n"
     );
 
+    private static final ThreadLocal<Boolean> IGNORE_TENANT = ThreadLocal.withInitial(() -> false);
+
+    /**
+     * 忽略租户控制
+     * 建议使用这个逻辑后配套去开启租户【enableTenant()】这个线程上下文，防止线程复用
+     */
+    public static void ignoreTenant() {
+        IGNORE_TENANT.set(true);
+    }
+
+    /**
+     * 开启租户控制
+     */
+    public static void enableTenant() {
+        IGNORE_TENANT.set(false);
+    }
+
+    public static boolean isIgnoreTenant() {
+        return IGNORE_TENANT.get();
+    }
+
     public Expression getTenantId() {
         // 从上下文取
         String tenantId = TenantContext.getTenantId();
@@ -135,6 +156,13 @@ public class TenantLineHandlerImpl implements TenantLineHandler {
 
     @Override
     public boolean ignoreTable(String tableName) {
+
+        // 动态忽略租户控制
+        // 建议使用这个逻辑后配套去开启租户【enableTenant()】这个线程上下文，防止线程复用
+        if (isIgnoreTenant()) {
+            return true;
+        }
+
         Set<String> rs = CollUtil.newHashSet(DEFAULT_IGNORE_TABLES);
         if (CollUtil.isNotEmpty(extensionIgnoreTables) && StrUtil.isNotEmpty(extensionIgnoreTables.get(0))) {
             rs.addAll(extensionIgnoreTables);
