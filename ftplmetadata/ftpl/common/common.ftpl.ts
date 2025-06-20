@@ -67,12 +67,17 @@ export class CommonFtpl extends MainHandler {
                 }));
         }
 
+        let baseImports: string[] = [];
+        baseImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.common.CommonDataQuery;`);
+        baseImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.common.CommonDataVO;`);
+
         // 公共数据 service
         await fs.writeFile(`${autoSourceBasePath}/service/common/CommonService.java`, await ejs.renderFtplEjs(
             `/${autoEjsBasePath}/service/common/CommonService.ftpl.ejs`,
             {
                 projectInfo: projectInfo,
                 basePackage: basePackage,
+                baseImports: baseImports,
             }));
 
         if (projectInfo.isDubbo) {

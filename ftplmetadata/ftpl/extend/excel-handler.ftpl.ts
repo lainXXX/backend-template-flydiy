@@ -65,6 +65,10 @@ export class ExcelHandlerFtpl extends MainHandler {
                 runtimeExcelHandlerImports.push(`import ${projectInfo.basePackage}.auto.api.system.RuntimeDictApi;`);
                 runtimeExcelHandlerImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.system.ListDictDataByTypeCodeQuery;`);
                 runtimeExcelHandlerImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.system.GetDictByCodesVO;`);
+
+                let isThirdImports: string[] = [];
+                isThirdImports.push(`import ${projectInfo.basePackage}.auto.service.common.CommonService;`);
+
                 await fs.writeFile(`${autoSourceBasePath}/extend/poi/excel/ExcelDictHandlerImpl.java`, await ejs.render(
                     await fs.getFtplEjs(`/${autoEjsBasePath}/extend/poi/excel/RuntimeExcelDictHandlerImpl.ftpl.ejs`),
                     {
@@ -73,6 +77,7 @@ export class ExcelHandlerFtpl extends MainHandler {
                         basePackage: basePackage,
                         appCode: appCode,
                         runtimeExcelHandlerImports: runtimeExcelHandlerImports,
+                        isThirdImports: isThirdImports,
                         util: util,
                         fn: this.fn,
                         projectInfo: projectInfo,

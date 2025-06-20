@@ -36,10 +36,13 @@ export class DaoFtpl extends MainHandler {
         // 代码源文件的基础路径controller包
         const autoSourceControllerBasePath = `${this.in.projectCode}-auto-controller/src/main/java/${this.in.basePackage}/auto`;
 
+        let baseImports: string[] = [];
+
         let basePackage = projectInfo.basePackage + ".auto.facade";
         if (projectInfo.isThird) {
             // 生成CommonDataApiImpl
             if (projectInfo.isDubbo) {
+                baseImports.push(`import ${projectInfo.basePackage}.auto.service.common.CommonRemoteService;`);
                 let basePackage = projectInfo.basePackage + ".auto.web.common.impl";
                 await fs.writeFile(`${autoSourceControllerBasePath}/web/common/impl/CommonDataApiImpl.java`, await ejs.render(
                     await fs.getFtplEjs(`/${autoEjsBasePath}/facade/CommonDataApiImpl.ftpl.ejs`),
@@ -47,15 +50,18 @@ export class DaoFtpl extends MainHandler {
                         basePackage: basePackage,
                         projectInfo: projectInfo,
                         baseDependence: baseDependence,
+                        baseImports: baseImports,
                         util: util,
                     }));
             } else {
+                baseImports.push(`import ${projectInfo.basePackage}.auto.service.common.CommonService;`);
                 await fs.writeFile(`${autoSourceBasePath}/facade/CommonDataApiImpl.java`, await ejs.render(
                     await fs.getFtplEjs(`/${autoEjsBasePath}/facade/CommonDataApiImpl.ftpl.ejs`),
                     {
                         basePackage: basePackage,
                         projectInfo: projectInfo,
                         baseDependence: baseDependence,
+                        baseImports: baseImports,
                         util: util,
                     }));
             }
