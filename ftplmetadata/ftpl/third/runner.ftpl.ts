@@ -70,6 +70,7 @@ export class DaoFtpl extends MainHandler {
                     basePackage: basePackage,
                     projectInfo: projectInfo,
                     baseDependence: baseDependence,
+                    baseImports: baseImports,
                     util: util,
                 }));
         }
