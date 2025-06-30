@@ -18,19 +18,13 @@ import cn.flydiy.cloud.runtime.rpc.user.res.dto.EmpUserInnerGetListByUsernameDTO
 import cn.flydiy.cloud.runtime.rpc.user.res.dto.EmpUserInnerListDTO;
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.util.StrUtil;
-import com.flydiy.example.auto.pojo.form.system.EmpUserSaveForm;
-import com.flydiy.example.auto.pojo.form.system.EmpUserUpdateForm;
-import com.flydiy.example.auto.pojo.query.system.EmpByUserNamesQuery;
-import com.flydiy.example.auto.pojo.query.system.EmpUserListQuery;
-import com.flydiy.example.auto.pojo.query.system.OrgListQuery;
-import com.flydiy.example.auto.pojo.vo.system.EmpUserGetByIdVO;
-import com.flydiy.example.auto.pojo.vo.system.EmpUserListVO;
-import com.flydiy.example.auto.pojo.vo.system.OrgListVO;
-import com.flydiy.example.auto.service.system.RemoteUserApiService;
-<%_ if (projectInfo.isDubbo) { -%>
-import com.flydiy.example.auto.service.system.RemoteUserApiRemoteService;
-<%_ } -%>
+<%_ isThirdImports.forEach(isThirdImport => { -%>
+<%- isThirdImport %>
+<%_ }) -%>
 import org.springframework.beans.factory.annotation.Autowired;
+<%_ if (projectInfo.isDubbo) { -%>
+import <%- projectInfo.basePackage %>.auto.service.system.RemoteUserApiRemoteService;
+<%_ } -%>
 import org.springframework.context.annotation.Lazy;
 <%_ } else { -%>
 import cn.flydiy.cloud.common.utils.TenantContext;

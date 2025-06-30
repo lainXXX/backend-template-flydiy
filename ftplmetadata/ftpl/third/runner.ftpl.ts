@@ -46,6 +46,14 @@ export class DaoFtpl extends MainHandler {
                     util: util,
                 }));
 
+            let baseImports: string[] = [];
+            baseImports.push(`import ${projectInfo.basePackage}.auto.dao.DictDataMapper;`);
+            baseImports.push(`import ${projectInfo.basePackage}.auto.dao.DictTypeMapper;`);
+            baseImports.push(`import ${projectInfo.basePackage}.auto.pojo.po.DictDataPO;`);
+            baseImports.push(`import ${projectInfo.basePackage}.auto.pojo.po.DictTypePO;`);
+            baseImports.push(`import ${projectInfo.basePackage}.auto.dao.I18nMapper;`);
+            baseImports.push(`import ${projectInfo.basePackage}.auto.pojo.po.I18nPO;`);
+
             // 生成SystemDictInitializer
             await fs.writeFile(`${autoSourceBasePath}/runner/SystemDictInitializer.java`, await ejs.render(
                 await fs.getFtplEjs(`/${autoEjsBasePath}/runner/SystemDictInitializer.ftpl.ejs`),
@@ -53,6 +61,7 @@ export class DaoFtpl extends MainHandler {
                     basePackage: basePackage,
                     projectInfo: projectInfo,
                     baseDependence: baseDependence,
+                    baseImports: baseImports,
                     util: util,
                 }));
 
@@ -63,6 +72,7 @@ export class DaoFtpl extends MainHandler {
                     basePackage: basePackage,
                     projectInfo: projectInfo,
                     baseDependence: baseDependence,
+                    baseImports: baseImports,
                     util: util,
                 }));
         }

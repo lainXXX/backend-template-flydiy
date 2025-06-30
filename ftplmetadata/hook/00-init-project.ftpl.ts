@@ -20,6 +20,12 @@ export function register() {
 // 固定盐值，必须与 Java 代码一致
 const salt = "skdSfuew#sdfj@sqwasd*o2131";
 
+// 字符集常量（与 Java 一致）
+const UPPER_CASE = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+const LOWER_CASE = "abcdefghijklmnopqrstuvwxyz";
+const DIGITS = "0123456789";
+const SPECIALS = "@<!";
+
 /**
  * 实现 Java 的 String.hashCode() 方法
  * @param str 输入字符串
@@ -43,7 +49,17 @@ function dbPasswordConvert(str: string): string {
     const hashInput = salt + hashCode(str);
     const hash = crypto.createHash('sha256').update(hashInput, 'utf8').digest();
     const base64 = hash.toString('base64');
-    return base64.replace(/[^a-zA-Z0-9]/g, '#').substring(0, 16);
+    const basePwd = base64.replace(/[^a-zA-Z0-9]/g, '#').substring(0, 16);
+
+    // 构造前缀：大写 + 小写 + 数字 + 特殊字符
+    const upper = UPPER_CASE.charAt(hash[0] % UPPER_CASE.length);
+    const lower = LOWER_CASE.charAt(hash[1] % LOWER_CASE.length);
+    const digit = DIGITS.charAt(hash[2] % DIGITS.length);
+    const special = SPECIALS.charAt(hash[3] % SPECIALS.length);
+
+    const prefix = `${upper}${lower}${digit}${special}`;
+
+    return prefix + basePwd;
 }
 
 export class InitProject extends MainHandler {
