@@ -51,6 +51,8 @@ export class DaoFtpl extends MainHandler {
             baseImports.push(`import ${projectInfo.basePackage}.auto.dao.DictTypeMapper;`);
             baseImports.push(`import ${projectInfo.basePackage}.auto.pojo.po.DictDataPO;`);
             baseImports.push(`import ${projectInfo.basePackage}.auto.pojo.po.DictTypePO;`);
+            baseImports.push(`import ${projectInfo.basePackage}.auto.dao.I18nMapper;`);
+            baseImports.push(`import ${projectInfo.basePackage}.auto.pojo.po.I18nPO;`);
 
             // 生成SystemDictInitializer
             await fs.writeFile(`${autoSourceBasePath}/runner/SystemDictInitializer.java`, await ejs.render(
