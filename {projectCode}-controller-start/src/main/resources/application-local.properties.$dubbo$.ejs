@@ -1,6 +1,15 @@
 # 自定义端口
 server.port=8081
 
+<%_ 
+// 从配置表里面获取，检查是否显示本地密码明文
+let isShowLocalSecrectPlaintext = false;
+if (MD.lowcodeConfigs && Array.isArray(MD.lowcodeConfigs)) {
+    const config = MD.lowcodeConfigs.find(item => item.k === 'isShowLocalSecrectPlaintext');
+    isShowLocalSecrectPlaintext = config && config.v === 'true';
+}
+-%>
+
 # 监控端点
 management.metrics.export.prometheus.enabled=false
 
@@ -34,7 +43,11 @@ lowcode.cors.max-age=86400
 # redis配置
 spring.redis.host=<%- MD.templateConfig.localRedisHost %>
 spring.redis.port=<%- MD.templateConfig.localRedisPort %>
+<%_ if (isShowLocalSecrectPlaintext) { -%>
+spring.redis.password=
+<%_ } else { -%>
 spring.redis.password=<%- MD.templateConfig.redisPassword %>
+<%_ } -%>
 spring.redis.database=<%- MD.templateConfig.redisDatabase %>
 
 <%_ if (MD.projectInfo.isMonolithic) { -%>
@@ -42,7 +55,11 @@ spring.redis.database=<%- MD.templateConfig.redisDatabase %>
 spring.rabbitmq.host=<%- MD.templateConfig.rabbitMqHost %>
 spring.rabbitmq.port=<%- MD.templateConfig.rabbitMqPort %>
 spring.rabbitmq.username=<%- MD.templateConfig.rabbitMqUsername %>
+<%_ if (isShowLocalSecrectPlaintext) { -%>
+spring.rabbitmq.password=
+<%_ } else { -%>
 spring.rabbitmq.password=<%- MD.templateConfig.rabbitMqPassword %>
+<%_ } -%>
 spring.rabbitmq.virtual-host=<%- MD.templateConfig.rabbitVirtualHost %>
 # 开启发送确认
 spring.rabbitmq.publisher-confirm-type=correlated
@@ -65,32 +82,56 @@ spring.datasource.dynamic.primary=master
 spring.datasource.dynamic.datasource.master_1.driver-class-name=com.mysql.cj.jdbc.Driver
 spring.datasource.dynamic.datasource.master_1.url=jdbc:mysql://<%- MD.templateConfig.localMysqlDbHost %>:<%- MD.templateConfig.localMysqlDbPort %>/<%- moduleNameReplace %>?useSSL=false&characterEncoding=UTF-8&&serverTimezone=GMT%2b8&nullCatalogMeansCurrent=true
 spring.datasource.dynamic.datasource.master_1.username=<%- moduleNameReplace %>
+<%_ if (isShowLocalSecrectPlaintext) { -%>
+spring.datasource.dynamic.datasource.master_1.password=
+<%_ } else { -%>
 spring.datasource.dynamic.datasource.master_1.password=<%- MD.projectInfo.dbPassword %>
+<%_ } -%>
 <%_ } else if (MD.projectInfo.databaseType == 'ORACLE') { -%>
 spring.datasource.dynamic.datasource.master_1.driver-class-name=oracle.jdbc.driver.OracleDriver
 spring.datasource.dynamic.datasource.master_1.url=jdbc:oracle:thin:@<%- MD.templateConfig.localOracleDbHost %>:<%- MD.templateConfig.localOracleDbPort %>:<%- moduleNameReplace %>
 spring.datasource.dynamic.datasource.master_1.username=<%- moduleNameReplace %>
+<%_ if (isShowLocalSecrectPlaintext) { -%>
+spring.datasource.dynamic.datasource.master_1.password=
+<%_ } else { -%>
 spring.datasource.dynamic.datasource.master_1.password=<%- MD.projectInfo.dbPassword %>
+<%_ } -%>
 <%_ } else if (MD.projectInfo.databaseType == 'SQLSERVER') { -%>
 spring.datasource.dynamic.datasource.master_1.driver-class-name=com.microsoft.sqlserver.jdbc.SQLServerDriver
 spring.datasource.dynamic.datasource.master_1.url=jdbc:sqlserver://<%- MD.templateConfig.localSqlserverDbHost %>:<%- MD.templateConfig.localSqlserverDbPort %>;DatabaseName=<%- moduleNameReplace %>
 spring.datasource.dynamic.datasource.master_1.username=<%- moduleNameReplace %>
+<%_ if (isShowLocalSecrectPlaintext) { -%>
+spring.datasource.dynamic.datasource.master_1.password=
+<%_ } else { -%>
 spring.datasource.dynamic.datasource.master_1.password=<%- MD.projectInfo.dbPassword %>
+<%_ } -%>
 <%_ } else if (MD.projectInfo.databaseType == 'POSTGRESQL') { -%>
 spring.datasource.dynamic.datasource.master_1.driver-class-name=org.postgresql.Driver
 spring.datasource.dynamic.datasource.master_1.url=jdbc:postgresql://<%- MD.templateConfig.localPostGreSqlDbHost %>:<%- MD.templateConfig.localPostGreSqlDbPort %>/<%- moduleNameReplace %>?searchpath=<%- moduleNameReplace %>
 spring.datasource.dynamic.datasource.master_1.username=<%- moduleNameReplace %>
+<%_ if (isShowLocalSecrectPlaintext) { -%>
+spring.datasource.dynamic.datasource.master_1.password=
+<%_ } else { -%>
 spring.datasource.dynamic.datasource.master_1.password=<%- MD.projectInfo.dbPassword %>
+<%_ } -%>
 <%_ } else if (MD.projectInfo.databaseType == 'DM') { -%>
 spring.datasource.dynamic.datasource.master_1.driver-class-name=dm.jdbc.driver.DmDriver
 spring.datasource.dynamic.datasource.master_1.url=jdbc:dm://<%- MD.templateConfig.localDmDbHost %>:<%- MD.templateConfig.localDmDbPort %>
 spring.datasource.dynamic.datasource.master_1.username=<%- moduleNameReplace %>
+<%_ if (isShowLocalSecrectPlaintext) { -%>
+spring.datasource.dynamic.datasource.master_1.password=
+<%_ } else { -%>
 spring.datasource.dynamic.datasource.master_1.password=<%- MD.projectInfo.dbPassword %>
+<%_ } -%>
 <%_ } else if (MD.projectInfo.databaseType == 'TI') { -%>
 spring.datasource.dynamic.datasource.master_1.driver-class-name=com.mysql.cj.jdbc.Driver
 spring.datasource.dynamic.datasource.master_1.url=jdbc:mysql://<%- MD.templateConfig.localTiDbHost %>:<%- MD.templateConfig.localTiDbPort %>/<%- moduleNameReplace %>?useSSL=false&characterEncoding=UTF-8&&serverTimezone=GMT%2b8&nullCatalogMeansCurrent=true
 spring.datasource.dynamic.datasource.master_1.username=<%- moduleNameReplace %>
+<%_ if (isShowLocalSecrectPlaintext) { -%>
+spring.datasource.dynamic.datasource.master_1.password=
+<%_ } else { -%>
 spring.datasource.dynamic.datasource.master_1.password=<%- MD.projectInfo.dbPassword %>
+<%_ } -%>
 <%_ } -%>
 spring.dynamic.datasource.type=com.alibaba.druid.pool.DruidDataSource
 spring.dynamic.datasource.druid.max-active=20
