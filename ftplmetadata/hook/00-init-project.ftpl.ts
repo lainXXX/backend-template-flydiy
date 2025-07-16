@@ -235,6 +235,9 @@ export class InitProject extends MainHandler {
         templateConfig.redisDatabase = properties.get("redisDatabase");
         templateConfig.remoteStarterThirdArtifactId = properties.get("remoteStarterThirdArtifactId");
         templateConfig.noneBasicController = properties.get("noneBasicController") === 'true';
+        
+        // 设置密码显示控制配置
+        templateConfig.isShowLocalSecrectPlaintext = properties.get("isShowLocalSecrectPlaintext") === 'true';
 
         if (project.isMonolithic) {
             templateConfig.rabbitMqHost = properties.get("rabbitMqHost");

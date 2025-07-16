@@ -104,6 +104,8 @@ export class TemplateConfig_6_0 {
     storageOssExpiryTime:string
     // 其他配置
     remoteStarterThirdArtifactId: string;//第三方artifactId
+    // 密码显示控制配置
+    isShowLocalSecrectPlaintext: boolean;//是否显示本地密码明文
 }
 
 export class SecurityConfig_6_0 {
