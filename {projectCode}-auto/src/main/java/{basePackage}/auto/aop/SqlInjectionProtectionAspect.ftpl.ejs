@@ -9,8 +9,8 @@ package <%- basePackage %>;
 
 import cn.flydiy.cloud.base.exception.sys.WebException;
 import cn.flydiy.cloud.base.exception.sys.enums.WebExceptionEnum;
-import cn.hutool.core.util.StrUtil;
 import cn.flydiy.cloud.runtime.utils.SqlInjectionUtils;
+import cn.hutool.core.util.StrUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.aspectj.lang.JoinPoint;
 import org.aspectj.lang.annotation.Aspect;
@@ -45,7 +45,7 @@ public class SqlInjectionProtectionAspect {
     /**
      * 切入所有Controller的公共方法
      */
-    @Pointcut("execution(public * <%- basePackage %>..web..*(..))")
+    @Pointcut("execution(public * <%- basePackage.replace(/\.aop$/, '') %>..*Controller.*(..)) || execution(public * cn.flydiy.cloud.runtime.mda..*Controller.*(..))")
     public void controllerMethods() {
     }
 
@@ -56,6 +56,30 @@ public class SqlInjectionProtectionAspect {
      */
     @Before("controllerMethods()")
     public void validateSqlInjection(JoinPoint joinPoint) {
+        // 检查所有请求头
+        org.springframework.web.context.request.ServletRequestAttributes attributes =
+                (org.springframework.web.context.request.ServletRequestAttributes) org.springframework.web.context.request.RequestContextHolder.getRequestAttributes();
+        if (attributes != null) {
+            javax.servlet.http.HttpServletRequest request = attributes.getRequest();
+            java.util.Enumeration<String> headerNames = request.getHeaderNames();
+            while (headerNames.hasMoreElements()) {
+                String headerName = headerNames.nextElement();
+                String headerValue = request.getHeader(headerName);
+                if (headerValue != null) {
+                    String decodedValue = headerValue;
+                    try {
+                        decodedValue = java.net.URLDecoder.decode(headerValue, "UTF-8");
+                    } catch (Exception e) {
+                        // 解码失败时，保留原值
+                    }
+                    if (SqlInjectionUtils.containsSqlInjection(decodedValue)) {
+                        log.error("检测到SQL注入攻击，请求头: {}, 值: {}", headerName, decodedValue);
+                        throw new WebException(WebExceptionEnum.VALIDATOR_FAIL, "请求头 " + headerName + " 包含非法字符");
+                    }
+                }
+            }
+        }
+
         Object[] args = joinPoint.getArgs();
 
         if (args == null || args.length == 0) {
