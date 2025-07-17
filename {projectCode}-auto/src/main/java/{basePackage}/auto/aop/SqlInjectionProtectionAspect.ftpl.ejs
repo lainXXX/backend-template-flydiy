@@ -45,12 +45,7 @@ public class SqlInjectionProtectionAspect {
     /**
      * 切入所有Controller的公共方法
      */
-    <%
-    const basePackageValue = "<%- basePackage %>";
-    const parts = basePackageValue.split('.auto.aop');
-    const basePackagePrefix = parts[0];
-    %>
-    @Pointcut("execution(public * <%= basePackagePrefix %>..*Controller.*(..)) || execution(public * cn.flydiy.cloud.runtime.mda..*Controller.*(..))")
+    @Pointcut("execution(public * <%- basePackage.replace(/\.auto\.aop$/, '') %>..*Controller.*(..)) || execution(public * cn.flydiy.cloud.runtime.mda..*Controller.*(..))")
     public void controllerMethods() {
     }
 
