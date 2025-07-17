@@ -108,6 +108,15 @@ export class AopFtpl extends MainHandler {
                 basePackage: basePackage,
                 util: util
             }));
+        // 生成sql切面的接口
+        await fs.writeFile(`${autoSourceBasePath}/aop/SqlInjectionProtectionAspect.java`, await ejs.render(
+            await fs.getFtplEjs(`/${autoEjsBasePath}/aop/SqlInjectionProtectionAspect.ftpl.ejs`),
+            {
+                projectInfo: projectInfo,
+                baseDependence: baseDependence,
+                basePackage: basePackage,
+                util: util
+            }));
         // 实现类所需要的导包
         let translateImports: string[] = [];
         translateImports.push(`import ${projectInfo.basePackage}.auto.util.TranslateUtil;`);
