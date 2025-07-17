@@ -1,0 +1,172 @@
+/*
+ * Project Name: lowcode-backend-kernel
+ * File Name: SqlInjectionProtectionAspect.java
+ * Copyright(c)2020-2024, www.flydiy.cn Ltd. All rights reserved.
+ * 注意：本内容仅限于深圳飞速创软科技有限公司内部传阅，禁止外泄以及用于其他的商业目的
+ */
+
+package <%- basePackage %>;
+
+import cn.flydiy.cloud.base.exception.sys.WebException;
+import cn.flydiy.cloud.base.exception.sys.enums.WebExceptionEnum;
+import cn.hutool.core.util.StrUtil;
+import cn.flydiy.cloud.runtime.utils.SqlInjectionUtils;
+import lombok.extern.slf4j.Slf4j;
+import org.aspectj.lang.JoinPoint;
+import org.aspectj.lang.annotation.Aspect;
+import org.aspectj.lang.annotation.Before;
+import org.aspectj.lang.annotation.Pointcut;
+import org.springframework.stereotype.Component;
+
+import java.lang.reflect.Field;
+import java.util.Arrays;
+import java.util.List;
+
+/**
+ * <p>
+ * 描述: SQL注入防护切面
+ * </p>
+ *
+ * @author lichaowei
+ * @version 1.0
+ * @date 2025/06/27
+ */
+@Slf4j
+@Aspect
+@Component
+public class SqlInjectionProtectionAspect {
+
+    /**
+     * 需要特别检查的参数名列表
+     */
+    private static final List<String> SENSITIVE_PARAM_NAMES = Arrays.asList("orderBy", "sortBy", "order", "sort",
+            "groupBy", "sql", "query", "where");
+
+    /**
+     * 切入所有Controller的公共方法
+     */
+    @Pointcut("execution(public * <%- basePackage %>..web..*(..))")
+    public void controllerMethods() {
+    }
+
+    /**
+     * 在Controller方法执行前进行SQL注入检测
+     *
+     * @param joinPoint 切入点
+     */
+    @Before("controllerMethods()")
+    public void validateSqlInjection(JoinPoint joinPoint) {
+        Object[] args = joinPoint.getArgs();
+
+        if (args == null || args.length == 0) {
+            return;
+        }
+
+        for (Object arg : args) {
+            if (arg == null) {
+                continue;
+            }
+
+            // 检查基本类型参数
+            if (arg instanceof String) {
+                String strParam = (String) arg;
+                if (SqlInjectionUtils.containsSqlInjection(strParam)) {
+                    log.error("检测到SQL注入攻击，方法: {}, 参数: {}", joinPoint.getSignature().toShortString(), strParam);
+                    throw new WebException(WebExceptionEnum.VALIDATOR_FAIL, "输入参数包含非法字符");
+                }
+            }
+
+            // 检查对象类型参数
+            else {
+                validateObjectFields(arg, joinPoint.getSignature().toShortString());
+            }
+        }
+    }
+
+    /**
+     * 验证对象字段
+     *
+     * @param obj        对象
+     * @param methodName 方法名
+     */
+    private void validateObjectFields(Object obj, String methodName) {
+        if (obj == null) {
+            return;
+        }
+
+        Class<?> clazz = obj.getClass();
+
+        // 跳过基本包装类型、集合类等
+        if (clazz.isPrimitive() || clazz.getPackage().getName().startsWith("java.")
+                || clazz.getPackage().getName().startsWith("javax.")
+                || clazz.getPackage().getName().startsWith("org.springframework.")) {
+            return;
+        }
+
+        Field[] fields = clazz.getDeclaredFields();
+        for (Field field : fields) {
+            try {
+                field.setAccessible(true);
+                Object value = field.get(obj);
+
+                if (value instanceof String) {
+                    String strValue = (String) value;
+                    if (StrUtil.isNotBlank(strValue)) {
+
+                        // 对敏感字段进行特别检查
+                        if (SENSITIVE_PARAM_NAMES.contains(field.getName().toLowerCase())) {
+                            if (SqlInjectionUtils.containsSqlInjection(strValue)) {
+                                log.error("检测到SQL注入攻击，方法: {}, 字段: {}, 值: {}", methodName, field.getName(), strValue);
+                                throw new WebException(WebExceptionEnum.VALIDATOR_FAIL,
+                                        "字段 " + field.getName() + " 包含非法字符");
+                            }
+
+                            // 特别验证排序字段
+                            if (field.getName().toLowerCase().contains("order")
+                                    || field.getName().toLowerCase().contains("sort")) {
+                                if (!SqlInjectionUtils.isValidOrderBy(strValue)) {
+                                    log.error("检测到非法排序字段，方法: {}, 字段: {}, 值: {}", methodName, field.getName(), strValue);
+                                    throw new WebException(WebExceptionEnum.VALIDATOR_FAIL,
+                                            "排序字段 " + field.getName() + " 格式不正确");
+                                }
+                            }
+                        }
+
+                        // 对所有字符串字段进行基础SQL注入检查
+                        else if (SqlInjectionUtils.containsSqlInjection(strValue)) {
+                            // 对于非敏感字段，使用更宽松的检查策略
+                            if (isHighRiskSqlInjection(strValue)) {
+                                log.error("检测到高风险SQL注入攻击，方法: {}, 字段: {}, 值: {}", methodName, field.getName(), strValue);
+                                throw new WebException(WebExceptionEnum.VALIDATOR_FAIL,
+                                        "字段 " + field.getName() + " 包含非法字符");
+                            }
+                        }
+                    }
+                }
+            } catch (IllegalAccessException e) {
+                log.debug("无法访问字段 {}: {}", field.getName(), e.getMessage());
+            }
+        }
+    }
+
+    /**
+     * 判断是否为高风险的SQL注入
+     *
+     * @param input 输入字符串
+     * @return true表示高风险
+     */
+    private boolean isHighRiskSqlInjection(String input) {
+        if (StrUtil.isBlank(input)) {
+            return false;
+        }
+
+        String upperInput = input.toUpperCase();
+
+        // 检查是否包含明显的SQL注入模式
+        return upperInput.contains("UNION SELECT") || upperInput.contains("DROP TABLE")
+                || upperInput.contains("DELETE FROM") || upperInput.contains("INSERT INTO")
+                || upperInput.contains("UPDATE SET") || upperInput.contains("XOR") || upperInput.contains("EXEC(")
+                || upperInput.contains("EXECUTE(") || upperInput.matches(".*\\b(AND|OR)\\s+\\d+\\s*=\\s*\\d+.*")
+                || upperInput.matches(".*'\\s*(AND|OR)\\s*'.*");
+    }
+}
