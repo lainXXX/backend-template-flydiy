@@ -43,6 +43,18 @@ public class SqlInjectionProtectionAspect {
             "groupBy", "sql", "query", "where");
 
     /**
+    * 浏览器默认请求头白名单，这些请求头不进行SQL注入检测
+    */
+    private static final List<String> BROWSER_HEADER_WHITELIST = Arrays.asList(
+        "user-agent", "accept", "accept-language", "accept-encoding", "connection",
+        "cache-control", "pragma", "upgrade-insecure-requests", "sec-fetch-dest",
+        "sec-fetch-mode", "sec-fetch-site", "sec-fetch-user", "dnt", "referer",
+        "origin", "host", "content-length", "content-type", "authorization",
+        "cookie", "x-requested-with", "x-forwarded-for", "x-forwarded-proto",
+        "x-real-ip", "x-forwarded-host", "x-forwarded-server", "via", "x-powered-by"
+    );
+
+    /**
      * 切入所有Controller的公共方法
      */
     @Pointcut("execution(public * <%- basePackage.replace(/\.aop$/, '') %>..*Controller.*(..)) || execution(public * cn.flydiy.cloud.runtime.mda..*Controller.*(..))")
@@ -64,6 +76,12 @@ public class SqlInjectionProtectionAspect {
             java.util.Enumeration<String> headerNames = request.getHeaderNames();
             while (headerNames.hasMoreElements()) {
                 String headerName = headerNames.nextElement();
+
+                // 跳过浏览器默认请求头
+                if (BROWSER_HEADER_WHITELIST.contains(headerName.toLowerCase())) {
+                    continue;
+                }
+
                 String headerValue = request.getHeader(headerName);
                 if (headerValue != null) {
                     String decodedValue = headerValue;
