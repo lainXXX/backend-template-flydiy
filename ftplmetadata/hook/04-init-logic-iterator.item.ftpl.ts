@@ -210,8 +210,14 @@ export class InitLogicIteratorItem extends MainIteratorItemHandler<string, Logic
                     }
                     if (logic.sonModelIds !== null && logic.sonModelIds !== '') {
                         for (const sonModelId of logic.sonModelIds.split(',')) {
-                            const model = modelMap[modelColumnMap[sonModelId].modelId];
-                            const refModel = modelMap[modelColumnMap[sonModelId].refModelId];
+                            // 检查 sonModelId 是否存在于 modelColumnMap
+                            const columnMapItem = modelColumnMap[sonModelId];
+                            if (!columnMapItem) {
+                                console.warn(`sonModelId ${sonModelId} not found in modelColumnMap`);
+                                continue; // 跳过当前循环
+                            }
+                            const model = columnMapItem.modelId ? modelMap[columnMapItem.modelId] : null;
+                            const refModel = columnMapItem.refModelId ? modelMap[columnMapItem.refModelId] : null;
                             if (model !== undefined && model !== null && !refModels.includes(model.code)) {
                                 refModels.push(model.code)
                             }
