@@ -93,8 +93,8 @@ public class ProcessEventListenerImpl implements ProcessEventListener {
             String uuId = UUID.randomUUID().toString().replace("-", "");
             String insertTodoSql = "INSERT INTO t_flow_todo_assignee (" +
                     "created_by, created_date, last_modified_by, last_modified_date, " +
-                    "tenant_id, ref_id, ref_type, biz_flag, flow_todo_assignee, process_def_key, id" +
-                    ") VALUES ({0}, {1}, {2}, {3}, {4}, {5}, {6}, {7}, {8}, {9}, {10})";
+                    "ref_id, ref_type, biz_flag, flow_todo_assignee, process_def_key, id" +
+                    ") VALUES ({0}, {1}, {2}, {3}, {4}, {5}, {6}, {7}, {8}, {9})";
 
             log.info("insertTodoSql: {}", insertTodoSql);
             // 执行插入操作
@@ -103,13 +103,12 @@ public class ProcessEventListenerImpl implements ProcessEventListener {
                     DateUtil.now(),         // {1} 对应 created_date
                     "system",               // {2} 对应 last_modified_by
                     DateUtil.now(),         // {3} 对应 last_modified_date
-                    tenantId,               // {4} 对应 tenant_id
-                    businessRefId,          // {5} 对应 ref_id
-                    businessRefType,        // {6} 对应 ref_type
-                    todoNodeId,             // {7} 对应 biz_flag
-                    todoAssigneeStr,        // {8} 对应 flow_todo_assignee
-                    processDefinitionKey,   // {9} 对应 process_def_key
-                    uuId);                  // {10} 对应 id
+                    businessRefId,          // {4} 对应 ref_id
+                    businessRefType,        // {5} 对应 ref_type
+                    todoNodeId,             // {6} 对应 biz_flag
+                    todoAssigneeStr,        // {7} 对应 flow_todo_assignee
+                    processDefinitionKey,   // {8} 对应 process_def_key
+                    uuId);                  // {9} 对应 id
 
             log.info("插入流程待办人信息成功，sql语句: {}", insertTodoSql);
         } else {
@@ -127,8 +126,8 @@ public class ProcessEventListenerImpl implements ProcessEventListener {
             String uuId = UUID.randomUUID().toString().replace("-", "");
             String insertTodoSql = "INSERT INTO t_flow_done_assignee (" +
                     "created_by, created_date, last_modified_by, last_modified_date, " +
-                    "tenant_id, ref_id, ref_type, biz_flag, flow_done_assignee, process_def_key, id" +
-                    ") VALUES ({0}, {1}, {2}, {3}, {4}, {5}, {6}, {7}, {8}, {9}, {10})";
+                    "ref_id, ref_type, biz_flag, flow_done_assignee, process_def_key, id" +
+                    ") VALUES ({0}, {1}, {2}, {3}, {4}, {5}, {6}, {7}, {8}, {9})";
 
             // 执行插入操作
             SqlRunner.db().insert(insertTodoSql,
@@ -136,13 +135,12 @@ public class ProcessEventListenerImpl implements ProcessEventListener {
                     DateUtil.now(),         // {1} 对应 created_date
                     "system",               // {2} 对应 last_modified_by
                     DateUtil.now(),         // {3} 对应 last_modified_date
-                    tenantId,               // {4} 对应 tenant_id
-                    businessRefId,          // {5} 对应 ref_id
-                    businessRefType,        // {6} 对应 ref_type
-                    doneNodeId,             // {7} 对应 biz_flag
-                    doneAssigneeStr,        // {8} 对应 flow_done_assignee
-                    processDefinitionKey,   // {9} 对应 process_def_key
-                    uuId);                  // {10} 对应 id
+                    businessRefId,          // {4} 对应 ref_id
+                    businessRefType,        // {5} 对应 ref_type
+                    doneNodeId,             // {6} 对应 biz_flag
+                    doneAssigneeStr,        // {7} 对应 flow_done_assignee
+                    processDefinitionKey,   // {8} 对应 process_def_key
+                    uuId);                  // {9} 对应 id
 
             log.info("插入流程已办人信息成功，sql语句: {}", insertTodoSql);
         } else {
