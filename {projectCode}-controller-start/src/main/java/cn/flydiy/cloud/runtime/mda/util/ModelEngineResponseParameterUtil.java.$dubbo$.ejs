@@ -328,6 +328,10 @@ public class ModelEngineResponseParameterUtil {
             if (entry.getValue() instanceof JSONObject) {
                 longToString(jsonObject.getJSONObject(entry.getKey().toString()));
             }
+            if (entry.getValue() instanceof ModelVO) {
+                JSONObject jsonObjectModelVO = longToString(jsonObject.getJSONObject(entry.getKey().toString()));
+                jsonObject.put(entry.getKey().toString(), jsonObjectModelVO);
+            }
             if (entry.getValue() instanceof JSONArray) {
                 for (int i = 0; i < ((JSONArray) entry.getValue()).size(); i++) {
                     if (((JSONArray) entry.getValue()).get(i) instanceof JSONObject) {
