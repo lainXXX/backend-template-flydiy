@@ -578,6 +578,9 @@ export class TableServiceIteratorItemFtpl extends MainIteratorItemHandler<Model_
                             methodName = 'isValidIdCard';
                         } else if (validatorRule === 'EMAIL') {
                             methodName = 'isValidEmail';
+                        } else {
+                            // 其他校验待补充
+                            return;
                         }
 
                         // 组装验证规则对象
