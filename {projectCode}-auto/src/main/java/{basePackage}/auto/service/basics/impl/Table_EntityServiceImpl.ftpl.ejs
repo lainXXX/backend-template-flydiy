@@ -1072,6 +1072,21 @@ if (table.modelUniqueIndex) { -%>
         // 执行预留前置事件（全部）
         <%- classNameLower %>Plugin.beforeOnImportExcelFormList(forms, "importExcelByMode", context);
 
+        <%_ if (validationRules != null && validationRules.length > 0) {
+                validationRules.forEach(rule => {-%>
+        List<<%- importFormClassName %>> <%- rule.refModelFieldName %>Check = forms.stream()
+            .filter(importExcelForm ->
+                !ValidationUtil.<%- rule.methodName %>(importExcelForm.get<%- util.capFirst(rule.refModelFieldName) %>())
+            ).collect(Collectors.toList());
+        if (CollUtil.isNotEmpty(<%- rule.refModelFieldName %>Check)) {
+            forms.removeAll(<%- rule.refModelFieldName %>Check);
+            <%- rule.refModelFieldName %>Check.forEach(importExcelForm -> {
+                importExcelForm.setErrorMessage_System("<%- rule.errorTip %>");
+            });
+            failureDataList.addAll(<%- rule.refModelFieldName %>Check);
+        }
+
+               <%_ });}-%>
         <%_ if (table.modelFields != null && table.modelFields.length > 0) { -%>
             <%_ table.modelFields.forEach(field => {
                 if (field.fieldType === 'RELATION_MS_SLAVE') {

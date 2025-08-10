@@ -1,0 +1,50 @@
+package <%- basePackage %>;
+
+import java.util.List;
+import java.util.Map;
+
+/**
+ * 模型公共入参校验器
+ * 
+ * @author 飞速低代码平台
+ */
+public class ValidationInput {
+
+<%_ if (modelRules && modelRules.size() > 0) { -%>
+<%_ modelRules.forEach((modelCode, rules) => { -%>
+    /**
+     * 校验 <%- modelCode %> 模型的输入参数
+     * 
+     * @param form 表单对象
+     */
+    public static void check<%- modelCode %>(<%- modelCode %>Form form) {
+        System.out.println("开始校验 <%- modelCode %> 模型...");
+        
+        if (form == null) {
+            System.out.println("表单对象为空，校验失败");
+            return;
+        }
+
+        <%_rules.forEach(rule => {-%>
+
+        if (StrUtil.isNotBlank(form.get<%-util.capFirst(rule.refModelFieldName)%>)) {
+            System.out.println("表单对象为空，校验失败");
+        }
+        <%_
+            const type = rule.ruleJson;
+            const aa = type.validators;
+         -%>
+
+         <%- aa %>
+
+
+
+
+        <%_});-%>
+
+
+    }
+    
+<%_ }); }-%>
+
+}

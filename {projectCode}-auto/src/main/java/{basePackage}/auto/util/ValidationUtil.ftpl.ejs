@@ -1,0 +1,152 @@
+package <%- basePackage %>;
+
+/**
+ * 数据校验工具类
+ *
+ * @author 飞速低代码平台
+ */
+public class ValidationUtil {
+
+    /**
+     * 校验身份证号码
+     *
+     * @param idCard 身份证号码
+     * @return 是否有效
+     */
+    public static boolean isValidIdCard(String idCard) {
+        if (idCard == null || idCard.trim().isEmpty()) {
+            return false;
+        }
+        
+        // 移除空格
+        idCard = idCard.trim();
+        
+        // 身份证号码长度校验
+        if (idCard.length() != 15 && idCard.length() != 18) {
+            return false;
+        }
+        
+        // 15位身份证号码校验（老身份证）
+        if (idCard.length() == 15) {
+            return isValid15IdCard(idCard);
+        }
+        
+        // 18位身份证号码校验（新身份证）
+        if (idCard.length() == 18) {
+            return isValid18IdCard(idCard);
+        }
+        
+        return false;
+    }
+    
+    /**
+     * 校验15位身份证号码
+     */
+    private static boolean isValid15IdCard(String idCard) {
+        // 15位身份证号码格式：6位地区码 + 6位出生日期 + 3位顺序码
+        String regex = "^[1-9]\\d{5}\\d{2}((0[1-9])|(1[0-2]))(([0|1|2]\\d)|3[0-1])\\d{3}$";
+        return idCard.matches(regex);
+    }
+    
+    /**
+     * 校验18位身份证号码
+     */
+    private static boolean isValid18IdCard(String idCard) {
+        // 18位身份证号码格式：6位地区码 + 8位出生日期 + 3位顺序码 + 1位校验码
+        String regex = "^[1-9]\\d{5}(18|19|20)\\d{2}((0[1-9])|(1[0-2]))(([0|1|2]\\d)|3[0-1])\\d{3}[0-9Xx]$";
+        if (!idCard.matches(regex)) {
+            return false;
+        }
+        
+        // 校验码验证
+        return validateCheckCode(idCard);
+    }
+    
+    /**
+     * 校验码验证
+     */
+    private static boolean validateCheckCode(String idCard) {
+        int[] weights = {7, 9, 10, 5, 8, 4, 2, 1, 6, 3, 7, 9, 10, 5, 8, 4, 2};
+        char[] checkCodes = {'1', '0', 'X', '9', '8', '7', '6', '5', '4', '3', '2'};
+        
+        int sum = 0;
+        for (int i = 0; i < 17; i++) {
+            sum += (idCard.charAt(i) - '0') * weights[i];
+        }
+        
+        int checkIndex = sum % 11;
+        char expectedCheckCode = checkCodes[checkIndex];
+        char actualCheckCode = Character.toUpperCase(idCard.charAt(17));
+        
+        return expectedCheckCode == actualCheckCode;
+    }
+
+    /**
+     * 校验手机号码
+     *
+     * @param phone 手机号码
+     * @return 是否有效
+     */
+    public static boolean isValidPhone(String phone) {
+        if (phone == null || phone.trim().isEmpty()) {
+            return false;
+        }
+        
+        // 移除空格和连字符
+        phone = phone.trim().replaceAll("[\\s-]", "");
+        
+        // 中国大陆手机号码格式：1 + 3/4/5/6/7/8/9 + 9位数字
+        String regex = "^1[3-9]\\d{9}$";
+        return phone.matches(regex);
+    }
+
+    /**
+     * 校验邮箱地址
+     *
+     * @param email 邮箱地址
+     * @return 是否有效
+     */
+    public static boolean isValidEmail(String email) {
+        if (email == null || email.trim().isEmpty()) {
+            return false;
+        }
+        
+        // 移除首尾空格
+        email = email.trim();
+        
+        // 邮箱格式校验
+        String regex = "^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$";
+        return email.matches(regex);
+    }
+
+    /**
+     * 智能文本长度校验方法
+     * 如果min为0则只校验最大长度，如果max为0则只校验最小长度，如果都不为0则校验长度范围
+     *
+     * @param text 待校验的文本
+     * @param min 最小长度限制，0表示不校验最小长度
+     * @param max 最大长度限制，0表示不校验最大长度
+     * @return 是否通过校验（true表示通过，false表示未通过）
+     */
+    public static boolean textLengthCheck(String text, int min, int max) {
+        if (text == null) {
+            // 如果文本为null，只有当min为0时才返回true
+            return min == 0;
+        }
+        
+        int length = text.length();
+        
+        // 如果min为0，则只校验最大长度
+        if (min == 0) {
+            return max == 0 || length <= max;
+        }
+        
+        // 如果max为0，则只校验最小长度
+        if (max == 0) {
+            return length >= min;
+        }
+        
+        // 如果都不为0，则校验长度范围
+        return length >= min && length <= max;
+    }
+} 

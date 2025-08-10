@@ -19,6 +19,7 @@ export class TableServiceIteratorFtpl extends MainIteratorHandler<Model_8_0, Tab
         basePackage: string,
         modelColumns: Model_Field_V2[],
         optionList: any,
+        modelRules: any,
     }
 
     fn: {
@@ -35,6 +36,7 @@ export class TableServiceIteratorFtpl extends MainIteratorHandler<Model_8_0, Tab
             basePackage: MD.basePackage,
             modelColumns: MD.modelFieldList as Model_Field_V2[],
             optionList: MD.optionList,
+            modelRules: MD.submitRuleList,
         }
 
         this.fn = {
@@ -83,6 +85,7 @@ export class TableServiceIteratorFtpl extends MainIteratorHandler<Model_8_0, Tab
             autoSourceControllerBasePath: autoSourceControllerBasePath,
             autoEjsControllerBasePath: autoEjsControllerBasePath,
             optionList: optionList,
+            modelRules: this.in.modelRules,
         }
 
         const itemList = tables.map((table) => {
@@ -151,4 +154,5 @@ export class TableServiceOption {
     autoSourceControllerBasePath: string;
     autoEjsControllerBasePath: string;
     optionList: any;
+    modelRules: any;
 }

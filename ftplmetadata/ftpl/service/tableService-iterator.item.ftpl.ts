@@ -36,7 +36,7 @@ export class TableServiceIteratorItemFtpl extends MainIteratorItemHandler<Model_
         const autoEjsControllerBasePath = options.autoEjsControllerBasePath;
         const associationModels = ext.associationModels;
         const optionList = options.optionList;
-
+        const modelRules = options.modelRules;
         // 函数声明
         // 根据类名和属性名获取字段信息
         const fn2 = {
@@ -560,6 +560,41 @@ export class TableServiceIteratorItemFtpl extends MainIteratorItemHandler<Model_
             entityServiceImplImprots.push(`import ${projectInfo.basePackage}.auto.convert.system.AddressFieldInfoConvert;`);
         }
 
+        // 收集验证规则信息
+        const validationRules: any[] = [];
+        if (modelRules) {
+            modelRules.forEach(rule => {
+                if (rule.refModelCode === util.capFirst(className)) {
+                    var ruleJson = rule.ruleJson;
+                    if (ruleJson && ruleJson.validators && ruleJson.validators.length > 0) {
+                        const index = ruleJson.validators[0];
+                        const errorTip = index.errorTip;
+                        const validatorRule = index.validatorRule;
+                        let methodName = '';
+
+                        if (validatorRule === 'MOBILE_PHONE') {
+                            methodName = 'isValidPhone';
+                        } else if (validatorRule === 'ID_CARD') {
+                            methodName = 'isValidIdCard';
+                        } else if (validatorRule === 'EMAIL') {
+                            methodName = 'isValidEmail';
+                        }
+
+                        // 组装验证规则对象
+                        const validationRule = {
+                            errorTip: errorTip,
+                            validatorRule: validatorRule,
+                            refModelCode: rule.refModelCode,
+                            refModelFieldName: rule.refModelFieldName,
+                            methodName: methodName,
+                        };
+
+                        validationRules.push(validationRule);
+                    }
+                }
+            });
+        }
+        entityServiceImplImprots.push(`import ${projectInfo.basePackage}.auto.util.ValidationUtil;`);
         if (projectInfo.isDubbo) {
             basePackage = projectInfo.basePackage + ".auto.web.basics.impl";
             entityServiceImplImprots.push(`import ${projectInfo.basePackage}.auto.service.basics.${className}RemoteService;`);
@@ -586,6 +621,7 @@ export class TableServiceIteratorItemFtpl extends MainIteratorItemHandler<Model_
                     baseDependence: baseDependence,
                     pluginImports: pluginImports,
                     serviceImports: serviceImports,
+                    validationRules: validationRules,
                     util: util,
                     fn: fn2
                 }));
@@ -615,6 +651,7 @@ export class TableServiceIteratorItemFtpl extends MainIteratorItemHandler<Model_
                     baseDependence: baseDependence,
                     pluginImports: pluginImports,
                     serviceImports: serviceImports,
+                    validationRules: validationRules,
                     util: util,
                     fn: fn2
                 }));
@@ -644,6 +681,7 @@ export class TableServiceIteratorItemFtpl extends MainIteratorItemHandler<Model_
                     baseDependence: baseDependence,
                     pluginImports: pluginImports,
                     serviceImports: serviceImports,
+                    validationRules: validationRules,
                     util: util,
                     fn: fn2
                 }));
