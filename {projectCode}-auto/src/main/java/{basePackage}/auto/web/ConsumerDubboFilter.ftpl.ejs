@@ -1,0 +1,52 @@
+package <%- basePackage %>;
+
+import cn.flydiy.cloud.runtime.rpc.common.constants.SsoConstant;
+import cn.flydiy.cloud.common.utils.RequestContext;
+import cn.hutool.core.util.StrUtil;
+import lombok.extern.slf4j.Slf4j;
+import org.apache.dubbo.rpc.RpcContext;
+import org.apache.dubbo.rpc.RpcException;
+import org.apache.dubbo.rpc.Invoker;
+import org.apache.dubbo.rpc.Invocation;
+import org.apache.dubbo.rpc.Result;
+import org.apache.dubbo.rpc.Filter;
+import org.apache.dubbo.common.extension.Activate;
+import static org.apache.dubbo.common.constants.CommonConstants.CONSUMER;
+import javax.servlet.http.HttpServletRequest;
+
+/**
+ * dubbo通用第三方集成调用填充数据
+ *
+ * @author 飞速低代码平台
+ */
+@Slf4j
+@Activate(group = {CONSUMER})
+public class ConsumerDubboFilter implements Filter {
+
+    @Override
+    public Result invoke(Invoker<?> invoker, Invocation invocation) throws RpcException {
+        try {
+            // 获取当前请求上下文
+            HttpServletRequest request = RequestContext.getContext().getRequest();
+            if (request != null) {
+                // 获取中心化服务标识
+                String centerService = request.getHeader(SsoConstant.HEADER_X_FLY_CENTER_SERVICE);
+                if (StrUtil.isNotBlank(centerService)) {
+                    // 设置Dubbo隐式参数
+                    RpcContext.getClientAttachment().setAttachment(SsoConstant.HEADER_X_FLY_CENTER_SERVICE, centerService);
+                    log.debug("设置Dubbo隐式参数 CENTER_SERVICE: {}", centerService);
+                } else {
+                    // 如果没有就加上
+                    RpcContext.getClientAttachment().setAttachment(SsoConstant.HEADER_X_FLY_CENTER_SERVICE, SsoConstant.THIRD_PARTY_FLAG);
+                    log.debug("设置Dubbo隐式参数 CENTER_SERVICE默认值: {}", centerService);
+                }
+            }
+        } catch (Exception e) {
+            // 记录日志但不影响正常调用
+            log.warn("设置Dubbo隐式参数失败: {}", e.getMessage());
+        }
+
+        // 继续执行调用链
+        return invoker.invoke(invocation);
+    }
+}
