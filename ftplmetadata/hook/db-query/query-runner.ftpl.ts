@@ -124,15 +124,15 @@ export class QueryRunnerFtpl extends DatabaseMetadataHandler {
             ]
         );
 
-        /**
-         * 处理字典数据的顺序
-         */
-        if (dictDatas != null && dictDatas.length > 0) {
-            let sort = 1;
-            dictDatas.forEach((dictData: DictData_7_0) => {
-                dictData.treeSort = `${sort++}`;
-            })
-        }
+        // /**
+        //  * 处理字典数据的顺序
+        //  */
+        // if (dictDatas != null && dictDatas.length > 0) {
+        //     let sort = 1;
+        //     dictDatas.forEach((dictData: DictData_7_0) => {
+        //         dictData.treeSort = `${sort++}`;
+        //     })
+        // }
 
         this.out.dictDatas = dictDatas;
 

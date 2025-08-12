@@ -24,6 +24,7 @@ import cn.hutool.core.util.StrUtil;
 import org.springframework.beans.factory.annotation.Autowired;
 <%_ if (projectInfo.isDubbo) { -%>
 import <%- projectInfo.basePackage %>.auto.service.system.RemoteUserApiRemoteService;
+import org.apache.dubbo.rpc.RpcContext;
 <%_ } -%>
 import org.springframework.context.annotation.Lazy;
 <%_ } else { -%>
@@ -71,7 +72,16 @@ public class RemoteUserApiServiceImpl implements RemoteUserApiService {
             EmpUserInnerSaveForm empUserInnerSaveForm = BeanUtil.copyProperties(form, EmpUserInnerSaveForm.class);
             ResponseInfo<String> responseInfo;
             HttpServletRequest request = RequestContext.getContext().getRequest();
+            <%_ if (projectInfo.isDubbo) { -%>
+            String centerService = StrUtil.EMPTY;
+            if (request == null || StrUtil.isBlank(request.getHeader(SsoConstant.HEADER_X_FLY_CENTER_SERVICE))) {
+                    centerService = RpcContext.getServerAttachment().getAttachment(SsoConstant.HEADER_X_FLY_CENTER_SERVICE);
+            } else {
+                    centerService = request.getHeader(SsoConstant.HEADER_X_FLY_CENTER_SERVICE);
+            }
+            <%_ } else { -%>
             String centerService = request.getHeader(SsoConstant.HEADER_X_FLY_CENTER_SERVICE);
+            <%_ } -%>
             // 如果中心化服务为第三方
             if (StrUtil.equals(centerService, SsoConstant.THIRD_PARTY_FLAG)) {
                 responseInfo = thirdOrgEmpUserAdapterEndpoint.saveEmpUserInner(tenantId, empUserInnerSaveForm);
@@ -91,7 +101,16 @@ public class RemoteUserApiServiceImpl implements RemoteUserApiService {
             EmpUserInnerUpdateForm empUserInnerUpdateForm = BeanUtil.copyProperties(form, EmpUserInnerUpdateForm.class);
             ResponseInfo<Boolean> responseInfo;
             HttpServletRequest request = RequestContext.getContext().getRequest();
+            <%_ if (projectInfo.isDubbo) { -%>
+            String centerService = StrUtil.EMPTY;
+            if (request == null || StrUtil.isBlank(request.getHeader(SsoConstant.HEADER_X_FLY_CENTER_SERVICE))) {
+                    centerService = RpcContext.getServerAttachment().getAttachment(SsoConstant.HEADER_X_FLY_CENTER_SERVICE);
+            } else {
+                    centerService = request.getHeader(SsoConstant.HEADER_X_FLY_CENTER_SERVICE);
+            }
+            <%_ } else { -%>
             String centerService = request.getHeader(SsoConstant.HEADER_X_FLY_CENTER_SERVICE);
+            <%_ } -%>
             // 如果中心化服务为第三方
             if (StrUtil.equals(centerService, SsoConstant.THIRD_PARTY_FLAG)) {
                 responseInfo = thirdOrgEmpUserAdapterEndpoint.updateEmpUserInner(tenantId, empUserInnerUpdateForm);
@@ -110,7 +129,16 @@ public class RemoteUserApiServiceImpl implements RemoteUserApiService {
             String tenantId = TenantContext.getTenantId();
             ResponseInfo<Boolean> responseInfo;
             HttpServletRequest request = RequestContext.getContext().getRequest();
+            <%_ if (projectInfo.isDubbo) { -%>
+            String centerService = StrUtil.EMPTY;
+            if (request == null || StrUtil.isBlank(request.getHeader(SsoConstant.HEADER_X_FLY_CENTER_SERVICE))) {
+                    centerService = RpcContext.getServerAttachment().getAttachment(SsoConstant.HEADER_X_FLY_CENTER_SERVICE);
+            } else {
+                    centerService = request.getHeader(SsoConstant.HEADER_X_FLY_CENTER_SERVICE);
+            }
+            <%_ } else { -%>
             String centerService = request.getHeader(SsoConstant.HEADER_X_FLY_CENTER_SERVICE);
+            <%_ } -%>
             // 如果中心化服务为第三方
             if (StrUtil.equals(centerService, SsoConstant.THIRD_PARTY_FLAG)) {
                 responseInfo = thirdOrgEmpUserAdapterEndpoint.empUserInnerExists(tenantId, userId);
@@ -129,7 +157,16 @@ public class RemoteUserApiServiceImpl implements RemoteUserApiService {
             String tenantId = TenantContext.getTenantId();
             ResponseInfo<EmpUserInnerGetByIdDTO> responseInfo;
             HttpServletRequest request = RequestContext.getContext().getRequest();
+            <%_ if (projectInfo.isDubbo) { -%>
+            String centerService = StrUtil.EMPTY;
+            if (request == null || StrUtil.isBlank(request.getHeader(SsoConstant.HEADER_X_FLY_CENTER_SERVICE))) {
+                    centerService = RpcContext.getServerAttachment().getAttachment(SsoConstant.HEADER_X_FLY_CENTER_SERVICE);
+            } else {
+                    centerService = request.getHeader(SsoConstant.HEADER_X_FLY_CENTER_SERVICE);
+            }
+            <%_ } else { -%>
             String centerService = request.getHeader(SsoConstant.HEADER_X_FLY_CENTER_SERVICE);
+            <%_ } -%>
             // 如果中心化服务为第三方
             if (StrUtil.equals(centerService, SsoConstant.THIRD_PARTY_FLAG)) {
                 responseInfo = thirdOrgEmpUserAdapterEndpoint.getEmpUserInnerById(tenantId, userId);
@@ -153,7 +190,16 @@ public class RemoteUserApiServiceImpl implements RemoteUserApiService {
             String tenantId = TenantContext.getTenantId();
             ResponseInfo<String> responseInfo;
             HttpServletRequest request = RequestContext.getContext().getRequest();
+            <%_ if (projectInfo.isDubbo) { -%>
+            String centerService = StrUtil.EMPTY;
+            if (request == null || StrUtil.isBlank(request.getHeader(SsoConstant.HEADER_X_FLY_CENTER_SERVICE))) {
+                    centerService = RpcContext.getServerAttachment().getAttachment(SsoConstant.HEADER_X_FLY_CENTER_SERVICE);
+            } else {
+                    centerService = request.getHeader(SsoConstant.HEADER_X_FLY_CENTER_SERVICE);
+            }
+            <%_ } else { -%>
             String centerService = request.getHeader(SsoConstant.HEADER_X_FLY_CENTER_SERVICE);
+            <%_ } -%>
             // 如果中心化服务为第三方
             if (StrUtil.equals(centerService, SsoConstant.THIRD_PARTY_FLAG)) {
                 responseInfo = thirdOrgEmpUserAdapterEndpoint.getLoginEmpUserIdInner(tenantId);
@@ -172,7 +218,16 @@ public class RemoteUserApiServiceImpl implements RemoteUserApiService {
             String tenantId = TenantContext.getTenantId();
             ResponseInfo<Boolean> responseInfo;
             HttpServletRequest request = RequestContext.getContext().getRequest();
+            <%_ if (projectInfo.isDubbo) { -%>
+            String centerService = StrUtil.EMPTY;
+            if (request == null || StrUtil.isBlank(request.getHeader(SsoConstant.HEADER_X_FLY_CENTER_SERVICE))) {
+                    centerService = RpcContext.getServerAttachment().getAttachment(SsoConstant.HEADER_X_FLY_CENTER_SERVICE);
+            } else {
+                    centerService = request.getHeader(SsoConstant.HEADER_X_FLY_CENTER_SERVICE);
+            }
+            <%_ } else { -%>
             String centerService = request.getHeader(SsoConstant.HEADER_X_FLY_CENTER_SERVICE);
+            <%_ } -%>
             // 如果中心化服务为第三方
             if (StrUtil.equals(centerService, SsoConstant.THIRD_PARTY_FLAG)) {
                 responseInfo = thirdOrgEmpUserAdapterEndpoint.disableEmpUserInner(tenantId, userId);
@@ -191,7 +246,16 @@ public class RemoteUserApiServiceImpl implements RemoteUserApiService {
             String tenantId = TenantContext.getTenantId();
             ResponseInfo<Boolean> responseInfo;
             HttpServletRequest request = RequestContext.getContext().getRequest();
+            <%_ if (projectInfo.isDubbo) { -%>
+            String centerService = StrUtil.EMPTY;
+            if (request == null || StrUtil.isBlank(request.getHeader(SsoConstant.HEADER_X_FLY_CENTER_SERVICE))) {
+                    centerService = RpcContext.getServerAttachment().getAttachment(SsoConstant.HEADER_X_FLY_CENTER_SERVICE);
+            } else {
+                    centerService = request.getHeader(SsoConstant.HEADER_X_FLY_CENTER_SERVICE);
+            }
+            <%_ } else { -%>
             String centerService = request.getHeader(SsoConstant.HEADER_X_FLY_CENTER_SERVICE);
+            <%_ } -%>
             // 如果中心化服务为第三方
             if (StrUtil.equals(centerService, SsoConstant.THIRD_PARTY_FLAG)) {
                 responseInfo = thirdOrgEmpUserAdapterEndpoint.enableEmpUserInner(tenantId, userId);
@@ -210,7 +274,16 @@ public class RemoteUserApiServiceImpl implements RemoteUserApiService {
             String tenantId = TenantContext.getTenantId();
             ResponseInfo<String> responseInfo;
             HttpServletRequest request = RequestContext.getContext().getRequest();
+            <%_ if (projectInfo.isDubbo) { -%>
+            String centerService = StrUtil.EMPTY;
+            if (request == null || StrUtil.isBlank(request.getHeader(SsoConstant.HEADER_X_FLY_CENTER_SERVICE))) {
+                    centerService = RpcContext.getServerAttachment().getAttachment(SsoConstant.HEADER_X_FLY_CENTER_SERVICE);
+            } else {
+                    centerService = request.getHeader(SsoConstant.HEADER_X_FLY_CENTER_SERVICE);
+            }
+            <%_ } else { -%>
             String centerService = request.getHeader(SsoConstant.HEADER_X_FLY_CENTER_SERVICE);
+            <%_ } -%>
             // 如果中心化服务为第三方
             if (StrUtil.equals(centerService, SsoConstant.THIRD_PARTY_FLAG)) {
                 responseInfo = thirdOrgEmpUserAdapterEndpoint.getEmpUserInnerStatus(tenantId, userId);
@@ -230,7 +303,16 @@ public class RemoteUserApiServiceImpl implements RemoteUserApiService {
             EmpUserInnerListQuery empUserInnerListQuery = BeanUtil.copyProperties(query, EmpUserInnerListQuery.class);
             ResponseInfo<List<EmpUserInnerListDTO>> responseInfo;
             HttpServletRequest request = RequestContext.getContext().getRequest();
+            <%_ if (projectInfo.isDubbo) { -%>
+            String centerService = StrUtil.EMPTY;
+            if (request == null || StrUtil.isBlank(request.getHeader(SsoConstant.HEADER_X_FLY_CENTER_SERVICE))) {
+                    centerService = RpcContext.getServerAttachment().getAttachment(SsoConstant.HEADER_X_FLY_CENTER_SERVICE);
+            } else {
+                    centerService = request.getHeader(SsoConstant.HEADER_X_FLY_CENTER_SERVICE);
+            }
+            <%_ } else { -%>
             String centerService = request.getHeader(SsoConstant.HEADER_X_FLY_CENTER_SERVICE);
+            <%_ } -%>
             // 如果中心化服务为第三方
             if (StrUtil.equals(centerService, SsoConstant.THIRD_PARTY_FLAG)) {
                 responseInfo = thirdOrgEmpUserAdapterEndpoint.getEmpUserInnerList(tenantId, empUserInnerListQuery);
@@ -255,7 +337,16 @@ public class RemoteUserApiServiceImpl implements RemoteUserApiService {
             empUserInnerGetListByUsernameQuery.setUsernames(query.getUserNames());
             ResponseInfo<List<EmpUserInnerGetListByUsernameDTO>> responseInfo;
             HttpServletRequest request = RequestContext.getContext().getRequest();
+            <%_ if (projectInfo.isDubbo) { -%>
+            String centerService = StrUtil.EMPTY;
+            if (request == null || StrUtil.isBlank(request.getHeader(SsoConstant.HEADER_X_FLY_CENTER_SERVICE))) {
+                    centerService = RpcContext.getServerAttachment().getAttachment(SsoConstant.HEADER_X_FLY_CENTER_SERVICE);
+            } else {
+                    centerService = request.getHeader(SsoConstant.HEADER_X_FLY_CENTER_SERVICE);
+            }
+            <%_ } else { -%>
             String centerService = request.getHeader(SsoConstant.HEADER_X_FLY_CENTER_SERVICE);
+            <%_ } -%>
             // 如果中心化服务为第三方
             if (StrUtil.equals(centerService, SsoConstant.THIRD_PARTY_FLAG)) {
                 responseInfo = thirdOrgEmpUserAdapterEndpoint.getInnerListByUsernames(tenantId, empUserInnerGetListByUsernameQuery);
@@ -279,7 +370,16 @@ public class RemoteUserApiServiceImpl implements RemoteUserApiService {
             OrgInnerListQuery orgInnerListQuery = BeanUtil.copyProperties(query, OrgInnerListQuery.class);
             ResponseInfo<List<OrgInnerListDTO>> responseInfo;
             HttpServletRequest request = RequestContext.getContext().getRequest();
+            <%_ if (projectInfo.isDubbo) { -%>
+            String centerService = StrUtil.EMPTY;
+            if (request == null || StrUtil.isBlank(request.getHeader(SsoConstant.HEADER_X_FLY_CENTER_SERVICE))) {
+                    centerService = RpcContext.getServerAttachment().getAttachment(SsoConstant.HEADER_X_FLY_CENTER_SERVICE);
+            } else {
+                    centerService = request.getHeader(SsoConstant.HEADER_X_FLY_CENTER_SERVICE);
+            }
+            <%_ } else { -%>
             String centerService = request.getHeader(SsoConstant.HEADER_X_FLY_CENTER_SERVICE);
+            <%_ } -%>
             // 如果中心化服务为第三方
             if (StrUtil.equals(centerService, SsoConstant.THIRD_PARTY_FLAG)) {
                 responseInfo = thirdOrgEmpUserAdapterEndpoint.getOrgInnerList(tenantId, orgInnerListQuery);
@@ -302,7 +402,16 @@ public class RemoteUserApiServiceImpl implements RemoteUserApiService {
             String tenantId = TenantContext.getTenantId();
             ResponseInfo<EmpUserInnerGetByIdDTO> responseInfo;
             HttpServletRequest request = RequestContext.getContext().getRequest();
+            <%_ if (projectInfo.isDubbo) { -%>
+            String centerService = StrUtil.EMPTY;
+            if (request == null || StrUtil.isBlank(request.getHeader(SsoConstant.HEADER_X_FLY_CENTER_SERVICE))) {
+                    centerService = RpcContext.getServerAttachment().getAttachment(SsoConstant.HEADER_X_FLY_CENTER_SERVICE);
+            } else {
+                    centerService = request.getHeader(SsoConstant.HEADER_X_FLY_CENTER_SERVICE);
+            }
+            <%_ } else { -%>
             String centerService = request.getHeader(SsoConstant.HEADER_X_FLY_CENTER_SERVICE);
+            <%_ } -%>
             // 如果中心化服务为第三方
             if (StrUtil.equals(centerService, SsoConstant.THIRD_PARTY_FLAG)) {
                 responseInfo = thirdOrgEmpUserAdapterEndpoint.getEmpUserInnerDirectLeaderByUserId(tenantId, userId);

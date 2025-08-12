@@ -206,6 +206,21 @@ export class UtilFtpl extends MainHandler {
                 }));
         }
 
+        // 生成数据校验工具类
+        if (!projectInfo.isDubbo) {
+            await fs.writeFile(`${autoSourceBasePath}/util/ValidationUtil.java`, await ejs.render(
+                await fs.getFtplEjs(`/${autoEjsBasePath}/util/ValidationUtil.ftpl.ejs`),
+                {
+                    basePackage: basePackage
+                }));
+        } else {
+            await fs.writeFile(`${autoSourceApiBasePath}/util/ValidationUtil.java`, await ejs.render(
+                await fs.getFtplEjs(`/${autoEjsBasePath}/util/ValidationUtil.ftpl.ejs`),
+                {
+                    basePackage: basePackage
+                }));
+        }
+
         // 生成模型QueryWrapper构造工具类（抽象）
         await fs.writeFile(`${autoSourceBasePath}/util/AbstractModelSearchUtil.java`, await ejs.render(
             await fs.getFtplEjs(`/${autoEjsBasePath}/util/AbstractModelSearchUtil.ftpl.ejs`),

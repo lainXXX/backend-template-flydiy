@@ -18,6 +18,7 @@ export class WebFtpl extends MainHandler {
         templateConfig: any,
         projectCode: string,
         basePackage: string,
+        modelRules: any,
     }
 
     fn: {
@@ -39,6 +40,7 @@ export class WebFtpl extends MainHandler {
             templateConfig: MD.templateConfig,
             projectCode: MD.projectCode,
             basePackage: MD.basePackage,
+            modelRules: MD.submitRuleList,
         }
         this.fn = {
             getPrimaryKey_V8: (className: any) => FN.getPrimaryKey_V8(this.in.tables, className),
@@ -57,7 +59,25 @@ export class WebFtpl extends MainHandler {
         const projectInfo = this.in.projectInfo;
         const baseDependence = this.in.baseDependence;
         const tables: Model_8_0[] = this.in.tables;
+
+        // 下段模型的校验代码只定义了未作用于模板中
+        const modelRules = this.in.modelRules;
+        // 根据refModelCode对modelRules进行分组
+        const modelRulesByModelCode = new Map<string, any[]>();
+        if (modelRules != null && modelRules.length > 0) {
+            modelRules.forEach((rule: any) => {
+                if (rule.refModelCode && rule.refModelCode.trim() !== "") {
+                    const modelCode = rule.refModelCode.trim();
+                    if (!modelRulesByModelCode.has(modelCode)) {
+                        modelRulesByModelCode.set(modelCode, []);
+                    }
+                    modelRulesByModelCode.get(modelCode)!.push(rule);
+                }
+            });
+        }
+        
         let auditorFields: string[] = [];
+
 
         // 数据表模型类名前缀
         const tableClassNamePrefix = projectInfo.tableClassNamePrefix;
@@ -249,6 +269,8 @@ export class WebFtpl extends MainHandler {
                     basicControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.basics.${className}PageListByModeVO;`);
                 }
 
+                const rule = modelRulesByModelCode.get(className);
+
                 basePackage = projectInfo.basePackage + ".auto.web.basics.normal";
                 let dictFields: string[] = tableInfo.modelFields.filter(t => "OPTIONS_SINGLE_CHOICE" == t.fieldType || "OPTIONS_MULTIPLE_CHOICE" == t.fieldType).map(k => k.fieldName);
                 let enumFields: string[] = tableInfo.modelFields.filter(t => "OPTIONS_SINGLE_CHOICE" == t.fieldType || "OPTIONS_MULTIPLE_CHOICE" == t.fieldType).map(k => k.fieldName);
@@ -293,7 +315,8 @@ export class WebFtpl extends MainHandler {
                             dataScopes: dataScopes,
                             userArray: userArray,
                             orgArray: orgArray,
-                            auditorArray: auditorArray
+                            auditorArray: auditorArray,
+                            modelRules: rule,
                         }));
                 } else {
                     await fs.writeFile(`${autoSourceControllerBasePath}/web/basics/normal/${className}Controller.java`, await ejs.renderFtplEjs(
@@ -319,7 +342,8 @@ export class WebFtpl extends MainHandler {
                             dataScopes: dataScopes,
                             userArray: userArray,
                             orgArray: orgArray,
-                            auditorArray: auditorArray
+                            auditorArray: auditorArray,
+                            modelRules: rule,
                         }));
                 }
                 basePackage = projectInfo.basePackage + ".auto.web.basics.inner";
@@ -378,6 +402,43 @@ export class WebFtpl extends MainHandler {
                 }
             }
 
+        }
+
+        // basePackage = projectInfo.basePackage + ".auto.web";
+        // if (modelRules && modelRules.length > 0) {
+        //     if (!projectInfo.isDubbo) {
+        //         await fs.writeFile(`${autoSourceBasePath}/web/ValidationInput.java`, await ejs.renderFtplEjs(
+        //             `/${autoEjsBasePath}/web/ValidationInput.ftpl.ejs`,
+        //             {
+        //                 projectInfo: projectInfo,
+        //                 baseDependence: baseDependence,
+        //                 basePackage: basePackage,
+        //                 modelRules: modelRulesByModelCode,
+        //                 util: util,
+        //             }));
+        //     } else {
+        //         await fs.writeFile(`${autoSourceControllerBasePath}/web/ValidationInput.java`, await ejs.renderFtplEjs(
+        //             `/${autoEjsBasePath}/web/ValidationInput.ftpl.ejs`,
+        //             {
+        //                 projectInfo: projectInfo,
+        //                 baseDependence: baseDependence,
+        //                 basePackage: basePackage,
+        //                 modelRules: modelRulesByModelCode,
+        //                 util: util,
+        //             }));
+        //     }
+        // }
+
+        basePackage = projectInfo.basePackage + ".auto.web";
+        if (projectInfo.isDubbo && projectInfo.isThird) {
+            await fs.writeFile(`${autoSourceControllerBasePath}/web/ConsumerDubboFilter.java`, await ejs.renderFtplEjs(
+                `/${autoEjsBasePath}/web/ConsumerDubboFilter.ftpl.ejs`,
+                {
+                    projectInfo: projectInfo,
+                    baseDependence: baseDependence,
+                    basePackage: basePackage,
+                    util: util,
+                }));
         }
 
         basePackage = projectInfo.basePackage + ".auto.web.system";
