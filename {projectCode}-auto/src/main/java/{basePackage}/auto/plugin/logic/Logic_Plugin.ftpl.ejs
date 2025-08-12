@@ -76,7 +76,7 @@ public interface <%- logicPluginType %> {
 
         let outParamType = '';
         // 拼凑Service方法的出入参设置
-        if (apiType === 'EXPORT' || apiType === 'DOWNLOAD_TEMPLATE') {
+        if (apiType === 'EXPORT' || apiType === 'DOWNLOAD_TEMPLATE' || apiType === 'EXT_EXPORT') {
             outParamType = '';
         } else  if (apiType === 'IMPORT' || apiType === 'NEW_IMPORT') {
             outParamType = ``;
@@ -465,6 +465,27 @@ public interface <%- logicPluginType %> {
     default void <%- 'beforeOn' + methodNameUpper %>(<%- pojoClassName %>Query query, String methodName) {}
 
         <%_ }
+        if (apiType == 'EXT_EXPORT') { -%>
+    /**
+     * 查询数据之前的操作
+     * 共有一处调用该方法：
+     * 1. <%- logicServiceType %>Impl <%- methodDisplayName %>
+     *
+     * @param methodName 方法名称
+     * @param context    上下文
+     */
+    default void <%- 'beforeOn' + methodNameUpper %>(<%- diyInParamType %>, String methodName, Map<String, Object> context) {}
+
+    /**
+     * 查询数据之前的操作
+     * 共有一处调用该方法：
+     * 1. <%- logicServiceType %>Impl <%- methodDisplayName %>
+     *
+     * @param methodName 方法名称
+     */
+    default void <%- 'beforeOn' + methodNameUpper %>(<%- diyInParamType %>, String methodName) {}
+
+        <%_ }
         if (apiType == 'EXPORT') { -%>
     /**
      * 查询数据之前的操作
@@ -630,6 +651,29 @@ public interface <%- logicPluginType %> {
      * @param methodName 方法名称
      */
     default void <%- 'afterOn' + methodNameUpper %>(List<<%- pojoClassName + 'VO' %>> results, String methodName) {}
+
+        <%_ }
+        if (apiType == 'EXT_EXPORT') { -%>
+    /**
+     * 查询数据之后的操作
+     * 共有一处调用该方法：
+     * 1. <%- logicServiceType %>Impl <%- methodDisplayName %>
+     *
+     * @param outData    返回结果
+     * @param methodName 方法名称
+     * @param context    上下文
+     */
+    default void <%- 'afterOn' + methodNameUpper %>(byte[] outData, String methodName, Map<String, Object> context) {}
+
+    /**
+     * 查询数据之后的操作
+     * 共有一处调用该方法：
+     * 1. <%- logicServiceType %>Impl <%- methodDisplayName %>
+     *
+     * @param outData    返回结果
+     * @param methodName 方法名称
+     */
+    default void <%- 'afterOn' + methodNameUpper %>(byte[] outData, String methodName) {}
 
         <%_ }
         if (apiType == 'EXPORT' && subType !== 'CUSTOM') { -%>
