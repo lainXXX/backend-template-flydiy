@@ -292,7 +292,12 @@ api.apiDefinitions.forEach(apiDefinition => {
             outParam = outParams.find(m=>m.propertyType === 'Object')
         }
     }
-        if (outParam && outParam.array && outParam.propertyType === DATA_DOMAIN_OBJECT){
+    // 拼凑Service方法的出入参设置
+    if (apiType === 'EXPORT' || apiType === 'DOWNLOAD_TEMPLATE') {
+        outParamType = 'void';
+    } else  if (apiType === 'EXT_EXPORT') {
+        outParamType = `byte[]`;
+    } else if (outParam && outParam.array && outParam.propertyType === DATA_DOMAIN_OBJECT){
             // 出参对象的命名
             let outObjType = logicClassNamePrefix + fn.getOutputObjectRealType(apiType, className, methodName);
             if (apiType === 'NEW_IMPORT') {
@@ -526,6 +531,24 @@ api.apiDefinitions.forEach(apiDefinition => {
         <%- base.sourceCode %>
     <%_}-%>
     }
+    <%_  } else if (apiType === 'EXT_EXPORT') {-%>
+
+    @Override
+    <%_ serviceCustomAnnotationList.forEach(serviceCustomAnnotation => { -%>
+    <%- serviceCustomAnnotation %>
+    <%_ }) -%>
+    <%_ if (base.enableTransaction) { -%>
+    @GlobalTransactional(timeoutMills = 180000, name = "<%- moduleName %>-<%- methodName %>")
+    <%_ } -%>
+    public byte[] <%- methodName %>(<%- inParamType %>) {
+
+    <%_ if (!base.sourceCode || base.sourceCode.replace(/\s*/g,"") === "" ) {-%>
+        throw new ValidatorException(ValidatorExceptionEnum.PARAMETER_ERROR, "", new Object[]{"此方法未实现，不能使用"});
+    <%_ } else {-%>
+        <%- base.sourceCode %>
+    <%_}-%>
+    }
+
     <%_  } else if (apiType === 'ADVANCE_EXPORT') {-%>
 
     @Override
