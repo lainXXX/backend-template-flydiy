@@ -465,7 +465,7 @@ public interface <%- logicPluginType %> {
     default void <%- 'beforeOn' + methodNameUpper %>(<%- pojoClassName %>Query query, String methodName) {}
 
         <%_ }
-        if (apiType == 'EXT_EXPORT') { -%>
+        if (apiType == 'EXT_EXPORT' && diyInParams != null && diyInParams.length > 0) { -%>
     /**
      * 查询数据之前的操作
      * 共有一处调用该方法：
@@ -484,6 +484,27 @@ public interface <%- logicPluginType %> {
      * @param methodName 方法名称
      */
     default void <%- 'beforeOn' + methodNameUpper %>(<%- diyInParamType %>, String methodName) {}
+
+        <%_ }
+        if (apiType == 'EXT_EXPORT' && (diyInParams == null || diyInParams.length == 0)) { -%>
+    /**
+     * 查询数据之前的操作
+     * 共有一处调用该方法：
+     * 1. <%- logicServiceType %>Impl <%- methodDisplayName %>
+     *
+     * @param methodName 方法名称
+     * @param context    上下文
+     */
+    default void <%- 'beforeOn' + methodNameUpper %>(String methodName, Map<String, Object> context) {}
+
+    /**
+     * 查询数据之前的操作
+     * 共有一处调用该方法：
+     * 1. <%- logicServiceType %>Impl <%- methodDisplayName %>
+     *
+     * @param methodName 方法名称
+     */
+    default void <%- 'beforeOn' + methodNameUpper %>(String methodName) {}
 
         <%_ }
         if (apiType == 'EXPORT') { -%>
