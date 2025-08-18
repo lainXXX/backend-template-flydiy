@@ -278,6 +278,7 @@ export class LogicServiceFtpl extends MainHandler {
             for (const apiDefinition of api.apiDefinitions) {
                 if (apiDefinition.base.subType === "JOB") {
                     let jobImports = logicServiceImplImports.filter(item => item !== `import ${projectInfo.basePackage}.auto.plugin.logic.${logicPluginType};`)
+                    jobImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.logic.*;`);
                     basePackage = projectInfo.basePackage + ".auto.job";
                     await fs.writeFile(`${autoSourceBasePath}/job/${api.className + apiDefinition.base.methodName}JobHandler.java`, await ejs.render(
                         await fs.getFtplEjs(`/${autoEjsBasePath}/job/Job_Handler.ftpl.ejs`),
