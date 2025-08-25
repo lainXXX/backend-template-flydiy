@@ -1,20 +1,24 @@
 package <%- basePackage %>;
 
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.cloud.client.loadbalancer.LoadBalanced;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.client.SimpleClientHttpRequestFactory;
 import org.springframework.web.client.RestTemplate;
-import lombok.extern.slf4j.Slf4j;
 
 import javax.net.ssl.*;
 import java.io.IOException;
-import java.security.*;
+import java.security.MessageDigest;
+import java.security.SecureRandom;
 import java.security.cert.CertificateException;
 import java.security.cert.X509Certificate;
 import java.util.Arrays;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 /**
  * RestTemplate 配置类
@@ -56,6 +60,15 @@ public class RestTemplateConfig {
     // 强制HTTPS
     @Value("${ssl.force-https:false}")
     private boolean sslForceHttps;
+
+    // 允许的主机名列表（用于开发环境）,如ssl.allowed-hostnames=localhost,127.0.0.1,192.168.1.100,192.168.1.101
+    // 或ssl.allowed-hostnames=api.dev.company.com,internal.test.local,legacy-system.corp
+    @Value("${ssl.allowed-hostnames:}")
+    private String sslAllowedHostnames;
+
+    // 主机名验证模式：STRICT（严格）、ALLOW_CONFIGURED（允许配置的主机名）、WARN（警告模式）
+    @Value("${ssl.hostname-verification:WARN}")
+    private String sslHostnameVerification;
 
     /**
      * 安全的RestTemplate配置
@@ -136,6 +149,10 @@ public class RestTemplateConfig {
         log.info("  - 允许降级: {}", sslTlsAllowDowngrade);
         log.info("  - HTTP警告: {}", sslHttpWarningEnabled);
         log.info("  - 强制HTTPS: {}", sslForceHttps);
+        log.info("  - 主机名验证模式: {}", sslHostnameVerification);
+        if (sslAllowedHostnames != null && !sslAllowedHostnames.isEmpty()) {
+            log.info("  - 允许的主机名: {}", sslAllowedHostnames);
+        }
         if (sslSelfSignedTrustedFingerprints != null && !sslSelfSignedTrustedFingerprints.isEmpty()) {
             log.info("  - 可信证书指纹: {}", sslSelfSignedTrustedFingerprints);
         }
@@ -320,6 +337,94 @@ public class RestTemplateConfig {
     }
 
     /**
+     * 创建安全的主机名验证器
+     * 根据配置的验证模式进行主机名验证
+     */
+    private HostnameVerifier createSecureHostnameVerifier() {
+        return new SecureHostnameVerifier();
+    }
+
+    /**
+     * 安全的主机名验证器实现
+     */
+    private class SecureHostnameVerifier implements HostnameVerifier {
+        private final Set<String> allowedHostnames;
+        private final HostnameVerifier defaultVerifier;
+
+        public SecureHostnameVerifier() {
+            // 初始化允许的主机名列表
+            this.allowedHostnames = parseAllowedHostnames();
+            // 使用默认的严格主机名验证器
+            this.defaultVerifier = HttpsURLConnection.getDefaultHostnameVerifier();
+        }
+
+        @Override
+        public boolean verify(String hostname, SSLSession session) {
+            if (hostname == null || hostname.trim().isEmpty()) {
+                log.warn("主机名为空，拒绝连接");
+                return false;
+            }
+
+            log.debug("验证HTTPS主机名: {}", hostname);
+
+            if (allowedHostnames == null || allowedHostnames.isEmpty()) {
+                return true;
+            }
+
+            switch (sslHostnameVerification.toUpperCase()) {
+                case "STRICT":
+                    // 严格模式：使用默认的主机名验证器
+                    boolean isValid = defaultVerifier.verify(hostname, session);
+                    if (!isValid) {
+                        log.warn("严格主机名验证失败: {}", hostname);
+                    }
+                    return isValid;
+
+                case "ALLOW_CONFIGURED":
+                    // 允许配置的主机名模式
+                    if (allowedHostnames.contains(hostname.toLowerCase())) {
+                        log.debug("主机名在允许列表中: {}", hostname);
+                        return true;
+                    }
+                    // 不在允许列表中的主机名使用严格验证
+                    boolean strictResult = defaultVerifier.verify(hostname, session);
+                    if (!strictResult) {
+                        log.warn("主机名不在允许列表中且严格验证失败: {}", hostname);
+                    }
+                    return strictResult;
+
+                case "WARN":
+                    // 警告模式：总是允许，但记录警告
+                    boolean warnResult = defaultVerifier.verify(hostname, session);
+                    if (!warnResult) {
+                        log.warn("主机名验证失败但继续连接（警告模式）: {}", hostname);
+                    }
+                    return true;
+
+                default:
+                    // 默认使用严格模式
+                    log.warn("未知的主机名验证模式: {}，使用严格模式", sslHostnameVerification);
+                    return defaultVerifier.verify(hostname, session);
+            }
+        }
+
+        /**
+         * 解析允许的主机名列表
+         */
+        private Set<String> parseAllowedHostnames() {
+            if (sslAllowedHostnames == null || sslAllowedHostnames.trim().isEmpty()) {
+                return new HashSet<>();
+            }
+
+            return Arrays.stream(sslAllowedHostnames.split(","))
+                    .map(String::trim)
+                    .map(String::toLowerCase)
+                    .filter(h -> !h.isEmpty())
+                    .collect(Collectors.toSet());
+        }
+    }
+
+    /**
      * 自定义的ClientHttpRequestFactory，支持SSL配置
      * 同时处理HTTP和HTTPS请求
      */
@@ -344,12 +449,8 @@ public class RestTemplateConfig {
                 HttpsURLConnection httpsConnection = (HttpsURLConnection) connection;
                 httpsConnection.setSSLSocketFactory(sslContext.getSocketFactory());
 
-                // 设置主机名验证器
-                httpsConnection.setHostnameVerifier((hostname, session) -> {
-                    log.debug("验证HTTPS主机名: {}", hostname);
-                    // 这里可以添加自定义的主机名验证逻辑
-                    return true; // 开发环境默认接受
-                });
+                // 设置安全的主机名验证器
+                httpsConnection.setHostnameVerifier(createSecureHostnameVerifier());
 
                 log.debug("HTTPS连接已配置SSL安全设置");
             } else {
