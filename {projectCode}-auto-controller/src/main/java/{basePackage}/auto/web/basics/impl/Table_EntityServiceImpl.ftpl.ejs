@@ -1007,7 +1007,7 @@ if (table.modelUniqueIndex) { -%>
         }
 
         // 执行预留前置事件（全部）
-        <%- classNameLower %>Plugin.<%- 'beforeOnImportExcelFormList' %>(forms, "importExcel", context);
+        <%- classNameLower %>Plugin.<%- 'beforeOnImportExcelFormList' %>(forms, "importExcel", context, null);
 
         // 表单转换PO
         List<<%- pojoPOClassName %>> records = forms.stream().map(<%- className %>Convert::toPo).collect(Collectors.toList());
@@ -1042,7 +1042,7 @@ if (table.modelUniqueIndex) { -%>
         }
 
         // 执行预留前置事件（全部）
-        <%- classNameLower %>Plugin.beforeOnImportExcelFormList(forms, "importExcelByMode", context);
+        <%- classNameLower %>Plugin.beforeOnImportExcelFormList(forms, "importExcelByMode", context, failureDataList);
 
         <%_ if (table.modelFields != null && table.modelFields.length > 0) { -%>
             <%_ table.modelFields.forEach(field => {
