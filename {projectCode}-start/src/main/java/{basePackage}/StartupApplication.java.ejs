@@ -12,6 +12,7 @@ import org.mybatis.spring.annotation.MapperScan;
 <%_ } -%>
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.cloud.openfeign.EnableFeignClients;
 import springfox.documentation.swagger2.annotations.EnableSwagger2;
 import org.springframework.boot.autoconfigure.domain.EntityScan;
@@ -30,6 +31,7 @@ import org.springframework.boot.autoconfigure.domain.EntityScan;
 <%_ } -%>
 <%_ if (MD.projectInfo.isMonolithic) { -%>
 @EnableRuntimeLocalEngine
+@EnableConfigurationProperties
 @MapperScan(basePackages = {
         "<%- MD.projectInfo.basePackage %>.auto.dao",
         "cn.flydiy.cloud.poicenter.mapper",

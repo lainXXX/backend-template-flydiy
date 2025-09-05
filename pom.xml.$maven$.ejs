@@ -35,6 +35,10 @@
         <nacos.version>2.2.0</nacos.version>
         <%_ } -%>
 
+        <!-- POI版本统一管理 -->
+        <poi.version>4.1.2</poi.version>
+        <xmlbeans.version>3.1.0</xmlbeans.version>
+
         <!-- 项目版本号 -->
         <revision>0.0.1-SNAPSHOT</revision>
     </properties>
@@ -148,7 +152,51 @@
                 <artifactId>h2</artifactId>
                 <version>${h2-driver.version}</version>
             </dependency>
-            <!-- 以下为数据库驱动版本声明 start -->
+            <!-- 以上为数据库驱动版本声明 end -->
+            <!-- 以上为数据库驱动版本声明 end -->
+
+            <!-- POI版本统一管理，解决依赖冲突 - 强制所有子模块使用统一版本 -->
+            <dependency>
+                <groupId>org.apache.poi</groupId>
+                <artifactId>poi</artifactId>
+                <version>${poi.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.apache.poi</groupId>
+                <artifactId>poi-ooxml</artifactId>
+                <version>${poi.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.apache.poi</groupId>
+                <artifactId>poi-ooxml-schemas</artifactId>
+                <version>${poi.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.apache.poi</groupId>
+                <artifactId>poi-scratchpad</artifactId>
+                <version>${poi.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.apache.xmlbeans</groupId>
+                <artifactId>xmlbeans</artifactId>
+                <version>${xmlbeans.version}</version>
+            </dependency>
+            <!-- EasyPOI相关依赖版本管理 -->
+            <dependency>
+                <groupId>cn.afterturn</groupId>
+                <artifactId>easypoi-base</artifactId>
+                <version>4.2.0</version>
+            </dependency>
+            <dependency>
+                <groupId>cn.afterturn</groupId>
+                <artifactId>easypoi-web</artifactId>
+                <version>4.2.0</version>
+            </dependency>
+            <dependency>
+                <groupId>cn.afterturn</groupId>
+                <artifactId>easypoi-annotation</artifactId>
+                <version>4.2.0</version>
+            </dependency>
             <%_ if (MD.projectInfo.isDubbo) { -%>
             <dependency>
                 <groupId>com.alibaba.cloud</groupId>
@@ -237,6 +285,27 @@
                         <goals>
                             <goal>clean</goal>
                         </goals>
+                    </execution>
+                </executions>
+            </plugin>
+            <!-- Maven Enforcer插件：强制依赖版本收敛，解决版本冲突 -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-enforcer-plugin</artifactId>
+                <version>3.1.0</version>
+                <executions>
+                    <execution>
+                        <id>enforce-dependency-convergence</id>
+                        <goals>
+                            <goal>enforce</goal>
+                        </goals>
+                        <configuration>
+                            <rules>
+                                <dependencyConvergence/>
+                                <requireUpperBoundDeps/>
+                            </rules>
+                            <fail>false</fail>
+                        </configuration>
                     </execution>
                 </executions>
             </plugin>
