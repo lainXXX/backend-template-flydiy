@@ -21,6 +21,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
 import javax.annotation.PostConstruct;
+import java.lang.reflect.Method;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -68,6 +69,19 @@ public class ModelEngineResponseParameterUtil {
      * @return 返回JSON对象
      */
     public static JSONObject beforeRenders(String modelCode, Object returnValue, String source) {
+        return beforeRenders(modelCode, returnValue, source, false);
+    }
+
+    /**
+     * 返回数据之前，先查询关联的用户、部门、审核人等字段的数据进行数据填充替换
+     *
+     * @param modelCode   模型编码
+     * @param returnValue 返回值
+     * @param source      来源（列表还是分页）
+     * @param needConvertEnum 是否需要转换枚举值
+     * @return 返回JSON对象
+     */
+    public static JSONObject beforeRenders(String modelCode, Object returnValue, String source, Boolean needConvertEnum) {
 
         ModelVisualAngle modelVisualAngleMeta = ModelEngineUtil.getModelVisualAngleMeta(modelCode);
 
@@ -235,6 +249,12 @@ public class ModelEngineResponseParameterUtil {
                 }
             }
 
+            // 只在导出时进行枚举转换
+            if (needConvertEnum) {
+                log.info("【导出调试】开始处理枚举字段转换 - modelCode: {}", modelCode);
+                processEnumFields(documentContext, modelCode);
+            }
+
             return JSON.parseObject(documentContext.jsonString());
         }
 
@@ -288,7 +308,7 @@ public class ModelEngineResponseParameterUtil {
             return queryVoClass;
         } catch (ClassNotFoundException e) {
             // 记录未找到查询类的错误日志
-            log.error("未找到对应的VO类：{}, {}", modelCode, e.getMessage());
+            log.error("【getQueryVoClass】未找到对应的VO类：{}, {}", modelCode, INSTANCE.mdaStore.getBasePackage() + ".auto.pojo.vo.mda." + modelCode);
             return null;
         }
     }
@@ -305,11 +325,11 @@ public class ModelEngineResponseParameterUtil {
         }
 
         try {
-            saveOrUpdateVoClass = (Class<ModelVO>) Class.forName(INSTANCE.mdaStore.getBasePackage() + ".auto.pojo.vo.mda." + modelCode);
+            saveOrUpdateVoClass = (Class<ModelVO>) Class.forName(INSTANCE.mdaStore.getBasePackage() + ".auto.pojo.vo.mda." + modelCode + "SaveOrUpdateModelVO");
             VO_CLASS_CACHE.put(modelCode, saveOrUpdateVoClass);
         } catch (ClassNotFoundException e) {
             // 记录未找到查询类的错误日志
-            log.error("未找到对应的VO类：{}, {}", modelCode, e.getMessage());
+            log.error("【getSaveOrUpdateVoClass】未找到对应的VO类：{}, {}", modelCode, INSTANCE.mdaStore.getBasePackage() + ".auto.pojo.vo.mda." + modelCode + "SaveOrUpdateModelVO");
             return null;
         }
 
@@ -345,6 +365,175 @@ public class ModelEngineResponseParameterUtil {
 
         }
         return jsonObject;
+    }
+
+    /**
+     * 处理枚举字段转换（仅在导出时使用）
+     */
+    private static void processEnumFields(DocumentContext documentContext, String modelCode) {
+        try {
+            log.info("【导出调试】进入processEnumFields方法 - modelCode: {}", modelCode);
+            
+            // 收集所有枚举字段路径
+            List<String> enumFieldPaths = collectEnumFieldPaths(modelCode);
+            
+            log.info("【导出调试】找到枚举字段路径数量: {}, 路径列表: {}", enumFieldPaths.size(), enumFieldPaths);
+            
+            if (CollUtil.isEmpty(enumFieldPaths)) {
+                log.info("【导出调试】没有找到枚举字段，跳过转换");
+                return;
+            }
+            
+            Configuration configurationPath = Configuration.builder()
+                .options(Option.AS_PATH_LIST)
+                .options(Option.ALWAYS_RETURN_LIST)
+                .options(Option.SUPPRESS_EXCEPTIONS)
+                .build();
+            
+            String jsonString = documentContext.jsonString();
+            DocumentContext pathContext = JsonPath.using(configurationPath).parse(jsonString);
+            
+            // 处理每个枚举字段路径
+            for (String enumFieldPath : enumFieldPaths) {
+                try {
+                    log.info("【导出调试】处理枚举字段路径: {}", enumFieldPath);
+                    List<String> actualPaths = pathContext.read(enumFieldPath);
+                    log.info("【导出调试】找到实际路径数量: {}, 路径: {}", actualPaths.size(), actualPaths);
+                    
+                    for (String actualPath : actualPaths) {
+                        Object enumValue = documentContext.read(actualPath);
+                        log.info("【导出调试】读取到枚举值: {}, 类型: {}", enumValue, enumValue != null ? enumValue.getClass().getSimpleName() : "null");
+                        
+                        if (enumValue != null && enumValue instanceof String) {
+                            String enumCode = (String) enumValue;
+                            String enumDesc = convertEnumCodeToDesc(enumCode, enumFieldPath, modelCode);
+                            log.info("【导出调试】枚举转换结果: {} -> {}", enumCode, enumDesc);
+                            
+                            if (enumDesc != null) {
+                                documentContext.set(actualPath, enumDesc);
+                                log.info("【导出调试】成功设置枚举描述: {} 在路径: {}", enumDesc, actualPath);
+                            }
+                        }
+                    }
+                } catch (Exception e) {
+                    log.warn("处理枚举字段路径异常: {}, error: {}", enumFieldPath, e.getMessage());
+                }
+            }
+        } catch (Exception e) {
+            log.error("处理枚举字段转换异常: modelCode={}, error={}", modelCode, e.getMessage());
+        }
+    }
+    
+    /**
+     * 收集模型中的枚举字段路径
+     */
+    private static List<String> collectEnumFieldPaths(String modelCode) {
+        List<String> enumFieldPaths = new ArrayList<>();
+
+        try {
+            // 获取模型对应的VO类
+            Class<ModelVO> voClass = getQueryVoClass(modelCode + "QueryModelVO");
+            if (voClass == null) {
+                return enumFieldPaths;
+            }
+
+            // 遍历所有字段，找出枚举类型的字段
+            java.lang.reflect.Field[] fields = voClass.getDeclaredFields();
+            for (java.lang.reflect.Field field : fields) {
+                Class<?> fieldType = field.getType();
+                if (fieldType.isEnum()) {
+                    // 构建JSONPath表达式
+                    String fieldPath = "$.data.rows[*]." + field.getName();
+                    enumFieldPaths.add(fieldPath);
+                    log.debug("发现枚举字段: {}, 路径: {}", field.getName(), fieldPath);
+                }
+            }
+        } catch (Exception e) {
+            log.error("收集枚举字段路径异常: modelCode={}, error={}", modelCode, e.getMessage());
+        }
+        
+        return enumFieldPaths;
+    }
+    
+    /**
+     * 将枚举码转换为描述
+     */
+    private static String convertEnumCodeToDesc(String enumCode, String fieldPath, String modelCode) {
+        try {
+            log.info("【导出调试】convertEnumCodeToDesc - enumCode: {}, fieldPath: {}, modelCode: {}", 
+                    enumCode, fieldPath, modelCode);
+            
+            if (StrUtil.isBlank(enumCode)) {
+                log.info("【导出调试】枚举码为空，返回null");
+                return null;
+            }
+            
+            // 从字段路径中提取字段名
+            String fieldName = extractFieldNameFromPath(fieldPath);
+            log.info("【导出调试】提取的字段名: {}", fieldName);
+            
+            if (StrUtil.isBlank(fieldName)) {
+                log.info("【导出调试】字段名为空，返回null");
+                return null;
+            }
+            
+            // 获取字段对应的枚举类型
+            Class<ModelVO> voClass = getQueryVoClass(modelCode + "QueryModelVO");
+            log.info("【导出调试】获取到VO类: {}", voClass != null ? voClass.getName() : "null");
+            
+            if (voClass == null) {
+                log.info("【导出调试】VO类为null，返回null");
+                return null;
+            }
+            
+            java.lang.reflect.Field field = voClass.getDeclaredField(fieldName);
+            Class<?> enumClass = field.getType();
+            log.info("【导出调试】字段类型: {}, 是否为枚举: {}", enumClass.getName(), enumClass.isEnum());
+            
+            if (!enumClass.isEnum()) {
+                log.info("【导出调试】字段不是枚举类型，返回null");
+                return null;
+            }
+            
+            // 调用枚举的getEnumByCode方法获取枚举实例
+            Method getEnumByCodeMethod = enumClass.getMethod("getEnumByCode", String.class);
+            Object enumInstance = getEnumByCodeMethod.invoke(null, enumCode);
+            log.info("【导出调试】调用getEnumByCode返回的枚举实例: {}", enumInstance);
+            
+            if (enumInstance != null) {
+                // 调用getDesc方法获取描述
+                Method getDescMethod = enumClass.getMethod("getDesc");
+                Object desc = getDescMethod.invoke(enumInstance);
+                log.info("【导出调试】调用getDesc返回的描述: {}", desc);
+                return desc != null ? desc.toString() : null;
+            }
+            
+        } catch (Exception e) {
+            log.warn("枚举码转换描述失败: enumCode={}, fieldPath={}, error={}", enumCode, fieldPath, e.getMessage());
+        }
+        
+        return null;
+    }
+    
+    /**
+     * 从JSONPath中提取字段名
+     */
+    private static String extractFieldNameFromPath(String jsonPath) {
+        try {
+            if (StrUtil.isBlank(jsonPath)) {
+                return null;
+            }
+            
+            // 从 "$.data.rows[*].fieldName" 中提取 "fieldName"
+            String[] parts = jsonPath.split("\\.");
+            if (parts.length > 0) {
+                return parts[parts.length - 1];
+            }
+        } catch (Exception e) {
+            log.warn("提取字段名失败: jsonPath={}, error={}", jsonPath, e.getMessage());
+        }
+        
+        return null;
     }
 
 }
