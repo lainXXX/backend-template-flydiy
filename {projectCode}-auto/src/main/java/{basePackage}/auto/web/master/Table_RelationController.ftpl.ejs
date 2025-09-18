@@ -511,17 +511,21 @@ public class <%- className %>Controller {
 
     <%_ } -%>
     <%_ if (skipControllers.indexOf("FINDONE") == -1) { -%>
-        <%_ let auditFields = [];
+        <%_ let auditArr = [];
             let expression = ''
-            if (auditorFields != null && auditorFields.length > 0) {
-            for (const item of auditorFields) {
-                auditFields.push('"$.data.' + item + '"')
-                auditFields.push('"$.data.*.' + item + '"')
-                auditFields.push('"$.data.*[*].' + item + '"')
+        if (auditorRefData != null && auditorRefData.length > 0 && projectInfo.templateCode === 'server-runtime') {
+            for (const item of auditorRefData) {
+                if (item.classType === 'master') {
+                    auditArr.push('"$.data.' + item.fieldName + (item.isRadio ? "": "[*]") + '"');
+                } else if (item.classType === 'oneToMany') {
+                    auditArr.push('"$.data.*.' + item.fieldName + (item.isRadio ? "": "[*]") + '"');
+                } else {
+                    auditArr.push('"$.data.*[*].' + item.fieldName + (item.isRadio ? "": "[*]") + '"');
+                }
             }
         }
-        if (auditFields != null && auditFields.length > 0) {
-            expression = auditFields.join(', ');
+        if (auditArr != null && auditArr.length > 0) {
+            expression = auditArr.join(', ');
         }
 
         let dictArr = [];
@@ -664,17 +668,21 @@ public class <%- className %>Controller {
 
     <%_ } -%>
     <%_ if (skipControllers.indexOf("BATCH_FINDONE") == -1) { -%>
-        <%_ let auditFields = [];
+        <%_ let auditArr = [];
             let expression = ''
-            if (auditorFields != null && auditorFields.length > 0) {
-            for (const item of auditorFields) {
-                auditFields.push('"$.data[*].' + item + '"')
-                auditFields.push('"$.data[*].*.' + item + '"')
-                auditFields.push('"$.data[*].*[*].' + item + '"')
+        if (auditorRefData != null && auditorRefData.length > 0 && projectInfo.templateCode === 'server-runtime') {
+            for (const item of auditorRefData) {
+                if (item.classType === 'master') {
+                    auditArr.push('"$.data.' + item.fieldName + (item.isRadio ? "": "[*]") + '"');
+                } else if (item.classType === 'oneToMany') {
+                    auditArr.push('"$.data.*.' + item.fieldName + (item.isRadio ? "": "[*]") + '"');
+                } else {
+                    auditArr.push('"$.data.*[*].' + item.fieldName + (item.isRadio ? "": "[*]") + '"');
+                }
             }
         }
-        if (auditFields != null && auditFields.length > 0) {
-            expression = auditFields.join(', ');
+        if (auditArr != null && auditArr.length > 0) {
+            expression = auditArr.join(', ');
         }
         let dictArr = [];
         let dictExpression = '';
@@ -816,17 +824,21 @@ public class <%- className %>Controller {
 
     <%_ } -%>
     <%_ if (skipControllers.indexOf("SEARCH") == -1) { -%>
-        <%_ let auditFields = [];
+        <%_ let auditArr = [];
             let expression = ''
-            if (auditorFields != null && auditorFields.length > 0) {
-            for (const item of auditorFields) {
-                auditFields.push('"$.data.rows[*].' + item + '"')
-                auditFields.push('"$.data.rows[*].*.' + item + '"')
-                auditFields.push('"$.data.rows[*].*[*].' + item + '"')
+        if (auditorRefData != null && auditorRefData.length > 0 && projectInfo.templateCode === 'server-runtime') {
+            for (const item of auditorRefData) {
+                if (item.classType === 'master') {
+                    auditArr.push('"$.data.' + item.fieldName + (item.isRadio ? "": "[*]") + '"');
+                } else if (item.classType === 'oneToMany') {
+                    auditArr.push('"$.data.*.' + item.fieldName + (item.isRadio ? "": "[*]") + '"');
+                } else {
+                    auditArr.push('"$.data.*[*].' + item.fieldName + (item.isRadio ? "": "[*]") + '"');
+                }
             }
         }
-        if (auditFields != null && auditFields.length > 0) {
-            expression = auditFields.join(', ');
+        if (auditArr != null && auditArr.length > 0) {
+            expression = auditArr.join(', ');
         }
         let dictArr = [];
         let dictExpression = '';
@@ -1028,17 +1040,21 @@ public class <%- className %>Controller {
 
     <%_ } -%>
     <%_ if (skipControllers.indexOf("FINDONE_BY_PARAM") == -1) { -%>
-        <%_ let auditFields = [];
+        <%_ let auditArr = [];
             let expression = ''
-        if (auditorFields != null && auditorFields.length > 0) {
-            for (const item of auditorFields) {
-                auditFields.push('"$.data.' + item + '"')
-                auditFields.push('"$.data.*.' + item + '"')
-                auditFields.push('"$.data.*[*].' + item + '"')
+        if (auditorRefData != null && auditorRefData.length > 0 && projectInfo.templateCode === 'server-runtime') {
+            for (const item of auditorRefData) {
+                if (item.classType === 'master') {
+                    auditArr.push('"$.data.' + item.fieldName + (item.isRadio ? "": "[*]") + '"');
+                } else if (item.classType === 'oneToMany') {
+                    auditArr.push('"$.data.*.' + item.fieldName + (item.isRadio ? "": "[*]") + '"');
+                } else {
+                    auditArr.push('"$.data.*[*].' + item.fieldName + (item.isRadio ? "": "[*]") + '"');
+                }
             }
         }
-        if (auditFields != null && auditFields.length > 0) {
-            expression = auditFields.join(', ');
+        if (auditArr != null && auditArr.length > 0) {
+            expression = auditArr.join(', ');
         }
         let dictArr = [];
         let dictExpression = '';
@@ -1186,17 +1202,21 @@ public class <%- className %>Controller {
 
     <%_ } -%>
     <%_ if (skipControllers.indexOf("FINDALL") == -1) { -%>
-        <%_ let auditFields = [];
+        <%_ let auditArr = [];
             let expression = ''
-        if (auditorFields != null && auditorFields.length > 0) {
-            for (const item of auditorFields) {
-                auditFields.push('"$.data[*].' + item + '"')
-                auditFields.push('"$.data[*].*.' + item + '"')
-                auditFields.push('"$.data[*].*[*].' + item + '"')
+        if (auditorRefData != null && auditorRefData.length > 0 && projectInfo.templateCode === 'server-runtime') {
+            for (const item of auditorRefData) {
+                if (item.classType === 'master') {
+                    auditArr.push('"$.data.' + item.fieldName + (item.isRadio ? "": "[*]") + '"');
+                } else if (item.classType === 'oneToMany') {
+                    auditArr.push('"$.data.*.' + item.fieldName + (item.isRadio ? "": "[*]") + '"');
+                } else {
+                    auditArr.push('"$.data.*[*].' + item.fieldName + (item.isRadio ? "": "[*]") + '"');
+                }
             }
         }
-        if (auditFields != null && auditFields.length > 0) {
-            expression = auditFields.join(', ');
+        if (auditArr != null && auditArr.length > 0) {
+            expression = auditArr.join(', ');
         }
         let dictArr = [];
         let dictExpression = '';
