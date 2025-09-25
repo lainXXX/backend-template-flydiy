@@ -10,10 +10,57 @@ import {
 } from "./entity/6.0/project-6.0";
 import {BasicConfig_7_0, Component_7_0, LowCodeConfig_7_0, Project_7_0} from "./entity/7.0/project-7.0";
 import {MainHandler} from "../handler.interface";
+import * as crypto from 'crypto';
 
 
 export function register() {
     return new InitProject();
+}
+
+
+// 固定盐值，必须与 Java 代码一致
+const salt = "skdSfuew#sdfj@sqwasd*o2131";
+
+// 字符集常量（与 Java 一致）
+const UPPER_CASE = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+const LOWER_CASE = "abcdefghijklmnopqrstuvwxyz";
+const DIGITS = "0123456789";
+const SPECIALS = "@<!";
+
+/**
+ * 实现 Java 的 String.hashCode() 方法
+ * @param str 输入字符串
+ * @returns 与 Java String.hashCode() 一致的 hash 值（可能为负）
+ */
+function hashCode(str: string): number {
+    let hash = 0;
+    for (let i = 0; i < str.length; i++) {
+        hash = (31 * hash + str.charCodeAt(i)) | 0; // 保持与 Java int 一致（32位有符号整数）
+    }
+    return hash;
+}
+
+/**
+ * 模拟 Java 的 dbPasswordConvert(String str) 方法
+ * 生成一个基于 hash 的复杂密码，截取前16位
+ * @param str 原始用户名（或其他标识）
+ * @returns 加密后的密码字符串（16位，非字母数字将替换为 `#`）
+ */
+function dbPasswordConvert(str: string): string {
+    const hashInput = salt + hashCode(str);
+    const hash = crypto.createHash('sha256').update(hashInput, 'utf8').digest();
+    const base64 = hash.toString('base64');
+    const basePwd = base64.replace(/[^a-zA-Z0-9]/g, '#').substring(0, 16);
+
+    // 构造前缀：大写 + 小写 + 数字 + 特殊字符
+    const upper = UPPER_CASE.charAt(hash[0] % UPPER_CASE.length);
+    const lower = LOWER_CASE.charAt(hash[1] % LOWER_CASE.length);
+    const digit = DIGITS.charAt(hash[2] % DIGITS.length);
+    const special = SPECIALS.charAt(hash[3] % SPECIALS.length);
+
+    const prefix = `${upper}${lower}${digit}${special}`;
+
+    return prefix + basePwd;
 }
 
 export class InitProject extends MainHandler {
@@ -98,6 +145,8 @@ export class InitProject extends MainHandler {
         projectInfo.dbAccount = project.code;
         projectInfo.workId = project.workId;
         projectInfo.isSyncDict = true;
+        const reg = new RegExp('-', 'g');
+        projectInfo.dbPassword = dbPasswordConvert(projectInfo.dbAccount.replace(reg, '_') + 'dev');
         projectInfo.templateCode = project.templateCode;
         projectInfo.frameworkVersion = project.frameworkVersion;
         projectInfo.parentFrameworkVersion = project.parentFrameworkVersion;
