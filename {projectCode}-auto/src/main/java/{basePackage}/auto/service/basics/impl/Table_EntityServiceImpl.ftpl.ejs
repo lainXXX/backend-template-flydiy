@@ -1055,13 +1055,14 @@ if (table.modelUniqueIndex) { -%>
     @Override
     @Transactional(rollbackFor = Exception.class)
     public List<<%- importFormClassName %>> importExcel(String importMode, List<<%- importFormClassName %>> forms, ImportResultVO importResultVO) {
+        logger.info("【新版乐高导入】开始处理导入，模式: {}, 数据条数: {}", importMode, forms != null ? forms.size() : 0);
 
         // 构建上下文
         Map<String, Object> context = new HashMap<>();
         context.put("forms", forms);
         context.put("importMode", importMode);
 
-        // 错误数据集合
+        // 错误数据集合，即校验到不正确的数据
         List<<%- importFormClassName %>> failureDataList = new ArrayList<>();
 
         // 表单校验
@@ -1211,6 +1212,11 @@ if (table.modelUniqueIndex) { -%>
                 failureDataList.addAll(idIsNotNullCollect);
             }
 
+            logger.info("【新版乐高导入】仅新增-筛选出excel中不正确的数据failureDataList: {}", failureDataList);
+            // 移除有id的记录
+            forms.removeAll(idIsNotNullCollect);
+            logger.info("【新版乐高导入】仅新增-筛选出excel中正确的数据，准备开始存库: {}", forms);
+
             // 表单转换PO
             List<<%- pojoPOClassName %>> records = forms.stream().map(<%- className %>Convert::toPo).collect(Collectors.toList());
 
@@ -1243,8 +1249,11 @@ if (table.modelUniqueIndex) { -%>
                 failureDataList.addAll(idIsNullCollect);
             }
 
-            List<<%- importFormClassName %>> notExistData = new ArrayList<>();
+            // 移除主键Id为空的数据
+            forms.removeAll(failureDataList);
+            logger.info("【新版乐高导入】移除ID为空的数据后，剩余{}条数据", forms.size());
 
+            List<<%- importFormClassName %>> notExistData = new ArrayList<>();
             forms.forEach(importExcelForm -> {
                 <%_ if (modelConfig && modelConfig.enableLogicDelete) { -%>
                 <%- pojoPOClassName %> <%- util.uncapFirst(pojoPOClassName) %> = logicGetById(importExcelForm.getId());
@@ -1258,8 +1267,10 @@ if (table.modelUniqueIndex) { -%>
                 }
             });
 
+            logger.info("【新版乐高导入】仅更新-筛选出excel中不正确的数据failureDataList: {}", failureDataList);
             // 移除不存在的数据
             forms.removeAll(notExistData);
+            logger.info("【新版乐高导入】仅更新-筛选出excel中正确的数据，准备开始存库: {}", forms);
 
             <%_ if (modelConfig && modelConfig.enableOptimisticLock) { -%>
             // 检查乐观锁
@@ -1306,8 +1317,6 @@ if (table.modelUniqueIndex) { -%>
                             ObjUtil.isNotEmpty(importExcelForm.getId())
                     ).collect(Collectors.toList());
 
-            List<<%- importFormClassName %>> notExistData = new ArrayList<>();
-
             updateDataList.forEach(importExcelForm -> {
                 <%_ if (modelConfig && modelConfig.enableLogicDelete) { -%>
                 <%- pojoPOClassName %> <%- util.uncapFirst(pojoPOClassName) %> = logicGetById(importExcelForm.getId());
@@ -1317,12 +1326,13 @@ if (table.modelUniqueIndex) { -%>
                 if (ObjUtil.isEmpty(<%- util.uncapFirst(pojoPOClassName) %>)) {
                     importExcelForm.setErrorMessage_System("数据不存在，更新失败！");
                     failureDataList.add(importExcelForm);
-                    notExistData.add(importExcelForm);
                 }
             });
 
             // 移除不存在的数据
-            forms.removeAll(notExistData);
+            logger.info("【新版乐高导入】新增并更新-筛选出excel中不正确的数据failureDataList: {}", failureDataList);
+            forms.removeAll(failureDataList);
+            logger.info("【新版乐高导入】新增并更新-筛选出excel中正确的数据: {}", forms);
 
             <%_ if (modelConfig && modelConfig.enableOptimisticLock) { -%>
             // 检查乐观锁

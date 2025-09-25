@@ -24,6 +24,7 @@ import cn.flydiy.cloud.base.request.PageQuery;
 import cn.flydiy.cloud.base.response.data.PageData;
 import cn.flydiy.cloud.base.response.ResponseInfo;
 import cn.flydiy.cloud.plugin.poi.ExcelTemplate;
+import lombok.extern.slf4j.Slf4j;
 <%_ if (projectInfo.isDubbo) { -%>
 import org.apache.dubbo.config.annotation.DubboReference;
 <%_ } -%>
@@ -71,6 +72,7 @@ import java.util.stream.Collectors;
  *
  * @author 飞速低代码平台
  */
+@Slf4j
 @Api(tags = "<%- controllerDisplayName %>")
 @RestController
 public class <%- logicControllerType %> {
@@ -366,7 +368,10 @@ api.apiDefinitions.forEach(apiDefinition => {
 
 <%_ } else if (apiType === 'NEW_IMPORT') { -%>
     public ResponseInfo<ImportResultVO> <%- methodName %>(@RequestParam MultipartFile file, @RequestParam(required = false) String importMode, @RequestParam(required = false) String importRuleType) {
-
+        log.info("【新版乐高导入】Controller接收到请求，importMode: {}, importRuleType: {}, file: {}, fileSize: {}",
+            importMode, importRuleType,
+            file != null ? file.getOriginalFilename() : "null",
+            file != null ? file.getSize() : 0);
         ImportResultVO importResultVO = new ImportResultVO();
 
         // 调整允许压缩的最小比例
@@ -374,6 +379,7 @@ api.apiDefinitions.forEach(apiDefinition => {
 
         // 解析Excel
         List<<%- pojoClassName %>Form> importExcelFormList = excelTemplate.importExcel(file, 0, 1, <%- pojoClassName %>Form.class);
+        log.info("【新版乐高导入】Excel解析完成，解析到 {} 条原始数据", importExcelFormList != null ? importExcelFormList.size() : 0);
 
         // 过滤空数据
         List<<%- pojoClassName %>Form> excelFormList = importExcelFormList.stream().filter(importExcelForm -> ObjectIsNotNullUtil.isAllFieldNotNull(importExcelForm)).collect(Collectors.toList());
