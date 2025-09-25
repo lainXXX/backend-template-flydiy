@@ -333,10 +333,6 @@ export class ActionLogicNode extends LogicNode<ActionNodeData> {
                 if (isLisCount) {
                     returnRealType = `Long`;
                 }
-                if (logicData.apiType === 'START_WORK_FLOW') {
-                    // 启动流程   特殊处理包装类
-                    returnRealType = 'ResponseInfo<Object>';
-                }
 
                 // 有返回值：List<DepartmentPO> departmentPO = departmentService.pageList(pageIndex, pageSize, query);
                 if (nodeApiType === 'TREE_LIST') { // 树形接口
@@ -380,7 +376,6 @@ export class ActionLogicNode extends LogicNode<ActionNodeData> {
      */
     private getReturnType<T extends LogicParamBase<T>>(paramType: string, paramBase: T, logicData: LogicGenerateData): string {
         const isPaginatedApi = LogicGenerateUtil.DEFAULT_PAGE_TYPE.includes(logicData.apiType);
-        const isApprovalFlowApi = logicData.apiType === 'WORK_FLOW_APPROVAL';
         const domainData = logicData.dataTypes.find(m => m.id === paramBase.dataDomainId);
         if (domainData && domainData.id !== LogicManagerUtil.DATA_DOMAIN_OBJECT) {
             return domainData.codeFieldType!;
@@ -441,10 +436,6 @@ export class ActionLogicNode extends LogicNode<ActionNodeData> {
                     const varPrefix = LogicManagerUtil.toUpperFirstCase(logicData.logicPrefixClassName!);
                     return varPrefix + sql.name + varSuffix;
                 }
-            }
-
-            if (isApprovalFlowApi) {
-                return 'ApprovalForm';
             }
         }
 

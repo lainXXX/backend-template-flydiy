@@ -96,16 +96,7 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- pojoPOClass
     private MultiFileRefMapper multiFileRefMapper;
 
 <%_ } -%>
-<%_ if(hasWorkFlow) { -%>
-    @Resource
-    private FlowCenterFeignClient flowCenterFeignClient;
-
-    @Resource
-    private FlowCenterService flowCenterService;
-
-    private static final String FLOW_STATE_START = "PAUTH";
-
-<%_ }
+<%_
  let optimisticLockName = null;
  let optimisticLockType = null;
  let parentPropertyName  = null;
@@ -690,12 +681,14 @@ if (table.table.indexJson) { -%>
         // 执行预留前置事件（全部）
         <%- classNameLower %>Plugin.beforeOnImportExcelFormList(forms, "importExcelByMode", context);
 
+        Boolean isUpdate = StrUtil.equals(ImportModeEnum.UPDATE.getValue(), importMode);
+
         <%_ if (table.fields != null && table.fields.length > 0) { -%>
             <%_ table.fields.forEach(field => { -%>
                 <%_ if (field.notNull && !field.isSysColumn) { -%>
         List<<%- methodFormClassName %>> <%- util.uncapFirst(field.propertyName)%>NotNullCollect = forms.stream()
                 .filter(importExcelForm ->
-                        ObjUtil.isEmpty(importExcelForm.get<%- util.capFirst(field.propertyName) %>())
+                        ObjUtil.isEmpty(importExcelForm.get<%- util.capFirst(field.propertyName) %>()) && !isUpdate
                 ).collect(Collectors.toList());
 
         if (CollUtil.isNotEmpty(<%- util.uncapFirst(field.propertyName)%>NotNullCollect)) {
@@ -828,7 +821,7 @@ if (table.table.indexJson) { -%>
             // 执行预留后置事件（全部）
             <%- classNameLower %>Plugin.afterOnCreate(records, "importExcelByMode", context);
 
-        } else if (StrUtil.equals(ImportModeEnum.UPDATE.getValue(), importMode)) {
+        } else if (isUpdate) {
 
             List<<%- methodFormClassName %>> idIsNullCollect = forms.stream()
                     .filter(importExcelForm ->
@@ -3037,178 +3030,6 @@ if (table.table.indexJson) { -%>
     }
 
     <%_ }
-    if (apiType == 'START_WORK_FLOW') { -%>
-    @Override
-    @Transactional(rollbackFor = Exception.class)
-    public ResponseInfo<<%- defaultObjectClassName %>> <%- methodName %>(<%- className %>DTO dto) {
-
-        // 构建上下文
-        Map<String, Object> context = new HashMap<>();
-        context.put("form", dto);
-
-        // 执行预留前置事件
-        <%- classNameLower %>Plugin.<%- 'beforeOn' + methodNameUpper + 'Form' %>(dto, "<%- methodName %>", context);
-
-        // 表单转换PO
-        <%- pojoPOClassName %> record = <%- className %>Convert.toPo(dto);
-
-        // 使用集合透传给钩子
-        List<<%- pojoPOClassName %>> records = new ArrayList<>();
-        records.add(record);
-
-        // 执行预留前置事件
-        <%- classNameLower %>Plugin.beforeOnCreate(records, "<%- methodName %>", context);
-
-        // 判断id是否为null，null就新增，否则更新
-    <%_ if (projectInfo.templateCode === 'server-runtime') { -%>
-        record = RuntimeDataSocpeFieldFilterUtil.beforeWrite(record);
-    <%_ }  -%>
-        if (record.getId() == null) {
-
-            record.setFlowStatus(ProcessStatusEnum.APPROVALING.name());
-            mapper.insert(record);
-
-        <%_ if (multiMeta.length > 0) {
-        multiMeta.forEach(m => { -%>
-            // 保存主表人员部门多选记录
-            if (CollUtil.isNotEmpty(dto.get<%- util.capFirst(m.propertyName) %>())) {
-                <%- m.multiMapper %>.batchSave(<%- m.tableName %>, <%- m.columnName %>, dto.get<%- util.capFirst(m.propertyName) %>(), String.valueOf(record.getId()));
-            }
-        <%_ })} -%>
-        } else {
-
-            // 校验id
-            Object id = BeanUtil.getFieldValue(dto, "id");
-
-            if (id == null) {
-                throw new ValidatorException(ValidatorExceptionEnum.IN_PARAMETER_MUST_CONTAIN_ID_WHEN_UPDATE);
-            }
-
-            // 验证数据是否存在
-            record = mapper.selectById(dto.getId());
-
-            if (record == null) {
-                throw new ValidatorException(ValidatorExceptionEnum.DATA_IS_NOT_EXIST);
-            }
-
-            // 更新流程状态
-            record.setFlowStatus(ProcessStatusEnum.APPROVALING.name());
-            mapper.updateById(record);
-        }
-
-        // 获取当前登录用户信息
-        User user = SecurityUtils.getLoginUser().get();
-        ProcessOperationVO processOperationVO = new ProcessOperationVO();
-        processOperationVO.setProcessCode("<%- table.table.workKey %>");
-        processOperationVO.setTenantId("<%- table.table.workTenantId %>");
-        processOperationVO.setBusinessId(record.getId().toString());
-        processOperationVO.setSelectAssignees(dto.getSelectAssignees());
-
-        // 访问工作流中心开启流程
-        Map variables = BeanUtil.beanToMap(record);
-        variables.put("creator", user.getUsername());
-        processOperationVO.setVariables(variables);
-
-        // 判断流程是否已经启动,已启动就不能重新启动了，0未启动
-        ResponseInfo<<%- defaultIntegerClassName %>> existsResponseInfo = flowCenterFeignClient.isExists(processOperationVO.getProcessCode(), processOperationVO.getBusinessId());
-
-        if (existsResponseInfo.getStatusCode() == 200 && existsResponseInfo.getData() == 0) {
-
-            ResponseInfo startResponseInfo = flowCenterFeignClient.startFlow(processOperationVO);
-
-            if ("10000".equals(String.valueOf(startResponseInfo.getStatusCode()))) {
-
-                // 进行回滚更改数据库更改事务
-                TransactionAspectSupport.currentTransactionStatus().setRollbackOnly();
-                return startResponseInfo;
-
-            }
-        }
-
-        // 执行预留后置事件
-        <%- classNameLower %>Plugin.afterOnCreate(records, "<%- methodName %>", context);
-
-        return ResponseInfo.<<%- defaultObjectClassName %>>success().data(record.getId());
-    }
-
-    <%_ }
-    if (apiType == 'WORK_FLOW_APPROVAL') { -%>
-    @Override
-    public boolean flowCenterChangeStateById(ProcessHandlerParamsVo processHandlerParamsVo, String state) {
-
-        Map variables =  new ObjectMapper().convertValue(processHandlerParamsVo.getFormData(), Map.class);
-
-        // 从入参中获取流程的业务key，该业务key即为启动流程的实体对象的主键
-        String id = processHandlerParamsVo.getBussinessId();
-
-        if (id == null) {
-            throw new ValidatorException(ValidatorExceptionEnum.PARAMETER_ERROR, "", new Object[]{"businessKey不允许为空"});
-        }
-
-        // 获取实体对象
-        <%_ if (idType === 'Long') { -%>
-        <%- pojoPOClassName %> record = mapper.selectById(Long.parseLong(id));
-        <%_ } else if (idType === 'Integer') { -%>
-        <%- pojoPOClassName %> record = mapper.selectById(Integer.parseInt(id));
-        <%_ } else { -%>
-        <%- pojoPOClassName %> record = mapper.selectById(id);
-        <%_ } -%>
-        BeanUtil.copyProperties(variables, record, true);
-        record.setLastModifiedDate(new Date());
-
-        // 更新实体对象的流程状态
-        record.setFlowStatus(state);
-        return this.updateById(record);
-    }
-
-    @Override
-    @Transactional(rollbackFor = Exception.class)
-    public <%- idType %> <%- methodName %>(ApprovalForm form) {
-
-        ProcessHandlerParamsVo processHandlerParamsVo = new ProcessHandlerParamsVo();
-        BeanUtil.copyProperties(form,processHandlerParamsVo);
-        String bussinessId = processHandlerParamsVo.getBussinessId();
-        flowCenterService.userHandle(processHandlerParamsVo);
-
-        try {
-            <%- pojoPOClassName %> record = new ObjectMapper().convertValue(processHandlerParamsVo.getFormData(), <%- pojoPOClassName %>.class);
-            return record.getId();
-        } catch (Exception e) {
-            logger.error("类型转换失败，bussinessId :{}",bussinessId);
-            return <%- idType %>.valueOf(bussinessId);
-        }
-    }
-
-    @Override
-    public boolean workflowChangeStateById(ProcessHandlerParamsVo params, String state) {
-
-        // 从入参中获取流程的业务key，该业务key即为启动流程的实体对象的主键
-        Serializable id = params.getBussinessId();
-
-        if (id == null) {
-            throw new ValidatorException(ValidatorExceptionEnum.PARAMETER_ERROR, "", new Object[]{"businessKey不允许为空"});
-        }
-
-        // 获取实体对象
-    <%_ if (table.table.logicEnable) { -%>
-        <%- pojoPOClassName %> record = mapper.logicSelectById(id);
-    <%_ } else { -%>
-        <%- pojoPOClassName %> record = mapper.selectById(id);
-    <%_ } -%>
-
-        record.setLastModifiedDate(new Date());
-
-        // 更新实体对象的流程状态
-        record.setFlowStatus(state);
-
-    <%_ if (table.table.logicEnable) { -%>
-        return this.logicUpdateById(record);
-    <%_ } else { -%>
-        return this.updateById(record);
-    <%_ } -%>
-    }
-
-<%_ }
     if (apiType === 'UNIVERSAL_SELECTION') { -%>
     @Override
     public List<<%- voClassName %>> selectByUniqueKeyArray(List<<%- defaultObjectClassName %>> uniqueKeyArray, String fieldCode) {

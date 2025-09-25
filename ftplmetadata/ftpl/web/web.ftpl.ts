@@ -163,9 +163,6 @@ export class WebFtpl extends MainHandler {
 
                     }
 
-                    if (apiType == 'WORK_FLOW_APPROVAL') {
-                        basicControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.form.basics.ApprovalForm;`);
-                    }
                     if (apiType == 'PROCESS_START') {
                         basicControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.form.basics.${pojoClassName}Form;`);
                         basicControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.basics.${pojoClassName}VO;`);

@@ -1336,35 +1336,6 @@ public class <%- className %>Controller {
     }
 
     <%_ } -%>
-    <%_ if (workFlow) { -%>
-    /**
-     * 启动流程
-     */
-    @ApiOperation(value = "启动流程", extensions = {
-            @Extension(name = "apiBaseParams", properties = {
-                    @ExtensionProperty(name = "apiType", value = "START_WORK_FLOW")
-            })
-    })
-    <%_ if (projectInfo.templateCode === 'server-runtime') { -%>
-    @DataScope(value = <%- table.table.refModelCodes %>)
-    <%_ } -%>
-    @PostMapping({"/api/v1/table-relation/<%- masterClassName %>/start-flow"})
-    public ResponseInfo<<%- idType %>> startMasterFlow(@RequestBody <%- className %>StartMasterFlowForm form) {
-
-        // 验证入参
-        ParameterSupport.validateParameter(form);
-
-        // 验证表单是否完整
-        ParameterSupport.validateForm(form);
-
-        // 格式化入参
-        ParameterSupport.formatParameter(form);
-
-        // 调用Service
-        return ResponseInfo.<<%- idType %>>success().data(<%- classNameLower %>Service.startMasterFlow(form));
-    }
-
-    <%_ } -%>
     <%_ if (projectInfo.templateCode === 'server-runtime') { -%>
     /**
      * 启动流程

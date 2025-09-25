@@ -320,9 +320,6 @@ export class LogicManagerUtil {
                 case 'BATCH_CREATE':
                 case 'BATCH_UPDATE':
                 case 'UPDATE_OPTIMIZE':
-                case 'START_WORK_FLOW':
-                case 'START_MASTER_WORK_FLOW':
-                case 'WORK_FLOW_APPROVAL':
                 case 'NEW_IMPORT' :
                 case 'IMPORT':
                     return isModel ? 'Form' : 'LogicForm';

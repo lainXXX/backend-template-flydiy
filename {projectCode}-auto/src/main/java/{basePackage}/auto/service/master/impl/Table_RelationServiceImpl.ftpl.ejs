@@ -144,13 +144,6 @@ masterTableInfo.fields.forEach(field => {
     private MultiDeptRefMapper multiDeptRefMapper;
 
 <%_ } -%>
-<%_ if (workFlow) { -%>
-    @Resource
-    private FlowCenterFeignClient flowCenterFeignClient;
-
-    private static final String FLOW_STATE_START = "PAUTH";
-
-<%_ } -%>
     @Override
     @Transactional(rollbackFor = Exception.class)
     public <%- idType %> save(<%- className %>SaveForm form) {
@@ -2675,144 +2668,6 @@ tableRelation.children.forEach(children => {
         return true;
     }
 
-    <%_ if (workFlow) { -%>
-    @Override
-    @Transactional(rollbackFor = Exception.class)
-    public <%- idType %> startMasterFlow(<%- className %>StartMasterFlowForm form) {
-
-        // 构建上下文
-        Map<String, Object> context = new HashMap<>();
-        context.put("form", form);
-
-        // 执行预留前置事件
-        <%- classNameLower %>Plugin.beforeOnCreateStartMasterFlowForm(form, "startMasterFlow", context);
-
-        // 表单转换PO
-        <%- masterClassPOName %> masterRecord = <%- className %>Convert.toPo(form);
-
-        // 使用集合透传给钩子
-        List<<%- masterClassPOName %>> records = new ArrayList<>();
-        records.add(masterRecord);
-
-        // 执行预留前置事件
-        <%- classNameLower %>Plugin.beforeOnCreateStartMasterFlowFormBatch(records, "startMasterFlow", context);
-
-
-<%# 验证字段组合唯一性是否重复 -%>
-<%_ table = fn.getTable(masterClassName);
-if (table.table.indexJson) { -%>
-        // 验证字段组合唯一性是否重复
-    <%_ table.table.indexJson.forEach((complexIndex, cidx) => {
-        let pairStr = "";
-        complexIndex.columns.forEach((col, idx) => {
-            let field = fn.getField(masterClassName, col);
-            const uniqueName = util.capFirst(field.propertyName);
-            const uniqueValue = 'form.get' + uniqueName + '()'
-            if(pairStr) {
-                pairStr = pairStr + ',';
-            }
-            pairStr = pairStr + 'Pair.of(' + masterClassPOName + '::get' + uniqueName + ', ' + uniqueValue + ')';
-        });  -%>
-        DataCheckUtil.checkUniIndex(mapper, <%- table.table.logicEnable -%>, DataCheckUtil.of(<%-pairStr %>));
-    <%_ });
-}  -%>
-
-        // 校验id
-        Object id = BeanUtil.getFieldValue(form, "id");
-        if (id == null) {
-            throw new ValidatorException(ValidatorExceptionEnum.IN_PARAMETER_MUST_CONTAIN_ID_WHEN_UPDATE);
-        }
-
-        // 验证数据是否存在
-        <%- masterClassPOName %> mRecord = mapper.selectById(form.getId());
-        if (mRecord == null) {
-            throw new ValidatorException(ValidatorExceptionEnum.DATA_IS_NOT_EXIST);
-        }
-
-        // 更新流程状态
-        mRecord.setFlowStatus(ProcessStatusEnum.NOSUBMIT.name());
-        mapper.updateById(mRecord);
-
-<%# 一对多的主从关系 -%>
-<%_ tableRelation.children.forEach(children => {
-    const slaveName = children.slaveName;
-    const slaveClassName = children.slaveClassName;
-    const slaveTableInfo = fn.getTable(slaveClassName);
-    const slavePOClassName = children.slaveClassName + 'PO';
-    let field = fn.getPrimaryKey(slaveClassName);
-    childIdType = field.propertyType;
-    if (children.relationType !== 'LIST_REF' && children.relationType !== 'REF_REF') {
-        return true;
-    } -%>
-            // 更新从表
-            if (CollUtil.isNotEmpty(form.get<%- util.capFirst(slaveName) %>())) {
-                List<<%- childIdType %>> currentNeedSavedIds = new ArrayList<>();
-                for (<%- className %>StartMasterFlowForm.<%- className %>StartMasterFlow<%- slaveClassName %>Form slaveForm : form.get<%- util.capFirst(slaveName) %>()) {
-    <%# 验证字段组合唯一性是否重复 -%>
-    <%_ table = fn.getTable(slaveClassName)
-    if (table.table.indexJson) { -%>
-                    // 验证字段组合唯一性是否重复
-        <%_ table.table.indexJson.forEach((complexIndex, cidx) => {
-            let pairStr = "";
-            complexIndex.columns.forEach((col, idx) => {
-                let field = fn.getField(slaveClassName, col);
-                const uniqueName = util.capFirst(field.propertyName);
-                const uniqueValue = 'slaveForm.get' + uniqueName + '()'
-                if(pairStr) {
-                    pairStr = pairStr + ',';
-                }
-                pairStr = pairStr + 'Pair.of(' + slavePOClassName + '::get' + uniqueName + ', ' + uniqueValue + ')';
-            });  -%>
-                DataCheckUtil.checkUniIndex(<%-util.uncapFirst(slaveClassName)%>Mapper, <%- table.table.logicEnable -%>, DataCheckUtil.of(<%-pairStr %>));
-        <%_ });
-    }  -%>
-                    <%- slaveClassName %>PO slavePO = <%- className %>Convert.toPo(slaveForm);
-    <%_ if (children.masterPropertyName === 'id') { -%>
-                    slavePO.set<%- util.capFirst(children.slavePropertyName) %>(mRecord.get<%- util.capFirst(children.masterPropertyName) %>());
-    <%_ } -%>
-                    // 如果没有ID，则执行新增操作，否则更新
-    <%_ if (projectInfo.templateCode === 'server-runtime') { -%>
-                    slavePO = RuntimeDataSocpeFieldFilterUtil.beforeWrite(slavePO);
-    <%_ }  -%>
-                    if (slavePO.getId() == null) {
-                        <%- util.uncapFirst(tableClassNamePrefix + children.slaveClassName) %>Mapper.insert(slavePO);
-                    } else {
-    <%_ if (slaveTableInfo.table.logicEnable) { -%>
-                        <%- util.uncapFirst(tableClassNamePrefix + children.slaveClassName) %>Mapper.logicUpdateById(slavePO);
-    <%_ } else { -%>
-                        <%- util.uncapFirst(tableClassNamePrefix + children.slaveClassName) %>Mapper.updateById(slavePO);
-    <%_ } -%>
-                    }
-                    currentNeedSavedIds.add(slavePO.getId());
-                }
-            }
-<%_ }); -%>
-
-        // 获取当前登录用户信息
-        User user = SecurityUtils.getLoginUser().get();
-        ProcessOperationVO processOperationVO = new ProcessOperationVO();
-        processOperationVO.setProcessCode("<%- table.table.workKey %>");
-        processOperationVO.setTenantId("<%- table.table.workTenantId %>");
-        processOperationVO.setBusinessId(masterRecord.getId().toString());
-
-        // 访问工作流中心开启流程
-        Map variables = BeanUtil.beanToMap(masterRecord);
-        variables.put("creator", user.getUsername());
-        processOperationVO.setVariables(variables);
-
-        // 判断流程是否已经启动,已启动就不能重新启动了，0未启动
-        if (this.flowCenterFeignClient.isExists(processOperationVO.getProcessCode(),
-                processOperationVO.getBusinessId()).getData() == 0) {
-            flowCenterFeignClient.startFlow(processOperationVO);
-        }
-
-        // 执行预留后置事件
-        <%- classNameLower %>Plugin.afterOnCreateStartMasterFlow(records, "startMasterFlow", context);
-
-        return masterRecord.getId();
-    }
-
-<%_ } -%>
 <%_ if (projectInfo.templateCode === 'server-runtime') { -%>
     @Override
     @Transactional(rollbackFor = Exception.class)
@@ -3718,7 +3573,7 @@ if (table.table.indexJson) { -%>
                 <%_} -%>
                 }
             });
-        } else {
+        } else if (form.get<%- util.capFirst(slaveName) %>() != null && form.get<%- util.capFirst(slaveName) %>().size() == 0) {
             // 从表为空全部删除
             // 获取被移除的从实体
             List<<%- childIdType %>> currentNeedSavedIds = new ArrayList<>();

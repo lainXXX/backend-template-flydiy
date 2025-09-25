@@ -179,16 +179,26 @@ sqlServices.forEach(service => {
         TenantListQuery tenantListQuery = new TenantListQuery();
         RuntimeTenantApi runtimeTenantApi = SpringContext.getBean(RuntimeTenantApi.class);
         ResponseInfo<List<TenantListDTO>> list = runtimeTenantApi.list(tenantListQuery);
+        List<String> errorTenant = CollUtil.newArrayList();
         List<TenantListDTO> tenantListDTOs = list.getData();
         if (CollUtil.isNotEmpty(tenantListDTOs)) {
-            tenantListDTOs.forEach(tenantListDTO->{
-            TenantContext.setTenantId(tenantListDTO.getId());
-            <%- base.sourceCode %>
+            tenantListDTOs.forEach(tenantListDTO -> {
+                try {
+                    TenantContext.setTenantId(tenantListDTO.getId());
+                    <%- base.sourceCode %>
+                } catch (Exception e) {
+                    errorTenant.add(tenantListDTO.getId());
+                }
             });
         }
     <%_ } else {-%>
         <%- base.sourceCode %>
     <%_ } -%>
+
+        if (CollUtil.isNotEmpty(errorTenant)) {
+            throw new ValidatorException(ValidatorExceptionEnum.PARAMETER_ERROR, "执行了：" + errorTenant.size() + "个租户， || 执行错误的租户编码项" + errorTenant.toString());
+        }
+
         return new ResponseInfo<>();
     }
 

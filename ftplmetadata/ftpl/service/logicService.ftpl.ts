@@ -97,7 +97,6 @@ export class LogicServiceFtpl extends MainHandler {
             const logicServiceType = util.capFirst(logicClassNamePrefix) + api.className + 'LogicService';
             const logicPluginType = util.capFirst(logicClassNamePrefix) + api.className + 'LogicPlugin';
             const hasTableRelation: boolean = tableRelations != null && tableRelations.length > 0;
-            const hasWorkflow = api.apiDefinitions.includes(m => m.apiType === 'START_WORK_FLOW');
             const funcNodes: LogicFuncNode_7_0[] = [];
             const actionNodes: LogicActionNode_7_0[] = [];
 
@@ -222,18 +221,6 @@ export class LogicServiceFtpl extends MainHandler {
                 logicServiceImplImports.push(`import ${projectInfo.basePackage}.auto.pojo.domain.*;`);
             }
 
-            if (hasWorkflow) {
-                logicServiceImports.push('import cn.flydiy.cloud.plugin.flowcenter.constant.ProcessStatusEnum;');
-                logicServiceImports.push('import cn.flydiy.cloud.plugin.flowcenter.feign.WorkflowFeignClient;');
-                logicServiceImports.push('import cn.flydiy.cloud.plugin.flowcenter.pojo.vo.ProcessHandlerParamsVo;');
-                logicServiceImports.push('import cn.flydiy.cloud.plugin.flowcenter.pojo.vo.ProcessOperationVO;');
-
-                logicServiceImplImports.push('import cn.flydiy.cloud.plugin.flowcenter.constant.ProcessStatusEnum;');
-                logicServiceImplImports.push('import cn.flydiy.cloud.plugin.flowcenter.feign.WorkflowFeignClient;');
-                logicServiceImplImports.push('import cn.flydiy.cloud.plugin.flowcenter.pojo.vo.ProcessHandlerParamsVo;');
-                logicServiceImplImports.push('import cn.flydiy.cloud.plugin.flowcenter.pojo.vo.ProcessOperationVO;');
-            }
-
             let isGenerate = false;
             api.apiDefinitions.forEach(apiDefinition => {
                 if (apiDefinition.base.subType !== "SWAGGER" && apiDefinition.base.subType !== "JOB" && apiDefinition.base.subType !== "APPLICATION") {
@@ -291,6 +278,7 @@ export class LogicServiceFtpl extends MainHandler {
             for (const apiDefinition of api.apiDefinitions) {
                 if (apiDefinition.base.subType === "JOB") {
                     let jobImports = logicServiceImplImports.filter(item => item !== `import ${projectInfo.basePackage}.auto.plugin.logic.${logicPluginType};`)
+                    jobImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.logic.*;`);
                     basePackage = projectInfo.basePackage + ".auto.job";
                     await fs.writeFile(`${autoSourceBasePath}/job/${api.className + apiDefinition.base.methodName}JobHandler.java`, await ejs.render(
                         await fs.getFtplEjs(`/${autoEjsBasePath}/job/Job_Handler.ftpl.ejs`),
