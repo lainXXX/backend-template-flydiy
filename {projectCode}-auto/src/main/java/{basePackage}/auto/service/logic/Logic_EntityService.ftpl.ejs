@@ -197,15 +197,6 @@ if (apiType === 'EXPORT') {
      */
     ExportResultVO <%- methodName %>(String advance, PageQuery pageDTO, ExportParams exportParams);
 
-<%_  } else if (apiType === 'START_WORK_FLOW') { -%>
-    /**
-     * <%- methodDisplayName %>
-     *
-     * @param  dto
-     * @return 数据实体id
-     */
-    ResponseInfo<<%- defaultObjectClassName %>> <%- methodName %>(<%- flowClassName %>DTO dto);
-
 <%_  } else {-%>
     /**
      * <%- methodDisplayName %>
@@ -217,16 +208,5 @@ if (apiType === 'EXPORT') {
 
 <%_ }
 });
-// 生成工作流所需的方法签名  先false关闭
-if (api.workKey && api.workName && api.workTenantId && false) { -%>
-    /**
-     * 修改流程状态（流程）
-     *
-     * @param params
-     * @param status
-     * @return 数据实体id
-     */
-    boolean workflowChangeStateById(ProcessHandlerParamsVo params, String status);
-
-<%_ } -%>
+-%>
 }

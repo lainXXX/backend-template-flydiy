@@ -287,12 +287,6 @@ export class InitModelIteratorItem extends MainIteratorItemHandler<Model_7_0, an
             tableInfo.apiDefinitions.push(this.getProcessStatusFlowApi(table.className, fields));
             tableInfo.apiDefinitions.push(this.getProcessPermsFlowApi(table.className, fields));
         }
-        if (model.enableWorkflow === '1') {
-            const api1 = this.getStartFlowApi(table.className, fields);
-            const api2 = this.getApprovalFlowApi(table.className, fields);
-            tableInfo.apiDefinitions.push(api1);
-            tableInfo.apiDefinitions.push(api2);
-        }
 
         return {
             "tables": tableInfo

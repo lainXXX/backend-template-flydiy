@@ -92,19 +92,6 @@ export class InitLogicIteratorItem extends MainIteratorItemHandler<string, Logic
         api.className = logicClassName;
         api.moduleType = logicArray[0].moduleType; // 类型 ENTITY DTO SQL
 
-        //工作流信息
-        if (api.moduleType == 'ENTITY') {
-            const logic = logicArray.find(m => m.apiType === 'START_WORK_FLOW');
-            if (logic) {
-                // const model = models.find(m => m.id === logic.referenceId);
-                const model = modelMap[logic.referenceId];
-                if (model.enableWorkflow == '1') {
-                    api.workKey = model.workflowCode;
-                    api.workName = model.workflowName;
-                }
-            }
-        }
-
         this.fn = {
             getTableById: (referenceId: string) => this.getTableById(tableMap, referenceId),
             getModelCodeByLogicRefId: (id: string) => this.getModelCodeByLogicRefId(modelMap, id),

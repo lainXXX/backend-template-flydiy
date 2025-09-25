@@ -264,41 +264,6 @@ public interface <%- className %>Plugin extends <%- util.capFirst(tableClassName
      */
     default void afterOnQuery<%- className %>ExportVOList(List<<%- masterClassName + 'ExportVO' %>> results, String methodName, Map<String, Object> context) {}
 
-    <%_ if (workFlow) { -%>
-    /**
-     * 保存数据之前的操作
-     * 共有一处调用该方法：
-     * 1. <%- className %>ServiceImpl 创建流
-     *
-     * @param form       表单
-     * @param methodName 方法名称
-     * @param context    上下文
-     */
-    default void beforeOnCreateStartMasterFlowForm(<%- className %>StartMasterFlowForm form, String methodName, Map<String, Object> context) {}
-
-    /**
-     * 保存数据之前的操作（多条记录）
-     * 共有一处调用该方法：
-     * 1. <%- className %>ServiceImpl 创建流
-     *
-     * @param records    多个记录
-     * @param methodName 方法名称
-     * @param context    上下文
-     */
-    default void beforeOnCreateStartMasterFlowFormBatch(List<<%- masterClassName %>PO> records, String methodName, Map<String, Object> context) {}
-
-    /**
-     * 新增或更新数据后的操作
-     * 共有一处调用该方法：
-     * 1. <%- className %>ServiceImpl 创建流
-     *
-     * @param records    创建后的记录
-     * @param methodName 方法名称
-     * @param context    上下文
-     */
-    default void afterOnCreateStartMasterFlow(List<<%- masterClassName %>PO> records, String methodName, Map<String, Object> context) {}
-
-    <%_ } -%>
     <%_ if (projectInfo.templateCode === 'server-runtime') { -%>
     /**
      * 启动流程之前的操作
@@ -316,7 +281,7 @@ public interface <%- className %>Plugin extends <%- util.capFirst(tableClassName
      * 共有一处调用该方法：
      * 1. <%- className %>ServiceImpl 启动流程
      *
-     * @param result    流程启动结果信息
+     * @param form       流程启动结果信息
      * @param methodName 方法名称
      * @param context    上下文
      */
@@ -338,7 +303,7 @@ public interface <%- className %>Plugin extends <%- util.capFirst(tableClassName
      * 共有一处调用该方法：
      * 1. <%- className %>ServiceImpl 流程任务操作
      *
-     * @param result    流程启动结果信息
+     * @param form       流程启动结果信息
      * @param methodName 方法名称
      * @param context    上下文
      */
