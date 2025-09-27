@@ -166,6 +166,12 @@ export class DeptRefData_6_0 {
     classType: string; // 类型
 }
 
+export class AuditorRefData_6_0 {
+    fieldName: string; // 属性名
+    isRadio: boolean; // 是否人员单选
+    classType: string; // 类型
+}
+
 export class SqlDetail_6_0 {
     sqlType: string;//sql语法,MYBATIS:mybatis语法 , SQL:sql语法
     sqlStatemen: string;//原始的SQL语句

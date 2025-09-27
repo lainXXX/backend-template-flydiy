@@ -5,6 +5,7 @@ import {FN} from "../../function/util/fn.util";
 import {AttachmentField_6_0, AutoAddressField_6_0, StaffDeptMulti_6_0} from "../../hook/entity/6.0/logic-6.0";
 import {Model_8_0} from "../../hook/entity/8.0/model-8.0";
 import {
+    AuditorRefData_6_0,
     DeptRefData_6_0,
     DictRefData_6_0,
     EnumRefData_6_0,
@@ -52,7 +53,31 @@ export class TableRelationIteratorItemFtpl extends MainIteratorItemHandler<Model
         }
         const optionList = options.optionList;
 
-        let auditorFields: string[] = [];
+        let auditorRefData: AuditorRefData_6_0[] = [];
+        let auditorFields = table.modelFields.filter(t => t.fieldType === 'USER_SINGLE_CHOICE' && t.isSys && t.bizType !== "COMMON");
+        auditorFields.forEach(field => {
+            const refData: AuditorRefData_6_0 = new AuditorRefData_6_0();
+            refData.fieldName = field.fieldName;
+            refData.classType = "master";
+            refData.isRadio = "USER_SINGLE_CHOICE" == field.fieldType;
+            auditorRefData.push(refData);
+        });
+
+        if (table.children && table.children.length > 0) {
+            table.children.forEach(child => {
+                let slaveAuditorields = child.modelFields.filter(t => t.fieldType === 'USER_SINGLE_CHOICE' && t.isSys && t.bizType !== "COMMON");
+                slaveAuditorields.forEach(field => {
+                    const refData: AuditorRefData_6_0 = new AuditorRefData_6_0();
+                    refData.fieldName = field.fieldName;
+                    refData.isRadio = "USER_SINGLE_CHOICE" == field.fieldType;
+                    refData.classType = "oneToMany";
+                    if (child.relationType === 'RELATION_MS_MASTER' && child.refCount === 'REF_MANY') {
+                        refData.classType = "manyToOne";
+                    }
+                    auditorRefData.push(refData);
+                });
+            });
+        }
 
         // 获取主键类型
         let masterPrimaryKeyField = ext.masterPrimaryKeyField;
@@ -229,7 +254,7 @@ export class TableRelationIteratorItemFtpl extends MainIteratorItemHandler<Model
 
         // 人员多选refData
         let staffRefData: StaffRefData_6_0[] = [];
-        let staffFields = table.modelFields.filter(t => "USER_MULTIPLE_CHOICE" == t.fieldType || "USER_SINGLE_CHOICE" == t.fieldType);
+        let staffFields = table.modelFields.filter(t => ("USER_MULTIPLE_CHOICE" == t.fieldType || "USER_SINGLE_CHOICE" == t.fieldType) && !t.isSys);
         staffFields.forEach(field => {
             const refData: StaffRefData_6_0 = new StaffRefData_6_0();
             refData.fieldName = field.fieldName;
@@ -241,7 +266,7 @@ export class TableRelationIteratorItemFtpl extends MainIteratorItemHandler<Model
         if (table.children && table.children.length > 0) {
             // 人员多选从表字段
             table.children.forEach(child => {
-                let slaveStaffFields = child.modelFields.filter(t => "USER_MULTIPLE_CHOICE" == t.fieldType || "USER_SINGLE_CHOICE" == t.fieldType);
+                let slaveStaffFields = child.modelFields.filter(t => ("USER_MULTIPLE_CHOICE" == t.fieldType || "USER_SINGLE_CHOICE" == t.fieldType) && !t.isSys);
                 slaveStaffFields.forEach(field => {
                     const refData: StaffRefData_6_0 = new StaffRefData_6_0();
                     refData.fieldName = field.fieldName;
@@ -320,6 +345,7 @@ export class TableRelationIteratorItemFtpl extends MainIteratorItemHandler<Model
                     util: util,
                     enumRefData: enumRefData,
                     auditorFields: auditorFields,
+                    auditorRefData: auditorRefData,
                     dictRefData: dictRefData,
                     refRefData: refRefData,
                     staffRefData: staffRefData,
@@ -343,6 +369,7 @@ export class TableRelationIteratorItemFtpl extends MainIteratorItemHandler<Model
                     util: util,
                     enumRefData: enumRefData,
                     auditorFields: auditorFields,
+                    auditorRefData: auditorRefData,
                     dictRefData: dictRefData,
                     refRefData: refRefData,
                     staffRefData: staffRefData,
