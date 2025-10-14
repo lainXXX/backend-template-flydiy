@@ -11,6 +11,7 @@ import cn.hutool.core.util.ReflectUtil;
 import cn.hutool.core.util.StrUtil;
 import cn.hutool.json.JSONArray;
 import cn.hutool.json.JSONObject;
+import cn.hutool.json.JSONUtil;
 import com.baomidou.mybatisplus.core.metadata.TableFieldInfo;
 import com.baomidou.mybatisplus.core.metadata.TableInfo;
 import com.baomidou.mybatisplus.core.metadata.TableInfoHelper;
@@ -47,6 +48,7 @@ public class RuntimeDataSocpeFieldFilterUtil {
                 List<TableFieldInfo> fieldList = tableInfo.getFieldList();
                 if (CollUtil.isNotEmpty(fieldList)) {
                     JSONObject dataScope = dataScopeMap.get(tableInfo.getTableName());
+                    log.debug("beforeWrite(rawPo) --- " + JSONUtil.toJsonStr(dataScope));
                     Map<String, TableFieldInfo> tableFieldInfoMap = getTableFieldInfoMap(tableInfo);
                     if (tableFieldInfoMap != null && dataScope != null) {
                         JSONArray write = dataScope.getJSONArray("write");
@@ -101,6 +103,7 @@ public class RuntimeDataSocpeFieldFilterUtil {
                 List<TableFieldInfo> fieldList = tableInfo.getFieldList();
                 if (CollUtil.isNotEmpty(fieldList)) {
                     JSONObject dataScope = dataScopeMap.get(tableInfo.getTableName());
+                    log.debug("beforeWrite(rawPos) --- " + JSONUtil.toJsonStr(dataScope));
                     Map<String, TableFieldInfo> tableFieldInfoMap = getTableFieldInfoMap(tableInfo);
                     if (tableFieldInfoMap != null && dataScope != null) {
                         JSONArray write = dataScope.getJSONArray("write");
@@ -158,6 +161,7 @@ public class RuntimeDataSocpeFieldFilterUtil {
                 List<TableFieldInfo> fieldList = tableInfo.getFieldList();
                 if (CollUtil.isNotEmpty(fieldList)) {
                     JSONObject dataScope = dataScopeMap.get(tableInfo.getTableName());
+                    log.debug("beforeUpdate() --- " + JSONUtil.toJsonStr(dataScope));
                     Map<String, TableFieldInfo> tableFieldInfoMap = getTableFieldInfoMap(tableInfo);
                     if (tableFieldInfoMap != null && dataScope != null) {
                         JSONArray update = dataScope.getJSONArray("update");
