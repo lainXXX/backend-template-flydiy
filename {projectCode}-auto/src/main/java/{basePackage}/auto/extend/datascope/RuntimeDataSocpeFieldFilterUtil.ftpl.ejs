@@ -264,7 +264,9 @@ public class RuntimeDataSocpeFieldFilterUtil {
             Map<String, TableFieldInfo> tableFieldInfoMap = MapUtil.newHashMap();
             for (TableFieldInfo tableFieldInfo : fieldList) {
                 // KEY：column V：tableFieldInfo
-                tableFieldInfoMap.put(tableFieldInfo.getColumn(), tableFieldInfo);
+                String column = tableFieldInfo.getColumn();
+                column = column.replaceAll("`", "");
+                tableFieldInfoMap.put(column, tableFieldInfo);
             }
             return tableFieldInfoMap;
         }
