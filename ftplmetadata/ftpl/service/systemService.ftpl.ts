@@ -66,6 +66,7 @@ export class SystemServiceFtpl extends MainHandler {
                 appOperateLogServiceImports: appOperateLogServiceImports,
                 util: util,
             }));
+
         // 生成定时任务
         basePackage = projectInfo.basePackage + ".auto.job";
 
