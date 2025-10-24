@@ -16,6 +16,7 @@ import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.annotation.TableName;
 import cn.hutool.core.bean.BeanUtil;
+import com.flydiy.example.auto.convert.system.AppOperateLogConvert;
 <%_ if (appOperateLogServiceImplImports != null && appOperateLogServiceImplImports.length > 0) { -%>
     <%_ appOperateLogServiceImplImports.forEach(appOperateLogServiceImplImport => { -%>
 <%- appOperateLogServiceImplImport %>
@@ -53,14 +54,20 @@ public class AppOperateLogServiceImpl extends CrudServiceImpl<AppOperateLogPO, L
             throw new ValidatorException(ValidatorExceptionEnum.PAGE_SIZE_IS_EXCEED_WHEN_SELECT_BY_PAGE, "", new Object[]{100});
         }
 
+        <%_ if (projectInfo.isDubbo) { -%>
         query = queryHandle(query);
-
-        // 分页查询数据
+        <%_ } else { -%>
+        query = queryHandleForFuzzy(query);
+        <%_ } -%>
         PageData<AppOperateLogPageListVO> pageResultVO = new PageData<AppOperateLogPageListVO>();
         pageResultVO.setPageIndex(pageDTO.getPageIndex());
         pageResultVO.setPageSize(pageDTO.getPageSize());
         IPage<AppOperateLogPO> page = new Page(pageDTO.getPageIndex(), pageDTO.getPageSize());
+        <%_ if (projectInfo.isDubbo) { -%>
         IPage<AppOperateLogPO> pageResult = mapper.pageList(query, page);
+        <%_ } else { -%>
+        IPage<AppOperateLogPO> pageResult = mapper.pageListFuzzy(query, page);
+        <%_ } -%>
         List<AppOperateLogPO> records = pageResult.getRecords();
 
         if (records == null || records.isEmpty()) {
@@ -69,13 +76,45 @@ public class AppOperateLogServiceImpl extends CrudServiceImpl<AppOperateLogPO, L
         } else {
             pageResultVO.setTotal(pageResult.getTotal());
             pageResultVO.setRows(records.stream().map(record -> {
+                <%_ if (projectInfo.isDubbo) { -%>
                 record.setOperatorType(OperatorTypeEnum.getValueByKey(record.getOperatorType()));
                 AppOperateLogPageListVO result = AppOperateLogConvert.toPageListVo(record);
+                <%_ } else { -%>
+                // 记录转换前的操作类型
+                String originalOperatorType = record.getOperatorType();
+                String convertedOperatorType = OperatorTypeEnum.getValueByKey(originalOperatorType);
+
+                record.setOperatorType(convertedOperatorType);
+                AppOperateLogPageListVO result = AppOperateLogConvert.toPageListVo(record);
+                <%_ } -%>
                 return result;
             }).collect(Collectors.toList()));
         }
 
         return pageResultVO;
+    }
+
+    /**
+     * 模糊查询场景下的入参处理
+     *
+     * @param query
+     * @return
+     */
+    private AppOperateLogPageListQuery queryHandleForFuzzy(AppOperateLogPageListQuery query) {
+        if (query == null) {
+            return null;
+        }
+
+        String operatorType = query.getOperatorType();
+        if (operatorType != null) {
+            String mapped = OperatorTypeEnum.getKeyByValue(operatorType);
+            if (mapped != null) {
+                // 仅在"完整中文值"匹配时替换为 code，避免把模糊输入抹掉
+                query.setOperatorType(mapped);
+            }
+        }
+        
+        return query;
     }
 
     /**
