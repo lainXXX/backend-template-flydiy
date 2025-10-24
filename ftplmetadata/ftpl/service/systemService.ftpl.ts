@@ -1,5 +1,5 @@
-import {ejs, fs, util} from '@flydiy/sandbox';
-import {MainHandler} from "../../handler.interface";
+import { ejs, fs, util } from '@flydiy/sandbox';
+import { MainHandler } from "../../handler.interface";
 
 export function register() {
     return new SystemServiceFtpl();
@@ -64,6 +64,19 @@ export class SystemServiceFtpl extends MainHandler {
                 baseDependence: baseDependence,
                 basePackage: basePackage,
                 appOperateLogServiceImports: appOperateLogServiceImports,
+                util: util,
+            }));
+
+        // 生成定时任务
+        basePackage = projectInfo.basePackage + ".auto.job";
+
+        // 生成操作日志清理定时任务
+        await fs.writeFile(`${autoSourceBasePath}/job/AppOperateLogCleanupJobHandler.java`, await ejs.render(
+            await fs.getFtplEjs(`/${autoEjsBasePath}/job/AppOperateLogCleanupJobHandler.ftpl.ejs`),
+            {
+                projectInfo: projectInfo,
+                baseDependence: baseDependence,
+                basePackage: basePackage,
                 util: util,
             }));
 
@@ -203,6 +216,8 @@ export class SystemServiceFtpl extends MainHandler {
                 basePackage: basePackage,
                 util: util,
             }));
+
+
     }
 
 }

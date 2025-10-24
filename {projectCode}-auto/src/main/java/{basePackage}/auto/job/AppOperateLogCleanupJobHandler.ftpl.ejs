@@ -1,0 +1,64 @@
+
+package <%- basePackage %>;
+
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.stereotype.Component;
+import javax.annotation.Resource;
+import cn.flydiy.cloud.base.response.ResponseInfo;
+import cn.flydiy.cloud.plugin.job.handler.annotation.JobHandler;
+import cn.flydiy.cloud.plugin.job.handler.IJobHandler;
+import cn.flydiy.cloud.plugin.job.enums.ExecutorBlockStrategyEnum;
+import cn.flydiy.cloud.plugin.job.enums.ExecutorRouteStrategyEnum;
+import cn.flydiy.cloud.plugin.job.enums.TriggerModeEnum;
+import <%- projectInfo.basePackage %>.auto.dao.AppOperateLogMapper;
+import <%- projectInfo.basePackage %>.auto.pojo.po.AppOperateLogPO;
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import cn.hutool.core.date.DateUtil;
+import cn.hutool.core.date.DateField;
+import <%- projectInfo.basePackage %>.auto.extend.tenant.TenantLineHandlerImpl;
+import java.util.Date;
+
+/**
+ * 每天凌晨1点：清理一周前的操作日志（忽略租户拦截，全局删除）
+ */
+@Component
+@JobHandler(
+    value = "AppOperateLogCleanupJobHandler",
+    description = "清理指定时间的操作日志",
+    param = "",
+    cron = "0 0 1 * * ?",
+    author = "",
+    alarmEmail = "",
+    timeout = 0,
+    retryCount = 0,
+    blockStrategy = ExecutorBlockStrategyEnum.DISCARD_LATER,
+    routeStrategy = ExecutorRouteStrategyEnum.ROUND,
+    triggerMode = TriggerModeEnum.RPC
+)
+public class AppOperateLogCleanupJobHandler extends IJobHandler {
+
+    // 读取配置文件中的日志清理阈值（默认值-7，防止配置缺失）
+    @Value("${job.cleanup.app-operate-log.retention-days:-7}")
+    private Integer clearUpThreshold;  // 接收配置的偏移量（如-7）
+
+    @Resource
+    private AppOperateLogMapper appOperateLogMapper;
+
+    @Override
+    public ResponseInfo<String> execute(String param) throws Exception {
+        Date threshold = DateUtil.offset(new Date(), DateField.DAY_OF_YEAR, clearUpThreshold);
+        // 忽略租户拦截，进行全库范围删除（谨慎使用）
+        try {
+            TenantLineHandlerImpl.ignoreTenant();
+
+            LambdaQueryWrapper<AppOperateLogPO> wrapper = new LambdaQueryWrapper<>();
+            wrapper.lt(AppOperateLogPO::getCreatedDate, threshold);
+
+            int deleted = appOperateLogMapper.delete(wrapper);
+            return ResponseInfo.success("deleted=" + deleted);
+        } finally {
+            // 恢复租户拦截
+            TenantLineHandlerImpl.enableTenant();
+        }
+    }
+}
